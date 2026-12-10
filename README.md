@@ -4,7 +4,7 @@ A second-screen companion for **Mega Man X, X2 and X3** (SNES, USA), for Android
 (Retroid Pocket 5) or two (Retroid Pocket Duo). The game runs in a built-in SNES emulator (bsnes); the companion page
 sits on the second screen, or beside the game on a single screen. Nothing from the games ships: you pick your own ROM.
 
-**Version 0.1, early test build.** Not yet tried on a device.
+**Version 0.2, early test build.** All three games boot in the desktop test harness; not yet tried on a device.
 
 ## What works now
 - One app for all three games. The game is recognised from the cartridge header (USA releases; X1 revision 0 or 1).
@@ -12,12 +12,14 @@ sits on the second screen, or beside the game on a single screen. Nothing from t
 - X2 and X3's Cx4 chip runs on bsnes's built-in substitute (HLE), so no firmware file is needed.
 - Bottom bar: **INVENTORY** (Heart Tanks, Sub Tanks, armor, weapons, extras), **MAP** (stage select with what each stage holds),
   **HELP** (boss weaknesses, hidden until you ask, plus tips), and settings.
-- Checklists are tap-to-tick for now and are kept for each game. They will fill in by themselves once the games' memory is mapped.
+- **Mega Man X reads the game live**: life and max life, lives, Heart Tanks, Sub Tanks, armor, and each weapon with its energy.
+  Stages count as beaten once you have their weapon. Memory map: `docs/RAM_X1.md`.
+- X2 and X3 use tap-to-tick checklists (kept for each game) until their memory is mapped.
 - From the base app: 8 save-state slots, fast-forward with music at normal speed, screen filters, RetroAchievements (softcore),
   button mapping, a memory viewer and RAM snapshot/diff under DEBUG.
 
 ## Planned
-- Live reading of the game's memory: items, weapon energy, boss HP, current stage.
+- Live reading for X2 and X3; for X1 also the current stage, boss life and Heart Tank locations.
 - Drawn stage maps with your position and item locations.
 - Password tool, missable tracker (X-Hunters, Zero's parts, Vile, Bit and Byte), tap-to-switch weapons, practice/speedrun mode.
 - Later: split the shared shell from the game layer so it can be reused as a template for other games.

@@ -37,5 +37,7 @@ else
   $CC -O2 -g -Wall -I"$H" -I"$ROOT/native" -c "$ROOT/native/l2core.c" -o "$O/l2core.o"
   $CC -O2 -g -I"$ROOT/native" -c "$ROOT/tests/native_test.c" -o "$O/native_test.o"
   $CXX "$O/native_test.o" "$O/l2core.o" $OBJS -lpthread -ldl -lm -o "$O/native_test"
+  $CC -O2 -g -I"$ROOT/native" -c "$ROOT/tests/probe.c" -o "$O/probe.o"
+  $CXX "$O/probe.o" "$O/l2core.o" $OBJS -lpthread -ldl -lm -o "$O/probe"
 fi
 echo "native ($T) ok"

@@ -27,7 +27,42 @@ document.addEventListener('click', function (e) {
   saveTicks(); render(true);
 });
 
+// ---------------------------------------------------------------- live reading (games whose ram is mapped in mmx.js)
+var live = null;
+function bits(v) { var n = 0; while (v) { n += v & 1; v >>= 1; } return n; }
+function readLive() {
+  var R = G && G.ram;
+  if (!R) return null;
+  var hp = mem(R.hp, 1), b = mem(0x1F80, 0x20);
+  if (hp.length < 1 || b.length < 0x20) return null;
+  var at = function (a) { return b[a - 0x1F80]; }, L = { hp: hp[0] & 0x7F, maxHp: at(R.maxHp), lives: at(R.lives), hearts: bits(at(R.hearts)) };
+  L.armor = R.armorBits.map(function (m) { return !!(at(R.armor) & m); });
+  L.subs = [0, 1, 2, 3].map(function (i) { var v = at(R.subtanks + i); return { own: !!(v & 0x80), fill: v & 0x7F }; });
+  L.weapons = [];
+  R.weaponSlots.forEach(function (boss, i) { var v = at(R.weapons + i * 2); L.weapons[boss] = { own: !!(v & 0x40), energy: v & 0x3F }; });
+  return L;
+}
+function meter(cur, max) { var pct = max ? Math.max(0, Math.min(100, Math.round(cur * 100 / max))) : 0; return '<i class="meter"><b style="width:' + pct + '%"></b></i>'; }
+function liveInvHtml(L) {
+  var h = '<div class="card"><div class="top"><b>Life ' + L.hp + ' / ' + L.maxHp + '</b><span>Lives ' + L.lives + '</span></div>' + meter(L.hp, L.maxHp) + '</div>';
+  h += '<h3>Heart Tanks ' + L.hearts + ' / ' + G.hearts + '</h3><div class="ticks">';
+  for (var i = 0; i < G.hearts; i++) h += '<span class="pill' + (i < L.hearts ? ' on' : '') + '">\u2665</span>';
+  h += '</div><h3>Sub Tanks ' + L.subs.filter(function (t) { return t.own; }).length + ' / ' + G.subtanks + '</h3><div class="ticks">';
+  L.subs.forEach(function (t, k) { h += '<span class="pill' + (t.own ? ' on' : '') + '">S' + (k + 1) + (t.own ? ' ' + t.fill : '') + '</span>'; });
+  h += '</div><h3>Armor</h3><div class="ticks">';
+  G.armor.forEach(function (a, k) { h += '<span class="pill' + (L.armor[k] ? ' on' : '') + '">' + esc(a) + '</span>'; });
+  h += '</div><h3>Weapons</h3>';
+  G.bosses.forEach(function (b, k) {
+    var w = L.weapons[k];
+    h += '<div class="wrow' + (w && w.own ? '' : ' off') + '"><span>' + esc(b[1]) + '</span>' + (w && w.own ? meter(w.energy, G.ram.weaponFull) : '<em>not yet</em>') + '</div>';
+  });
+  if (G.extras.length) { h += '<h3>Extras (tap to tick)</h3><div class="ticks">'; G.extras.forEach(function (x, k) { h += tickBtn('x' + k, x); }); h += '</div>'; }
+  return h;
+}
+function beaten(k) { return live ? !!(live.weapons[k] && live.weapons[k].own) : ticked('b' + k); }
+
 function invHtml() {
+  if (live) return liveInvHtml(live);
   var h = '';
   if (!G.ram) h += '<div class="warn">Live reading is not wired up yet: tap to tick what you have. Ticks are kept for each game.</div>';
   var nh = count('h', G.hearts);
@@ -46,14 +81,14 @@ function invHtml() {
 
 var openStage = -1;
 function mapHtml() {
-  var beaten = 0; G.bosses.forEach(function (b, k) { if (ticked('b' + k)) beaten++; });
-  var h = '<h3>Stage select ' + beaten + ' / 8 beaten</h3><div class="list">';
+  var nb = 0; G.bosses.forEach(function (b, k) { if (beaten(k)) nb++; });
+  var h = '<h3>Stage select ' + nb + ' / 8 beaten</h3><div class="list">';
   G.bosses.forEach(function (b, k) {
-    var done = ticked('b' + k), items = G.where && G.where[b[0]];
+    var done = beaten(k), items = G.where && G.where[b[0]];
     h += '<button data-stage="' + k + '"' + (done ? ' class="on"' : '') + '>' + (done ? '✓ ' : '') + esc(b[0]) +
       '<small>' + esc(b[3]) + ' &middot; weak to ' + esc(b[2]) + (items ? ' &middot; ' + items.length + ' item' + (items.length > 1 ? 's' : '') : '') + '</small></button>';
     if (openStage === k) {
-      h += '<div class="card"><div class="row">' + tickBtn('b' + k, done ? 'BEATEN' : 'MARK AS BEATEN') + '</div>';
+      h += '<div class="card">' + (live ? '<div class="dim">' + (done ? 'Beaten: you have its weapon.' : 'Not beaten yet.') + '</div>' : '<div class="row">' + tickBtn('b' + k, done ? 'BEATEN' : 'MARK AS BEATEN') + '</div>');
       if (items) h += '<div class="dim">In this stage' + (G.whereVerify ? ' (not yet checked in the game)' : '') + ':</div><ul>' + items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
       else h += '<div class="dim">Item locations for this game are not written up yet.</div>';
       h += '</div>';
@@ -261,6 +296,7 @@ function tick() {
   }
   var g = N.game();
   if (g !== gameId) { gameId = g; G = MMX.GAMES[g] || null; loadTicks(); openStage = -1; if (G) $('gname').textContent = G.title; render(true); }
+  live = readLive();
   raEvents();
   $('ff').classList.toggle('on', N.fastForward());
   if (++n % 5 === 0) {

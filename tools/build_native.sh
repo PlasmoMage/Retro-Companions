@@ -30,14 +30,19 @@ if [ "$T" = android ]; then
     $CC -O2 -fPIC -fvisibility=hidden -w -DRC_CLIENT_SUPPORTS_HASH -DRC_NO_THREADS -DRC_HASH_NO_DISC -DRC_HASH_NO_ENCRYPTED \
       -I"$RC/include" -I"$RC/src" -I"$ROOT/native" -c "$f" -o "$o"
   done
+  # the core is its own library (l2core.c opens it with dlopen); only the libretro API leaves it (native/core.map)
+  $CC -shared -nostdlib -fuse-ld=lld -Wl,--no-dependent-libraries -Wl,--no-undefined -Wl,--version-script="$ROOT/native/core.map" \
+    -Wl,-soname,libcore_snes.so -Wl,-z,max-page-size=16384 -Wl,-s $OBJS \
+    "$C/lib/libc++.a" "$C/lib/libc++abi.a" "$C/lib/libunwind.a" -L"$SYS/usr/lib" -lbuiltins -llog -lm -ldl -lc -o "$O/libcore_snes.so"
   $CC -shared -nostdlib -fuse-ld=lld -Wl,--no-dependent-libraries -Wl,--no-undefined -Wl,--version-script="$ROOT/native/jni.map" \
-    -Wl,-soname,libmmxdual.so -Wl,-z,max-page-size=16384 -Wl,-s "$O/l2core.o" "$O/l2jni.o" $RCOBJS $OBJS \
-    "$C/lib/libc++.a" "$C/lib/libc++abi.a" "$C/lib/libunwind.a" -L"$SYS/usr/lib" -lbuiltins -llog -lm -ldl -lc -o "$O/libmmxdual.so"
+    -Wl,-soname,libmmxdual.so -Wl,-z,max-page-size=16384 -Wl,-s "$O/l2core.o" "$O/l2jni.o" $RCOBJS \
+    -L"$SYS/usr/lib" -lbuiltins -llog -lm -ldl -lc -o "$O/libmmxdual.so"
 else
+  $CXX -shared -Wl,--version-script="$ROOT/native/core.map" -Wl,-soname,libcore_snes.so $OBJS -lpthread -ldl -lm -o "$O/libcore_snes.so"
   $CC -O2 -g -Wall -I"$H" -I"$ROOT/native" -c "$ROOT/native/l2core.c" -o "$O/l2core.o"
   $CC -O2 -g -I"$ROOT/native" -c "$ROOT/tests/native_test.c" -o "$O/native_test.o"
-  $CXX "$O/native_test.o" "$O/l2core.o" $OBJS -lpthread -ldl -lm -o "$O/native_test"
+  $CC "$O/native_test.o" "$O/l2core.o" -ldl -lm -o "$O/native_test"
   $CC -O2 -g -I"$ROOT/native" -c "$ROOT/tests/probe.c" -o "$O/probe.o"
-  $CXX "$O/probe.o" "$O/l2core.o" $OBJS -lpthread -ldl -lm -o "$O/probe"
+  $CC "$O/probe.o" "$O/l2core.o" -ldl -lm -o "$O/probe"
 fi
 echo "native ($T) ok"

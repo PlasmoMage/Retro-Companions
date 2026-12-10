@@ -1,11 +1,12 @@
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
-/* l2core.c - minimal libretro frontend around the statically linked bsnes core. Shared by the Android JNI layer (l2jni.c)
+/* l2core.c - minimal libretro frontend; the core (bsnes) is its own library, opened with dlopen. Shared by the Android JNI layer (l2jni.c)
  * and the desktop test driver (tests/native_test.c). */
 #define L2_MAX_W 512
 #define L2_MAX_H 480
 void l2_log(const char *msg);                     /* provided by the frontend */
+void l2_use_core(const char *lib);               /* core library to dlopen, set before l2_init (default libcore_snes.so) */
 int l2_init(const char *sysdir, const char *savedir);
 int l2_load(const char *path);                    /* the battery save is <savedir>/<rom name>.srm */
 void l2_unload(void);

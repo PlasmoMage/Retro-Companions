@@ -5,9 +5,19 @@
 #include <string.h>
 #include <assert.h>
 #include "l2core.h"
+#include <unistd.h>
+/* the core library sits next to this program (out/host/); L2_CORE overrides it */
+static void use_core(void) {
+  const char *e = getenv("L2_CORE"); char p[1024]; ssize_t n;
+  if (e) { l2_use_core(e); return; }
+  if ((n = readlink("/proc/self/exe", p, sizeof p - 32)) <= 0) return;
+  p[n] = 0; char *s = strrchr(p, '/'); if (!s) return;
+  strcpy(s + 1, "libcore_snes.so"); l2_use_core(p);
+}
 void l2_log(const char *m) { fputs(m, stderr); }
 int main(int argc, char **argv) {
   if (argc < 3) return 2;
+  use_core();
   l2_init(argv[2], argv[2]);
   assert(l2_load(argv[1]) == 0);
   static int16_t a[32768]; long samples = 0; int w = 0, h = 0, fresh;

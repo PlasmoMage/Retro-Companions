@@ -4,7 +4,7 @@ A second-screen companion for **Mega Man X, X2 and X3** (SNES, USA), for Android
 (Retroid Pocket 5) or two (Retroid Pocket Duo). The game runs in a built-in SNES emulator (bsnes); the companion page
 sits on the second screen, or beside the game on a single screen. Nothing from the games ships: you pick your own ROM.
 
-**Version 0.7, early test build.** Tested on a Retroid Pocket Duo: game, settings and the companion on the lower screen work (0.3).
+**Version 0.8, early test build.** Tested on a Retroid Pocket Duo: game, settings and the companion on the lower screen work (0.3).
 
 ## What works now
 - One app for all three games. The game is recognised from the cartridge header (USA releases; X1 revision 0 or 1).
@@ -19,12 +19,14 @@ sits on the second screen, or beside the game on a single screen. Nothing from t
   keeps no other record). Memory map: `docs/RAM_X1.md`.
 - **Mega Man X2 reads the game live** the same way, plus Giga Crush, the Shoryuken, and the X-Hunters: how many are
   beaten (Zero's parts) and which stage each one is waiting in (also marked on MAP). Memory map: `docs/RAM_X2.md`.
-- X3 uses tap-to-tick checklists (kept for each game) until its memory is mapped.
+- **Mega Man X3 reads the game live** too, plus Hyper Charge, the four ride armor modules, the enhancement chips and
+  the gold armor. MAP lists each stage's Heart Tank, Sub Tank, capsule and ride armor module. Memory map: `docs/RAM_X3.md`.
+- What is not read yet (X3's beam saber) stays tap-to-tick, kept for each game.
 - From the base app: 8 save-state slots, fast-forward with music at normal speed, screen filters, RetroAchievements (softcore),
   button mapping, a memory viewer and RAM snapshot/diff under DEBUG.
 
 ## Planned
-- Live reading for X3.
+- X3: Vile, Bit and Byte, Zero and the beam saber.
 - Drawn stage maps with your position and item locations.
 - Password tool, missable tracker (X-Hunters, Zero's parts, Vile, Bit and Byte), tap-to-switch weapons, practice/speedrun mode.
 - Later: split the shared shell from the game layer so it can be reused as a template for other games.

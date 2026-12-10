@@ -40,7 +40,7 @@ function readLive() {
   var at = function (a) { return b[a - blk[0]]; }, L = { hp: hp[0] & 0x7F, maxHp: at(R.maxHp), lives: at(R.lives), hearts: bits(at(R.hearts)) };
   L.stage = st.length ? st[0] : -1;
   L.bossHp = fight.length && fight[0] && boss.length ? boss[0] & 0x7F : -1;      // -1: no boss fight on
-  L.extras = (R.extrasLive || []).map(function (e) { return !!(at(e[0]) & e[1]); });
+  L.extras = (R.extrasLive || []).map(function (e) { return e[2] ? (at(e[0]) & e[1]) === e[1] : !!(at(e[0]) & e[1]); });   // e[2]: every bit needed
   L.boss = R.stageBoss[L.stage] !== undefined ? R.stageBoss[L.stage] : -1;     // boss index of the stage you are in
   L.armor = R.armorBits.map(function (m) { return !!(at(R.armor) & m); });
   L.subs = [0, 1, 2, 3].map(function (i) { var v = at(R.subtanks + i); return { own: !!(v & 0x80), fill: v & 0x7F }; });

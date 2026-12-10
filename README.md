@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img alt="release" src="https://img.shields.io/badge/release-MMX%201.3%20%7C%20Zelda%200.1%20%7C%20FF%200.2-brightgreen">
+  <img alt="release" src="https://img.shields.io/badge/release-MMX%201.3%20%7C%20Zelda%200.1%20%7C%20FF%200.3-brightgreen">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-Android%207.0%2B%20%28arm64%29-green">
 </p>
@@ -33,7 +33,7 @@ on the second screen, or slides in over the game on a single screen. Each compan
 | 3 | [Golden Sun](#3-golden-sun-gbands) | GBA / NDS | Planned |
 | 4 | [Mega Man Battle Network](#4-mega-man-battle-network-gba) | GBA | Planned |
 | 5 | [Kirby](#5-kirby-nesgbgbcgba) | NES / GB / GBC / GBA | Planned |
-| 6 | [Final Fantasy](#6-final-fantasy-nessnesgba) | NES / SNES / GBA | **Version 0.2: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy/FF-Companion-0.2.apk)** |
+| 6 | [Final Fantasy](#6-final-fantasy-nessnesgba) | NES / SNES / GBA | **Version 0.3: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy/FF-Companion-0.3.apk)** |
 
 Finished apps are in `downloads/`, one folder per companion. To install: download the `.apk` on the device and open it (allow installs from that
 app if Android asks). A new version installs over the old one and keeps your ROM, saves and save states.
@@ -115,7 +115,7 @@ Planned.
 ### 6. Final Fantasy (NES/SNES/GBA)
 A companion for nine Final Fantasy games (USA). Game pack: [packs/ff](packs/ff).
 
-**Version 0.2**: [download FF-Companion-0.2.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy/FF-Companion-0.2.apk) (also in `downloads/final-fantasy/`). Android 7.0 or newer.
+**Version 0.3**: [download FF-Companion-0.3.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy/FF-Companion-0.3.apk) (also in `downloads/final-fantasy/`). Android 7.0 or newer.
 Tested on a handheld: every game boots, saves and loads, save states work, and switching games works.
 
 #### What works now

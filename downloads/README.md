@@ -10,7 +10,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Planned |
 | 4. Mega Man Battle Network (GBA) | `battle-network/` | Planned |
 | 5. Kirby (NES/GB/GBC/GBA) | `kirby/` | Planned |
-| 6. Final Fantasy (NES/SNES/GBA) | `final-fantasy/` | [FF-Companion-0.2.apk](final-fantasy/FF-Companion-0.2.apk) |
+| 6. Final Fantasy (NES/SNES/GBA) | `final-fantasy/` | [FF-Companion-0.3.apk](final-fantasy/FF-Companion-0.3.apk) |
 
 ## Mega Man X: version 1.3
 Mega Man X, X2 and X3 (SNES, USA). Android 7.0 or newer, arm64 (Retroid Pocket 5, Retroid Pocket Duo and similar).
@@ -41,7 +41,7 @@ Link's Awakening DX, Oracle of Ages and Oracle of Seasons (Game Boy Color, USA).
 
 SHA-256 of Zelda-GBC-Companion-0.1.apk: `4c8f3eba3d655b8605101ff2575f49a4786ff7b928c678bd7ec47f305c98c7ae`
 
-## Final Fantasy: version 0.2
+## Final Fantasy: version 0.3
 Nine Final Fantasy games (USA): Final Fantasy (NES); Final Fantasy II, Final Fantasy III and Mystic Quest (SNES); Dawn of
 Souls (I & II), IV Advance, V Advance, VI Advance and Tactics Advance (GBA). Android 7.0 or newer, arm64 (Retroid Pocket 5,
 Retroid Pocket Duo and similar).
@@ -53,5 +53,6 @@ Retroid Pocket Duo and similar).
 - Two screens: the page stays on the second screen. One screen: the game is full screen and the page slides in from
   the left edge (swipe right, or press R3).
 - Tested on a handheld: every game boots, saves and loads; save states and switching games work.
+- New in 0.3: its own app icon, a crystal.
 
-SHA-256 of FF-Companion-0.2.apk: `304eeab88711e570d29871d1e8a6c5f2c7eba22f0c8a4ec31de65cf291b421c9`
+SHA-256 of FF-Companion-0.3.apk: `f4c42415f20d3f60d1ea8d4d4485051f747b6dd05c7931209bedd9b5a2a7cf2a`

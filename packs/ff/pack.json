@@ -1,7 +1,7 @@
 {
   "name": "FF Companion",
   "appId": "com.plasmomage.ffcompanion",
-  "version": "0.2",
+  "version": "0.3",
   "keystore": "ffcompanion",
   "agent": "FFCompanion",
   "filePrefix": "f",

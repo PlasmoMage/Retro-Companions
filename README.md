@@ -9,18 +9,19 @@ Nothing from the games ships: you pick your own ROM. Each companion installs as 
 
 | # | Companion | System | Status |
 |---|---|---|---|
-| 1 | [Mega Man X](#1-mega-man-x-snes) | SNES | **Version 1.2: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.2.apk)** |
-| 2 | [The Legend of Zelda](#2-the-legend-of-zelda-gbc) | GBC | Planned |
+| 1 | [Mega Man X](#1-mega-man-x-snes) | SNES | **Version 1.3: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.3.apk)** |
+| 2 | [The Legend of Zelda](#2-the-legend-of-zelda-gbc) | GBC | **Version 0.1: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/zelda/Zelda-GBC-Companion-0.1.apk)** |
 | 3 | [Golden Sun](#3-golden-sun-gbands) | GBA / NDS | Planned |
 | 4 | [Mega Man Battle Network](#4-mega-man-battle-network-gba) | GBA | Planned |
 | 5 | [Kirby](#5-kirby-nesgbgbcgba) | NES / GB / GBC / GBA | Planned |
-| 6 | [Final Fantasy](#6-final-fantasy-snes-nes-gba) | SNES / NES / GBA | In progress: pack written, not tested on a device yet |
+| 6 | [Final Fantasy](#6-final-fantasy-nessnesgba) | NES / SNES / GBA | **Version 0.2: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy/FF-Companion-0.2.apk)** |
 
 Finished apps are in `downloads/`, one folder per companion. To install: download the `.apk` on the device and open it (allow installs from that
 app if Android asks). A new version installs over the old one and keeps your ROM, saves and save states.
 
-The shared base runs SNES (bsnes), NES (FCEUmm) and GBA (mGBA) games; each app carries only the emulators its games need.
-The GB, GBC and NDS companions each need their system's emulator added to the base first.
+The shared base here runs SNES (bsnes), NES (FCEUmm) and GBA (mGBA) games; each app carries only the emulators its games need.
+The Legend of Zelda (GBC) is its own app built on SameBoy, in [TLOZ-GBC](https://github.com/PlasmoMage/TLOZ-GBC). The GB and NDS companions
+each need their system's emulator added first.
 
 ---
 
@@ -28,8 +29,9 @@ The GB, GBC and NDS companions each need their system's emulator added to the ba
 
 A companion for **Mega Man X, X2 and X3** (SNES, USA). Game pack: `packs/mmx`.
 
-**Version 1.2**: [download MMX-Companion-1.2.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.2.apk) (also in `downloads/mega-man-x/`). Tested on a Retroid
-Pocket Duo: game, settings and the companion on the lower screen work (0.3).
+**Version 1.3**: [download MMX-Companion-1.3.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.3.apk) (also in `downloads/mega-man-x/`). Android 7.0 or newer;
+installs over 1.2 and keeps your ROM, saves and save states. Tested on a handheld. 1.3 runs on the new shared
+base (the one that also plays NES and GBA); for Android 6.0, [1.2](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.2.apk) stays available.
 
 #### What works now
 - One app for all three games. The game is recognised from the cartridge header (USA releases; X1 revision 0 or 1).
@@ -57,7 +59,7 @@ Pocket Duo: game, settings and the companion on the lower screen work (0.3).
 
 #### Shared base and template
 The app is a shared shell (emulator, screens, states, settings, achievements) plus a game pack. Mega Man X is `packs/mmx`;
-`packs/example` is a small pack to copy. `docs/TEMPLATE.md` explains how to make a companion for another SNES game and
+`packs/example` is a small pack to copy. `docs/TEMPLATE.md` explains how to make a companion for another SNES, NES or GBA game and
 build it as its own app (`PACK=name tools/build_apk.sh`).
 
 #### Planned
@@ -65,7 +67,22 @@ build it as its own app (`PACK=name tools/build_apk.sh`).
 - Password tool, missable tracker (X-Hunters, Zero's parts, Vile, Bit and Byte), tap-to-switch weapons, practice/speedrun mode.
 
 ### 2. The Legend of Zelda (GBC)
-Planned.
+
+A companion for **Link's Awakening DX, Oracle of Ages and Oracle of Seasons** (Game Boy Color, USA). Source:
+[PlasmoMage/TLOZ-GBC](https://github.com/PlasmoMage/TLOZ-GBC). The game runs in a built-in SameBoy emulator.
+
+**Version 0.1**: [download Zelda-GBC-Companion-0.1.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/zelda/Zelda-GBC-Companion-0.1.apk) (also in `downloads/zelda/`). First test build: checked in
+the emulator on a computer, not yet on a handheld.
+
+#### What works now
+- One app for all three games, recognised from the cartridge header; each keeps its own battery save and save states.
+- STATUS: hearts, rupees, B and A, items with levels and ammo, key items, ocarina songs or harp tunes or the rod's seasons,
+  seeds, and the eight instruments or essences, all read live from the game's memory.
+- DUNGEONS: map, compass, boss key (or nightmare key and stone beak) and small keys for every dungeon, and where you are.
+- QUESTS: pieces of heart, the trading sequence, seashells, golden leaves and photos (Link's Awakening DX); all 64 rings,
+  gasha seeds, ore chunks and golden beasts (Oracles); tips.
+- From the base: 8 save-state slots per game, fast-forward, colour correction, filters, RetroAchievements (softcore),
+  Game Genie and GameShark codes, button mapping.
 
 ### 3. Golden Sun (GBA/NDS)
 Planned (its own project session).
@@ -76,13 +93,18 @@ Planned.
 ### 5. Kirby (NES/GB/GBC/GBA)
 Planned.
 
-### 6. Final Fantasy (SNES, NES, GBA)
-Game pack: [packs/ff](packs/ff). Not built or tested on a device yet.
+### 6. Final Fantasy (NES/SNES/GBA)
+A companion for nine Final Fantasy games (USA). Game pack: [packs/ff](packs/ff).
 
-- **Nine games (USA):** on SNES Final Fantasy II, Final Fantasy III and Mystic Quest; on NES Final Fantasy; on GBA Dawn of Souls (I & II), IV Advance, V Advance, VI Advance and Tactics Advance. The app recognises which one you picked: SNES by the cartridge header, NES by a checksum of the file, GBA by the game code.
+**Version 0.2**: [download FF-Companion-0.2.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy/FF-Companion-0.2.apk) (also in `downloads/final-fantasy/`). Android 7.0 or newer.
+Tested on a handheld: every game boots, saves and loads, save states work, and switching games works.
+
+#### What works now
+- **Nine games, one app:** on NES Final Fantasy; on SNES Final Fantasy II, Final Fantasy III and Mystic Quest; on GBA Dawn of Souls (I & II), IV Advance, V Advance, VI Advance and Tactics Advance. The app recognises which one you picked: SNES by the cartridge header, NES by a checksum of the file, GBA by the game code. Each game keeps its own saves and save states.
 - Bottom bar, laid out like Mega Man X's: PARTY (who has joined, plus each game's collections: summons, espers, jobs, key items, crystals), MAP (the story path place by place, with what to get and the boss; the next place shows in the top bar), HELP (boss tips hidden until you ask, things not to miss, tips).
-- Everything is ticked by hand for now, per game. No memory is read until addresses are checked: leads are in [packs/ff/RAM.md](packs/ff/RAM.md).
-- Build: `PACK=ff NEW_KEY=1 tools/build_apk.sh` the first time, then `PACK=ff tools/build_apk.sh`.
+- Everything is ticked by hand for now, per game; nothing is read from the game's memory yet. The lists are written from general knowledge of the games and not yet checked against play. Memory leads: [packs/ff/RAM.md](packs/ff/RAM.md).
+- From the base app: 8 save-state slots, fast-forward, screen filters, RetroAchievements (softcore), button mapping.
+- Build: `PACK=ff tools/build_apk.sh` (signed with `tools/ffcompanion.keystore`, kept out of git).
 
 ---
 

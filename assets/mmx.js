@@ -144,13 +144,54 @@ var MMX = (function () {
     ],
     hearts: 8, subtanks: 4,
     armor: ['Legs', 'Helmet', 'Body', 'Arms'],
-    extras: ['Ride Armor chips', 'Enhancement chip', 'Gold armor', 'Beam saber'],
-    where: null,
+    // extras[]: the first nine are read live (ram.extrasLive); the beam saber is still tap-to-tick
+    extras: ['Ride Armor N (Chimera)', 'Ride Armor K (Kangaroo)', 'Ride Armor H (Hawk)', 'Ride Armor F (Frog)',
+      'Helmet chip', 'Arm chip (Hyper Charge)', 'Body chip', 'Leg chip', 'Gold armor (all four chips)', 'Beam saber'],
+    // where things are, by boss stage: read from each stage's item list in the ROM (see docs/RAM_X3.md)
+    where: {
+      'Blizzard Buffalo': ['Heart Tank', 'Sub Tank', 'Legs'],
+      'Toxic Seahorse': ['Heart Tank', 'Leg chip', 'Ride Armor K (Kangaroo)'],
+      'Tunnel Rhino': ['Heart Tank', 'Sub Tank', 'Helmet'],
+      'Volt Catfish': ['Heart Tank', 'Sub Tank', 'Body'],
+      'Crush Crawfish': ['Heart Tank', 'Body chip', 'Ride Armor H (Hawk)'],
+      'Neon Tiger': ['Heart Tank', 'Sub Tank', 'Arms'],
+      'Gravity Beetle': ['Heart Tank', 'Arm chip (Hyper Charge)', 'Ride Armor F (Frog)'],
+      'Blast Hornet': ['Heart Tank', 'Helmet chip']
+    },
+    whereVerify: false,
     tips: [
       'Vile, and Bit and Byte, can appear in stages. When and how you beat them changes the ending and Zero\'s fate.',
+      'An enhancement chip capsule only appears once you have the matching armor part, and you can normally take only one chip. Skip them all and the gold armor (all four chips) waits in the first fortress stage.',
       'Mega Man X3 has no battery save: use the password or a save state.'
     ],
-    ram: null
+    // Work-RAM offsets (7E0000 = 0), checked with tests/probe.c on the USA ROM: see docs/RAM_X3.md.
+    ram: {
+      block: [0x1FA0, 0x40],
+      hp: 0x09FF, maxHp: 0x1FD2, lives: 0x1FB4,
+      armor: 0x1FD1, armorBits: [0x08, 0x01, 0x04, 0x02],   // legs, helmet, body, arms; bits 4-7 Sub Tanks found
+      hearts: 0x1FD4,
+      subtanks: 0x1FB7,                                     // 4 bytes: bit 7 owned, low bits the fill
+      weapons: 0x1FBC, weaponFull: 28,                      // 2 bytes apart: bit 6 owned, low 6 bits energy
+      weaponSlots: [1, 7, 3, 4, 5, 6, 0, 2],                // pause-menu order: Acid Burst first, Tornado Fang last
+      moreWeapons: [['Hyper Charge', 0x1FCC]],
+      stageBoss: [-1, 7, 0, 6, 1, 3, 4, 2, 5],
+      fortress: [9, 14, "Doppler's fortress"],
+      stage: 0x1FAE, introCleared: 0x1FD3,
+      bossHp: 0x0D3F, bossFight: 0x1F1F, bossFull: 32,
+      // 1FD7: low 4 bits ride armor modules N K H F, high 4 bits enhancement chips helmet, arms, body, legs
+      extrasLive: [[0x1FD7, 0x01], [0x1FD7, 0x02], [0x1FD7, 0x04], [0x1FD7, 0x08],
+        [0x1FD7, 0x10], [0x1FD7, 0x20], [0x1FD7, 0x40], [0x1FD7, 0x80], [0x1FD7, 0xF0, true]],
+      found: {
+        'Blizzard Buffalo': [[0x1FD4, 0x02], [0x1FD1, 0x10], [0x1FD1, 0x08]],
+        'Toxic Seahorse': [[0x1FD4, 0x08], [0x1FD7, 0x80], [0x1FD7, 0x02]],
+        'Tunnel Rhino': [[0x1FD4, 0x40], [0x1FD1, 0x40], [0x1FD1, 0x01]],
+        'Volt Catfish': [[0x1FD4, 0x10], [0x1FD1, 0x20], [0x1FD1, 0x04]],
+        'Crush Crawfish': [[0x1FD4, 0x20], [0x1FD7, 0x40], [0x1FD7, 0x04]],
+        'Neon Tiger': [[0x1FD4, 0x80], [0x1FD1, 0x80], [0x1FD1, 0x02]],
+        'Gravity Beetle': [[0x1FD4, 0x04], [0x1FD7, 0x20], [0x1FD7, 0x08]],
+        'Blast Hornet': [[0x1FD4, 0x01], [0x1FD7, 0x10]]
+      }
+    }
   };
 
   var GAMES = { 1: X1, 2: X2, 3: X3 };

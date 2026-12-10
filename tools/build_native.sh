@@ -3,6 +3,7 @@
 # tools/setup_toolchain.sh) + the app's glue. l2core.c opens the core a game needs with dlopen (docs/PLAN_NES_GBA.md).
 #   libcore_snes.so  bsnes (patched by native/bsnes_patch.py)
 #   libcore_nes.so   FCEUmm
+#   libcore_gba.so   mGBA (its libretro target, without optional libraries; the GB core stays in, as its glue needs it)
 #   libmmxdual.so    the frontend: l2core, the JNI layer, RetroAchievements (android only)
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -33,6 +34,18 @@ core_link snes "$(find "$O/bsnes" -name '*.o')" cxx
 # FCEUmm in 16-bit colour (RGB565), without HD packs
 make -C "$O/fceumm" -f Makefile.libretro -j"$J" platform=unix CC="$CC" LD=true WANT_32BPP=0 HAVE_HDPACK=0 >/dev/null 2>"$O/fceumm.log" || { tail -30 "$O/fceumm.log"; exit 1; }
 core_link nes "$(find "$O/fceumm" -name '*.o')"
+# mGBA builds with CMake, out of its source tree, as a static library linked whole into the core library
+CM="-DCMAKE_BUILD_TYPE=Release -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DBUILD_LIBRETRO=ON -DLIBRETRO_STATIC=ON -DSKIP_LIBRARY=ON
+ -DBUILD_SHARED=OFF -DBUILD_STATIC=OFF -DBUILD_QT=OFF -DBUILD_SDL=OFF -DBUILD_GL=OFF -DBUILD_GLES2=OFF -DBUILD_GLES3=OFF
+ -DDISABLE_DEPS=ON -DENABLE_SCRIPTING=OFF -DENABLE_DEBUGGERS=OFF -DENABLE_GDB_STUB=OFF -DUSE_DISCORD_RPC=OFF -DBUILD_LTO=OFF"
+CMF=
+if [ "$T" = android ]; then
+  # no Android toolchain file: a Linux aarch64 target on the sysroot. Link probes can't run, so mGBA uses its fixed function list
+  CM="$CM -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=aarch64 -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY"; CMF=$X
+fi
+[ -f "$O/mgba/build.ninja" ] || cmake -S "$SRC/mgba" -B "$O/mgba" -G Ninja $CM -DCMAKE_C_COMPILER=clang -DCMAKE_C_FLAGS="$CMF" >"$O/mgba.log" 2>&1 || { tail -30 "$O/mgba.log"; exit 1; }
+ninja -C "$O/mgba" mgba_libretro >>"$O/mgba.log" 2>&1 || { tail -30 "$O/mgba.log"; exit 1; }
+core_link gba "-Wl,--whole-archive $O/mgba/mgba_libretro.a -Wl,--no-whole-archive"
 H=$(dirname "$(find "$O/bsnes/bsnes" -name libretro.h | head -1)")
 if [ "$T" = android ]; then
   for f in l2core l2jni; do $CC -O2 -fPIC -fvisibility=hidden -Wall -I"$H" -c "$ROOT/native/$f.c" -o "$O/$f.o"; done

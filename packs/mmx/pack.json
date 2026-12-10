@@ -1,7 +1,7 @@
 {
   "name": "MMX Companion",
   "appId": "com.plasmomage.mmxcompanion",
-  "version": "1.2",
+  "version": "1.3",
   "keystore": "mmxcompanion",
   "agent": "MMXCompanion",
   "filePrefix": "x",

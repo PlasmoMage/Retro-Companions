@@ -11,7 +11,7 @@ Nothing from the games ships: you pick your own ROM. Each companion installs as 
 |---|---|---|---|
 | 1 | [Mega Man X](#1-mega-man-x-snes) | SNES | **Version 1.2: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.2.apk)** |
 | 2 | [The Legend of Zelda](#2-the-legend-of-zelda-gbc) | GBC | Planned |
-| 3 | [Golden Sun](#3-golden-sun-gbands) | GBA / NDS | Planned |
+| 3 | [Golden Sun](#3-golden-sun-gbands) | GBA / NDS | In progress: pack written, waiting for the GBA and DS cores |
 | 4 | [Mega Man Battle Network](#4-mega-man-battle-network-gba) | GBA | Planned |
 | 5 | [Kirby](#5-kirby-nesgbgbcgba) | NES / GB / GBC / GBA | Planned |
 | 6 | [Final Fantasy](#6-final-fantasy-snes) | SNES | Planned |
@@ -68,7 +68,18 @@ build it as its own app (`PACK=name tools/build_apk.sh`).
 Planned.
 
 ### 3. Golden Sun (GBA/NDS)
-Planned (its own project session).
+Game pack: [packs/gs](packs/gs). Not built or tested on a device yet: the base runs SNES games only, so this pack waits for
+its GBA core (mGBA) and, for Dark Dawn, a DS core.
+
+- **Written, waiting for their cores:** Golden Sun and The Lost Age (GBA, USA/Europe) and Dark Dawn (DS, USA/Australia).
+  `pack.json` lists how to recognise each ROM under `later` (game code and header title).
+- Bottom bar, laid out like Mega Man X's: **DJINN** (every Djinni by element, with where to find each hidden until you
+  ask; which summons you have enough Djinn for; summon tablets; party; field Psynergy items), **MAP** (the story path
+  place by place, with what to get and the boss; the next place shows in the top bar), **HELP** (boss tips hidden until
+  you ask, things not to miss, tips).
+- Everything is ticked by hand for now, per game. No memory is read until addresses are checked: leads are in
+  [packs/gs/RAM.md](packs/gs/RAM.md). Djinn and summon data follows the Golden Sun Universe wiki; story paths are not
+  yet checked in play.
 
 ### 4. Mega Man Battle Network (GBA)
 Planned.

@@ -1,0 +1,6 @@
+/* Golden Sun pack: a few additions to the shell's kit. The look (cards, pills, lists, buttons) stays the shell's. */
+.el{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.el-Venus{background:#d9a441}.el-Mercury{background:#4aa3e8}.el-Mars{background:#e0584f}.el-Jupiter{background:#b07be0}
+ul.where{font-size:13px;margin:6px 0 4px;padding-left:18px;color:#c3cfdd}ul.where b{color:#e6edf5}
+.pill small{font-weight:400;opacity:.8}
+.wrow button{flex:none;min-width:9.5em;text-align:left}

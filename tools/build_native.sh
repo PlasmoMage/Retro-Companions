@@ -12,7 +12,7 @@ T=${1:-android}; O=$ROOT/out/$T; mkdir -p "$O"
 for c in bsnes fceumm; do [ -d "$O/$c" ] || cp -r "$SRC/$c" "$O/$c"; done
 J=$(nproc)
 if [ "$T" = android ]; then
-  SYS=$SRC/sysroot; C=$SRC/cxx; X="--target=aarch64-linux-android23 --sysroot=$SYS"
+  SYS=$SRC/sysroot; C=$SRC/cxx; X="--target=aarch64-linux-android24 --sysroot=$SYS"
   CC="clang $X"; CXX="clang++ $X -nostdinc++ -isystem $C/include/c++/v1"
 else
   CC=clang; CXX=clang++

@@ -15,7 +15,7 @@ aapt package -f -m -J "$B/gen" -M "$ROOT/AndroidManifest.xml" -S "$STAGE/res" -A
   --rename-manifest-package "$APP_ID" --version-code "$CODE" --version-name "$VER"
 find "$B/gen" "$ROOT/src" -name '*.java' -printf '"%p"\n' > "$B/sources.txt"
 javac -nowarn --release 8 -encoding UTF-8 -cp "$ANDROID_JAR" -d "$B/classes" @"$B/sources.txt"
-dalvik-exchange --dex --min-sdk-version=23 --output="$B/classes.dex" "$B/classes"
+dalvik-exchange --dex --min-sdk-version=24 --output="$B/classes.dex" "$B/classes"
 cp "$B/res.apk" "$B/unsigned.apk"
 (cd "$B" && aapt add unsigned.apk classes.dex >/dev/null && aapt add -0 so unsigned.apk lib/arm64-v8a/libmmxdual.so lib/arm64-v8a/libcore_snes.so >/dev/null)
 zipalign -f -p 16 "$B/unsigned.apk" "$B/aligned.apk"

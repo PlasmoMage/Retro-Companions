@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img alt="release" src="https://img.shields.io/badge/release-MMX%201.3%20%7C%20Zelda%200.1%20%7C%20FF%200.3-brightgreen">
+  <img alt="release" src="https://img.shields.io/badge/release-MMX%201.4%20%7C%20Zelda%200.1%20%7C%20FF%200.3-brightgreen">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-Android%207.0%2B%20%28arm64%29-green">
 </p>
@@ -28,7 +28,7 @@ on the second screen, or slides in over the game on a single screen. Each compan
 
 | # | Companion | System | Status |
 |---|---|---|---|
-| 1 | [Mega Man X](#1-mega-man-x-snes) | SNES | **Version 1.3: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.3.apk)** |
+| 1 | [Mega Man X](#1-mega-man-x-snes) | SNES | **Version 1.4: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.4.apk)** |
 | 2 | [The Legend of Zelda](#2-the-legend-of-zelda-gbc) | GBC | **Version 0.1: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/zelda/Zelda-GBC-Companion-0.1.apk)** |
 | 3 | [Golden Sun](#3-golden-sun-gbands) | GBA / NDS | Planned |
 | 4 | [Mega Man Battle Network](#4-mega-man-battle-network-gba) | GBA | Planned |
@@ -48,8 +48,8 @@ each need their system's emulator added first.
 
 A companion for **Mega Man X, X2 and X3** (SNES, USA). Game pack: `packs/mmx`.
 
-**Version 1.3**: [download MMX-Companion-1.3.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.3.apk) (also in `downloads/mega-man-x/`). Android 7.0 or newer;
-installs over 1.2 and keeps your ROM, saves and save states. Tested on a handheld. 1.3 runs on the new shared
+**Version 1.4**: [download MMX-Companion-1.4.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.4.apk) (also in `downloads/mega-man-x/`). Android 7.0 or newer;
+installs over 1.2 and 1.3 and keeps your ROM, saves and save states. 1.4 has the new app icon. Since 1.3 it runs on the new shared
 base (the one that also plays NES and GBA); for Android 6.0, [1.2](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.2.apk) stays available.
 
 #### What works now
@@ -154,4 +154,4 @@ licence in `licenses/mGBA-MPL-2.0.txt`), each at the commit `tools/setup_toolcha
 (Apache-2.0 with LLVM exception; `licenses/LLVM-Apache-2.0-with-LLVM-exception.txt`). **rcheevos** (MIT, RetroAchievements; licence in `native/rcheevos/LICENSE`).
 Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1; `licenses/Fonts-OFL-1.1.txt`), and a digits-only subset of Roboto
 (Apache-2.0; `licenses/Roboto-Apache-2.0.txt`).
-The launcher icon is still Lufia II Dual's for now.
+Mega Man X Companion's launcher icon (1.4 on) was supplied by the project owner.

@@ -5,16 +5,16 @@ the old one and keeps your ROM, saves and save states. No game files are include
 
 | Companion | Folder | Latest |
 |---|---|---|
-| 1. Mega Man X (SNES) | `mega-man-x/` | [MMX-Companion-1.3.apk](mega-man-x/MMX-Companion-1.3.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
+| 1. Mega Man X (SNES) | `mega-man-x/` | [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | [Zelda-GBC-Companion-0.1.apk](zelda/Zelda-GBC-Companion-0.1.apk) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Planned |
 | 4. Mega Man Battle Network (GBA) | `battle-network/` | Planned |
 | 5. Kirby (NES/GB/GBC/GBA) | `kirby/` | Planned |
 | 6. Final Fantasy (NES/SNES/GBA) | `final-fantasy/` | [FF-Companion-0.3.apk](final-fantasy/FF-Companion-0.3.apk) |
 
-## Mega Man X: version 1.3
+## Mega Man X: version 1.4
 Mega Man X, X2 and X3 (SNES, USA). Android 7.0 or newer, arm64 (Retroid Pocket 5, Retroid Pocket Duo and similar).
-Installs over 1.2 and keeps your ROM, saves and save states. For Android 6.0, keep using 1.2 (still in this folder).
+Installs over 1.2 and 1.3 and keeps your ROM, saves and save states. For Android 6.0, keep using 1.2 (still in this folder).
 
 - One app for X1, X2 and X3, picked from the ROM's header; each game keeps its own save states.
 - Live inventory: life, lives, Heart Tanks, Sub Tanks, armor, weapons and energy, boss life during fights, plus X2's
@@ -22,11 +22,12 @@ Installs over 1.2 and keeps your ROM, saves and save states. For Android 6.0, ke
 - MAP: each stage's items, ticked off as you collect them. HELP: boss weaknesses (hidden until you ask) and tips.
 - Two screens: the page stays on the second screen. One screen: the game is full screen and the page slides in from
   the left edge (swipe right, or press R3). Side-by-side modes are in settings.
+- New in 1.4: the new app icon.
 - New in 1.3: runs on the new shared base (the one that also plays NES and GBA games); needs Android 7.0. Nothing
   changes in play.
 - New in 1.2: easier-to-read text (system font, higher contrast); Settings → Text → PIXEL brings back the pixel font.
 
-SHA-256 of MMX-Companion-1.3.apk: `f226a70fe017d085a1d6bfe778803372ef03ce6632d429414b357ef38d484e4e`
+SHA-256 of MMX-Companion-1.4.apk: `917b54334b3d726a9ac54a7e88148a2873e400deda014d32eddb12f96e0face6`
 SHA-256 of MMX-Companion-1.2.apk: `a61a92feaf3a36fb76d860d1885e63c029322f9fa1d6e8f2c8983ef9839d99b9`
 
 ## The Legend of Zelda: version 0.1

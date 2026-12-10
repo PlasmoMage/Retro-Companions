@@ -19,8 +19,8 @@ Nothing from the games ships: you pick your own ROM. Each companion installs as 
 Finished apps are in `downloads/`, one folder per companion. To install: download the `.apk` on the device and open it (allow installs from that
 app if Android asks). A new version installs over the old one and keeps your ROM, saves and save states.
 
-The shared base currently runs SNES games only (bsnes). Final Fantasy (II, III and Mystic Quest) runs on it as the ff game pack. The GB, GBC, GBA, NDS and NES companions each need their
-system's emulator added to the base first.
+The shared base runs SNES (bsnes), NES (FCEUmm) and GBA (mGBA) games; each app carries only the emulators its games need.
+The GB, GBC and NDS companions each need their system's emulator added to the base first.
 
 ---
 
@@ -88,7 +88,7 @@ Game pack: [packs/ff](packs/ff). Not built or tested on a device yet.
 
 ## Build
 ```
-tools/setup_toolchain.sh                     # once: sysroot, C++ runtime, patched bsnes (no NDK needed)
+tools/setup_toolchain.sh                     # once: sysroot, C++ runtime, patched bsnes, FCEUmm, mGBA (no NDK needed)
 tools/build_apk.sh                           # builds packs/mmx; PACK=name for another pack (NEW_KEY=1 for a new pack's first build)
 ```
 Needs clang, lld, llvm, cmake, ninja, python3, a JDK, and `aapt zipalign apksigner dalvik-exchange` (Debian/Ubuntu packages).
@@ -105,7 +105,9 @@ Licensed **GPL-3.0-or-later** (see `LICENSE`), because bsnes is GPLv3.
 The app shell (ROM picker, WebView page, emulator thread, audio, second-screen window, build scripts) is adapted from
 [SMBA-Dual-Screen-Mods](https://github.com/Nihilspire/SMBA-Dual-Screen-Mods) by Jack (Nihilspire), GPL-2.0-or-later, used with his
 permission. **Playtester: Jack.**
-Emulation is **bsnes** (GPLv3, github.com/libretro/bsnes). Also LLVM libc++, libc++abi, libunwind and compiler-rt builtins
+Emulation is **bsnes** (GPLv3, github.com/libretro/bsnes), **FCEUmm** (GPL-2.0-or-later, github.com/libretro/libretro-fceumm;
+licence in `licenses/FCEUmm-GPL-2.0.txt`) and **mGBA** (Copyright © 2013 – 2026 Jeffrey Pfau, MPL-2.0, github.com/libretro/mgba;
+licence in `licenses/mGBA-MPL-2.0.txt`), each unmodified at the commit `tools/setup_toolchain.sh` pins. Also LLVM libc++, libc++abi, libunwind and compiler-rt builtins
 (Apache-2.0 with LLVM exception). **rcheevos** (MIT, RetroAchievements; licence in `native/rcheevos/LICENSE`).
 Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1), and a digits-only subset of Roboto (Apache-2.0).
 The launcher icon is still Lufia II Dual's for now.

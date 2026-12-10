@@ -5,9 +5,11 @@ the slide-in page, save states, fast-forward, filters, button mapping, RetroAchi
 pack (Final Fantasy on NES; Dawn of Souls, IV, V, VI Advance and Tactics Advance on GBA). Golden Sun (packs/gs) needs
 the GBA half too.
 
-Nothing here is built yet. This is the plan to agree on before the work starts.
+**Status:** steps 1-8 are done on branch `nes-gba-cores` and checked on a desktop. What is left is the device test of
+step 7 (each game on the Retroid Pocket Duo and 5) and the MMX regression on a device. The sections below are the plan
+as it was agreed; `docs/TEMPLATE.md` describes the result.
 
-## Where things stand
+## Where things stood
 
 - `native/l2core.c` is a small libretro frontend with **bsnes linked statically**: it calls `retro_*` directly, plus
   four functions `native/bsnes_patch.py` adds to bsnes (`l2_memory`, `l2_write_save`, `l2_audio_flush`, `l2_apu_divider`).

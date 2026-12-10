@@ -19,7 +19,8 @@ function diffBytes(a, b, base) {
   for (var i = 0; i < n; i++) if (a[i] !== b[i]) out.push({ addr: base + i, from: a[i], to: b[i] });
   return out;
 }
-/** len bytes of SNES work RAM from offset off (7E0000 = 0), as a Uint8Array; empty while no game runs. */
+/** len bytes of the game's address space from offset off (SNES work RAM: 7E0000 = 0; NES and GBA: native/l2core.h), as a
+ *  Uint8Array; empty while no game runs. */
 function mem(off, len) { return hexToBytes(N.mem(off.toString(16) + ':' + len)); }
 
 var P = null, page = '', sub = 'main', gameId = 0, hasGame = false;
@@ -136,6 +137,7 @@ function gear() {
   var spl = N.split ? N.split() : 1;
   each('#split button', function (b) { var v = +b.getAttribute('data-v'); b.classList.toggle('on', v === spl); b.onclick = function () { N.setSplit(v); gear(); }; });
   each('#fontset button', function (b) { var f = b.getAttribute('data-f'); b.classList.toggle('on', f === (store('font') || '')); b.onclick = function () { store('font', f); applyFont(); gear(); }; });
+  if (N.systemLabel) $('map-pos').textContent = 'MATCH ' + N.systemLabel() + ' POSITIONS';
   $('map-label').classList.toggle('on', N.labelButtons()); $('map-pos').classList.toggle('on', !N.labelButtons());
   $('about').textContent = N.romName() + '\n' + P.name + ' ' + N.version();
   raPull(true);
@@ -163,10 +165,11 @@ function debug() {
     out += hex(a + i, 5) + '  ' + Array.from(b.slice(i, i + 8), function (v) { return hex(v, 2); }).join(' ') + '\n';
   $('memview').textContent = out;
 }
-$('snap').onclick = function () { snapshot = mem(0, 0x20000); $('diffview').textContent = snapshot.length ? 'Snapshot taken.' : 'Game not running.'; };
+function memSize() { return N.memSize ? N.memSize() : 0x20000; }
+$('snap').onclick = function () { snapshot = mem(0, memSize()); $('diffview').textContent = snapshot.length ? 'Snapshot taken.' : 'Game not running.'; };
 $('diff').onclick = function () {
   if (!snapshot) { $('diffview').textContent = 'Take a snapshot first.'; return; }
-  var d = diffBytes(snapshot, mem(0, 0x20000), 0);
+  var d = diffBytes(snapshot, mem(0, memSize()), 0);
   $('diffview').textContent = d.length + ' bytes changed\n' + d.slice(0, 300).map(function (x) { return hex(x.addr, 5) + ' ' + hex(x.from, 2) + '>' + hex(x.to, 2); }).join('\n');
 };
 $('dump').onclick = function () { var f = N.dumpRam(); $('diffview').textContent = f ? 'Saved ' + f : 'Could not save.'; };
@@ -219,6 +222,7 @@ var COVER = {
   badrom: 'That file is not one of the games this app plays.',
   start: 'Press START or A to continue.',
   loading: 'Loading...',
+  importing: 'Copying the ROM...',
   error: 'The emulator stopped. Choose the ROM again or restart the app.'
 };
 var n = 0, coverShown = false;
@@ -227,9 +231,9 @@ function tick() {
   if (!!p !== coverShown) { coverShown = !!p; if (N.cover) N.cover(coverShown); }   // swipe mode keeps the page open for it
   $('cover').style.display = p ? 'flex' : 'none';
   if (p) {
-    $('msg').textContent = COVER[p] || p;
+    $('msg').textContent = (COVER[p] || p) + (p === 'importing' && N.importProgress() > 0 ? ' ' + N.importProgress() + '%' : '');
     $('go').style.display = p === 'start' ? '' : 'none';
-    $('pick').style.display = p === 'loading' ? 'none' : '';
+    $('pick').style.display = p === 'loading' || p === 'importing' ? 'none' : '';
     $('pick').textContent = p === 'start' ? 'CHANGE GAME' : 'CHOOSE ROM';
     $('ver').textContent = 'version ' + N.version();
     return;

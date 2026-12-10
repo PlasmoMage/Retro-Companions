@@ -28,7 +28,11 @@ open(idx, 'w').write(t.replace('<!--PACK-->\n', tags))
 open(s + '/res/values/strings.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">%s</string>\n</resources>\n'
     % html.escape(p['name']).replace("'", "\\'"))
 maj, mi = (p['version'].split('.') + ['0'])[:2]
+# the systems the pack's games run on: build_apk.sh packs only their cores
+systems = sorted(set(g.get('system', 'snes') for g in p['games']))
+bad = [x for x in systems if x not in ('snes', 'nes', 'gba')]
+if bad: sys.exit('pack.json: unknown system %s' % bad)
 for k, v in (('PACK_NAME', p['name']), ('APP_ID', p['appId']), ('VER', p['version']), ('CODE', str(int(maj) * 1000 + int(mi))),
-             ('KEY', p.get('keystore', p['appId'].split('.')[-1])), ('STAGE', s)):
+             ('KEY', p.get('keystore', p['appId'].split('.')[-1])), ('STAGE', s), ('SYSTEMS', ' '.join(systems))):
     print('%s=%s' % (k, shlex.quote(v)))
 PY

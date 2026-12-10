@@ -1,7 +1,8 @@
 # Golden Sun pack: memory notes
 
-Nothing is read from the games yet. Every page is ticked by hand until the base app has GBA and DS cores and the
-addresses below are found and checked the same way as Mega Man X's (`docs/RAM_X1.md`).
+Nothing is read from the games yet. Every page is ticked by hand until the addresses below are found and checked the
+same way as Mega Man X's (`docs/RAM_X1.md`): with `tests/probe.c` (`tools/build_native.sh host`) or the DEBUG page's
+SNAPSHOT / SHOW CHANGES. The GBA games can be checked now; Dark Dawn needs the DS core first.
 
 ## The ROMs
 
@@ -11,14 +12,15 @@ addresses below are found and checked the same way as Mega Man X's (`docs/RAM_X1
 | 2 | Golden Sun: The Lost Age (USA, Europe) | GBA | `AGFE` (0xAC) | `GOLDEN_SUN_B` (0xA0) |
 | 3 | Golden Sun: Dark Dawn (USA, Australia) | DS | `BO5E` (0x0C) | `GOLDENSUN_DD` (0x00) |
 
-They are listed under `later` in `pack.json`. Move them to `games` once the base can run them; the app ignores `later`.
+The two GBA games are in `games` in `pack.json`. Dark Dawn stays under `later` (the app ignores it) until the base has a
+DS core; then it moves to `games` with `"system": "nds"`.
 
 ## Where the memory will come from
 
 - **GBA** (Golden Sun, The Lost Age): mGBA, with offsets in the RetroAchievements layout: 0x00000-0x07FFF IWRAM,
-  0x08000-0x47FFF EWRAM (see `docs/PLAN_NES_GBA.md`, being written in the Final Fantasy work).
-- **DS** (Dark Dawn): not planned yet (melonDS is the likely core). Main RAM is 4 MB at 0x02000000; the plan's
-  per-system region table leaves room for it.
+  0x08000-0x47FFF EWRAM (see `docs/PLAN_NES_GBA.md` and the table in `docs/TEMPLATE.md`).
+- **DS** (Dark Dawn): melonDS DS, planned in `docs/PLAN_DS.md` (on the `ds-plan` branch). Main RAM is 4 MB at
+  0x02000000.
 
 ## What to look for first
 

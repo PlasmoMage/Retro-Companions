@@ -2,8 +2,9 @@
  *   run N [BUTTONS]    run N frames holding buttons, e.g. "run 30 RIGHT+B" (B Y SELECT START UP DOWN LEFT RIGHT A X L R)
  *   tap BUTTONS        hold for 4 frames, release for 12
  *   shot FILE.ppm      screenshot
- *   ram FILE           dump the 128K of work RAM
- *   peek ADDR LEN      print work RAM bytes (hex address, 7E0000 = 0)
+ *   ram FILE           dump the system's address space (l2_mem_space bytes: SNES work RAM, NES 64K, GBA IWRAM + EWRAM)
+ *   peek ADDR LEN      print bytes of the address space (hex; SNES 7E0000 = 0, see l2core.h)
+ *   speek ADDR LEN     print bytes of the cartridge save RAM (hex)
  *   poke ADDR VALUE    write one byte (hex)
  *   save FILE / load FILE    save state
  *   # ...              comment
@@ -13,6 +14,7 @@
 #include <string.h>
 #include <stdint.h>
 #include "l2core.h"
+#include "use_core.h"
 void l2_log(const char *m) { fputs(m, stderr); }
 
 static const char *NAMES[] = { "B", "Y", "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A", "X", "L", "R" };
@@ -33,6 +35,7 @@ static void shot(const char *path) {
 }
 int main(int argc, char **argv) {
   if (argc < 3) { fputs("usage: probe <rom> <workdir> < script\n", stderr); return 2; }
+  use_core(argv[1]);
   l2_init(argv[2], argv[2]);
   if (l2_load(argv[1])) { fputs("load failed\n", stderr); return 1; }
   char line[512];
@@ -42,7 +45,12 @@ int main(int argc, char **argv) {
     if (!strcmp(cmd, "run")) run(atoi(a), buttons(b));
     else if (!strcmp(cmd, "tap")) { run(4, buttons(a)); run(12, 0); }
     else if (!strcmp(cmd, "shot")) shot(a);
-    else if (!strcmp(cmd, "ram")) { static uint8_t r[0x20000]; l2_read(0, r, sizeof r); FILE *f = fopen(a, "wb"); if (f) { fwrite(r, 1, sizeof r, f); fclose(f); } }
+    else if (!strcmp(cmd, "ram")) { uint32_t n = l2_mem_space(); uint8_t *r = malloc(n); l2_read(0, r, n); FILE *f = fopen(a, "wb"); if (f) { fwrite(r, 1, n, f); fclose(f); } free(r); }
+    else if (!strcmp(cmd, "speek")) {
+      uint32_t at = (uint32_t)strtoul(a, NULL, 16); int n = atoi(b); if (n <= 0 || n > 4096) n = 16;
+      uint8_t r[4096]; uint32_t got = l2_read_sram(at, r, (uint32_t)n);
+      printf("S%05X:", at); for (uint32_t i = 0; i < got; i++) printf(" %02X", r[i]); printf("\n");
+    }
     else if (!strcmp(cmd, "peek")) {
       uint32_t at = (uint32_t)strtoul(a, NULL, 16); int n = atoi(b); if (n <= 0 || n > 4096) n = 16;
       uint8_t r[4096]; l2_read(at, r, n);

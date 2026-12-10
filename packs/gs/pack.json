@@ -6,10 +6,11 @@
   "agent": "GSCompanion",
   "filePrefix": "g",
   "scripts": ["data.js", "game.js"],
-  "games": [],
-  "later": [
+  "games": [
     { "id": 1, "system": "gba", "code": "AGSE", "header": "Golden_Sun_A", "name": "Golden Sun (GBA, USA, Europe)" },
-    { "id": 2, "system": "gba", "code": "AGFE", "header": "GOLDEN_SUN_B", "name": "Golden Sun: The Lost Age (GBA, USA, Europe)" },
+    { "id": 2, "system": "gba", "code": "AGFE", "header": "GOLDEN_SUN_B", "name": "Golden Sun: The Lost Age (GBA, USA, Europe)" }
+  ],
+  "later": [
     { "id": 3, "system": "nds", "code": "BO5E", "header": "GOLDENSUN_DD", "name": "Golden Sun: Dark Dawn (DS, USA, Australia)" }
   ]
 }

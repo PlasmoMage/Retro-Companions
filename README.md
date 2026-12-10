@@ -1,26 +1,46 @@
-# Retro Companions
+<h1 align="center">Retro Companions</h1>
 
-Second-screen companion apps for retro games on Android handhelds with one screen (Retroid Pocket 5) or two
-(Retroid Pocket Duo). Each app runs the game in a built-in emulator; the companion page (inventory, maps, help, live
-tracking read from the game's memory) sits on the second screen, or slides in over the game on a single screen.
-Nothing from the games ships: you pick your own ROM. Each companion installs as its own app.
+<p align="center">
+  Second-screen companion apps for retro games on Android handhelds, with the game in a built-in emulator.
+</p>
+
+<p align="center">
+  <img alt="release" src="https://img.shields.io/badge/release-MMX%201.3%20%7C%20Zelda%200.1%20%7C%20FF%200.2-brightgreen">
+  <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue">
+  <img alt="platform" src="https://img.shields.io/badge/platform-Android%207.0%2B%20%28arm64%29-green">
+</p>
+
+> [!NOTE]
+> Fan-made and in development; not affiliated with Capcom, Nintendo or Square Enix. No game files are included: you pick
+> your own ROM. The latest version of each companion is in the table below and in [`downloads/`](downloads/README.md).
+
+## Contents
+
+[What it is](#what-it-is) | [Companions](#companions) | [Build](#build) | [Credits and licence](#credits-and-licence)
+
+## What it is
+
+Companion apps for Android handhelds with one screen (Retroid Pocket 5) or two (Retroid Pocket Duo). Each app runs the
+game in a built-in emulator; the companion page (inventory, maps, help, live tracking read from the game's memory) sits
+on the second screen, or slides in over the game on a single screen. Each companion installs as its own app.
 
 ## Companions
 
 | # | Companion | System | Status |
 |---|---|---|---|
-| 1 | [Mega Man X](#1-mega-man-x-snes) | SNES | **Version 1.2: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.2.apk)** |
-| 2 | [The Legend of Zelda](#2-the-legend-of-zelda-gbc) | GBC | Planned |
-| 3 | [Golden Sun](#3-golden-sun-gbands) | GBA / NDS | In progress: pack written, waiting for the GBA and DS cores |
+| 1 | [Mega Man X](#1-mega-man-x-snes) | SNES | **Version 1.3: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.3.apk)** |
+| 2 | [The Legend of Zelda](#2-the-legend-of-zelda-gbc) | GBC | **Version 0.1: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/zelda/Zelda-GBC-Companion-0.1.apk)** |
+| 3 | [Golden Sun](#3-golden-sun-gbands) | GBA / NDS | In progress: the two GBA games are ready to test; Dark Dawn waits for the DS core |
 | 4 | [Mega Man Battle Network](#4-mega-man-battle-network-gba) | GBA | Planned |
 | 5 | [Kirby](#5-kirby-nesgbgbcgba) | NES / GB / GBC / GBA | Planned |
-| 6 | [Final Fantasy](#6-final-fantasy-snes) | SNES | Planned |
+| 6 | [Final Fantasy](#6-final-fantasy-nessnesgba) | NES / SNES / GBA | **Version 0.2: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy/FF-Companion-0.2.apk)** |
 
 Finished apps are in `downloads/`, one folder per companion. To install: download the `.apk` on the device and open it (allow installs from that
 app if Android asks). A new version installs over the old one and keeps your ROM, saves and save states.
 
-The shared base currently runs SNES games only (bsnes). Final Fantasy (II, III and Mystic Quest) fits it as a new game pack. The GB, GBC, GBA, NDS and NES companions each need their
-system's emulator added to the base first.
+The shared base here runs SNES (bsnes), NES (FCEUmm) and GBA (mGBA) games; each app carries only the emulators its games need.
+The Legend of Zelda (GBC) is its own app built on SameBoy, in [TLOZ-GBC](https://github.com/PlasmoMage/TLOZ-GBC). The GB and NDS companions
+each need their system's emulator added first.
 
 ---
 
@@ -28,8 +48,9 @@ system's emulator added to the base first.
 
 A companion for **Mega Man X, X2 and X3** (SNES, USA). Game pack: `packs/mmx`.
 
-**Version 1.2**: [download MMX-Companion-1.2.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.2.apk) (also in `downloads/mega-man-x/`). Tested on a Retroid
-Pocket Duo: game, settings and the companion on the lower screen work (0.3).
+**Version 1.3**: [download MMX-Companion-1.3.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.3.apk) (also in `downloads/mega-man-x/`). Android 7.0 or newer;
+installs over 1.2 and keeps your ROM, saves and save states. Tested on a handheld. 1.3 runs on the new shared
+base (the one that also plays NES and GBA); for Android 6.0, [1.2](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.2.apk) stays available.
 
 #### What works now
 - One app for all three games. The game is recognised from the cartridge header (USA releases; X1 revision 0 or 1).
@@ -57,7 +78,7 @@ Pocket Duo: game, settings and the companion on the lower screen work (0.3).
 
 #### Shared base and template
 The app is a shared shell (emulator, screens, states, settings, achievements) plus a game pack. Mega Man X is `packs/mmx`;
-`packs/example` is a small pack to copy. `docs/TEMPLATE.md` explains how to make a companion for another SNES game and
+`packs/example` is a small pack to copy. `docs/TEMPLATE.md` explains how to make a companion for another SNES, NES or GBA game and
 build it as its own app (`PACK=name tools/build_apk.sh`).
 
 #### Planned
@@ -65,14 +86,30 @@ build it as its own app (`PACK=name tools/build_apk.sh`).
 - Password tool, missable tracker (X-Hunters, Zero's parts, Vile, Bit and Byte), tap-to-switch weapons, practice/speedrun mode.
 
 ### 2. The Legend of Zelda (GBC)
-Planned.
+
+A companion for **Link's Awakening DX, Oracle of Ages and Oracle of Seasons** (Game Boy Color, USA). Source:
+[PlasmoMage/TLOZ-GBC](https://github.com/PlasmoMage/TLOZ-GBC). The game runs in a built-in SameBoy emulator.
+
+**Version 0.1**: [download Zelda-GBC-Companion-0.1.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/zelda/Zelda-GBC-Companion-0.1.apk) (also in `downloads/zelda/`). First test build: checked in
+the emulator on a computer, not yet on a handheld.
+
+#### What works now
+- One app for all three games, recognised from the cartridge header; each keeps its own battery save and save states.
+- STATUS: hearts, rupees, B and A, items with levels and ammo, key items, ocarina songs or harp tunes or the rod's seasons,
+  seeds, and the eight instruments or essences, all read live from the game's memory.
+- DUNGEONS: map, compass, boss key (or nightmare key and stone beak) and small keys for every dungeon, and where you are.
+- QUESTS: pieces of heart, the trading sequence, seashells, golden leaves and photos (Link's Awakening DX); all 64 rings,
+  gasha seeds, ore chunks and golden beasts (Oracles); tips.
+- From the base: 8 save-state slots per game, fast-forward, colour correction, filters, RetroAchievements (softcore),
+  Game Genie and GameShark codes, button mapping.
 
 ### 3. Golden Sun (GBA/NDS)
-Game pack: [packs/gs](packs/gs). Not built or tested on a device yet: the base runs SNES games only, so this pack waits for
-its GBA core (mGBA) and, for Dark Dawn, a DS core.
+Game pack: [packs/gs](packs/gs). Not built or tested on a device yet. The base now runs GBA games (mGBA), so the two
+GBA games are turned on; Dark Dawn waits for a DS core (plan: `docs/PLAN_DS.md` on the `ds-plan` branch).
 
-- **Written, waiting for their cores:** Golden Sun and The Lost Age (GBA, USA/Europe) and Dark Dawn (DS, USA/Australia).
-  `pack.json` lists how to recognise each ROM under `later` (game code and header title).
+- **GBA, ready to test:** Golden Sun and The Lost Age (USA/Europe), recognised by game code and header title.
+- **DS, waiting for its core:** Dark Dawn (USA/Australia). `pack.json` lists how to recognise it under `later`;
+  its pages can be looked at but the app does not accept the ROM yet.
 - Bottom bar, laid out like Mega Man X's: **DJINN** (every Djinni by element, with where to find each hidden until you
   ask; which summons you have enough Djinn for; summon tablets; party; field Psynergy items), **MAP** (the story path
   place by place, with what to get and the boss; the next place shows in the top bar), **HELP** (boss tips hidden until
@@ -87,14 +124,24 @@ Planned.
 ### 5. Kirby (NES/GB/GBC/GBA)
 Planned.
 
-### 6. Final Fantasy (SNES)
-Planned: Final Fantasy II, Final Fantasy III and Mystic Quest (USA, Rev 1), as a new game pack on the SNES base.
+### 6. Final Fantasy (NES/SNES/GBA)
+A companion for nine Final Fantasy games (USA). Game pack: [packs/ff](packs/ff).
+
+**Version 0.2**: [download FF-Companion-0.2.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy/FF-Companion-0.2.apk) (also in `downloads/final-fantasy/`). Android 7.0 or newer.
+Tested on a handheld: every game boots, saves and loads, save states work, and switching games works.
+
+#### What works now
+- **Nine games, one app:** on NES Final Fantasy; on SNES Final Fantasy II, Final Fantasy III and Mystic Quest; on GBA Dawn of Souls (I & II), IV Advance, V Advance, VI Advance and Tactics Advance. The app recognises which one you picked: SNES by the cartridge header, NES by a checksum of the file, GBA by the game code. Each game keeps its own saves and save states.
+- Bottom bar, laid out like Mega Man X's: PARTY (who has joined, plus each game's collections: summons, espers, jobs, key items, crystals), MAP (the story path place by place, with what to get and the boss; the next place shows in the top bar), HELP (boss tips hidden until you ask, things not to miss, tips).
+- Everything is ticked by hand for now, per game; nothing is read from the game's memory yet. The lists are written from general knowledge of the games and not yet checked against play. Memory leads: [packs/ff/RAM.md](packs/ff/RAM.md).
+- From the base app: 8 save-state slots, fast-forward, screen filters, RetroAchievements (softcore), button mapping.
+- Build: `PACK=ff tools/build_apk.sh` (signed with `tools/ffcompanion.keystore`, kept out of git).
 
 ---
 
 ## Build
 ```
-tools/setup_toolchain.sh                     # once: sysroot, C++ runtime, patched bsnes (no NDK needed)
+tools/setup_toolchain.sh                     # once: sysroot, C++ runtime, patched bsnes, FCEUmm, mGBA (no NDK needed)
 tools/build_apk.sh                           # builds packs/mmx; PACK=name for another pack (NEW_KEY=1 for a new pack's first build)
 ```
 Needs clang, lld, llvm, cmake, ninja, python3, a JDK, and `aapt zipalign apksigner dalvik-exchange` (Debian/Ubuntu packages).
@@ -105,13 +152,18 @@ earlier ones when signed with the same key. Bump `version` in `packs/mmx/pack.js
 
 ## Credits and licence
 The companions are adapted from **Lufia II Dual** by Zu Reviews ([Lufia2Screens](https://github.com/ZuReviews/Lufia2Screens), GPL-3.0),
-whose credits follow. Fan-made, not affiliated with Capcom or Nintendo.
+whose credits follow. Fan-made, not affiliated with Capcom, Nintendo or Square Enix.
 
-Licensed **GPL-3.0-or-later** (see `LICENSE`), because bsnes is GPLv3.
+Licensed **GPL-3.0-or-later** (see `LICENSE`), because bsnes is GPLv3. Every licence text, and what it covers, is listed in
+[`licenses/`](licenses/README.md).
 The app shell (ROM picker, WebView page, emulator thread, audio, second-screen window, build scripts) is adapted from
 [SMBA-Dual-Screen-Mods](https://github.com/Nihilspire/SMBA-Dual-Screen-Mods) by Jack (Nihilspire), GPL-2.0-or-later, used with his
 permission. **Playtester: Jack.**
-Emulation is **bsnes** (GPLv3, github.com/libretro/bsnes). Also LLVM libc++, libc++abi, libunwind and compiler-rt builtins
-(Apache-2.0 with LLVM exception). **rcheevos** (MIT, RetroAchievements; licence in `native/rcheevos/LICENSE`).
-Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1), and a digits-only subset of Roboto (Apache-2.0).
+Emulation is **bsnes** (GPLv3, github.com/libretro/bsnes), **FCEUmm** (GPL-2.0-or-later, github.com/libretro/libretro-fceumm;
+licence in `licenses/FCEUmm-GPL-2.0.txt`) and **mGBA** (Copyright © 2013 – 2026 Jeffrey Pfau, MPL-2.0, github.com/libretro/mgba;
+licence in `licenses/mGBA-MPL-2.0.txt`), each at the commit `tools/setup_toolchain.sh` pins; FCEUmm and mGBA unmodified, bsnes with the small additions in
+`native/bsnes_patch.py`. Also LLVM libc++, libc++abi, libunwind and compiler-rt builtins
+(Apache-2.0 with LLVM exception; `licenses/LLVM-Apache-2.0-with-LLVM-exception.txt`). **rcheevos** (MIT, RetroAchievements; licence in `native/rcheevos/LICENSE`).
+Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1; `licenses/Fonts-OFL-1.1.txt`), and a digits-only subset of Roboto
+(Apache-2.0; `licenses/Roboto-Apache-2.0.txt`).
 The launcher icon is still Lufia II Dual's for now.

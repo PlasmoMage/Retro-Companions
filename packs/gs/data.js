@@ -26,7 +26,7 @@ var GS = (function () {
 
   // ------------------------------------------------------------------ Golden Sun (GBA, 2001)
   var GS1 = {
-    title: 'Golden Sun', short: 'GS', system: 'GBA', playable: false, checked: false,
+    title: 'Golden Sun', short: 'GS', system: 'GBA', playable: true, checked: false,
     party: [
       ['Isaac', 'Venus', 'Vale (start)'], ['Garet', 'Mars', 'Vale (start)'],
       ['Ivan', 'Jupiter', 'Vault; leaves, then rejoins in Goma Cave'], ['Mia', 'Mercury', 'Mercury Lighthouse']
@@ -112,7 +112,7 @@ var GS = (function () {
 
   // ------------------------------------------------------------------ Golden Sun: The Lost Age (GBA, 2003)
   var TLA = {
-    title: 'Golden Sun: The Lost Age', short: 'TLA', system: 'GBA', playable: false, checked: false,
+    title: 'Golden Sun: The Lost Age', short: 'TLA', system: 'GBA', playable: true, checked: false,
     party: [
       ['Felix', 'Venus', 'Indra'], ['Jenna', 'Mars', 'Start'], ['Sheba', 'Jupiter', 'Indra'], ['Piers', 'Mercury', 'Kibombo'],
       ['Isaac', 'Venus', 'Contigo (reunion)'], ['Garet', 'Mars', 'Contigo (reunion)'], ['Ivan', 'Jupiter', 'Contigo (reunion)'], ['Mia', 'Mercury', 'Contigo (reunion)']

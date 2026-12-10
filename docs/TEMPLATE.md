@@ -1,9 +1,9 @@
-# Making a companion for another SNES game
+# Making a companion for another game (SNES, NES or GBA)
 
 The app is two parts:
 
 - **The shell** works the same for every game. It covers:
-  - the bsnes emulator and the two-screen (or one-screen) layout
+  - the emulators (bsnes for SNES, FCEUmm for NES, mGBA for GBA) and the two-screen (or one-screen) layout
   - save states, fast-forward, screen filters, button mapping and RetroAchievements
   - the settings and debug pages, the start screen, and the tab bar
 - **A game pack** (`packs/NAME/`) adds everything about one game or series:
@@ -11,14 +11,14 @@ The app is two parts:
   - the app's name, id, icon and version
   - the companion pages: what they show and how they read the game's memory
 
-Mega Man X, X2 and X3 are the `mmx` pack. `packs/example` is a small pack to copy.
+Mega Man X, X2 and X3 are the `mmx` pack (SNES). The `ff` pack mixes all three systems. `packs/example` is a small pack to copy.
 
 ## Files
 
 ```
 assets/            the shell's page: index.html, shell.js, fonts.css (shared by every pack)
 res/               the shell's plain icon (used when a pack has none)
-src/, native/      the Android app and the emulator (shared; nothing in them names a game)
+src/, native/      the Android app and the emulators (shared; nothing in them names a game)
 packs/NAME/
   pack.json        app name, id, version, signing key, and the games it plays
   game.js          the pages (sets window.PACK)
@@ -39,22 +39,29 @@ packs/NAME/
   "version": "0.1",                       // MAJOR.MINOR; the version code is MAJOR*1000+MINOR and must go up every release
   "keystore": "example",                  // signs with tools/example.keystore (+ .pass), key alias "example"
   "agent": "ExampleCompanion",            // RetroAchievements user agent
-  "filePrefix": "g",                      // the ROM is kept as g1.sfc, g2.sfc ...; states in states/g1 ...
+  "filePrefix": "g",                      // the ROM is kept as g1.sfc, g2.nes, g3.gba ...; states in states/g1 ...
   "scripts": ["game.js"],
   "games": [
-    { "id": 1, "header": "YOUR GAME TITLE", "region": 1, "name": "Your Game (USA)" }
+    { "id": 1, "header": "YOUR GAME TITLE", "region": 1, "name": "Your Game (USA)" },               // SNES (the default)
+    { "id": 2, "system": "nes", "crc32": "CEBD2A31", "name": "An NES Game (USA)" },               // NES
+    { "id": 3, "system": "gba", "code": "BZ4E", "header": "FF4ADVANCE", "name": "A GBA Game (USA)" }  // GBA
   ]
 }
 ```
 
-The `games` entries control which ROMs the app accepts:
+The `games` entries control which ROMs the app accepts. `system` is `snes` (the default when it is left out), `nes` or `gba`;
+the app packs only the emulators its games need, so an SNES-only pack stays as small as before.
 
-- A ROM is accepted when its internal header title matches `header` (with spaces trimmed) and its region byte matches `region`.
+- **SNES:** the internal header title must match `header` (with spaces trimmed) and its region byte `region`.
   - The header is read at 0x7FC0 for LoROM and at 0xFFC0 for HiROM.
   - Region 1 = USA, 0 = Japan, 2 = Europe; leave `region` out to accept any.
-- The ROM's `id` is the number the page gets from `Native.game()`.
-- To find a ROM's header title, use any SNES ROM info tool.
-  - You can also read 21 bytes at 0x7FC0 of the .sfc file (without a 512-byte copier header).
+  - To find a ROM's header title, use any SNES ROM info tool, or read 21 bytes at 0x7FC0 (or 0xFFC0) of the .sfc file
+    (without a 512-byte copier header, which the app drops).
+- **NES:** `crc32` is the CRC32 of the .nes file without its first 16 bytes (the iNES header), in hex. It is the same
+  value No-Intro lists for the ROM, so headers that differ between dumps don't matter.
+- **GBA:** `code` is the 4-letter game code at 0xAC of the .gba file, and `header` the title at 0xA0 (up to 12
+  characters); leave `header` out to go by the code alone.
+- The ROM's `id` is the number the page gets from `Native.game()`. `Native.system()` says which system it is.
 
 ## game.js: window.PACK
 
@@ -78,7 +85,7 @@ window.PACK = {
 
 | | |
 |---|---|
-| `mem(off, len)` | Work RAM bytes as a Uint8Array (offset from 7E0000; empty when no game runs) |
+| `mem(off, len)` | Memory bytes as a Uint8Array, at the offsets in the table below (empty when no game runs) |
 | `tickBtn(key, label)`, `ticked(key)`, `count(prefix, n)` | Hand-ticked checklists, saved per game; a tap toggles and redraws |
 | `esc(s)` | HTML-escape text |
 | `store(k[, v])` | localStorage get/set |
@@ -89,13 +96,22 @@ The shell's CSS has a small set of building blocks: `card` (with `.top`), `pill`
 
 ## Finding the game's memory
 
+Offsets are the same ones RetroAchievements uses for that system, so an address found for a pack also works in an
+achievement and the other way round:
+
+| System | Offsets | Size |
+|---|---|---|
+| SNES | 0x00000-0x1FFFF work RAM (7E0000-7FFFFF) | 128 KB |
+| NES | the CPU's address space: 0x0000-0x07FF RAM, 0x6000-0x7FFF cartridge RAM; the rest reads 0 | 64 KB |
+| GBA | 0x00000-0x07FFF IWRAM, 0x08000-0x47FFF EWRAM | 288 KB |
+
 1. Open ⚙ → DEBUG while the game runs.
-2. Tap SNAPSHOT 128K, then do one thing in the game (pick up an item, lose a life), then tap SHOW CHANGES.
+2. Tap SNAPSHOT (it takes the whole table above), then do one thing in the game (pick up an item, lose a life), then tap SHOW CHANGES.
 3. Repeat until one address is left that always follows what you did.
 
-SAVE DUMP TO DOWNLOADS writes the whole work RAM to a file for a closer look. `docs/RAM_X1.md` shows how the Mega Man X addresses were found and written down.
+SAVE DUMP TO DOWNLOADS writes all of it to a file for a closer look. `docs/RAM_X1.md` shows how the Mega Man X addresses were found and written down.
 
-On a computer, `tools/build_native.sh host` builds `out/host/probe`. It runs the same core from a script: press buttons, peek and poke RAM, and take screenshots.
+On a computer, `tools/build_native.sh host` builds `out/host/probe`. It runs the same cores from a script (the system follows the ROM's extension: .sfc/.smc, .nes, .gba): press buttons, peek and poke memory, read cartridge save RAM (`speek`), and take screenshots.
 
 ## Building
 
@@ -112,5 +128,11 @@ Keep the keystore safe and out of git. Every later version of that app must be s
 
 ## Limits
 
-- **SNES only.** The emulator is bsnes. Another system needs its own core and a different `native/` folder.
+- **SNES, NES and GBA.** Each emulator is its own library (`libcore_<system>.so`). Another system needs its core built in
+  `tools/build_native.sh`, a row in `SYSTEMS` (`native/l2core.c`) and in `Sys.java`, a way to recognise its ROMs in
+  `Rom.java`, and its RetroAchievements console in `native/ra.c`. `docs/PLAN_NES_GBA.md` shows how NES and GBA were added.
+- **Some features are SNES only:** music at normal speed during fast-forward, cheat codes that write work RAM every frame
+  (7E/7F Action Replay codes; NES and GBA codes go to the emulator as they are), and the video memory read for drawn maps.
+- **ROMs up to 32 MB** (8 MB SNES, 4 MB NES).
+- **Android 7.0 or later.**
 - **The Java package stays `com.plasmomage.mmxcompanion` in every pack.** The native code's JNI names depend on it. Only the installed application id changes, so every pack installs as its own app.

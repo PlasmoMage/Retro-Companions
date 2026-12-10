@@ -2,7 +2,7 @@
 <!-- The application id, version and app name are set per game pack by tools/build_apk.sh (packs/NAME/pack.json). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.plasmomage.mmxcompanion">
-    <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="33" />
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="33" />
     <!-- RetroAchievements only -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />

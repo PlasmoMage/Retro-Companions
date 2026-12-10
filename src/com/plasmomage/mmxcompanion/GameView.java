@@ -9,7 +9,8 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.view.View;
 
-/** Draws the SNES picture at the biggest 4:3 size that fits (black around it), plus a short on-screen message. */
+/** Draws the game's picture at the biggest size of its aspect (4:3, or 3:2 for GBA) that fits, black around it, plus a short
+ *  on-screen message. */
 final class GameView extends View {
     final Object lock = new Object();
     Bitmap frame;                       // written by the emulation thread under lock
@@ -24,6 +25,9 @@ final class GameView extends View {
     private final Rect sr = new Rect(), dr = new Rect();
     private final RectF ambR = new RectF();
     void setAmbient(boolean on) { amb = on; postInvalidate(); }
+    private volatile float aspect = 4f / 3f;
+    /** The picture's display aspect, width / height (from the core). */
+    void setAspect(float a) { if (a > 0.5f && a < 4f) { aspect = a; postInvalidate(); } }
     private void drawAmbient(Canvas c, Bitmap f, float W, float H) {
         if (b1 == null) {
             b1 = Bitmap.createBitmap(120, 80, Bitmap.Config.ARGB_8888); b2 = Bitmap.createBitmap(60, 40, Bitmap.Config.ARGB_8888); b3 = Bitmap.createBitmap(30, 20, Bitmap.Config.ARGB_8888);
@@ -100,7 +104,7 @@ final class GameView extends View {
             f = frame;
             if (f == null) return;
             float W = getWidth(), H = getHeight();
-            float gh = Math.min(H, W * 3f / 4f), gw = gh * 4f / 3f;
+            float ar = aspect, gh = Math.min(H, W / ar), gw = gh * ar;
             dst.set(Math.round((W - gw) / 2), Math.round((H - gh) / 2), Math.round((W + gw) / 2), Math.round((H + gh) / 2));
             src.set(0, 0, f.getWidth(), f.getHeight());
             if (amb && (W - gw > 2 || H - gh > 2)) drawAmbient(c, f, W, H);

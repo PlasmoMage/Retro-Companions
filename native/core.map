@@ -1,0 +1,2 @@
+/* What a core library (libcore_<system>.so) shows to l2core.c: the libretro API, plus bsnes_patch.py's additions. */
+{ global: retro_*; l2_audio_flush; l2_write_save; l2_apu_divider; local: *; };

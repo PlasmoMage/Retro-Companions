@@ -1,12 +1,12 @@
 #!/bin/bash
-# Android (API 23, arm64) sysroot without the NDK, a static libc++, and the patched bsnes, all under $SRC (default ~/src/l2).
+# Android (API 24, Android 7.0, arm64) sysroot without the NDK, a static libc++, and the patched bsnes, all under $SRC (default ~/src/l2).
 # The sysroot part is Jack's tools/setup_toolchain.sh (SMBA-Dual-Screen-Mods, GPL-2.0-or-later).
 # Needs: clang lld llvm git cmake ninja python3.
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SRC=${SRC:-$HOME/src/l2}
 SYS=$SRC/sysroot
-API=23
+API=24   # also in build_native.sh (--target), build_apk.sh and AndroidManifest.xml
 mkdir -p "$SRC"
 [ -d "$SRC/bionic" ] || { git clone -q --depth 1 --filter=blob:none --sparse https://github.com/aosp-mirror/platform_bionic "$SRC/bionic"
   (cd "$SRC/bionic" && git sparse-checkout set --skip-checks libc/include libc/kernel/uapi libc/kernel/android/uapi libc/libc.map.txt libm/libm.map.txt libdl/libdl.map.txt); }
@@ -40,6 +40,10 @@ if [ ! -d "$SRC/bsnes" ]; then
   git clone -q https://github.com/libretro/bsnes "$SRC/bsnes" && git -C "$SRC/bsnes" checkout -q 63ee22f7af8f5d1ada295c2c98fd7bf261fa62a7
   python3 "$ROOT/native/bsnes_patch.py" "$SRC/bsnes"
 fi
+# NES core: FCEUmm (GPL-2.0, its files "or any later version")
+[ -d "$SRC/fceumm" ] || { git clone -q https://github.com/libretro/libretro-fceumm "$SRC/fceumm" && git -C "$SRC/fceumm" checkout -q fb919fb6fa881aaa6279b765d480220579e5c606; }
+# GBA core: mGBA (MPL-2.0), libretro's copy
+[ -d "$SRC/mgba" ] || { git clone -q https://github.com/libretro/mgba "$SRC/mgba" && git -C "$SRC/mgba" checkout -q 0756cfb071bf1031b60777cfa02efa360a015c32; }
 [ -f "$SRC/android-33/android.jar" ] || { git clone -q --depth 1 --filter=blob:none --sparse https://github.com/Sable/android-platforms "$SRC/android-platforms"
   (cd "$SRC/android-platforms" && git sparse-checkout set android-33); mkdir -p "$SRC/android-33"; cp "$SRC/android-platforms/android-33/android.jar" "$SRC/android-33/"; }
 echo "toolchain ready in $SRC"

@@ -1,0 +1,17 @@
+# Licences
+
+Retro Companions is licensed **GPL-3.0-or-later**; the full text is [`../LICENSE`](../LICENSE). The apps also contain
+the parts below, each under its own licence.
+
+| Part | Where it is used | Licence | Text |
+|---|---|---|---|
+| bsnes | SNES emulator | GPL-3.0 | [`../LICENSE`](../LICENSE) |
+| FCEUmm | NES emulator | GPL-2.0-or-later | [`FCEUmm-GPL-2.0.txt`](FCEUmm-GPL-2.0.txt) |
+| mGBA | GBA emulator | MPL-2.0 | [`mGBA-MPL-2.0.txt`](mGBA-MPL-2.0.txt) |
+| rcheevos | RetroAchievements | MIT | [`../native/rcheevos/LICENSE`](../native/rcheevos/LICENSE) |
+| LLVM libc++, libc++abi, libunwind, compiler-rt builtins | C++ runtime in the native libraries | Apache-2.0 with LLVM exception | [`LLVM-Apache-2.0-with-LLVM-exception.txt`](LLVM-Apache-2.0-with-LLVM-exception.txt) |
+| Pixelify Sans, Lora, Belleza | Fonts on the companion page | SIL OFL 1.1 | [`Fonts-OFL-1.1.txt`](Fonts-OFL-1.1.txt) |
+| Roboto (digits only) | Numbers on the companion page | Apache-2.0 | [`Roboto-Apache-2.0.txt`](Roboto-Apache-2.0.txt) |
+
+Source of the emulators: each is fetched by `tools/setup_toolchain.sh` at the commit it pins. FCEUmm and mGBA are
+used unmodified; bsnes gets the small additions in `native/bsnes_patch.py`, which `tools/setup_toolchain.sh` applies after fetching it.

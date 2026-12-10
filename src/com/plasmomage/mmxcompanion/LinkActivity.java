@@ -32,6 +32,12 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.animation.ValueAnimator;
+import android.graphics.Rect;
+import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
+import android.view.VelocityTracker;
+import android.view.ViewConfiguration;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -70,7 +76,14 @@ public class LinkActivity extends Activity {
     volatile int romState;                  // 0 none, 1 wrong file, 2 the right ROM
     volatile String romName = "";
     boolean ambient;
-    int split;                          // one screen: 0 game bigger, 1 even (default), 2 page bigger
+    int split;                          // one screen: 0 game bigger, 1 even, 2 page bigger, 3 full game with the page swiped in (default)
+    FrameLayout frame;                  // holds root, and in swipe mode the scrim, the page drawer and its handle on top
+    View scrim, handle;
+    boolean drawerOn;                   // swipe mode is laid out: linkPane is a drawer over the game
+    float drawerX = -1e6f;              // the drawer's left edge: 0 = open, -drawerW = closed
+    volatile boolean coverOn;           // the page shows its start screen (no ROM, CONTINUE, an error): keep it open
+    int drawerW = 1;
+    ValueAnimator drawerAnim;
     int filter;
     /** The player has tapped CONTINUE (or START) on this launch; until then nothing runs. */
     volatile boolean go;
@@ -92,7 +105,7 @@ public class LinkActivity extends Activity {
         labelButtons = prefs.getBoolean("labelButtons", true);
         filter = prefs.getInt("filter", 0);
         ambient = prefs.getBoolean("ambient", true);
-        split = prefs.getInt("split", 1);
+        split = prefs.getInt("split", 3);
         ffSpeed = prefs.getInt("ffSpeed", 4);
         ffMusic = prefs.getBoolean("ffMusic", true);
         gameId = prefs.getInt("game", 0);
@@ -120,7 +133,15 @@ public class LinkActivity extends Activity {
         game = new GameView(this); game.setFilter(filter); game.setAmbient(ambient);
         root.addView(game, new LinearLayout.LayoutParams(0, -1, 1));
         root.addView(linkPane, new LinearLayout.LayoutParams(0, -1, 1));
-        setContentView(root);
+        frame = new FrameLayout(this);
+        frame.addView(root, new FrameLayout.LayoutParams(-1, -1));
+        scrim = new View(this); scrim.setBackgroundColor(0xFF000000); scrim.setVisibility(View.GONE);
+        frame.addView(scrim, new FrameLayout.LayoutParams(-1, -1));
+        handle = new View(this);                               // a faint tab on the left edge: swipe (or tap) it for the page
+        GradientDrawable hd = new GradientDrawable(); hd.setColor(0xFF38C8F0); hd.setCornerRadius(dp(3));
+        handle.setBackground(hd); handle.setAlpha(0.45f); handle.setVisibility(View.GONE);
+        frame.addView(handle, new FrameLayout.LayoutParams(dp(5), dp(56), Gravity.LEFT | Gravity.CENTER_VERTICAL));
+        setContentView(frame);
         immersive();
         displays = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
         displays.registerDisplayListener(new DisplayManager.DisplayListener() {
@@ -199,7 +220,7 @@ public class LinkActivity extends Activity {
     }
     @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); if (!moving) arrange(); }
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f && !moving) immersive(); }
-    @Override public void onBackPressed() { moveTaskToBack(true); }
+    @Override public void onBackPressed() { if (drawerOn && drawerX > -drawerW) slideDrawer(false); else moveTaskToBack(true); }
 
     void immersive() { immersive(getWindow().getDecorView()); }
     static void immersive(View v) {
@@ -216,6 +237,7 @@ public class LinkActivity extends Activity {
             : getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         root.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         boolean own = presentation != null;
+        if (layoutDrawer(!own && split == 3)) return;
         linkPane.setVisibility(own ? View.GONE : View.VISIBLE);
         LinearLayout.LayoutParams gp = (LinearLayout.LayoutParams) game.getLayoutParams(), lp = (LinearLayout.LayoutParams) linkPane.getLayoutParams();
         gp.width = wide ? 0 : -1; gp.height = wide ? -1 : 0; gp.weight = own ? 1 : (wide ? 3 : 1);
@@ -230,6 +252,111 @@ public class LinkActivity extends Activity {
             }
         }
         game.setLayoutParams(gp); linkPane.setLayoutParams(lp);
+    }
+
+    int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
+
+    /**
+     * Swipe mode (one screen, split 3): the game fills the screen and the page is a drawer that slides over it from the left.
+     * Moves linkPane between the side-by-side row and the drawer as the mode changes. True when swipe mode is laid out.
+     */
+    boolean layoutDrawer(boolean on) {
+        if (on != drawerOn) {
+            ((ViewGroup) linkPane.getParent()).removeView(linkPane);
+            linkPane.setTranslationX(0);
+            if (on) frame.addView(linkPane, 2, new FrameLayout.LayoutParams(1, -1, Gravity.LEFT));
+            else root.addView(linkPane, new LinearLayout.LayoutParams(0, -1, 1));
+            drawerOn = on;
+            if (!on) { scrim.setVisibility(View.GONE); handle.setVisibility(View.GONE); linkPane.setVisibility(View.VISIBLE); }
+        }
+        if (!on) return false;
+        LinearLayout.LayoutParams gp = (LinearLayout.LayoutParams) game.getLayoutParams();
+        gp.width = -1; gp.height = -1; gp.weight = 1; game.setLayoutParams(gp);
+        int W = frame.getWidth() > 0 ? frame.getWidth() : getResources().getDisplayMetrics().widthPixels;
+        int H = frame.getHeight() > 0 ? frame.getHeight() : getResources().getDisplayMetrics().heightPixels;
+        boolean wasOpen = drawerX > -drawerW || coverOn;
+        drawerW = Math.max(1, Math.min(Math.round(W * 0.9f), Math.max(dp(300), Math.round(W * 0.42f))));
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) linkPane.getLayoutParams();
+        if (lp.width != drawerW) { lp.width = drawerW; linkPane.setLayoutParams(lp); }
+        setDrawer(wasOpen ? 0 : -drawerW);
+        if (Build.VERSION.SDK_INT >= 29) {                  // keep Android's back gesture off the middle of the left edge
+            java.util.List<Rect> ex = new java.util.ArrayList<Rect>();
+            ex.add(new Rect(0, H / 2 - dp(100), dp(32), H / 2 + dp(100)));
+            frame.setSystemGestureExclusionRects(ex);
+        }
+        return true;
+    }
+
+    void setDrawer(float x) {
+        drawerX = Math.max(-drawerW, Math.min(0, x));
+        float f = 1 + drawerX / drawerW;                    // 0 closed .. 1 open
+        linkPane.setTranslationX(drawerX);
+        linkPane.setVisibility(f > 0 ? View.VISIBLE : View.INVISIBLE);
+        scrim.setAlpha(0.5f * f);
+        scrim.setVisibility(f > 0 ? View.VISIBLE : View.GONE);
+        handle.setVisibility(drawerOn && f == 0 ? View.VISIBLE : View.GONE);
+    }
+
+    void slideDrawer(boolean open) {
+        if (drawerAnim != null) drawerAnim.cancel();
+        drawerAnim = ValueAnimator.ofFloat(drawerX, open ? 0 : -drawerW);
+        drawerAnim.setDuration(180);
+        drawerAnim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            public void onAnimationUpdate(ValueAnimator a) { setDrawer((Float) a.getAnimatedValue()); }
+        });
+        drawerAnim.start();
+    }
+
+    // touch tracking for the drawer
+    boolean dTrack, dDrag, dMaybe;
+    float dDownX, dDownY, dStart;
+    VelocityTracker dVel;
+
+    @Override public boolean dispatchTouchEvent(MotionEvent e) {
+        if (moving || !drawerOn) return super.dispatchTouchEvent(e);
+        float x = e.getX(), y = e.getY(), slop = ViewConfiguration.get(this).getScaledTouchSlop();
+        boolean closed = drawerX <= -drawerW, open = !closed;
+        switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                if (drawerAnim != null) drawerAnim.cancel();
+                dTrack = dDrag = dMaybe = false; dDownX = x; dDownY = y; dStart = drawerX;
+                if (dVel != null) dVel.recycle();
+                dVel = VelocityTracker.obtain(); dVel.addMovement(e);
+                if (closed && x < dp(28)) { dTrack = true; return true; }                  // from the left edge
+                if (open && x > drawerX + drawerW) { dTrack = true; return true; }         // on the dimmed game
+                if (open) dMaybe = true;                                                    // on the page: maybe a swipe back
+                return super.dispatchTouchEvent(e);
+            case MotionEvent.ACTION_MOVE:
+                if (dVel != null) dVel.addMovement(e);
+                if (dMaybe) {
+                    float dx = x - dDownX, dy = y - dDownY;
+                    if (dx < -2 * slop && Math.abs(dx) > 2 * Math.abs(dy)) {               // a leftward swipe on the page closes it
+                        MotionEvent c = MotionEvent.obtain(e); c.setAction(MotionEvent.ACTION_CANCEL);
+                        super.dispatchTouchEvent(c); c.recycle();
+                        dMaybe = false; dTrack = dDrag = true; dDownX = x; dStart = drawerX;
+                        return true;
+                    }
+                    return super.dispatchTouchEvent(e);
+                }
+                if (dTrack) {
+                    if (!dDrag && Math.abs(x - dDownX) > slop) { dDrag = true; dDownX = x; }
+                    if (dDrag) setDrawer(dStart + x - dDownX);
+                    return true;
+                }
+                return super.dispatchTouchEvent(e);
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                if (dMaybe) { dMaybe = false; return super.dispatchTouchEvent(e); }
+                if (!dTrack) return super.dispatchTouchEvent(e);
+                dTrack = false;
+                float v = 0;
+                if (dVel != null) { dVel.addMovement(e); dVel.computeCurrentVelocity(1000); v = dVel.getXVelocity(); dVel.recycle(); dVel = null; }
+                if (!dDrag) slideDrawer(closed);                                           // a tap: the edge opens, the game closes
+                else if (Math.abs(v) > dp(400)) slideDrawer(v > 0);                        // a flick
+                else slideDrawer(drawerX > -drawerW / 2f);
+                return true;
+        }
+        return super.dispatchTouchEvent(e);
     }
 
     /**
@@ -379,6 +506,9 @@ public class LinkActivity extends Activity {
             case KeyEvent.KEYCODE_BUTTON_SELECT: case KeyEvent.KEYCODE_SHIFT_RIGHT: bit = SELECT; break;
             case KeyEvent.KEYCODE_BUTTON_START: case KeyEvent.KEYCODE_ENTER: bit = START; break;
             case KeyEvent.KEYCODE_BUTTON_THUMBL: case KeyEvent.KEYCODE_TAB: if (down && first) toggleFast(); return true;
+            case KeyEvent.KEYCODE_BUTTON_THUMBR:                // R3: open or close the page in swipe mode
+                if (down && first && drawerOn) slideDrawer(drawerX <= -drawerW / 2f);
+                return true;
             default: return super.dispatchKeyEvent(e);
         }
         if (down) keys |= bit; else keys &= ~bit;
@@ -477,6 +607,10 @@ public class LinkActivity extends Activity {
     final class Bridge {
         @JavascriptInterface public String version() { return VERSION; }
         @JavascriptInterface public String problem() { return LinkActivity.this.problem(); }
+        /** The page's start screen came up (true) or went away: in swipe mode it opens, then closes again once the game runs. */
+        @JavascriptInterface public void cover(final boolean on) {
+            ui.post(new Runnable() { public void run() { coverOn = on; if (drawerOn) slideDrawer(on); } });
+        }
         @JavascriptInterface public void begin() { ui.post(new Runnable() { public void run() { LinkActivity.this.begin(); } }); }
         @JavascriptInterface public String romName() { return romName; }
         @JavascriptInterface public int game() { return gameId; }
@@ -596,7 +730,7 @@ public class LinkActivity extends Activity {
         @JavascriptInterface public void loadSlot(int n) { Emu e = emu; if (e != null && n >= 1 && n <= SLOTS && stateFile(n).isFile()) e.loadState(n); }
         @JavascriptInterface public boolean ambient() { return ambient; }
         @JavascriptInterface public int split() { return split; }
-        @JavascriptInterface public void setSplit(int v) { split = Math.max(0, Math.min(2, v)); prefs.edit().putInt("split", split).apply(); ui.post(new Runnable() { public void run() { arrange(); } }); }
+        @JavascriptInterface public void setSplit(int v) { split = Math.max(0, Math.min(3, v)); prefs.edit().putInt("split", split).apply(); ui.post(new Runnable() { public void run() { arrange(); } }); }
         @JavascriptInterface public void setAmbient(final boolean v) { ambient = v; prefs.edit().putBoolean("ambient", v).apply(); ui.post(new Runnable() { public void run() { game.setAmbient(v); } }); }
         @JavascriptInterface public int filter() { return filter; }
         @JavascriptInterface public void setFilter(final int v) { filter = v; prefs.edit().putInt("filter", v).apply(); ui.post(new Runnable() { public void run() { game.setFilter(v); } }); }

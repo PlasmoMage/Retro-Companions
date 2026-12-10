@@ -132,7 +132,7 @@ function gear() {
   $('ffmusic').classList.toggle('on', N.ffMusic());
   $('amb').classList.toggle('on', N.ambient());
   var spl = N.split ? N.split() : 1;
-  each('#split button', function (b, i) { b.classList.toggle('on', i === spl); b.onclick = function () { N.setSplit(i); gear(); }; });
+  each('#split button', function (b) { var v = +b.getAttribute('data-v'); b.classList.toggle('on', v === spl); b.onclick = function () { N.setSplit(v); gear(); }; });
   $('map-label').classList.toggle('on', N.labelButtons()); $('map-pos').classList.toggle('on', !N.labelButtons());
   $('about').textContent = N.romName() + '\n' + P.name + ' ' + N.version();
   raPull(true);
@@ -218,9 +218,10 @@ var COVER = {
   loading: 'Loading...',
   error: 'The emulator stopped. Choose the ROM again or restart the app.'
 };
-var n = 0;
+var n = 0, coverShown = false;
 function tick() {
   var p = N.problem();
+  if (!!p !== coverShown) { coverShown = !!p; if (N.cover) N.cover(coverShown); }   // swipe mode keeps the page open for it
   $('cover').style.display = p ? 'flex' : 'none';
   if (p) {
     $('msg').textContent = COVER[p] || p;

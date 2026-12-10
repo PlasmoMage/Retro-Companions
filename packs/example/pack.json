@@ -1,0 +1,12 @@
+{
+  "name": "Example Companion",
+  "appId": "com.example.snescompanion",
+  "version": "0.1",
+  "keystore": "example",
+  "agent": "ExampleCompanion",
+  "filePrefix": "g",
+  "scripts": ["game.js"],
+  "games": [
+    { "id": 1, "header": "YOUR GAME TITLE", "region": 1, "name": "Your Game (USA)" }
+  ]
+}

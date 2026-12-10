@@ -1,0 +1,14 @@
+{
+  "name": "MMX Companion",
+  "appId": "com.plasmomage.mmxcompanion",
+  "version": "1.0",
+  "keystore": "mmxcompanion",
+  "agent": "MMXCompanion",
+  "filePrefix": "x",
+  "scripts": ["data.js", "game.js"],
+  "games": [
+    { "id": 1, "header": "MEGAMAN X", "region": 1, "name": "Mega Man X" },
+    { "id": 2, "header": "MEGAMAN X2", "region": 1, "name": "Mega Man X2" },
+    { "id": 3, "header": "MEGAMAN X3", "region": 1, "name": "Mega Man X3" }
+  ]
+}

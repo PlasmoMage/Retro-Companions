@@ -1,9 +1,10 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>MMX Companion</title>
+<title>Companion</title>
 <link rel="stylesheet" href="fonts.css">
 <style>
+/* The shell's look and its small kit (card, pill, meter, wrow, ticks, list, row) for packs to use. A pack can add style.css. */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{margin:0;height:100%;background:#06101f;color:#e6f1ff;font:15px/1.4 "Num","Pixelify Sans",system-ui,sans-serif;overflow:hidden}
 body{display:flex;flex-direction:column}
@@ -62,11 +63,8 @@ h3{font-size:11px;margin:8px 0 4px}
 .slot{display:flex;gap:6px;align-items:center;margin-bottom:6px}.slot span{flex:1;min-width:0;font-size:13px}
 .slot img,.slot .nopic{width:80px;height:70px;flex:none;border:1px solid #1f4a80;border-radius:4px;background:#000;image-rendering:pixelated}
 </style></head><body>
-<div id="top"><b id="gname">MMX Companion</b><button id="ff">FF</button><button id="stbtn"><span class="full">STATES</span><span class="short">SAVE</span></button></div>
+<div id="top"><b id="gname"></b><button id="ff">FF</button><button id="stbtn"><span class="full">STATES</span><span class="short">SAVE</span></button></div>
 <main>
-  <section class="page on" id="p-inv"><div id="inv"></div></section>
-  <section class="page" id="p-map"><div id="map"></div></section>
-  <section class="page" id="p-help"><div id="help"></div></section>
   <section class="page" id="p-gear">
     <div id="g-main">
       <button class="wide" data-g="ra">ACHIEVEMENTS<small id="ra-line">RetroAchievements</small></button>
@@ -80,7 +78,7 @@ h3{font-size:11px;margin:8px 0 4px}
       <h3>Buttons</h3><div class="row"><button id="map-label">MATCH LABELS</button><button id="map-pos">MATCH SNES POSITIONS</button></div>
       <h3>Checklists</h3><div class="row"><button id="reset">CLEAR THIS GAME'S TICKS</button></div>
       <h3>Game file</h3><div class="row"><button id="change">CHANGE GAME</button><button data-g="debug">DEBUG</button></div><pre id="about"></pre>
-      <div class="dim">Fan-made and not affiliated with Capcom or Nintendo. No game files are included: you use your own.</div>
+      <div class="dim" id="disclaimer"></div>
     </div>
     <div id="g-ra" hidden><div class="row"><button data-g="main">&lsaquo; BACK</button><b>ACHIEVEMENTS</b></div><div id="ra"></div></div>
     <div id="g-debug" hidden><div class="row"><button data-g="main">&lsaquo; BACK</button><b>DEBUG</b></div>
@@ -91,10 +89,11 @@ h3{font-size:11px;margin:8px 0 4px}
     </div>
   </section>
 </main>
-<nav><button data-p="inv" class="on"><span class="full">INVENTORY</span><span class="short">ITEMS</span></button><button data-p="map">MAP</button><button data-p="help">HELP</button><button data-p="gear">&#9881;</button></nav>
+<nav><button data-p="gear">&#9881;</button></nav>
 <div id="states"></div>
 <div id="toast"></div>
-<div id="cover"><h1>MMX Companion</h1><div id="msg"></div><button id="go">CONTINUE</button><button id="pick">CHOOSE ROM</button><div id="ver" style="color:#8fb4dc;font-size:12px"></div></div>
-<script src="mmx.js"></script>
-<script src="app.js"></script>
+<div id="cover"><h1 id="cover-name"></h1><div id="msg"></div><button id="go">CONTINUE</button><button id="pick">CHOOSE ROM</button><div id="ver" style="color:#8fb4dc;font-size:12px"></div></div>
+<script src="shell.js"></script>
+<!--PACK-->
+<script>SHELL.start();</script>
 </body></html>

@@ -4,7 +4,7 @@ A second-screen companion for **Mega Man X, X2 and X3** (SNES, USA), for Android
 (Retroid Pocket 5) or two (Retroid Pocket Duo). The game runs in a built-in SNES emulator (bsnes); the companion page
 sits on the second screen, or beside the game on a single screen. Nothing from the games ships: you pick your own ROM.
 
-**Version 0.9, early test build.** Tested on a Retroid Pocket Duo: game, settings and the companion on the lower screen work (0.3).
+**Version 1.0, test build.** Tested on a Retroid Pocket Duo: game, settings and the companion on the lower screen work (0.3).
 
 ## What works now
 - One app for all three games. The game is recognised from the cartridge header (USA releases; X1 revision 0 or 1).
@@ -28,20 +28,23 @@ sits on the second screen, or beside the game on a single screen. Nothing from t
 - From the base app: 8 save-state slots, fast-forward with music at normal speed, screen filters, RetroAchievements (softcore),
   button mapping, a memory viewer and RAM snapshot/diff under DEBUG.
 
+## A template for other games
+The app is a shared shell (emulator, screens, states, settings, achievements) plus a game pack. Mega Man X is `packs/mmx`;
+`packs/example` is a small pack to copy. `docs/TEMPLATE.md` explains how to make a companion for another SNES game and
+build it as its own app (`PACK=name tools/build_apk.sh`).
+
 ## Planned
 - Drawn stage maps with your position and item locations.
 - Password tool, missable tracker (X-Hunters, Zero's parts, Vile, Bit and Byte), tap-to-switch weapons, practice/speedrun mode.
-- Later: split the shared shell from the game layer so it can be reused as a template for other games.
 
 ## Build
 ```
 tools/setup_toolchain.sh                     # once: sysroot, C++ runtime, patched bsnes (no NDK needed)
-tools/build_native.sh android
-NEW_KEY=1 tools/build_apk.sh                 # NEW_KEY=1 only for the very first build: it creates the signing key
+tools/build_apk.sh                           # builds packs/mmx; PACK=name for another pack (NEW_KEY=1 for a new pack's first build)
 ```
 Needs clang, lld, llvm, cmake, ninja, python3, a JDK, and `aapt zipalign apksigner dalvik-exchange` (Debian/Ubuntu packages).
 The signing key `tools/mmxcompanion.keystore` (+ `.pass`) is git-ignored. Keep it safe: later versions only install over
-earlier ones when signed with the same key. Bump `VERSION` in `LinkActivity.java` for each release.
+earlier ones when signed with the same key. Bump `version` in `packs/mmx/pack.json` for each release.
 
 **Never commit ROMs, saves or save states.** `.gitignore` blocks the usual file types.
 

@@ -1,0 +1,163 @@
+(function () {
+// The Mega Man X pack (X1, X2, X3 for the SNES, USA): the INVENTORY, MAP and HELP pages. GPL-3.0-or-later.
+// Game facts and RAM addresses are in data.js (MMX). The shell (assets/shell.js) does everything else; see docs/TEMPLATE.md.
+'use strict';
+var S = window.SHELL, esc = S.esc, mem = S.mem, store = S.store, ticked = S.ticked, tickBtn = S.tickBtn, count = S.count;
+var G = null, live = null;
+var showWeak = store('showweak') === '1';
+
+// ---------------------------------------------------------------- live reading (games whose ram is mapped in data.js)
+var live = null;
+function bits(v) { var n = 0; while (v) { n += v & 1; v >>= 1; } return n; }
+function readLive() {
+  var R = G && G.ram;
+  if (!R) return null;
+  var blk = R.block || [0x1F80, 0x20], hp = mem(R.hp, 1), b = mem(blk[0], blk[1]);   // the game's saved-progress bytes
+  if (hp.length < 1 || b.length < blk[1]) return null;
+  var st = mem(R.stage, 1), boss = mem(R.bossHp, 1), fight = mem(R.bossFight, 1);
+  var at = function (a) { return b[a - blk[0]]; }, L = { hp: hp[0] & 0x7F, maxHp: at(R.maxHp), lives: at(R.lives), hearts: bits(at(R.hearts)) };
+  L.stage = st.length ? st[0] : -1;
+  L.bossHp = fight.length && fight[0] && boss.length ? boss[0] & 0x7F : -1;      // -1: no boss fight on
+  L.extras = (R.extrasLive || []).map(function (e) { return e[2] ? (at(e[0]) & e[1]) === e[1] : !!(at(e[0]) & e[1]); });   // e[2]: every bit needed
+  L.boss = R.stageBoss[L.stage] !== undefined ? R.stageBoss[L.stage] : -1;     // boss index of the stage you are in
+  L.armor = R.armorBits.map(function (m) { return !!(at(R.armor) & m); });
+  L.subs = [0, 1, 2, 3].map(function (i) { var v = at(R.subtanks + i); return { own: !!(v & 0x80), fill: v & 0x7F }; });
+  L.found = {};                                                               // where[] items collected, per boss
+  Object.keys(R.found || {}).forEach(function (n) { L.found[n] = R.found[n].map(function (f) { return !!(at(f[0]) & f[1]); }); });
+  L.more = (R.moreWeapons || []).map(function (m) { var v = at(m[1]); return { own: !!(v & 0x40), energy: v & 0x3F }; });
+  // X-Hunters (X2): 0 = not out yet, low 4 bits = the stage they wait in, bit 7 = beaten (that hunter's Zero part)
+  L.hunters = R.hunters ? [0, 1, 2].map(function (i) { var v = at(R.hunters + i); return { beaten: !!(v & 0x80), stage: v & 0x80 ? -1 : v & 0x0F }; }) : null;
+  // story[] (X3): each entry's first matching state wins; at: [address, shift] holds the stage it was met in (4 bits)
+  L.story = (R.story || []).map(function (e) {
+    var st = null;
+    e.states.some(function (x) { if ((at(x[0]) & x[1]) === x[1]) { st = x[2]; return true; } return false; });
+    var where = e.at ? (at(e.at[0]) >> e.at[1]) & 0x0F : 0;
+    return { text: st || e.otherwise, where: where };
+  });
+  L.weapons = [];
+  R.weaponSlots.forEach(function (boss, i) { var v = at(R.weapons + i * 2); L.weapons[boss] = { own: !!(v & 0x40), energy: v & 0x3F }; });
+  return L;
+}
+function meter(cur, max) { var pct = max ? Math.max(0, Math.min(100, Math.round(cur * 100 / max))) : 0; return '<i class="meter"><b style="width:' + pct + '%"></b></i>'; }
+function liveInvHtml(L) {
+  var h = '';
+  if (L.bossHp >= 0) h += '<div class="card boss"><div class="top"><b>' + esc(L.boss >= 0 ? G.bosses[L.boss][0] : 'Boss') + ' ' + L.bossHp + ' / ' + G.ram.bossFull + '</b>' +
+    (L.boss >= 0 && showWeak ? '<span>weak to ' + esc(G.bosses[L.boss][2]) + '</span>' : '<span></span>') + '</div>' + meter(L.bossHp, G.ram.bossFull) + '</div>';
+  h += '<div class="card"><div class="top"><b>Life ' + L.hp + ' / ' + L.maxHp + '</b><span>Lives ' + L.lives + '</span></div>' + meter(L.hp, L.maxHp) + '</div>';
+  h += '<h3>Heart Tanks ' + L.hearts + ' / ' + G.hearts + '</h3><div class="ticks">';
+  if (G.ram.found) G.bosses.forEach(function (b) { var f = L.found[b[0]]; h += '<span class="pill' + (f && f[0] ? ' on' : '') + '">\u2665 ' + esc(b[0].split(' ').pop()) + '</span>'; });
+  else for (var i = 0; i < G.hearts; i++) h += '<span class="pill' + (i < L.hearts ? ' on' : '') + '">\u2665</span>';
+  h += '</div><h3>Sub Tanks ' + L.subs.filter(function (t) { return t.own; }).length + ' / ' + G.subtanks + '</h3><div class="ticks">';
+  L.subs.forEach(function (t, k) { h += '<span class="pill' + (t.own ? ' on' : '') + '">S' + (k + 1) + (t.own ? ' ' + t.fill : '') + '</span>'; });
+  h += '</div><h3>Armor</h3><div class="ticks">';
+  G.armor.forEach(function (a, k) { h += '<span class="pill' + (L.armor[k] ? ' on' : '') + '">' + esc(a) + '</span>'; });
+  h += '</div><h3>Weapons</h3>';
+  G.bosses.forEach(function (b, k) {
+    var w = L.weapons[k];
+    h += '<div class="wrow' + (w && w.own ? '' : ' off') + '"><span>' + esc(b[1]) + '</span>' + (w && w.own ? meter(w.energy, G.ram.weaponFull) : '<em>not yet</em>') + '</div>';
+  });
+  (G.ram.moreWeapons || []).forEach(function (m, k) {
+    var w = L.more[k];
+    h += '<div class="wrow' + (w.own ? '' : ' off') + '"><span>' + esc(m[0]) + '</span>' + (w.own ? meter(w.energy, G.ram.weaponFull) : '<em>not yet</em>') + '</div>';
+  });
+  if (L.story.length) {
+    h += '<h3>Story</h3>';
+    G.ram.story.forEach(function (e, k) {
+      var x = L.story[k], b = x.where ? G.ram.stageBoss[x.where] : -1;
+      h += '<div class="wrow"><span>' + esc(e.name) + '</span><em>' + esc(x.text) + (b >= 0 ? ' (' + esc(G.bosses[b][0]) + '\'s stage)' : '') + '</em></div>';
+    });
+  }
+  if (L.hunters) {
+    var nz = L.hunters.filter(function (x) { return x.beaten; }).length;
+    h += '<h3>X-Hunters beaten ' + nz + ' / 3 (Zero\'s parts)</h3>';
+    var out = L.hunters.filter(function (x) { return x.stage > 0; });
+    h += out.length ? '<div class="dim">' + out.map(function (x) { var k = G.ram.stageBoss[x.stage]; return 'An X-Hunter is waiting in ' + esc(k >= 0 ? G.bosses[k][0] + '\'s stage' : 'stage ' + x.stage); }).join('<br>') + '</div>'
+      : '<div class="dim">' + (nz === 3 ? 'All three beaten.' : 'None out right now.') + '</div>';
+  }
+  if (G.extras.length) {
+    h += '<h3>Extras</h3><div class="ticks">';
+    G.extras.forEach(function (x, k) { h += k < L.extras.length ? '<span class="pill' + (L.extras[k] ? ' on' : '') + '">' + esc(x) + '</span>' : tickBtn('x' + k, x); });
+    h += '</div>';
+  }
+  return h;
+}
+function stageName(L) {
+  if (L.stage === 0) return 'Opening stage';
+  if (L.boss >= 0) return G.bosses[L.boss][0];
+  if (G.ram.stageNames && G.ram.stageNames[L.stage]) return G.ram.stageNames[L.stage];
+  var f = G.ram.fortress;                                                       // [first, last, name] of the stages after the eight
+  return f && L.stage >= f[0] && L.stage <= f[1] ? f[2] : '';
+}
+function beaten(k) { return live ? !!(live.weapons[k] && live.weapons[k].own) : ticked('b' + k); }
+
+function invHtml() {
+  if (live) return liveInvHtml(live);
+  var h = '';
+  if (!G.ram) h += '<div class="warn">Live reading is not wired up yet: tap to tick what you have. Ticks are kept for each game.</div>';
+  var nh = count('h', G.hearts);
+  h += '<h3>Heart Tanks ' + nh + ' / ' + G.hearts + '</h3><div class="ticks">';
+  for (var i = 1; i <= G.hearts; i++) h += tickBtn('h' + i, '♥' + i);
+  h += '</div><h3>Sub Tanks ' + count('s', G.subtanks) + ' / ' + G.subtanks + '</h3><div class="ticks">';
+  for (i = 1; i <= G.subtanks; i++) h += tickBtn('s' + i, 'S' + i);
+  h += '</div><h3>Armor</h3><div class="ticks">';
+  G.armor.forEach(function (a, k) { h += tickBtn('a' + k, a); });
+  h += '</div><h3>Weapons</h3><div class="ticks">';
+  G.bosses.forEach(function (b, k) { h += tickBtn('b' + k, b[1]); });
+  h += '</div><div class="dim">A weapon is ticked when its boss is beaten (MAP tab).</div>';
+  if (G.extras.length) { h += '<h3>Extras</h3><div class="ticks">'; G.extras.forEach(function (x, k) { h += tickBtn('x' + k, x); }); h += '</div>'; }
+  return h;
+}
+
+var openStage = -1;
+function hunted(k) { return !!(live && live.hunters && live.hunters.some(function (x) { return x.stage > 0 && G.ram.stageBoss[x.stage] === k; })); }
+function mapHtml() {
+  var nb = 0; G.bosses.forEach(function (b, k) { if (beaten(k)) nb++; });
+  var h = '<h3>Stage select ' + nb + ' / 8 beaten</h3><div class="list">';
+  G.bosses.forEach(function (b, k) {
+    var done = beaten(k), items = G.where && G.where[b[0]];
+    var here = live && live.boss === k;
+    h += '<button data-stage="' + k + '"' + (done ? ' class="on"' : '') + '>' + (done ? '✓ ' : '') + (here ? '▶ ' : '') + esc(b[0]) + (here ? ' (you are here)' : '') + (hunted(k) ? ' \u00b7 X-Hunter here' : '') +
+      '<small>' + esc(b[3]) + ' &middot; weak to ' + esc(b[2]) + (items ? ' &middot; ' + (live && live.found[b[0]] ? live.found[b[0]].filter(Boolean).length + ' / ' : '') + items.length + ' item' + (items.length > 1 ? 's' : '') : '') + '</small></button>';
+    if (openStage === k) {
+      h += '<div class="card">' + (live ? '<div class="dim">' + (done ? 'Beaten: you have its weapon.' : 'Not beaten yet.') + '</div>' : '<div class="row">' + tickBtn('b' + k, done ? 'BEATEN' : 'MARK AS BEATEN') + '</div>');
+      if (items) h += '<div class="dim">In this stage' + (G.whereVerify ? ' (not yet checked in the game)' : '') + ':</div><ul>' + items.map(function (x, i) { var f = live && live.found[b[0]]; return '<li>' + (f ? (f[i] ? '\u2713 ' : '\u2610 ') : '') + esc(x) + (f && f[i] ? ' <span class="dim">(have it)</span>' : '') + '</li>'; }).join('') + '</ul>';
+      else h += '<div class="dim">Item locations for this game are not written up yet.</div>';
+      h += '</div>';
+    }
+  });
+  return h + '</div><div class="dim">A drawn map of each stage, with your position and the items on it, comes once the game\'s memory is mapped.</div>';
+}
+
+function helpHtml() {
+  var h = '<h3>Weaknesses</h3>';
+  if (!showWeak) return h + '<div class="dim">Hidden in case you want to work them out.</div><div class="row"><button id="showweak">SHOW WEAKNESSES</button></div>' + tipsHtml();
+  h += '<div class="weak">' + G.bosses.map(function (b) { return '<span>' + esc(b[0]) + '</span><em>' + esc(b[2]) + '</em>'; }).join('') + '</div>';
+  h += '<div class="row" style="margin-top:8px"><button id="showweak" class="on">HIDE WEAKNESSES</button></div>';
+  return h + tipsHtml();
+}
+function tipsHtml() { return '<h3>Tips</h3><ul>' + G.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; }
+
+window.PACK = {
+  name: 'MMX Companion',
+  pages: [{ id: 'inv', label: 'INVENTORY', short: 'ITEMS' }, { id: 'map', label: 'MAP' }, { id: 'help', label: 'HELP' }],
+  cover: {
+    norom: 'Choose your Mega Man X, X2 or X3 ROM (SNES, USA) to begin.',
+    badrom: 'That file is not Mega Man X, X2 or X3 for the SNES (USA).'
+  },
+  disclaimer: 'Fan-made and not affiliated with Capcom or Nintendo. No game files are included: you use your own.',
+  setGame: function (g) { G = MMX.GAMES[g] || null; live = null; openStage = -1; return G ? { title: G.title, short: G.short } : null; },
+  update: function () { live = readLive(); return live ? stageName(live) : ''; },
+  html: function (p) { return p === 'inv' ? invHtml() : p === 'map' ? mapHtml() : p === 'help' ? helpHtml() : ''; },
+  click: function (p, e) {
+    if (p === 'map') {
+      var b = e.target.closest('[data-stage]');
+      if (!b) return false;
+      var k = +b.getAttribute('data-stage');
+      openStage = openStage === k ? -1 : k;
+      return true;
+    }
+    if (p === 'help' && e.target.id === 'showweak') { showWeak = !showWeak; store('showweak', showWeak ? '1' : '0'); return true; }
+    return false;
+  }
+};
+})();

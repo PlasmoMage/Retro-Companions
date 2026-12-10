@@ -1,0 +1,34 @@
+#!/bin/bash
+# Puts the shell (assets/) and one game pack (packs/$PACK) together in out/stage/$PACK: assets/ for the APK and res/ (the
+# pack's icons plus a generated app name). Prints the pack's settings as shell lines for build_apk.sh to eval.
+# Usage: PACK=mmx tools/stage_pack.sh    See docs/TEMPLATE.md.
+set -e
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+PACK=${PACK:-mmx}
+P=$ROOT/packs/$PACK
+[ -f "$P/pack.json" ] || { echo "no pack at $P (packs/NAME/pack.json)" >&2; exit 1; }
+S=$ROOT/out/stage/$PACK; rm -rf "$S"; mkdir -p "$S/assets" "$S/res/values"
+cp "$ROOT"/assets/* "$S/assets/"
+# everything in the pack folder except res/ and pack docs goes into assets/ next to the shell
+(cd "$P" && find . -type f ! -path './res/*' ! -name '*.md' -exec cp --parents {} "$S/assets/" \;)
+cp -r "$ROOT/res/." "$S/res/"                          # the shell's plain icon, unless the pack has its own
+[ -d "$P/res" ] && cp -r "$P/res/." "$S/res/"
+python3 - "$P/pack.json" "$S" <<'PY'
+import json, sys, html, shlex
+p = json.load(open(sys.argv[1])); s = sys.argv[2]
+for k in ('name', 'appId', 'version', 'games'):
+    if k not in p: sys.exit('pack.json needs "%s"' % k)
+idx = s + '/assets/index.html'
+tags = ''.join('<script src="%s"></script>\n' % html.escape(f) for f in p.get('scripts', ['game.js']))
+import os
+if os.path.exists(s + '/assets/style.css'): tags = '<link rel="stylesheet" href="style.css">\n' + tags
+t = open(idx).read()
+assert '<!--PACK-->' in t
+open(idx, 'w').write(t.replace('<!--PACK-->\n', tags))
+open(s + '/res/values/strings.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">%s</string>\n</resources>\n'
+    % html.escape(p['name']).replace("'", "\\'"))
+maj, mi = (p['version'].split('.') + ['0'])[:2]
+for k, v in (('PACK_NAME', p['name']), ('APP_ID', p['appId']), ('VER', p['version']), ('CODE', str(int(maj) * 1000 + int(mi))),
+             ('KEY', p.get('keystore', p['appId'].split('.')[-1])), ('STAGE', s)):
+    print('%s=%s' % (k, shlex.quote(v)))
+PY

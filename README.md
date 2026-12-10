@@ -9,13 +9,13 @@ Nothing from the games ships: you pick your own ROM. Each companion installs as 
 
 | # | Companion | System | Status |
 |---|---|---|---|
-| 1 | [Mega Man X](#1-mega-man-x-snes) | SNES | **Version 1.2: [download the APK](https://github.com/PlasmoMage/Retro-Companions/releases/tag/mmx-v1.2)** |
+| 1 | [Mega Man X](#1-mega-man-x-snes) | SNES | **Version 1.2: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.2.apk)** |
 | 2 | [The Legend of Zelda](#2-the-legend-of-zelda-gbc) | GBC | Planned |
 | 3 | [Golden Sun](#3-golden-sun-gbands) | GBA / NDS | Planned |
 | 4 | [Mega Man Battle Network](#4-mega-man-battle-network-gba) | GBA | Planned |
 | 5 | [Kirby](#5-kirby-nesgbgbcgba) | NES / GB / GBC / GBA | Planned |
 
-To install: download the `.apk` from the companion's release page on the device and open it (allow installs from that
+Finished apps are in `downloads/`, one folder per companion. To install: download the `.apk` on the device and open it (allow installs from that
 app if Android asks). A new version installs over the old one and keeps your ROM, saves and save states.
 
 The shared base currently runs SNES games only (bsnes). The GB, GBC, GBA, NDS and NES companions each need their
@@ -27,7 +27,7 @@ system's emulator added to the base first.
 
 A companion for **Mega Man X, X2 and X3** (SNES, USA). Game pack: `packs/mmx`.
 
-**Version 1.2** ([release](https://github.com/PlasmoMage/Retro-Companions/releases/tag/mmx-v1.2)). Tested on a Retroid
+**Version 1.2**: [download MMX-Companion-1.2.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.2.apk) (also in `downloads/mega-man-x/`). Tested on a Retroid
 Pocket Duo: game, settings and the companion on the lower screen work (0.3).
 
 #### What works now

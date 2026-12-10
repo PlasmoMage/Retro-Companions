@@ -121,6 +121,8 @@ function raEvents() {
 }
 
 // ---------------------------------------------------------------- settings and debug
+function applyFont() { document.documentElement.className = store('font') || ''; }   // '' = clear (Roboto), f-pixel = the old pixel font
+applyFont();
 function gear() {
   each('#p-gear > div', function (d) { d.hidden = d.id !== 'g-' + sub; });
   if (sub === 'ra') { raPull(true); setHtml($('ra'), raHtml()); return; }
@@ -133,6 +135,7 @@ function gear() {
   $('amb').classList.toggle('on', N.ambient());
   var spl = N.split ? N.split() : 1;
   each('#split button', function (b) { var v = +b.getAttribute('data-v'); b.classList.toggle('on', v === spl); b.onclick = function () { N.setSplit(v); gear(); }; });
+  each('#fontset button', function (b) { var f = b.getAttribute('data-f'); b.classList.toggle('on', f === (store('font') || '')); b.onclick = function () { store('font', f); applyFont(); gear(); }; });
   $('map-label').classList.toggle('on', N.labelButtons()); $('map-pos').classList.toggle('on', !N.labelButtons());
   $('about').textContent = N.romName() + '\n' + P.name + ' ' + N.version();
   raPull(true);

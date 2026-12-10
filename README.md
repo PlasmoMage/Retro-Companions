@@ -4,7 +4,7 @@ A second-screen companion for **Mega Man X, X2 and X3** (SNES, USA), for Android
 (Retroid Pocket 5) or two (Retroid Pocket Duo). The game runs in a built-in SNES emulator (bsnes); the companion page
 sits on the second screen, or beside the game on a single screen. Nothing from the games ships: you pick your own ROM.
 
-**Version 1.1, test build.** Tested on a Retroid Pocket Duo: game, settings and the companion on the lower screen work (0.3).
+**Version 1.2, test build.** Tested on a Retroid Pocket Duo: game, settings and the companion on the lower screen work (0.3).
 
 ## What works now
 - One app for all three games. The game is recognised from the cartridge header (USA releases; X1 revision 0 or 1).

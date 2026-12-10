@@ -16,10 +16,10 @@ final class Emu extends Thread {
     volatile int fastRuns = 4;                       // frames per refresh while fast-forwarding (a setting)
 
     volatile String cheats = "";                      // switched-on codes, applied once the game is loaded
-    private static boolean inited;
     private final GameView view;
     private final Host host;
     private final String romPath, sysDir, saveDir, stateDir;
+    final Sys sys;
     final VSync vsync = new VSync();
     volatile int keyBits, axisBits;
     volatile boolean fast, paused = true, quit, started, audioOn = true, ffMusic = true;
@@ -31,8 +31,8 @@ final class Emu extends Thread {
     private final ConcurrentLinkedQueue<Runnable> jobs = new ConcurrentLinkedQueue<Runnable>();
     private final Bitmap[] bufs = new Bitmap[3];
     private int bufIdx, fw, fh;
-    /** Work RAM as of the last snapshot (every 8 frames). */
-    final byte[] ram = new byte[0x20000];
+    /** The system's address space as of the last snapshot (every 8 frames): its RAM regions, zeros between them. */
+    final byte[] ram;
     /** Video RAM and palette, taken at the same moment. */
     final byte[] video = new byte[0x10210];
     private long snapAt = -100;
@@ -40,9 +40,10 @@ final class Emu extends Thread {
     private final short[] samples = new short[16384];
     private AudioOut audio;
 
-    Emu(GameView v, Host h, String rom, String sys, String save, String states) {
+    Emu(GameView v, Host h, Sys system, String rom, String sys, String save, String states) {
         super("emu");
-        view = v; host = h; romPath = rom; sysDir = sys; saveDir = save; stateDir = states;
+        view = v; host = h; this.sys = system; romPath = rom; sysDir = sys; saveDir = save; stateDir = states;
+        ram = new byte[system.space];
     }
 
     void setPaused(boolean p) {
@@ -73,7 +74,7 @@ final class Emu extends Thread {
         if (b == null) return;
         try {
             java.io.FileOutputStream out = new java.io.FileOutputStream(f);
-            try { Bitmap.createScaledBitmap(b, 256, 224, false).compress(Bitmap.CompressFormat.PNG, 100, out); }
+            try { b.copy(Bitmap.Config.RGB_565, false).compress(Bitmap.CompressFormat.PNG, 100, out); }   // at the frame's own size
             finally { out.close(); }
         } catch (Exception e) { f.delete(); }
     }
@@ -92,7 +93,7 @@ final class Emu extends Thread {
             taint();
             for (int i = 0; i < offs.length; i++) Native.write(offs[i], data[i]);
             snapAt = -100;
-            synchronized (ram) { Native.read(0, ram, ram.length); }
+            synchronized (ram) { Native.readRegions(ram); }
         } });
     }
     void loadState(final int slot) {
@@ -113,9 +114,11 @@ final class Emu extends Thread {
 
     @Override public void run() {
         try {
-            if (!inited) { if (Native.init(sysDir, saveDir) != 0) { error = "core init failed"; return; } inited = true; }
+            if (Native.useSystem(sys.name) != 0) { error = "no " + sys.label + " core in this app"; return; }
+            if (Native.init(sysDir, saveDir) != 0) { error = "core init failed"; return; }   // once per core; again after a switch
             int r = Native.load(romPath);
             if (r != 0) { error = "load failed (" + r + ")"; return; }
+            view.setAspect((float) Native.aspect());
             double rate = Native.rate();
             audio = new AudioOut((int) Math.round(rate > 0 ? rate : 48000));
             if (!paused) audio.play();
@@ -179,10 +182,10 @@ final class Emu extends Thread {
             }
             if (runs == 0) continue;
             boolean ff = fast;
-            if (ff) runs *= fastRuns;
+            if (ff) runs *= Math.min(fastRuns, sys.maxFast);
             int pic = 0;
             boolean music = ff && ffMusic && audioOn && audio != null;
-            Native.setMusicDivider(music ? fastRuns : 1);
+            Native.setMusicDivider(music ? Math.min(fastRuns, sys.maxFast) : 1);
             for (int i = 0; i < runs; i++) {
                 int rr = Native.runFrame(keyBits | axisBits, px);
                 if (rr != 0) pic = rr;
@@ -191,7 +194,7 @@ final class Emu extends Thread {
                 if ((!ff || music) && audioOn && audio != null) audio.write(samples, n, coreFps / effFps);
                 if (frames % 600 == 0) Native.saveFlush();   // the game's battery save, when it changed
             }
-            if (frames - snapAt >= 8) { synchronized (ram) { Native.read(0, ram, ram.length); Native.readVideo(video); } snapAt = frames; }
+            if (frames - snapAt >= 8) { synchronized (ram) { Native.readRegions(ram); Native.readVideo(video); } snapAt = frames; }
             if (pic != 0) publish(pic >> 16, pic & 0xFFFF);
         }
     }

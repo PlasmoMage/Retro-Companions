@@ -2,11 +2,28 @@ package com.plasmomage.mmxcompanion;
 
 import java.nio.ByteBuffer;
 
-/** JNI entry points into libmmxdual.so (the frontend in native/; the bsnes core is libcore_snes.so). After Jack's Native.java. */
+/** JNI entry points into libmmxdual.so (the frontend in native/; each system's core is its own libcore_<system>.so). After Jack's Native.java. */
 public final class Native {
-    // The core first: l2core.c then finds it already loaded when it dlopens libcore_snes.so by name (any Android version).
-    static { System.loadLibrary("core_snes"); System.loadLibrary("mmxdual"); }
+    static { System.loadLibrary("mmxdual"); }
     private Native() {}
+    /** Picks the system, and so its core, before init and load. -1 if this app was built without that core. */
+    public static int useSystem(String system) {
+        // loaded here first, so l2core.c's dlopen by name finds it whatever the linker namespace does
+        try { System.loadLibrary("core_" + system); } catch (UnsatisfiedLinkError e) { return -1; }
+        return useSystemN(system);
+    }
+    private static native int useSystemN(String system);
+    public static native String system();
+    /** Size of the system's address space for read (0x20000 SNES, 0x10000 NES, 0x48000 GBA). */
+    public static native int memSize();
+    /** The RAM within it, as (offset, size) pairs; the rest reads as zeros. */
+    public static native int[] regions();
+    /** Copies each RAM region into out at its own offset; out holds memSize() bytes. */
+    public static native void readRegions(byte[] out);
+    /** The picture's display aspect (width / height), from the core: 4:3 SNES and NES, 3:2 GBA. */
+    public static native double aspect();
+    /** Touch, for cores that read a pointer: x and y from -0x7FFF (left, top) to 0x7FFF. */
+    public static native void setPointer(int x, int y, boolean down);
     public static native int init(String sysDir, String saveDir);
     public static native int load(String romPath);
     public static native void unload();
@@ -17,7 +34,7 @@ public final class Native {
     /** Runs one frame; returns (w << 16 | h) when a new picture was copied into dst. */
     public static native int runFrame(int pad, ByteBuffer dst);
     public static native int audio(short[] out);
-    /** Copies work RAM (0 - 1FFFF) from off into out. */
+    /** Copies the system's address space (SNES work RAM 0 - 1FFFF; see native/l2core.h) from off into out. */
     public static native void read(int off, byte[] out, int n);
     /** Video RAM (0 - FFFF) then the palette (10000 - 101FF) and screen settings (10200); out must hold 0x10210 bytes. */
     public static native void readVideo(byte[] out);
@@ -27,7 +44,7 @@ public final class Native {
     public static native void setCheats(String codes);
     /** Slows the sound chip alone to 1/n, so music keeps its speed while n frames run for each one shown. */
     public static native void setMusicDivider(int n);
-    /** One-shot write into work RAM (256 bytes at most). */
+    /** One-shot write into the address space (256 bytes at most). */
     public static native void write(int off, byte[] data);
 
     // ---- RetroAchievements (native/ra.c, rcheevos rc_client). Softcore only. ----

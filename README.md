@@ -4,7 +4,7 @@ A second-screen companion for **Mega Man X, X2 and X3** (SNES, USA), for Android
 (Retroid Pocket 5) or two (Retroid Pocket Duo). The game runs in a built-in SNES emulator (bsnes); the companion page
 sits on the second screen, or beside the game on a single screen. Nothing from the games ships: you pick your own ROM.
 
-**Version 1.0, test build.** Tested on a Retroid Pocket Duo: game, settings and the companion on the lower screen work (0.3).
+**Version 1.1, test build.** Tested on a Retroid Pocket Duo: game, settings and the companion on the lower screen work (0.3).
 
 ## What works now
 - One app for all three games. The game is recognised from the cartridge header (USA releases; X1 revision 0 or 1).
@@ -23,8 +23,10 @@ sits on the second screen, or beside the game on a single screen. Nothing from t
   the gold armor. MAP lists each stage's Heart Tank, Sub Tank, capsule and ride armor module. Memory map: `docs/RAM_X3.md`.
 - X3's story is read too: Bit and Byte (met, got away or destroyed, and in which stage), Vile, whether Zero can still
   be called in, and the beam saber.
-- On one screen (Retroid Pocket 5) a setting chooses how the screen is shared: GAME BIGGER (full-height picture),
-  EVEN, or PAGE BIGGER; the page switches to a compact style when its pane is small.
+- On one screen (Retroid Pocket 5) the game fills the screen and the companion page slides in over it: swipe right from
+  the left edge (a faint tab marks the spot) or press R3. Swipe it back, tap the game or press R3 again to hide it.
+  The start screen opens it by itself. Settings also offer GAME BIGGER, EVEN or PAGE BIGGER to keep the page always in
+  view beside the game instead; the page switches to a compact style when its pane is small.
 - From the base app: 8 save-state slots, fast-forward with music at normal speed, screen filters, RetroAchievements (softcore),
   button mapping, a memory viewer and RAM snapshot/diff under DEBUG.
 

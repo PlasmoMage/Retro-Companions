@@ -1,4 +1,4 @@
-package com.zureviews.lufia2dual;
+package com.plasmomage.mmxcompanion;
 
 import android.graphics.Bitmap;
 

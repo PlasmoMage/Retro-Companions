@@ -1,0 +1,103 @@
+// MMX Companion: game data for Mega Man X, X2 and X3 (SNES, USA). GPL-3.0-or-later.
+// Facts here are general game knowledge written by hand; nothing is copied from the ROM. Entries marked verify: true still
+// need checking against the game before they are trusted. Work-RAM addresses (ram) stay empty until checked against a ROM.
+var MMX = (function () {
+  'use strict';
+
+  // [boss, their weapon, the weapon they are weak to, stage]
+  var X1 = {
+    title: 'Mega Man X',
+    bosses: [
+      ['Chill Penguin', 'Shotgun Ice', 'Fire Wave', 'Snow Mountain'],
+      ['Spark Mandrill', 'Electric Spark', 'Shotgun Ice', 'Power Plant'],
+      ['Armored Armadillo', 'Rolling Shield', 'Electric Spark', 'Mine'],
+      ['Launch Octopus', 'Homing Torpedo', 'Rolling Shield', 'Ocean'],
+      ['Boomer Kuwanger', 'Boomerang Cutter', 'Homing Torpedo', 'Fortress Tower'],
+      ['Sting Chameleon', 'Chameleon Sting', 'Boomerang Cutter', 'Forest'],
+      ['Storm Eagle', 'Storm Tornado', 'Chameleon Sting', 'Airport'],
+      ['Flame Mammoth', 'Fire Wave', 'Storm Tornado', 'Factory']
+    ],
+    hearts: 8, subtanks: 4,
+    armor: ['Legs (dash)', 'Helmet', 'Body', 'Arms (charged weapons)'],
+    extras: ['Hadouken'],
+    // where things are, by boss stage. verify: from memory, to be checked in the game
+    where: {
+      'Chill Penguin': ['Heart Tank', 'Legs (dash)'],
+      'Spark Mandrill': ['Heart Tank', 'Sub Tank'],
+      'Armored Armadillo': ['Heart Tank', 'Sub Tank', 'Hadouken'],
+      'Launch Octopus': ['Heart Tank'],
+      'Boomer Kuwanger': ['Heart Tank'],
+      'Sting Chameleon': ['Heart Tank', 'Arms (charged weapons)'],
+      'Storm Eagle': ['Heart Tank', 'Sub Tank', 'Helmet'],
+      'Flame Mammoth': ['Heart Tank', 'Sub Tank', 'Body']
+    },
+    whereVerify: true,
+    tips: [
+      'A suggested order that always has the weakness ready: Chill Penguin, Spark Mandrill, Armored Armadillo, Launch Octopus, Boomer Kuwanger, Sting Chameleon, Storm Eagle, Flame Mammoth.',
+      'Mega Man X has no battery save: write down the password the game gives you, or use a save state.'
+    ],
+    ram: null
+  };
+
+  var X2 = {
+    title: 'Mega Man X2',
+    bosses: [
+      ['Wire Sponge', 'Strike Chain', 'Sonic Slicer', 'Weather Control'],
+      ['Wheel Gator', 'Spin Wheel', 'Strike Chain', 'Dinosaur Tank'],
+      ['Bubble Crab', 'Bubble Splash', 'Spin Wheel', 'Deep-Sea Base'],
+      ['Flame Stag', 'Speed Burner', 'Bubble Splash', 'Volcanic Zone'],
+      ['Morph Moth', 'Silk Shot', 'Speed Burner', 'Recycle Lab'],
+      ['Magna Centipede', 'Magnet Mine', 'Silk Shot', 'Central Computer'],
+      ['Crystal Snail', 'Crystal Hunter', 'Magnet Mine', 'Crystal Mine'],
+      ['Overdrive Ostrich', 'Sonic Slicer', 'Crystal Hunter', 'Desert Base']
+    ],
+    hearts: 8, subtanks: 4,
+    armor: ['Legs (air dash)', 'Helmet (radar)', 'Body (Giga Crush)', 'Arms (double charge)'],
+    extras: ['Shoryuken'],
+    where: null,
+    tips: [
+      'X-Hunters (Serges, Agile, Violen) show up in beaten stages. Beating them earns Zero\'s parts, which change a later part of the story.',
+      'Mega Man X2 has no battery save: use the password or a save state.'
+    ],
+    ram: null
+  };
+
+  var X3 = {
+    title: 'Mega Man X3',
+    bosses: [
+      ['Blizzard Buffalo', 'Frost Shield', 'Parasitic Bomb', 'Snow Base'],
+      ['Toxic Seahorse', 'Acid Burst', 'Frost Shield', 'Dam'],
+      ['Tunnel Rhino', 'Tornado Fang', 'Acid Burst', 'Quarry'],
+      ['Volt Catfish', 'Triad Thunder', 'Tornado Fang', 'Energy Plant'],
+      ['Crush Crawfish', 'Spinning Blade', 'Triad Thunder', 'Shipyard'],
+      ['Neon Tiger', 'Ray Splasher', 'Spinning Blade', 'Jungle'],
+      ['Gravity Beetle', 'Gravity Well', 'Ray Splasher', 'Airport'],
+      ['Blast Hornet', 'Parasitic Bomb', 'Gravity Well', 'Factory']
+    ],
+    hearts: 8, subtanks: 4,
+    armor: ['Legs', 'Helmet', 'Body', 'Arms'],
+    extras: ['Ride Armor chips', 'Enhancement chip', 'Gold armor', 'Beam saber'],
+    where: null,
+    tips: [
+      'Vile, and Bit and Byte, can appear in stages. When and how you beat them changes the ending and Zero\'s fate.',
+      'Mega Man X3 has no battery save: use the password or a save state.'
+    ],
+    ram: null
+  };
+
+  var GAMES = { 1: X1, 2: X2, 3: X3 };
+
+  function hex(v, n) { var s = (v >>> 0).toString(16).toUpperCase(); while (s.length < n) s = '0' + s; return s; }
+  function hexToBytes(h) {
+    var out = new Uint8Array((h || '').length >> 1);
+    for (var i = 0; i < out.length; i++) out[i] = parseInt(h.substr(i * 2, 2), 16);
+    return out;
+  }
+  function diffBytes(a, b, base) {
+    var out = [], n = Math.min(a.length, b.length);
+    for (var i = 0; i < n; i++) if (a[i] !== b[i]) out.push({ addr: base + i, from: a[i], to: b[i] });
+    return out;
+  }
+
+  return { GAMES: GAMES, hex: hex, hexToBytes: hexToBytes, diffBytes: diffBytes };
+})();

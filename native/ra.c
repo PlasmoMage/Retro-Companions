@@ -12,7 +12,7 @@
 #include "rcheevos/include/rc_consoles.h"
 #include "rcheevos/include/rc_api_request.h"
 
-#define J(name) Java_com_zureviews_lufia2dual_Native_##name
+#define J(name) Java_com_plasmomage_mmxcompanion_Native_##name
 #define EXPORT __attribute__((visibility("default")))
 
 static pthread_mutex_t mu;

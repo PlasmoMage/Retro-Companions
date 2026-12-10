@@ -1,10 +1,10 @@
-package com.zureviews.lufia2dual;
+package com.plasmomage.mmxcompanion;
 
 import java.nio.ByteBuffer;
 
-/** JNI entry points into libl2dual.so (the bsnes libretro core + glue in native/). After Jack's Native.java. */
+/** JNI entry points into libmmxdual.so (the bsnes libretro core + glue in native/). After Jack's Native.java. */
 public final class Native {
-    static { System.loadLibrary("l2dual"); }
+    static { System.loadLibrary("mmxdual"); }
     private Native() {}
     public static native int init(String sysDir, String saveDir);
     public static native int load(String romPath);
@@ -44,7 +44,7 @@ public final class Native {
     public static native String raToken();
     public static native String raPoll();
     public static native String raList();
-    static volatile String agent = "Lufia2Dual";
+    static volatile String agent = "MMXCompanion";
 
     /** Called from native (any thread): does one rcheevos request on its own thread and hands the answer back. */
     static void httpRequest(final int id, final String url, final String post, final String contentType) {

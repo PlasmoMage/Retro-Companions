@@ -1,4 +1,4 @@
-/* l2jni.c - JNI bridge for Lufia II Dual (com.zureviews.lufia2dual.Native). After Super Mario Advance Dual's gbajni.c by Jack
+/* l2jni.c - JNI bridge for Lufia II Dual (com.plasmomage.mmxcompanion.Native). After Super Mario Advance Dual's gbajni.c by Jack
  * (GPL-2.0-or-later). */
 #include <jni.h>
 #include <stdio.h>
@@ -7,10 +7,10 @@
 #include <android/log.h>
 #include "l2core.h"
 
-#define J(name) Java_com_zureviews_lufia2dual_Native_##name
+#define J(name) Java_com_plasmomage_mmxcompanion_Native_##name
 #define EXPORT __attribute__((visibility("default")))
 
-void l2_log(const char *m) { __android_log_write(ANDROID_LOG_INFO, "Lufia2Dual", m); }
+void l2_log(const char *m) { __android_log_write(ANDROID_LOG_INFO, "MMXCompanion", m); }
 static int16_t abuf[16384];
 void ra_frame(void);                       /* ra.c */
 

@@ -1,4 +1,4 @@
-package com.zureviews.lufia2dual;
+package com.plasmomage.mmxcompanion;
 
 // From Super Mario Advance Dual by Jack (github.com/Nihilspire/SMBA-Dual-Screen-Mods, GPL-2.0-or-later; credit: "playtester").
 

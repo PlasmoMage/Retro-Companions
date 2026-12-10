@@ -76,8 +76,8 @@ Planned.
 ### 5. Kirby (NES/GB/GBC/GBA)
 Planned.
 
-### 6. Final Fantasy (SNES)
-Planned: Final Fantasy II, Final Fantasy III and Mystic Quest (USA, Rev 1), as a new game pack on the SNES base.
+### 6. Final Fantasy (NES/SNES/GBA)
+Planned: Final Fantasy I, Final Fantasy II, Final Fantasy III, Mystic Quest (USA, Rev 1), Final Fantasy I & II Dawn of Souls, Final Fantasy IV Advance, Final Fantasy V Advance, Final Fantasy VI Advance & Final Fantasy Tactics Advance.
 
 ---
 

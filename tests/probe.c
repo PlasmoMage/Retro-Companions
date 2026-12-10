@@ -1,0 +1,69 @@
+/* probe.c - drive a game from a script on the desktop, for mapping work RAM. Reads commands from stdin, one per line:
+ *   run N [BUTTONS]    run N frames holding buttons, e.g. "run 30 RIGHT+B" (B Y SELECT START UP DOWN LEFT RIGHT A X L R)
+ *   tap BUTTONS        hold for 4 frames, release for 12
+ *   shot FILE.ppm      screenshot
+ *   ram FILE           dump the 128K of work RAM
+ *   peek ADDR LEN      print work RAM bytes (hex address, 7E0000 = 0)
+ *   poke ADDR VALUE    write one byte (hex)
+ *   save FILE / load FILE    save state
+ *   # ...              comment
+ * usage: probe <rom> <workdir> < script */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdint.h>
+#include "l2core.h"
+void l2_log(const char *m) { fputs(m, stderr); }
+
+static const char *NAMES[] = { "B", "Y", "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A", "X", "L", "R" };
+static unsigned buttons(const char *s) {
+  unsigned bits = 0; char buf[128]; snprintf(buf, sizeof buf, "%s", s ? s : "");
+  for (char *t = strtok(buf, "+"); t; t = strtok(NULL, "+"))
+    for (unsigned i = 0; i < 12; i++) if (!strcmp(t, NAMES[i])) bits |= 1u << i;
+  return bits;
+}
+static long frames;
+static void run(int n, unsigned pad) { l2_set_pad(pad); for (int i = 0; i < n; i++) { l2_run(); frames++; } int16_t a[32768]; while (l2_audio(a, 32768) > 0) { } }
+static void shot(const char *path) {
+  int w, h, fresh; const uint16_t *fb = l2_frame(&w, &h, &fresh);
+  FILE *f = fopen(path, "wb"); if (!f) return;
+  fprintf(f, "P6\n%d %d\n255\n", w, h);
+  for (int i = 0; i < w * h; i++) { uint16_t v = fb[i]; uint8_t p[3] = { (uint8_t)((v >> 11) << 3), (uint8_t)(((v >> 5) & 63) << 2), (uint8_t)((v & 31) << 3) }; fwrite(p, 1, 3, f); }
+  fclose(f);
+}
+int main(int argc, char **argv) {
+  if (argc < 3) { fputs("usage: probe <rom> <workdir> < script\n", stderr); return 2; }
+  l2_init(argv[2], argv[2]);
+  if (l2_load(argv[1])) { fputs("load failed\n", stderr); return 1; }
+  char line[512];
+  while (fgets(line, sizeof line, stdin)) {
+    char cmd[32] = "", a[256] = "", b[256] = "";
+    if (sscanf(line, "%31s %255s %255s", cmd, a, b) < 1 || cmd[0] == '#') continue;
+    if (!strcmp(cmd, "run")) run(atoi(a), buttons(b));
+    else if (!strcmp(cmd, "tap")) { run(4, buttons(a)); run(12, 0); }
+    else if (!strcmp(cmd, "shot")) shot(a);
+    else if (!strcmp(cmd, "ram")) { static uint8_t r[0x20000]; l2_read(0, r, sizeof r); FILE *f = fopen(a, "wb"); if (f) { fwrite(r, 1, sizeof r, f); fclose(f); } }
+    else if (!strcmp(cmd, "peek")) {
+      uint32_t at = (uint32_t)strtoul(a, NULL, 16); int n = atoi(b); if (n <= 0 || n > 4096) n = 16;
+      uint8_t r[4096]; l2_read(at, r, n);
+      printf("%05X:", at); for (int i = 0; i < n; i++) printf(" %02X", r[i]); printf("\n");
+    }
+    else if (!strcmp(cmd, "poke")) { uint8_t v = (uint8_t)strtoul(b, NULL, 16); l2_write((uint32_t)strtoul(a, NULL, 16), &v, 1); }
+    else if (!strcmp(cmd, "save")) {
+      size_t n = l2_state_size(); void *s = malloc(n);
+      if (l2_state_save(s, n)) { FILE *f = fopen(a, "wb"); if (f) { fwrite(s, 1, n, f); fclose(f); } }
+      free(s);
+    }
+    else if (!strcmp(cmd, "load")) {
+      FILE *f = fopen(a, "rb"); if (!f) { fprintf(stderr, "no %s\n", a); continue; }
+      size_t n = l2_state_size(); void *s = malloc(n); size_t got = fread(s, 1, n, f); fclose(f);
+      if (got != n || !l2_state_load(s, n)) fprintf(stderr, "load %s failed\n", a);
+      free(s);
+    }
+    else fprintf(stderr, "unknown: %s", line);
+    fflush(stdout);
+  }
+  printf("frames %ld\n", frames);
+  l2_unload();
+  return 0;
+}

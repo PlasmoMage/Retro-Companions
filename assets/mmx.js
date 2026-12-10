@@ -36,7 +36,17 @@ var MMX = (function () {
       'A suggested order that always has the weakness ready: Chill Penguin, Spark Mandrill, Armored Armadillo, Launch Octopus, Boomer Kuwanger, Sting Chameleon, Storm Eagle, Flame Mammoth.',
       'Mega Man X has no battery save: write down the password the game gives you, or use a save state.'
     ],
-    ram: null
+    // Work-RAM offsets (7E0000 = 0), checked with tests/probe.c on the USA Rev 1 ROM: see docs/RAM_X1.md.
+    ram: {
+      hp: 0x0BCF, maxHp: 0x1F9A, lives: 0x1F80,
+      armor: 0x1F99, armorBits: [0x08, 0x01, 0x04, 0x02],   // same order as armor[]: legs, helmet, body, arms
+      hearts: 0x1F9C,                                       // one bit per Heart Tank; which bit is which stage is not known yet
+      subtanks: 0x1F83,                                     // 4 bytes: bit 7 owned, low bits the fill
+      weapons: 0x1F88,                                      // 2 bytes apart: bit 6 owned, low 6 bits energy (28 = full)
+      weaponFull: 28,
+      // boss index (bosses[] order) for each weapon slot in memory, which follows the pause menu
+      weaponSlots: [3, 5, 2, 7, 6, 1, 4, 0]
+    }
   };
 
   var X2 = {

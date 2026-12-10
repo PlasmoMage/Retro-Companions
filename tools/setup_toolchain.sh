@@ -42,6 +42,8 @@ if [ ! -d "$SRC/bsnes" ]; then
 fi
 # NES core: FCEUmm (GPL-2.0, its files "or any later version")
 [ -d "$SRC/fceumm" ] || { git clone -q https://github.com/libretro/libretro-fceumm "$SRC/fceumm" && git -C "$SRC/fceumm" checkout -q fb919fb6fa881aaa6279b765d480220579e5c606; }
+# GBA core: mGBA (MPL-2.0), libretro's copy
+[ -d "$SRC/mgba" ] || { git clone -q https://github.com/libretro/mgba "$SRC/mgba" && git -C "$SRC/mgba" checkout -q 0756cfb071bf1031b60777cfa02efa360a015c32; }
 [ -f "$SRC/android-33/android.jar" ] || { git clone -q --depth 1 --filter=blob:none --sparse https://github.com/Sable/android-platforms "$SRC/android-platforms"
   (cd "$SRC/android-platforms" && git sparse-checkout set android-33); mkdir -p "$SRC/android-33"; cp "$SRC/android-platforms/android-33/android.jar" "$SRC/android-33/"; }
 echo "toolchain ready in $SRC"

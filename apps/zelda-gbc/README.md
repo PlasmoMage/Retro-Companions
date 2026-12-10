@@ -1,11 +1,16 @@
 # Zelda GBC Companion
 
 A second-screen companion for the three **Legend of Zelda** games on the Game Boy Color, for Android handhelds with one
-screen (Retroid Pocket 5, AYN Thor in single mode) or two (Retroid Pocket Duo, AYN Thor). The game runs in a built-in
+screen (Retroid Pocket 5) or two (Retroid Pocket Duo, AYN Thor). The game runs in a built-in
 Game Boy Color emulator (SameBoy); the companion page sits on the second screen, or beside the game on a single screen.
 Nothing from the games ships: you pick your own ROMs.
 
-**Version 0.1, first test build.** Not yet tested on a device.
+**Version 0.1, first test build.** Checked in the emulator on a computer, not yet on a handheld.
+
+## Download
+**[Download Zelda-GBC-Companion-0.1.apk](https://github.com/PlasmoMage/TLOZ-GBC/raw/main/downloads/zelda-gbc/Zelda-GBC-Companion-0.1.apk)** (Android 6.0 or newer, arm64). Download it on the device and open it (allow installs from that app if Android asks).
+A new version installs over the old one and keeps your ROMs, saves and save states. Release notes and the file's
+checksum are in [`downloads/README.md`](downloads/README.md).
 
 ## Games
 The game is recognised from the cartridge header. Each game keeps its own battery save and save states, and the
@@ -46,6 +51,8 @@ runner used to check memory addresses: see `tests/probe.c`). `tests/page_preview
 
 The signing key `tools/zeldagbc.keystore` (+ `.pass`) is git-ignored. Keep it safe: later versions only install over
 earlier ones when signed with the same key. Bump `VERSION` in `LinkActivity.java` for each release.
+To publish a release, copy the APK from `out/` to `downloads/zelda-gbc/` and update `downloads/README.md` and the
+download link above.
 
 **Never commit ROMs, saves or save states.** `.gitignore` blocks the usual file types.
 

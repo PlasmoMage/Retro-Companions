@@ -147,6 +147,11 @@ void l2_use_core(const char *lib) {
 }
 const char *l2_system(void) { return sys->name; }
 uint32_t l2_mem_space(void) { return sys->space; }
+int l2_regions(uint32_t *out, int max) {
+  int n = 0;
+  for (unsigned i = 0; i < 4 && sys->r[i].size && n < max; i++, n++) { out[2 * n] = sys->r[i].off; out[2 * n + 1] = sys->r[i].size; }
+  return n;
+}
 
 /* ---------------------------------------------------------------- the frontend */
 static char fe_sysdir[512] = ".", fe_savedir[512] = ".", fe_rom[1024], fe_srm[1200];
@@ -155,6 +160,7 @@ static int fb_w = 256, fb_h = 224, fb_new, fmt = RETRO_PIXEL_FORMAT_0RGB1555;
 static int16_t abuf[32768];
 static int alen;
 static unsigned pad;
+static int ptr_x, ptr_y, ptr_down;                           /* the touch screen, libretro's -0x7FFF .. 0x7FFF */
 static int loaded, inited;
 static uint8_t *rom_data;                                    /* the ROM, for cores that take it from memory; kept while loaded */
 static uint8_t last_save[0x20000]; static size_t last_save_n;
@@ -227,7 +233,10 @@ static size_t fe_audio_batch(const int16_t *d, size_t frames) {
 static void fe_audio(int16_t l, int16_t r) { int16_t s[2] = {l, r}; fe_audio_batch(s, 1); }
 static void fe_poll(void) {}
 static int16_t fe_input(unsigned port, unsigned dev, unsigned idx, unsigned id) {
-  if (port || dev != RETRO_DEVICE_JOYPAD || id > 15) return 0;
+  if (port) return 0;
+  if (dev == RETRO_DEVICE_POINTER && !idx)
+    return id == RETRO_DEVICE_ID_POINTER_X ? ptr_x : id == RETRO_DEVICE_ID_POINTER_Y ? ptr_y : id == RETRO_DEVICE_ID_POINTER_PRESSED ? ptr_down : 0;
+  if (dev != RETRO_DEVICE_JOYPAD || id > 15) return 0;
   return (pad >> id) & 1;
 }
 
@@ -315,6 +324,7 @@ int l2_save_flush(void) {
 }
 void l2_unload(void) { if (loaded) retro_unload_game(); loaded = 0; free(rom_data); rom_data = NULL; }
 void l2_set_pad(unsigned bits) { pad = bits; }
+void l2_set_pointer(int x, int y, int down) { ptr_x = x; ptr_y = y; ptr_down = !!down; }
 static void apply_pokes(void) {
   uint8_t *w = npoke ? retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM) : NULL;
   if (w) for (int i = 0; i < npoke; i++) w[poke[i].off] = poke[i].v;

@@ -1,0 +1,36 @@
+package com.plasmomage.mmxcompanion;
+
+/**
+ * What the app side needs to know per system; the emulator side's half is the SYSTEMS table in native/l2core.c.
+ * See docs/PLAN_NES_GBA.md.
+ */
+final class Sys {
+    /** As l2_use_system knows it, and the core's library: libcore_<name>.so. */
+    final String name;
+    /** The extension of the kept ROM file (f4.nes). Existing SNES installs keep their .sfc names. */
+    final String ext;
+    /** Shown in the settings ("MATCH SNES POSITIONS"). */
+    final String label;
+    /** Size of the address space Native.read sees, so of the app's RAM snapshot (see l2core.h). */
+    final int space;
+    /** The biggest ROM file the import takes. */
+    final int maxRom;
+    /** The most frames per refresh while fast-forwarding. */
+    final int maxFast;
+
+    private Sys(String name, String ext, String label, int space, int maxRom, int maxFast) {
+        this.name = name; this.ext = ext; this.label = label; this.space = space; this.maxRom = maxRom; this.maxFast = maxFast;
+    }
+
+    static final Sys SNES = new Sys("snes", ".sfc", "SNES", 0x20000, (8 << 20) + 512, 8);   // + a copier header
+    static final Sys NES = new Sys("nes", ".nes", "NES", 0x10000, (4 << 20) + 16, 8);       // + the iNES header
+    static final Sys GBA = new Sys("gba", ".gba", "GBA", 0x48000, 32 << 20, 8);
+    static final Sys[] ALL = { SNES, NES, GBA };
+    static final int MAX_ROM = 32 << 20;
+
+    /** The system called name; SNES when it is missing or unknown (older packs say nothing). */
+    static Sys of(String name) {
+        for (Sys s : ALL) if (s.name.equals(name)) return s;
+        return SNES;
+    }
+}

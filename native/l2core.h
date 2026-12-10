@@ -10,11 +10,13 @@ int l2_use_system(const char *name);              /* "snes" (default), "nes", "g
 void l2_use_core(const char *lib);               /* a core file other than libcore_<system>.so; after l2_use_system */
 const char *l2_system(void);
 uint32_t l2_mem_space(void);                      /* size of the system's address space for l2_read (0x20000 for SNES) */
+int l2_regions(uint32_t *out, int max);           /* the RAM in that space: (offset, size) pairs into out; returns the count */
 double l2_aspect(void);                           /* the picture's display aspect, from the core */
 int l2_init(const char *sysdir, const char *savedir);
 int l2_load(const char *path);                    /* the battery save is <savedir>/<rom name>.srm */
 void l2_unload(void);
 void l2_set_pad(unsigned bits);                   /* RETRO_DEVICE_ID_JOYPAD_* bits */
+void l2_set_pointer(int x, int y, int down);      /* touch, as RETRO_DEVICE_POINTER: x and y from -0x7FFF to 0x7FFF */
 void l2_run(void);
 void l2_set_music_divider(unsigned n);            /* sound chips run n times slower (for music during n-times fast-forward) */
 void l2_write(uint32_t off, const uint8_t *in, size_t n);   /* the system's address space (as l2_read), once (cheat actions) */

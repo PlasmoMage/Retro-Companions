@@ -39,14 +39,13 @@ import android.view.Gravity;
 import android.view.VelocityTracker;
 import android.view.ViewConfiguration;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.RandomAccessFile;
 
 /**
- * A second-screen companion for SNES games (the games and the page come from a game pack: packs/NAME, docs/TEMPLATE.md). Adapted from Lufia II Dual. The game runs in this app's own bsnes core
+ * A second-screen companion for SNES, NES and GBA games (the games and the page come from a game pack: packs/NAME, docs/TEMPLATE.md). Adapted from Lufia II Dual. The game runs in this app's own core (bsnes, FCEUmm or mGBA)
  * on one screen and the companion page fills the other (a second display such as the AYN Thor's lower screen gets the page through
  * a Presentation; on one screen the two sit side by side or one above the other).
  *
@@ -56,6 +55,8 @@ import java.io.RandomAccessFile;
  */
 public class LinkActivity extends Activity {
     static final int SLOTS = 8;
+    static final java.util.Map<String, String> CORES = new java.util.HashMap<String, String>();
+    static { CORES.put("snes", "bsnes"); CORES.put("nes", "FCEUmm"); CORES.put("gba", "mGBA"); }
     /** From the manifest, which tools/build_apk.sh fills in from the pack's pack.json. */
     static String VERSION = "?";
     static final int PICK_ROM = 1;
@@ -71,10 +72,11 @@ public class LinkActivity extends Activity {
     Presentation presentation;
     DisplayManager displays;
     SharedPreferences prefs;
-    volatile boolean labelButtons = true;   // true: pad A/B/X/Y are SNES A/B/X/Y (by label); false: by position
+    volatile boolean labelButtons = true;   // true: pad A/B/X/Y are the game's A/B/X/Y (by label); false: by position (NES and GBA alike: the lower button is B)
     File romFile;
     volatile int romState;                  // 0 none, 1 wrong file, 2 the right ROM
     volatile String romName = "";
+    volatile int importPct = -1;            // a chosen file is being copied in: percent done (0 if its size is unknown), else -1
     boolean ambient;
     int split;                          // one screen: 0 game bigger, 1 even, 2 page bigger, 3 full game with the page swiped in (default)
     FrameLayout frame;                  // holds root, and in swipe mode the scrim, the page drawer and its handle on top
@@ -109,7 +111,7 @@ public class LinkActivity extends Activity {
         ffSpeed = prefs.getInt("ffSpeed", 4);
         ffMusic = prefs.getBoolean("ffMusic", true);
         gameId = prefs.getInt("game", 0);
-        romFile = romFileFor(gameId);                         // e.g. x1.sfc, x2.sfc (Pack.filePrefix); each game keeps its own states
+        romFile = romFileFor(gameId);                         // e.g. x1.sfc, f4.nes (Pack.filePrefix); each game keeps its own states
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         web = new WebView(this);
@@ -458,7 +460,7 @@ public class LinkActivity extends Activity {
         if (!go || emu != null || romState != 2) return;
         File saves = new File(getFilesDir(), "saves"), states = statesDir();
         saves.mkdirs(); states.mkdirs();
-        emu = new Emu(game, new Emu.Host() { public void osd(String s) { game.showOsd(s); } },
+        emu = new Emu(game, new Emu.Host() { public void osd(String s) { game.showOsd(s); } }, Pack.system(gameId),
             romFile.getAbsolutePath(), getFilesDir().getAbsolutePath(), saves.getAbsolutePath(), states.getAbsolutePath());
         emu.cheats = prefs.getString("cheats", "");
         emu.ffMusic = ffMusic;
@@ -467,7 +469,7 @@ public class LinkActivity extends Activity {
         unpause();
     }
     void unpause() { Emu e = emu; if (e != null && !menuOpen) e.setPaused(false); }
-    File romFileFor(int g) { return new File(getFilesDir(), Pack.filePrefix + g + ".sfc"); }
+    File romFileFor(int g) { return new File(getFilesDir(), Pack.filePrefix + g + Pack.system(g).ext); }
     File statesDir() { return new File(new File(getFilesDir(), "states"), Pack.filePrefix + gameId); }
     File stateFile(int slot) { return new File(statesDir(), "slot" + slot + ".state"); }
     /** CONTINUE on the start screen, or START / A on the controller. */
@@ -544,12 +546,7 @@ public class LinkActivity extends Activity {
     void checkRom() {
         try {
             if (gameId == 0 || !romFile.exists()) { romState = 0; return; }
-            byte[] head = new byte[0x8000];
-            InputStream in = new java.io.FileInputStream(romFile);
-            int n = 0, r;
-            while (n < head.length && (r = in.read(head, n, head.length - n)) > 0) n += r;
-            in.close();
-            romState = Rom.identify(head, 0, n) == gameId ? 2 : 1;
+            romState = Rom.identify(romFile) == gameId ? 2 : 1;
             romName = prefs.getString("romName", "");
         } catch (Exception e) { romState = 0; }
     }
@@ -565,36 +562,63 @@ public class LinkActivity extends Activity {
         final Uri uri = data.getData();
         new Thread(new Runnable() { public void run() {
             String name = "rom";
+            long size = -1;
             Cursor c = null;
             try {
-                c = getContentResolver().query(uri, new String[] { OpenableColumns.DISPLAY_NAME }, null, null, null);
-                if (c != null && c.moveToFirst() && c.getString(0) != null) name = c.getString(0);
+                c = getContentResolver().query(uri, new String[] { OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE }, null, null, null);
+                if (c != null && c.moveToFirst()) {
+                    if (c.getString(0) != null) name = c.getString(0);
+                    if (!c.isNull(1)) size = c.getLong(1);
+                }
             } catch (Exception e) { } finally { if (c != null) c.close(); }
+            File tmp = new File(getFilesDir(), "rom.tmp");
+            importPct = 0;
             try {
+                // Streamed to rom.tmp (no copy in memory): the start kept for Rom.identify, a CRC32 of all but the first
+                // 16 bytes for NES. When the size is known and the start already says it's none of the pack's games
+                // (and not an NES file, which needs its CRC), the copy stops there.
+                byte[] head = new byte[Rom.HEAD], buf = new byte[1 << 16];
+                int hn = 0, r; long total = 0; boolean tooBig = false, stopped = false;
+                java.util.zip.CRC32 crc = new java.util.zip.CRC32();
                 InputStream in = getContentResolver().openInputStream(uri);
-                ByteArrayOutputStream all = new ByteArrayOutputStream();
-                byte[] buf = new byte[1 << 16]; int r;
-                while ((r = in.read(buf)) > 0 && all.size() <= (8 << 20)) all.write(buf, 0, r);
-                in.close();
-                byte[] d = all.toByteArray();
-                int skip = d.length % 1024 == 512 ? 512 : 0;              // a copier header is dropped
-                int g = Rom.identify(d, skip, d.length - skip);
+                OutputStream out = new FileOutputStream(tmp);
+                try {
+                    while ((r = in.read(buf)) > 0) {
+                        if (hn < head.length) { int k = Math.min(r, head.length - hn); System.arraycopy(buf, 0, head, hn, k); hn += k; }
+                        int from = (int) Math.max(0, Math.min(r, 16 - total));
+                        crc.update(buf, from, r - from);
+                        out.write(buf, 0, r); total += r;
+                        if (total > Sys.MAX_ROM) { tooBig = true; break; }
+                        if (size > 0) importPct = (int) Math.min(99, total * 100 / size);
+                        if (size > 0 && (hn == head.length || total == size) && !Rom.isNes(head, hn) && Rom.identify(head, hn, size, 0) == 0) { stopped = true; break; }
+                    }
+                } finally { in.close(); out.close(); }
+                int g = tooBig || stopped ? 0 : Rom.identify(head, hn, total, crc.getValue());
+                if (g > 0 && total > Pack.system(g).maxRom) g = 0;
                 if (g > 0) {                                              // only keep the pack's games
                     stopEmu();
-                    File tmp = new File(getFilesDir(), "rom.tmp");
-                    FileOutputStream out = new FileOutputStream(tmp); out.write(d, skip, d.length - skip); out.close();
+                    int skip = Rom.copierSkip(head, hn, total);          // a SNES copier header is dropped
+                    if (skip > 0) {
+                        File t2 = new File(getFilesDir(), "rom.tmp2");
+                        InputStream i2 = new java.io.FileInputStream(tmp); OutputStream o2 = new FileOutputStream(t2);
+                        try { long left = skip; while (left > 0) left -= i2.skip(left); while ((r = i2.read(buf)) > 0) o2.write(buf, 0, r); }
+                        finally { i2.close(); o2.close(); }
+                        tmp.delete(); t2.renameTo(tmp);
+                    }
                     gameId = g; romFile = romFileFor(g);
                     tmp.renameTo(romFile);
                     prefs.edit().putString("romName", name).putInt("game", g).apply();
                     romName = name; romState = 2; go = true;                    // just chosen: no second tap
                 } else if (romState != 2) romState = 1;                         // a good ROM already kept stays
             } catch (Exception e) { if (romState != 2) romState = 1; }
+            finally { tmp.delete(); importPct = -1; }
             ui.post(new Runnable() { public void run() { startEmu(); unpause(); } });
             js("window.onRom&&onRom()");
         } }, "rom-pick").start();
     }
 
     String problem() {
+        if (importPct >= 0) return "importing";
         if (romState == 0) return "norom";
         if (romState == 1) return "badrom";
         if (!go) return "start";
@@ -614,8 +638,13 @@ public class LinkActivity extends Activity {
         @JavascriptInterface public void begin() { ui.post(new Runnable() { public void run() { LinkActivity.this.begin(); } }); }
         @JavascriptInterface public String romName() { return romName; }
         @JavascriptInterface public int game() { return gameId; }
+        /** The loaded game's system ("snes", "nes", "gba"), its name for people, and the size of its address space for mem(). */
+        @JavascriptInterface public String system() { return Pack.system(gameId).name; }
+        @JavascriptInterface public String systemLabel() { return Pack.system(gameId).label; }
+        @JavascriptInterface public int memSize() { return Pack.system(gameId).space; }
+        @JavascriptInterface public int importProgress() { return importPct; }
         @JavascriptInterface public void pickRom() { ui.post(new Runnable() { public void run() { LinkActivity.this.pickRom(); } }); }
-        /** "5a4:4,5ac:1" (hex work-RAM offset, decimal length) -> hex of those bytes, "" until the game is running. */
+        /** "5a4:4,5ac:1" (hex offset into the system's address space, decimal length) -> hex of those bytes, "" until the game is running. */
         @JavascriptInterface public String mem(String spec) {
             Emu e = emu;
             if (e == null || !e.started) return "";
@@ -626,7 +655,7 @@ public class LinkActivity extends Activity {
                         int colon = part.indexOf(':');
                         int off = Integer.parseInt(colon < 0 ? part : part.substring(0, colon), 16);
                         int n = colon < 0 ? 1 : Integer.parseInt(part.substring(colon + 1));
-                        for (int i = 0; i < n && off + i >= 0 && off + i < e.ram.length && o.length() < 0x40000; i++) {
+                        for (int i = 0; i < n && off + i >= 0 && off + i < e.ram.length && o.length() < 0x100000; i++) {
                             int v = e.ram[off + i] & 255;
                             o.append(Character.forDigit(v >> 4, 16)).append(Character.forDigit(v & 15, 16));
                         }
@@ -740,7 +769,7 @@ public class LinkActivity extends Activity {
             Emu e = emu;
             String screens = "";
             try { screens = screensReport(); } catch (Exception x) { }
-            return "built-in bsnes" + (e == null ? ", not started" : ", frames " + e.frames) + (e != null && !e.error.isEmpty() ? " | " + e.error : "") + screens;
+            return "built-in " + (e == null ? "core" : CORES.get(e.sys.name)) + (e == null ? ", not started" : ", frames " + e.frames) + (e != null && !e.error.isEmpty() ? " | " + e.error : "") + screens;
         }
         @JavascriptInterface public int ffSpeed() { return ffSpeed; }
         @JavascriptInterface public void setFfSpeed(int v) {
@@ -763,7 +792,7 @@ public class LinkActivity extends Activity {
                 finally { in.close(); }
             } catch (Exception e) { return ""; }
         }
-        /** "bad:hex;1f4:hex": one-shot writes into work RAM (hex offset : hex bytes). False if nothing was written. */
+        /** "bad:hex;1f4:hex": one-shot writes into the address space (hex offset : hex bytes). False if nothing was written. */
         @JavascriptInterface public boolean poke(String spec) {
             Emu e = emu;
             if (e == null || !e.started || spec == null || spec.length() > 8000 || !spec.matches("[0-9a-f:;]+")) return false;

@@ -1,4 +1,4 @@
-/* l2jni.c - JNI bridge for Lufia II Dual (com.plasmomage.mmxcompanion.Native). After Super Mario Advance Dual's gbajni.c by Jack
+/* l2jni.c - JNI bridge for the companion apps (com.plasmomage.mmxcompanion.Native), from Lufia II Dual's. After Super Mario Advance Dual's gbajni.c by Jack
  * (GPL-2.0-or-later). */
 #include <jni.h>
 #include <stdio.h>
@@ -25,6 +25,34 @@ EXPORT jint J(load)(JNIEnv *e, jclass c, jstring path) {
   (*e)->ReleaseStringUTFChars(e, path, p); return r;
 }
 EXPORT void J(unload)(JNIEnv *e, jclass c) { l2_unload(); }
+/* Picks the system (and so its core) before init. -1 if the system is unknown. */
+EXPORT jint J(useSystemN)(JNIEnv *e, jclass c, jstring sys) {
+  const char *p = (*e)->GetStringUTFChars(e, sys, 0); int r = l2_use_system(p);
+  (*e)->ReleaseStringUTFChars(e, sys, p); return r;
+}
+EXPORT jstring J(system)(JNIEnv *e, jclass c) { return (*e)->NewStringUTF(e, l2_system()); }
+EXPORT jint J(memSize)(JNIEnv *e, jclass c) { return (jint)l2_mem_space(); }
+EXPORT jdouble J(aspect)(JNIEnv *e, jclass c) { return l2_aspect(); }
+/* The RAM regions of the address space as (offset, size) pairs. */
+EXPORT jintArray J(regions)(JNIEnv *e, jclass c) {
+  uint32_t r[16]; int n = l2_regions(r, 8);
+  jintArray a = (*e)->NewIntArray(e, 2 * n);
+  if (a) (*e)->SetIntArrayRegion(e, a, 0, 2 * n, (const jint *)r);
+  return a;
+}
+/* Copies every RAM region into out at its own offset (out holds the whole address space); the gaps are left alone. */
+EXPORT void J(readRegions)(JNIEnv *e, jclass c, jbyteArray out) {
+  uint32_t r[16]; int n = l2_regions(r, 8); jsize len = (*e)->GetArrayLength(e, out);
+  jbyte *b = (*e)->GetByteArrayElements(e, out, 0); if (!b) return;
+  for (int i = 0; i < n; i++) {
+    uint32_t off = r[2 * i], sz = r[2 * i + 1];
+    if (off >= (uint32_t)len) continue;
+    if (sz > (uint32_t)len - off) sz = (uint32_t)len - off;
+    l2_read(off, (uint8_t *)b + off, sz);
+  }
+  (*e)->ReleaseByteArrayElements(e, out, b, 0);
+}
+EXPORT void J(setPointer)(JNIEnv *e, jclass c, jint x, jint y, jboolean down) { l2_set_pointer(x, y, down); }
 EXPORT jdouble J(fps)(JNIEnv *e, jclass c) { return l2_fps(); }
 EXPORT jdouble J(rate)(JNIEnv *e, jclass c) { return l2_rate(); }
 EXPORT jint J(saveFlush)(JNIEnv *e, jclass c) { return l2_save_flush(); }
@@ -46,7 +74,7 @@ EXPORT jint J(audio)(JNIEnv *e, jclass c, jshortArray out) {
   if (n > 0) (*e)->SetShortArrayRegion(e, out, 0, n, abuf);
   return n;
 }
-/* Copies n bytes of work RAM from offset off into out. */
+/* Copies n bytes of the address space from offset off into out. */
 EXPORT void J(read)(JNIEnv *e, jclass c, jint off, jbyteArray out, jint n) {
   if (n > (*e)->GetArrayLength(e, out)) n = (*e)->GetArrayLength(e, out);
   if (n <= 0 || off < 0) return;

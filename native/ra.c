@@ -1,4 +1,5 @@
-/* ra.c - RetroAchievements for Lufia II Dual: rcheevos' rc_client wired to the built-in bsnes core.
+/* ra.c - RetroAchievements for the companion apps (from Lufia II Dual): rcheevos' rc_client wired to the built-in core of the
+ * game's system (l2_system: SNES, NES or GBA).
  * Softcore only (the app has save states). HTTP is done in Java (Native.raResponse delivers the answers); events and state are
  * polled by Java/JS as JSON, so nothing here calls up into the UI. All rc_client calls sit behind one recursive mutex because
  * server answers arrive on HTTP threads while frames run on the emu thread. */
@@ -28,8 +29,7 @@ static int req_next = 1;
 static int login_st;                 /* 0 out, 1 working, 2 in */
 static char login_err[200], game_err[200], token[128], uname[64], dname[64];
 static int game_st;                  /* 0 none, 1 loading, 2 loaded, 3 failed */
-static char want_path[600]; static int want_load;
-static uint8_t *want_rom; static size_t want_rom_n;
+static char want_path[600]; static int want_load, want_console;
 #define NEV 24
 static char evq[NEV][420]; static int ev_h, ev_t;
 
@@ -46,14 +46,40 @@ static size_t jesc(char *o, size_t cap, const char *s) {       /* JSON string bo
   o[n] = 0; return n;
 }
 
-/* RA's SNES map: 0x00000 work RAM (7E0000 - 7FFFFF), 0x20000 cartridge save RAM */
+/* RA's memory maps (rcheevos src/runtime/rc_consoleinfo.c). l2_read already lays each system out the same way (l2core.h);
+ * what it leaves out is added here:
+ *   SNES  0x00000 work RAM (7E0000 - 7FFFFF), 0x20000 cartridge save RAM
+ *   NES   0x0000 - 0x07FF RAM, mirrored up to 0x1FFF; 0x6000 - 0x7FFF cartridge RAM (the CPU's address space)
+ *   GBA   0x00000 IWRAM, 0x08000 EWRAM, 0x48000 - 0x57FFF cartridge save RAM */
 static uint32_t ra_read(uint32_t a, uint8_t *buf, uint32_t n, rc_client_t *c) {
-  if (a < 0x20000) {
-    if (n > 0x20000 - a) n = 0x20000 - a;
+  switch (want_console) {
+  case RC_CONSOLE_NINTENDO:
+    if (a >= 0x10000) return 0;
+    if (n > 0x10000 - a) n = 0x10000 - a;
+    if (a >= 0x800 && a < 0x2000) {                         /* the RAM's mirrors */
+      uint32_t k = 0x2000 - a < n ? 0x2000 - a : n;
+      for (uint32_t i = 0; i < k; i++) l2_read((a + i) & 0x7FF, buf + i, 1);
+      if (k < n) l2_read(a + k, buf + k, n - k);
+      return n;
+    }
     l2_read(a, buf, n);
     return n;
+  case RC_CONSOLE_GAMEBOY_ADVANCE:
+    if (a < 0x48000) { if (n > 0x48000 - a) n = 0x48000 - a; l2_read(a, buf, n); return n; }
+    if (a >= 0x58000) return 0;
+    if (n > 0x58000 - a) n = 0x58000 - a;
+    return l2_read_sram(a - 0x48000, buf, n);
+  default:
+    if (a < 0x20000) {
+      if (n > 0x20000 - a) n = 0x20000 - a;
+      l2_read(a, buf, n);
+      return n;
+    }
+    return l2_read_sram(a - 0x20000, buf, n);
   }
-  return l2_read_sram(a - 0x20000, buf, n);
+}
+static int console_of(const char *sys) {
+  return !strcmp(sys, "nes") ? RC_CONSOLE_NINTENDO : !strcmp(sys, "gba") ? RC_CONSOLE_GAMEBOY_ADVANCE : RC_CONSOLE_SUPER_NINTENDO;
 }
 
 static void server_call(const rc_api_request_t *r, rc_client_server_callback_t cb, void *ud, rc_client_t *c) {
@@ -104,12 +130,13 @@ static void on_login(int result, const char *msg, rc_client_t *c, void *ud) {
 static void on_game(int result, const char *msg, rc_client_t *c, void *ud) {
   if (result == RC_OK) { game_st = 2; game_err[0] = 0; ev_push("{\"t\":\"game\"}"); }
   else { game_st = 3; snprintf(game_err, sizeof game_err, "%s", msg ? msg : "could not load game"); }
-  free(want_rom); want_rom = NULL;
 }
 static void try_load(void) {
-  if (!want_load || login_st != 2 || !want_rom || game_st == 1) return;
+  if (!want_load || login_st != 2 || game_st == 1) return;
   want_load = 0; game_st = 1; game_err[0] = 0;
-  rc_client_begin_identify_and_load_game(cl, RC_CONSOLE_SUPER_NINTENDO, want_path, want_rom, want_rom_n, on_game, NULL);
+  /* hashed from the file by rcheevos (stdio, in pieces for GBA), the way RA hashes this console: NES without its iNES
+   * header, SNES without a copier header */
+  rc_client_begin_identify_and_load_game(cl, (uint32_t)want_console, want_path, NULL, 0, on_game, NULL);
 }
 
 #define LOCK pthread_mutex_lock(&mu)
@@ -143,23 +170,22 @@ EXPORT void J(raLogout)(JNIEnv *e, jclass c) {
   if (!cl) return;
   LOCK; rc_client_logout(cl); login_st = 0; token[0] = uname[0] = dname[0] = 0; game_st = 0; UNLOCK;
 }
-/* Takes the ROM from disk itself (the page's hash is of the whole file, as RA expects). */
+/* The game now running (its system is l2_system's). rcheevos reads the ROM from disk itself. */
 EXPORT void J(raLoadGame)(JNIEnv *e, jclass c, jstring path) {
   if (!cl) return;
   const char *p = (*e)->GetStringUTFChars(e, path, 0);
-  FILE *f = fopen(p, "rb"); uint8_t *buf = NULL; long n = 0;
-  if (f) { fseek(f, 0, SEEK_END); n = ftell(f); fseek(f, 0, SEEK_SET); buf = malloc(n); if (fread(buf, 1, n, f) != (size_t)n) { free(buf); buf = NULL; } fclose(f); }
+  FILE *f = fopen(p, "rb"); int ok = f != NULL; if (f) fclose(f);
   LOCK;
   if (cl && game_st) rc_client_unload_game(cl);
-  game_st = 0; free(want_rom); want_rom = buf; want_rom_n = buf ? (size_t)n : 0;
-  snprintf(want_path, sizeof want_path, "%s", p); want_load = buf != NULL;
+  game_st = 0; want_console = console_of(l2_system());
+  snprintf(want_path, sizeof want_path, "%s", p); want_load = ok;
   try_load();
   UNLOCK;
   (*e)->ReleaseStringUTFChars(e, path, p);
 }
 EXPORT void J(raUnload)(JNIEnv *e, jclass c) {
   if (!cl) return;
-  LOCK; if (game_st) rc_client_unload_game(cl); game_st = 0; want_load = 0; free(want_rom); want_rom = NULL; UNLOCK;
+  LOCK; if (game_st) rc_client_unload_game(cl); game_st = 0; want_load = 0; UNLOCK;
 }
 EXPORT void J(raReset)(JNIEnv *e, jclass c) { if (!cl) return; LOCK; if (game_st == 2) rc_client_reset(cl); UNLOCK; }
 EXPORT void J(raResponse)(JNIEnv *e, jclass c, jint id, jint status, jbyteArray body) {

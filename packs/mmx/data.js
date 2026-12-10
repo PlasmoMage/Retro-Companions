@@ -1,4 +1,4 @@
-// MMX Companion: game data for Mega Man X, X2 and X3 (SNES, USA). GPL-3.0-or-later.
+// MMX Companion pack: game data for Mega Man X, X2 and X3 (SNES, USA). GPL-3.0-or-later.
 // Facts here are general game knowledge written by hand; nothing is copied from the ROM. Entries marked verify: true still
 // need checking against the game before they are trusted. Work-RAM addresses (ram) stay empty until checked against a ROM.
 var MMX = (function () {
@@ -207,17 +207,5 @@ var MMX = (function () {
 
   var GAMES = { 1: X1, 2: X2, 3: X3 };
 
-  function hex(v, n) { var s = (v >>> 0).toString(16).toUpperCase(); while (s.length < n) s = '0' + s; return s; }
-  function hexToBytes(h) {
-    var out = new Uint8Array((h || '').length >> 1);
-    for (var i = 0; i < out.length; i++) out[i] = parseInt(h.substr(i * 2, 2), 16);
-    return out;
-  }
-  function diffBytes(a, b, base) {
-    var out = [], n = Math.min(a.length, b.length);
-    for (var i = 0; i < n; i++) if (a[i] !== b[i]) out.push({ addr: base + i, from: a[i], to: b[i] });
-    return out;
-  }
-
-  return { GAMES: GAMES, hex: hex, hexToBytes: hexToBytes, diffBytes: diffBytes };
+  return { GAMES: GAMES };
 })();

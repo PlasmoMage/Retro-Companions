@@ -40,7 +40,7 @@ import java.io.InputStream;
 import java.io.RandomAccessFile;
 
 /**
- * MMX Companion: a second-screen companion for Mega Man X, X2 and X3 (SNES, USA). Adapted from Lufia II Dual. The game runs in this app's own bsnes core
+ * A second-screen companion for SNES games (the games and the page come from a game pack: packs/NAME, docs/TEMPLATE.md). Adapted from Lufia II Dual. The game runs in this app's own bsnes core
  * on one screen and the companion page fills the other (a second display such as the AYN Thor's lower screen gets the page through
  * a Presentation; on one screen the two sit side by side or one above the other).
  *
@@ -50,9 +50,10 @@ import java.io.RandomAccessFile;
  */
 public class LinkActivity extends Activity {
     static final int SLOTS = 8;
-    static final String VERSION = "0.9";
+    /** From the manifest, which tools/build_apk.sh fills in from the pack's pack.json. */
+    static String VERSION = "?";
     static final int PICK_ROM = 1;
-    /** Which game is loaded: 1, 2 or 3 for Mega Man X, X2, X3 (USA), 0 for none. Picked from the cartridge header (Rom.identify). */
+    /** Which of the pack's games is loaded (1, 2 ...; e.g. Mega Man X, X2, X3), 0 for none. Picked from the cartridge header (Rom.identify). */
     volatile int gameId;
 
     WebView web;
@@ -85,6 +86,8 @@ public class LinkActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (reopenOnMainDisplay()) { moving = true; return; }
+        Pack.load(this);
+        try { VERSION = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) { }
         prefs = getSharedPreferences("mmxcompanion", MODE_PRIVATE);
         labelButtons = prefs.getBoolean("labelButtons", true);
         filter = prefs.getInt("filter", 0);
@@ -93,7 +96,7 @@ public class LinkActivity extends Activity {
         ffSpeed = prefs.getInt("ffSpeed", 4);
         ffMusic = prefs.getBoolean("ffMusic", true);
         gameId = prefs.getInt("game", 0);
-        romFile = romFileFor(gameId);                         // x1.sfc, x2.sfc or x3.sfc; each game keeps its own states
+        romFile = romFileFor(gameId);                         // e.g. x1.sfc, x2.sfc (Pack.filePrefix); each game keeps its own states
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         web = new WebView(this);
@@ -170,8 +173,8 @@ public class LinkActivity extends Activity {
     /** RetroAchievements: create the client, then sign back in with the saved token (never the password). */
     void raStart() {
         try {
-            Native.raInit(Native.agent);
-            Native.agent = "MMXCompanion/" + VERSION + " " + Native.raAgentClause();
+            Native.raInit(Pack.agent);
+            Native.agent = Pack.agent + "/" + VERSION + " " + Native.raAgentClause();
             String u = prefs.getString("raUser", ""), t = prefs.getString("raToken", "");
             if (!u.isEmpty() && !t.isEmpty()) Native.raLogin(u, t, true);
         } catch (Throwable ignored) { }
@@ -337,8 +340,8 @@ public class LinkActivity extends Activity {
         unpause();
     }
     void unpause() { Emu e = emu; if (e != null && !menuOpen) e.setPaused(false); }
-    File romFileFor(int g) { return new File(getFilesDir(), "x" + g + ".sfc"); }
-    File statesDir() { return new File(new File(getFilesDir(), "states"), "x" + gameId); }
+    File romFileFor(int g) { return new File(getFilesDir(), Pack.filePrefix + g + ".sfc"); }
+    File statesDir() { return new File(new File(getFilesDir(), "states"), Pack.filePrefix + gameId); }
     File stateFile(int slot) { return new File(statesDir(), "slot" + slot + ".state"); }
     /** CONTINUE on the start screen, or START / A on the controller. */
     void begin() {
@@ -446,7 +449,7 @@ public class LinkActivity extends Activity {
                 byte[] d = all.toByteArray();
                 int skip = d.length % 1024 == 512 ? 512 : 0;              // a copier header is dropped
                 int g = Rom.identify(d, skip, d.length - skip);
-                if (g > 0) {                                              // only keep Mega Man X, X2 or X3 (USA)
+                if (g > 0) {                                              // only keep the pack's games
                     stopEmu();
                     File tmp = new File(getFilesDir(), "rom.tmp");
                     FileOutputStream out = new FileOutputStream(tmp); out.write(d, skip, d.length - skip); out.close();
@@ -528,7 +531,7 @@ public class LinkActivity extends Activity {
             if (e == null || !e.started) return "";
             byte[] ram, video;
             synchronized (e.ram) { ram = e.ram.clone(); video = e.video.clone(); }
-            String name = "mmx-dump-" + System.currentTimeMillis() + ".bin";
+            String name = Pack.agent.toLowerCase() + "-dump-" + System.currentTimeMillis() + ".bin";
             try {
                 if (Build.VERSION.SDK_INT >= 29) {
                     ContentValues v = new ContentValues();

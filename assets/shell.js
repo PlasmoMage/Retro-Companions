@@ -1,0 +1,266 @@
+(function () {
+// The companion page's shell: start screen, save states, achievements, settings, debug, the tab bar and the loop.
+// GPL-3.0-or-later. From Lufia II Dual by Zu Reviews. Nothing here knows the game: the pack (packs/NAME/game.js) sets
+// window.PACK and draws its own pages. See docs/TEMPLATE.md for what a pack provides.
+'use strict';
+var N = window.Native, $ = function (id) { return document.getElementById(id); };
+function each(sel, f) { Array.prototype.forEach.call(document.querySelectorAll(sel), f); }
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function setHtml(el, h) { if (el._h !== h) { el.innerHTML = h; el._h = h; } }
+function hex(v, n) { var s = (v >>> 0).toString(16).toUpperCase(); while (s.length < n) s = '0' + s; return s; }
+function hexToBytes(h) {
+  var out = new Uint8Array((h || '').length >> 1);
+  for (var i = 0; i < out.length; i++) out[i] = parseInt(h.substr(i * 2, 2), 16);
+  return out;
+}
+function diffBytes(a, b, base) {
+  var out = [], n = Math.min(a.length, b.length);
+  for (var i = 0; i < n; i++) if (a[i] !== b[i]) out.push({ addr: base + i, from: a[i], to: b[i] });
+  return out;
+}
+/** len bytes of SNES work RAM from offset off (7E0000 = 0), as a Uint8Array; empty while no game runs. */
+function mem(off, len) { return hexToBytes(N.mem(off.toString(16) + ':' + len)); }
+
+var P = null, page = '', sub = 'main', gameId = 0, hasGame = false;
+
+// ---------------------------------------------------------------- checklists: data-t buttons tick and untick, kept per game
+var ticks = {};
+function tickKey() { return 'ticks-x' + gameId; }
+function loadTicks() { try { ticks = JSON.parse(store(tickKey()) || '{}') || {}; } catch (e) { ticks = {}; } }
+function saveTicks() { store(tickKey(), JSON.stringify(ticks)); }
+function ticked(k) { return !!ticks[k]; }
+function tickBtn(k, label) { return '<button data-t="' + esc(k) + '"' + (ticked(k) ? ' class="on"' : '') + '>' + esc(label) + '</button>'; }
+function count(prefix, n) { var c = 0; for (var i = 1; i <= n; i++) if (ticked(prefix + i)) c++; return c; }
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-t]');
+  if (!b) return;
+  var k = b.getAttribute('data-t');
+  if (ticks[k]) delete ticks[k]; else ticks[k] = 1;
+  saveTicks(); render(true);
+});
+
+// What a pack may use. Set before the pack's scripts run (index.html loads this file first).
+window.SHELL = { N: N, $: $, each: each, store: store, esc: esc, setHtml: setHtml, mem: mem, hex: hex, hexToBytes: hexToBytes,
+  diffBytes: diffBytes, ticked: ticked, tickBtn: tickBtn, count: count, render: function (f) { render(f); }, start: start };
+
+// ---------------------------------------------------------------- the pack's pages and the title bar
+var title = null, lastTitle = null;
+function setTitle(stage) {                                           // the full name, or the short one on a small pane (CSS)
+  var t = title ? title.title + '|' + stage : '';
+  if (t === lastTitle) return;
+  lastTitle = t;
+  setHtml($('gname'), title ? '<span class="full">' + esc(title.title) + '</span><span class="short">' + esc(title.short || title.title) + '</span>' + (stage ? ' · ' + esc(stage) : '') : esc(P.name));
+}
+function render(force) {
+  if (!hasGame || !P) return;
+  P.pages.forEach(function (pg) {
+    var el = $(pg.id);
+    if (force) el._h = null;
+    if (page === pg.id) setHtml(el, P.html(pg.id));
+  });
+}
+
+// ---------------------------------------------------------------- RetroAchievements
+var raSt = null, raList = null, raAt = 0, raUnlocked = -1, toasts = [], toasting = false;
+function raPull(force) {
+  var now = Date.now();
+  if (!force && now - raAt < 1000) return;
+  raAt = now;
+  try { raSt = JSON.parse(N.raStatus()); } catch (e) { raSt = null; return; }
+  if (raSt.game !== 2) { raList = null; raUnlocked = -1; return; }
+  if (!raList || raSt.unlocked !== raUnlocked) { try { raList = JSON.parse(N.raList()); } catch (e) { raList = []; } raUnlocked = raSt.unlocked; }
+}
+function raHtml() {
+  var s = raSt;
+  if (!s) return '<p class="dim">RetroAchievements is not available.</p>';
+  if (s.login === 1) return '<p class="dim">Signing in...</p>';
+  if (s.login !== 2) return '<p class="dim">Sign in with your retroachievements.org account. Softcore only, since save states stay available. Your password is sent once and not kept; only a login token is stored on this device.</p>' +
+    (s.lerr ? '<p style="color:#ff8f86">' + esc(s.lerr) + '</p>' : '') + '<button data-ra="login">SIGN IN</button>';
+  var h = '<div class="row"><b>' + esc(s.name || s.user) + '</b><button data-ra="logout">SIGN OUT</button></div>';
+  if (s.game === 0) return h + '<p class="dim">No game loaded yet.</p>';
+  if (s.game === 1) return h + '<p class="dim">Loading achievements...</p>';
+  if (s.game === 3) return h + '<p style="color:#ff8f86">' + esc(s.gerr || 'Could not load this game.') + '</p>';
+  h += '<h3>' + esc(s.title) + '</h3><div class="dim">' + s.unlocked + ' / ' + s.count + ' achievements &middot; ' + s.ptsu + ' / ' + s.pts + ' points</div>';
+  (raList || []).forEach(function (b) {
+    h += '<h3>' + esc(b.b) + '</h3>';
+    b.a.forEach(function (a) {
+      h += '<div class="ra' + (a.u ? '' : ' lk') + '"><img src="' + esc(a.img) + '" alt=""><div><b>' + esc(a.t) + '</b>' + esc(a.d) + (a.pr ? ' &middot; ' + esc(a.pr) : '') + '</div><span>' + (+a.p) + '</span></div>';
+    });
+  });
+  return h;
+}
+$('ra').onclick = function (e) {
+  var b = e.target.closest('[data-ra]');
+  if (!b) return;
+  if (b.getAttribute('data-ra') === 'login') N.raPrompt(); else N.raLogout();
+  raPull(true); setHtml($('ra'), raHtml());
+};
+function toastNext() {
+  var t = $('toast');
+  if (!toasts.length) { toasting = false; return; }
+  toasting = true;
+  var e = toasts.shift();
+  t.innerHTML = (e.img ? '<img src="' + esc(e.img) + '" alt="">' : '') + '<div><b>' + esc(e.title) + '</b><br>' + esc(e.sub) + '</div>';
+  t.className = 'show';
+  setTimeout(function () { t.className = ''; setTimeout(toastNext, 400); }, 5000);
+}
+function raEvents() {
+  for (var i = 0; i < 6; i++) {
+    var r = N.raPoll();
+    if (!r) break;
+    var e;
+    try { e = JSON.parse(r); } catch (x) { continue; }
+    if (e.t === 'ach') toasts.push({ title: 'Achievement unlocked: ' + e.title, sub: e.desc + ' (' + e.pts + ' pts)', img: e.img });
+    else if (e.t === 'done') toasts.push({ title: 'All achievements earned!', sub: 'Game mastered.' });
+    else if (e.t === 'game') { raPull(true); if (raSt) toasts.push({ title: raSt.title, sub: raSt.unlocked + ' / ' + raSt.count + ' achievements', img: raSt.img }); }
+    else if (e.t === 'err') toasts.push({ title: 'RetroAchievements error', sub: e.msg });
+    else if (e.t === 'off') toasts.push({ title: 'RetroAchievements offline', sub: 'Unlocks are sent when the connection is back.' });
+  }
+  if (toasts.length && !toasting) toastNext();
+}
+
+// ---------------------------------------------------------------- settings and debug
+function gear() {
+  each('#p-gear > div', function (d) { d.hidden = d.id !== 'g-' + sub; });
+  if (sub === 'ra') { raPull(true); setHtml($('ra'), raHtml()); return; }
+  if (sub !== 'main') return;
+  var f = N.filter();
+  each('#filters button', function (b, i) { b.classList.toggle('on', i === f); b.onclick = function () { N.setFilter(i); gear(); }; });
+  var sp = N.ffSpeed();
+  each('#speeds button', function (b) { var v = parseInt(b.textContent, 10); b.classList.toggle('on', v === sp); b.onclick = function () { N.setFfSpeed(v); gear(); }; });
+  $('ffmusic').classList.toggle('on', N.ffMusic());
+  $('amb').classList.toggle('on', N.ambient());
+  var spl = N.split ? N.split() : 1;
+  each('#split button', function (b, i) { b.classList.toggle('on', i === spl); b.onclick = function () { N.setSplit(i); gear(); }; });
+  $('map-label').classList.toggle('on', N.labelButtons()); $('map-pos').classList.toggle('on', !N.labelButtons());
+  $('about').textContent = N.romName() + '\n' + P.name + ' ' + N.version();
+  raPull(true);
+  $('ra-line').textContent = raSt && raSt.login === 2 ? 'RetroAchievements: ' + (raSt.name || raSt.user) + (raSt.game === 2 ? ' · ' + raSt.unlocked + '/' + raSt.count : '') : 'RetroAchievements: signed out';
+}
+each('[data-g]', function (b) { b.onclick = function () { sub = b.getAttribute('data-g'); gear(); $('p-gear').scrollTop = 0; }; });
+$('ffmusic').onclick = function () { N.setFfMusic(!N.ffMusic()); gear(); };
+$('amb').onclick = function () { N.setAmbient(!N.ambient()); gear(); };
+$('map-label').onclick = function () { N.setLabelButtons(true); gear(); };
+$('map-pos').onclick = function () { N.setLabelButtons(false); gear(); };
+var resetArmed = false;
+$('reset').onclick = function () {
+  if (!resetArmed) { resetArmed = true; this.textContent = 'TAP AGAIN TO CLEAR'; this.classList.add('on'); return; }
+  resetArmed = false; this.textContent = "CLEAR THIS GAME'S TICKS"; this.classList.remove('on');
+  ticks = {}; saveTicks();
+};
+$('change').onclick = $('pick').onclick = function () { N.pickRom(); };
+$('go').onclick = function () { N.begin(); };
+
+var snapshot = null;
+function debug() {
+  $('diag').textContent = N.diag();
+  var a = parseInt($('addr').value, 16) || 0, b = mem(a, 96), out = '';
+  for (var i = 0; i < b.length; i += 8)
+    out += hex(a + i, 5) + '  ' + Array.from(b.slice(i, i + 8), function (v) { return hex(v, 2); }).join(' ') + '\n';
+  $('memview').textContent = out;
+}
+$('snap').onclick = function () { snapshot = mem(0, 0x20000); $('diffview').textContent = snapshot.length ? 'Snapshot taken.' : 'Game not running.'; };
+$('diff').onclick = function () {
+  if (!snapshot) { $('diffview').textContent = 'Take a snapshot first.'; return; }
+  var d = diffBytes(snapshot, mem(0, 0x20000), 0);
+  $('diffview').textContent = d.length + ' bytes changed\n' + d.slice(0, 300).map(function (x) { return hex(x.addr, 5) + ' ' + hex(x.from, 2) + '>' + hex(x.to, 2); }).join('\n');
+};
+$('dump').onclick = function () { var f = N.dumpRam(); $('diffview').textContent = f ? 'Saved ' + f : 'Could not save.'; };
+
+// ---------------------------------------------------------------- tabs, buttons, the loop
+function show(p) {
+  if (p === 'gear') sub = 'main';
+  page = p;
+  each('.page', function (s) { s.classList.toggle('on', s.id === 'p-' + p); });
+  each('nav [data-p]', function (b) { b.classList.toggle('on', b.getAttribute('data-p') === p); });
+  if (p === 'gear') gear();
+  $('p-' + p).scrollTop = 0;
+  render(true);
+}
+window.onRom = function () { gameId = 0; tick(); };
+
+$('ff').onclick = function () { this.classList.toggle('on', N.toggleFastForward()); };
+function statesUI() {
+  var s = $('states'), times = N.slots().split(',');
+  s.innerHTML = '';
+  var close = document.createElement('button'); close.textContent = 'BACK TO GAME';
+  close.onclick = function () { s.style.display = 'none'; N.stateMenu(false); };
+  s.appendChild(close);
+  var h = document.createElement('h3'); h.textContent = 'Save states'; s.appendChild(h);
+  times.forEach(function (t, i) {
+    var row = document.createElement('div'); row.className = 'slot';
+    var data = +t ? N.slotImage(i + 1) : '', pic = document.createElement(data ? 'img' : 'div');
+    if (data) pic.src = 'data:image/png;base64,' + data; else pic.className = 'nopic';
+    row.appendChild(pic);
+    var label = document.createElement('span');
+    label.textContent = (i + 1) + '. ' + (+t ? new Date(+t).toLocaleString() : 'empty');
+    row.appendChild(label);
+    [['SAVE', true], ['LOAD', !!+t]].forEach(function (a) {
+      if (!a[1]) return;
+      var b = document.createElement('button'), armed = false; b.textContent = a[0];
+      b.onclick = function () {                       // two taps: the first asks
+        if (!armed && (a[0] === 'LOAD' || +t)) { armed = true; b.textContent = a[0] + '? TAP AGAIN'; b.classList.add('on'); return; }
+        if (a[0] === 'SAVE') N.saveSlot(i + 1); else N.loadSlot(i + 1);
+        s.style.display = 'none'; N.stateMenu(false);
+      };
+      row.appendChild(b);
+    });
+    s.appendChild(row);
+  });
+}
+$('stbtn').onclick = function () { if (N.problem()) return; N.stateMenu(true); statesUI(); $('states').style.display = 'block'; };
+
+var COVER = {
+  norom: 'Choose your ROM to begin.',
+  badrom: 'That file is not one of the games this app plays.',
+  start: 'Press START or A to continue.',
+  loading: 'Loading...',
+  error: 'The emulator stopped. Choose the ROM again or restart the app.'
+};
+var n = 0;
+function tick() {
+  var p = N.problem();
+  $('cover').style.display = p ? 'flex' : 'none';
+  if (p) {
+    $('msg').textContent = COVER[p] || p;
+    $('go').style.display = p === 'start' ? '' : 'none';
+    $('pick').style.display = p === 'loading' ? 'none' : '';
+    $('pick').textContent = p === 'start' ? 'CHANGE GAME' : 'CHOOSE ROM';
+    $('ver').textContent = 'version ' + N.version();
+    return;
+  }
+  var g = N.game();
+  if (g !== gameId) { gameId = g; title = P.setGame(g); hasGame = !!title; loadTicks(); lastTitle = null; render(true); }
+  setTitle(hasGame ? P.update() || '' : '');
+  raEvents();
+  $('ff').classList.toggle('on', N.fastForward());
+  if (++n % 5 === 0) {
+    render(false);
+    if (page === 'gear' && sub === 'ra') { raPull(false); setHtml($('ra'), raHtml()); }
+    if (page === 'gear' && sub === 'debug') debug();
+  }
+}
+/** Called by index.html once the pack's scripts have run: builds the pack's tabs, then starts the loop. */
+function start() {
+  P = window.PACK;
+  document.title = $('cover-name').textContent = P.name;
+  $('disclaimer').textContent = P.disclaimer || 'Fan-made. No game files are included: you use your own.';
+  for (var k in P.cover || {}) COVER[k] = P.cover[k];
+  var gearSec = $('p-gear'), gearBtn = document.querySelector('nav [data-p=gear]');
+  P.pages.forEach(function (pg) {
+    var sec = document.createElement('section'); sec.className = 'page'; sec.id = 'p-' + pg.id;
+    var div = document.createElement('div'); div.id = pg.id; sec.appendChild(div);
+    sec.onclick = function (e) { if (P.click && P.click(pg.id, e)) render(true); };
+    gearSec.parentNode.insertBefore(sec, gearSec);
+    var b = document.createElement('button'); b.setAttribute('data-p', pg.id);
+    b.innerHTML = pg.short ? '<span class="full">' + esc(pg.label) + '</span><span class="short">' + esc(pg.short) + '</span>' : esc(pg.label);
+    gearBtn.parentNode.insertBefore(b, gearBtn);
+  });
+  each('nav [data-p]', function (b) { b.onclick = function () { show(b.getAttribute('data-p')); }; });
+  setHtml($('gname'), esc(P.name));
+  show(P.pages[0].id);
+  setInterval(tick, 150);
+  tick();
+}
+})();

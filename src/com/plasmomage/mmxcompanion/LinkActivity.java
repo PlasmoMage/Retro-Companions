@@ -50,7 +50,7 @@ import java.io.RandomAccessFile;
  */
 public class LinkActivity extends Activity {
     static final int SLOTS = 8;
-    static final String VERSION = "0.8";
+    static final String VERSION = "0.9";
     static final int PICK_ROM = 1;
     /** Which game is loaded: 1, 2 or 3 for Mega Man X, X2, X3 (USA), 0 for none. Picked from the cartridge header (Rom.identify). */
     volatile int gameId;
@@ -69,6 +69,7 @@ public class LinkActivity extends Activity {
     volatile int romState;                  // 0 none, 1 wrong file, 2 the right ROM
     volatile String romName = "";
     boolean ambient;
+    int split;                          // one screen: 0 game bigger, 1 even (default), 2 page bigger
     int filter;
     /** The player has tapped CONTINUE (or START) on this launch; until then nothing runs. */
     volatile boolean go;
@@ -88,6 +89,7 @@ public class LinkActivity extends Activity {
         labelButtons = prefs.getBoolean("labelButtons", true);
         filter = prefs.getInt("filter", 0);
         ambient = prefs.getBoolean("ambient", true);
+        split = prefs.getInt("split", 1);
         ffSpeed = prefs.getInt("ffSpeed", 4);
         ffMusic = prefs.getBoolean("ffMusic", true);
         gameId = prefs.getInt("game", 0);
@@ -125,6 +127,11 @@ public class LinkActivity extends Activity {
         }, ui);
         updatePresentation();
         arrange();
+        root.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {   // the split needs the window's real size
+            public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                if (r - l != or - ol || b - t != ob - ot) ui.post(new Runnable() { public void run() { arrange(); } });
+            }
+        });
         new Thread(new Runnable() { public void run() {
             checkRom();
             raStart();
@@ -210,6 +217,15 @@ public class LinkActivity extends Activity {
         LinearLayout.LayoutParams gp = (LinearLayout.LayoutParams) game.getLayoutParams(), lp = (LinearLayout.LayoutParams) linkPane.getLayoutParams();
         gp.width = wide ? 0 : -1; gp.height = wide ? -1 : 0; gp.weight = own ? 1 : (wide ? 3 : 1);
         lp.width = wide ? 0 : -1; lp.height = wide ? -1 : 0; lp.weight = wide ? 2 : 1;
+        int W = root.getWidth(), H = root.getHeight();
+        if (!own && split != 1 && W > 0 && H > 0) {
+            if (split == 2) { gp.weight = 1; lp.weight = 1; }          // page bigger: half and half
+            else {                                                        // game bigger: the picture at full size, the page gets the rest
+                int minPage = Math.round(170 * getResources().getDisplayMetrics().density);
+                int g = wide ? Math.min(Math.round(H * 4f / 3f), W - minPage) : Math.min(Math.round(W * 3f / 4f), H - minPage);
+                if (g > 0) { if (wide) gp.width = g; else gp.height = g; gp.weight = 0; lp.weight = 1; }
+            }
+        }
         game.setLayoutParams(gp); linkPane.setLayoutParams(lp);
     }
 
@@ -576,6 +592,8 @@ public class LinkActivity extends Activity {
         @JavascriptInterface public void saveSlot(int n) { Emu e = emu; if (e != null && n >= 1 && n <= SLOTS) e.saveState(n); }
         @JavascriptInterface public void loadSlot(int n) { Emu e = emu; if (e != null && n >= 1 && n <= SLOTS && stateFile(n).isFile()) e.loadState(n); }
         @JavascriptInterface public boolean ambient() { return ambient; }
+        @JavascriptInterface public int split() { return split; }
+        @JavascriptInterface public void setSplit(int v) { split = Math.max(0, Math.min(2, v)); prefs.edit().putInt("split", split).apply(); ui.post(new Runnable() { public void run() { arrange(); } }); }
         @JavascriptInterface public void setAmbient(final boolean v) { ambient = v; prefs.edit().putBoolean("ambient", v).apply(); ui.post(new Runnable() { public void run() { game.setAmbient(v); } }); }
         @JavascriptInterface public int filter() { return filter; }
         @JavascriptInterface public void setFilter(final int v) { filter = v; prefs.edit().putInt("filter", v).apply(); ui.post(new Runnable() { public void run() { game.setFilter(v); } }); }

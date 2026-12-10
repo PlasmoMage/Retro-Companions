@@ -49,5 +49,6 @@ Crush, `1FD2`, the X-Hunters, then sets lives to 2 and the stage to 0. A game ov
 stage select.
 
 ## Still to find
-- Which of `1FD6`-`1FD8` is Serges, Agile and Violen.
+- Which of `1FD6`-`1FD8` is Serges, Agile and Violen. Placing one in Wire Sponge's (beaten) stage before entering it
+  did not bring a hunter out in the harness; the encounter needs more set-up than the flag.
 - Boss life for the other bosses (only Wire Sponge tried; the X1 pattern suggests all start at 32).

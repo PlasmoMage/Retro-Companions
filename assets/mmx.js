@@ -6,7 +6,7 @@ var MMX = (function () {
 
   // [boss, their weapon, the weapon they are weak to, stage]
   var X1 = {
-    title: 'Mega Man X',
+    title: 'Mega Man X', short: 'X1',
     bosses: [
       ['Chill Penguin', 'Shotgun Ice', 'Fire Wave', 'Snow Mountain'],
       ['Spark Mandrill', 'Electric Spark', 'Shotgun Ice', 'Power Plant'],
@@ -70,7 +70,7 @@ var MMX = (function () {
   };
 
   var X2 = {
-    title: 'Mega Man X2',
+    title: 'Mega Man X2', short: 'X2',
     bosses: [
       ['Wire Sponge', 'Strike Chain', 'Sonic Slicer', 'Weather Control'],
       ['Wheel Gator', 'Spin Wheel', 'Strike Chain', 'Dinosaur Tank'],
@@ -131,7 +131,7 @@ var MMX = (function () {
   };
 
   var X3 = {
-    title: 'Mega Man X3',
+    title: 'Mega Man X3', short: 'X3',
     bosses: [
       ['Blizzard Buffalo', 'Frost Shield', 'Parasitic Bomb', 'Snow Base'],
       ['Toxic Seahorse', 'Acid Burst', 'Frost Shield', 'Dam'],
@@ -144,7 +144,6 @@ var MMX = (function () {
     ],
     hearts: 8, subtanks: 4,
     armor: ['Legs', 'Helmet', 'Body', 'Arms'],
-    // extras[]: the first nine are read live (ram.extrasLive); the beam saber is still tap-to-tick
     extras: ['Ride Armor N (Chimera)', 'Ride Armor K (Kangaroo)', 'Ride Armor H (Hawk)', 'Ride Armor F (Frog)',
       'Helmet chip', 'Arm chip (Hyper Charge)', 'Body chip', 'Leg chip', 'Gold armor (all four chips)', 'Beam saber'],
     // where things are, by boss stage: read from each stage's item list in the ROM (see docs/RAM_X3.md)
@@ -175,12 +174,24 @@ var MMX = (function () {
       weaponSlots: [1, 7, 3, 4, 5, 6, 0, 2],                // pause-menu order: Acid Burst first, Tornado Fang last
       moreWeapons: [['Hyper Charge', 0x1FCC]],
       stageBoss: [-1, 7, 0, 6, 1, 3, 4, 2, 5],
-      fortress: [9, 14, "Doppler's fortress"],
+      fortress: [10, 14, "Doppler's fortress"],
+      stageNames: { 9: "Vile's stage" },
       stage: 0x1FAE, introCleared: 0x1FD3,
       bossHp: 0x0D3F, bossFight: 0x1F1F, bossFull: 32,
       // 1FD7: low 4 bits ride armor modules N K H F, high 4 bits enhancement chips helmet, arms, body, legs
       extrasLive: [[0x1FD7, 0x01], [0x1FD7, 0x02], [0x1FD7, 0x04], [0x1FD7, 0x08],
-        [0x1FD7, 0x10], [0x1FD7, 0x20], [0x1FD7, 0x40], [0x1FD7, 0x80], [0x1FD7, 0xF0, true]],
+        [0x1FD7, 0x10], [0x1FD7, 0x20], [0x1FD7, 0x40], [0x1FD7, 0x80], [0x1FD7, 0xF0, true],
+        [0x1FB2, 0x80]],                                    // beam saber: X's charge code checks it (04:AB72)
+      // 1FD8: Bit 01 met / 02 destroyed, Byte 04 / 08, Vile 10 beaten in his own stage / 20 beaten later;
+      // 1FD9: the stage Bit (low 4 bits) and Byte (high 4 bits) turned up in; 1FB2 bit 6: Zero out of action
+      story: [
+        { name: 'Bit', states: [[0x1FD8, 0x02, 'Destroyed'], [0x1FD8, 0x01, 'Got away']], at: [0x1FD9, 0],
+          otherwise: 'Not met yet (shows up after 2 to 4 bosses)' },
+        { name: 'Byte', states: [[0x1FD8, 0x08, 'Destroyed'], [0x1FD8, 0x04, 'Got away']], at: [0x1FD9, 4],
+          otherwise: 'Not met yet (shows up after 5 to 7 bosses)' },
+        { name: 'Vile', states: [[0x1FD8, 0x10, 'Beaten in his own stage'], [0x1FD8, 0x20, 'Beaten']], otherwise: 'Not beaten yet' },
+        { name: 'Zero', states: [[0x1FB2, 0x40, 'Out of action']], otherwise: 'Can still be called in' }
+      ],
       found: {
         'Blizzard Buffalo': [[0x1FD4, 0x02], [0x1FD1, 0x10], [0x1FD1, 0x08]],
         'Toxic Seahorse': [[0x1FD4, 0x08], [0x1FD7, 0x80], [0x1FD7, 0x02]],

@@ -1,4 +1,4 @@
-package com.zureviews.lufia2dual;
+package com.plasmomage.mmxcompanion;
 
 import android.app.Activity;
 import java.io.OutputStream;
@@ -37,10 +37,9 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.RandomAccessFile;
-import java.util.zip.CRC32;
 
 /**
- * Lufia II Dual: a second-screen companion for Lufia II: Rise of the Sinistrals (USA). The game runs in this app's own bsnes core
+ * MMX Companion: a second-screen companion for Mega Man X, X2 and X3 (SNES, USA). Adapted from Lufia II Dual. The game runs in this app's own bsnes core
  * on one screen and the companion page fills the other (a second display such as the AYN Thor's lower screen gets the page through
  * a Presentation; on one screen the two sit side by side or one above the other).
  *
@@ -50,10 +49,10 @@ import java.util.zip.CRC32;
  */
 public class LinkActivity extends Activity {
     static final int SLOTS = 8;
-    static final String VERSION = "0.5";
+    static final String VERSION = "0.1";
     static final int PICK_ROM = 1;
-    static final long ROM_CRC = 0x20F2AC29L;
-    static final int ROM_SIZE = 0x280000;
+    /** Which game is loaded: 1, 2 or 3 for Mega Man X, X2, X3 (USA), 0 for none. Picked from the cartridge header (Rom.identify). */
+    volatile int gameId;
 
     WebView web;
     volatile int ffSpeed = 4;
@@ -83,13 +82,14 @@ public class LinkActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        prefs = getSharedPreferences("lufia2dual", MODE_PRIVATE);
+        prefs = getSharedPreferences("mmxcompanion", MODE_PRIVATE);
         labelButtons = prefs.getBoolean("labelButtons", true);
         filter = prefs.getInt("filter", 0);
         ambient = prefs.getBoolean("ambient", true);
         ffSpeed = prefs.getInt("ffSpeed", 4);
         ffMusic = prefs.getBoolean("ffMusic", true);
-        romFile = new File(getFilesDir(), "rom.sfc");          // the battery save is saves/rom.srm
+        gameId = prefs.getInt("game", 0);
+        romFile = romFileFor(gameId);                         // x1.sfc, x2.sfc or x3.sfc; each game keeps its own states
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         web = new WebView(this);
@@ -162,7 +162,7 @@ public class LinkActivity extends Activity {
     void raStart() {
         try {
             Native.raInit(Native.agent);
-            Native.agent = "Lufia2Dual/" + VERSION + " " + Native.raAgentClause();
+            Native.agent = "MMXCompanion/" + VERSION + " " + Native.raAgentClause();
             String u = prefs.getString("raUser", ""), t = prefs.getString("raToken", "");
             if (!u.isEmpty() && !t.isEmpty()) Native.raLogin(u, t, true);
         } catch (Throwable ignored) { }
@@ -256,7 +256,7 @@ public class LinkActivity extends Activity {
     // ------------------------------------------------------------------ the emulator
     void startEmu() {
         if (!go || emu != null || romState != 2) return;
-        File saves = new File(getFilesDir(), "saves"), states = new File(getFilesDir(), "states");
+        File saves = new File(getFilesDir(), "saves"), states = statesDir();
         saves.mkdirs(); states.mkdirs();
         emu = new Emu(game, new Emu.Host() { public void osd(String s) { game.showOsd(s); } },
             romFile.getAbsolutePath(), getFilesDir().getAbsolutePath(), saves.getAbsolutePath(), states.getAbsolutePath());
@@ -267,7 +267,9 @@ public class LinkActivity extends Activity {
         unpause();
     }
     void unpause() { Emu e = emu; if (e != null && !menuOpen) e.setPaused(false); }
-    File stateFile(int slot) { return new File(new File(getFilesDir(), "states"), "slot" + slot + ".state"); }
+    File romFileFor(int g) { return new File(getFilesDir(), "x" + g + ".sfc"); }
+    File statesDir() { return new File(new File(getFilesDir(), "states"), "x" + gameId); }
+    File stateFile(int slot) { return new File(statesDir(), "slot" + slot + ".state"); }
     /** CONTINUE on the start screen, or START / A on the controller. */
     void begin() {
         if (go) return;
@@ -336,12 +338,13 @@ public class LinkActivity extends Activity {
     // ------------------------------------------------------------------ the player's ROM
     void checkRom() {
         try {
-            if (!romFile.exists()) { romState = 0; return; }
-            CRC32 c = new CRC32(); byte[] buf = new byte[1 << 16]; int r;
+            if (gameId == 0 || !romFile.exists()) { romState = 0; return; }
+            byte[] head = new byte[0x8000];
             InputStream in = new java.io.FileInputStream(romFile);
-            while ((r = in.read(buf)) > 0) c.update(buf, 0, r);
+            int n = 0, r;
+            while (n < head.length && (r = in.read(head, n, head.length - n)) > 0) n += r;
             in.close();
-            romState = c.getValue() == ROM_CRC ? 2 : 1;
+            romState = Rom.identify(head, 0, n) == gameId ? 2 : 1;
             romName = prefs.getString("romName", "");
         } catch (Exception e) { romState = 0; }
     }
@@ -369,14 +372,15 @@ public class LinkActivity extends Activity {
                 while ((r = in.read(buf)) > 0 && all.size() <= (8 << 20)) all.write(buf, 0, r);
                 in.close();
                 byte[] d = all.toByteArray();
-                int skip = d.length == ROM_SIZE + 512 ? 512 : 0;          // a copier header is dropped
-                CRC32 crc = new CRC32(); crc.update(d, skip, d.length - skip);
-                if (d.length - skip == ROM_SIZE && crc.getValue() == ROM_CRC) {   // only keep the right game
+                int skip = d.length % 1024 == 512 ? 512 : 0;              // a copier header is dropped
+                int g = Rom.identify(d, skip, d.length - skip);
+                if (g > 0) {                                              // only keep Mega Man X, X2 or X3 (USA)
                     stopEmu();
                     File tmp = new File(getFilesDir(), "rom.tmp");
-                    FileOutputStream out = new FileOutputStream(tmp); out.write(d, skip, ROM_SIZE); out.close();
+                    FileOutputStream out = new FileOutputStream(tmp); out.write(d, skip, d.length - skip); out.close();
+                    gameId = g; romFile = romFileFor(g);
                     tmp.renameTo(romFile);
-                    prefs.edit().putString("romName", name).apply();
+                    prefs.edit().putString("romName", name).putInt("game", g).apply();
                     romName = name; romState = 2; go = true;                    // just chosen: no second tap
                 } else if (romState != 2) romState = 1;                         // a good ROM already kept stays
             } catch (Exception e) { if (romState != 2) romState = 1; }
@@ -400,6 +404,7 @@ public class LinkActivity extends Activity {
         @JavascriptInterface public String problem() { return LinkActivity.this.problem(); }
         @JavascriptInterface public void begin() { ui.post(new Runnable() { public void run() { LinkActivity.this.begin(); } }); }
         @JavascriptInterface public String romName() { return romName; }
+        @JavascriptInterface public int game() { return gameId; }
         @JavascriptInterface public void pickRom() { ui.post(new Runnable() { public void run() { LinkActivity.this.pickRom(); } }); }
         /** "5a4:4,5ac:1" (hex work-RAM offset, decimal length) -> hex of those bytes, "" until the game is running. */
         @JavascriptInterface public String mem(String spec) {
@@ -451,7 +456,7 @@ public class LinkActivity extends Activity {
             if (e == null || !e.started) return "";
             byte[] ram, video;
             synchronized (e.ram) { ram = e.ram.clone(); video = e.video.clone(); }
-            String name = "lufia2-dump-" + System.currentTimeMillis() + ".bin";
+            String name = "mmx-dump-" + System.currentTimeMillis() + ".bin";
             try {
                 if (Build.VERSION.SDK_INT >= 29) {
                     ContentValues v = new ContentValues();
@@ -537,7 +542,7 @@ public class LinkActivity extends Activity {
         /** The picture saved with a state slot, as base64 PNG; "" if there is none. */
         @JavascriptInterface public String slotImage(int n) {
             if (n < 1 || n > SLOTS) return "";
-            File f = new File(new File(getFilesDir(), "states"), "slot" + n + ".png");
+            File f = new File(statesDir(), "slot" + n + ".png");
             if (!f.isFile() || f.length() > (1 << 20)) return "";
             try {
                 RandomAccessFile in = new RandomAccessFile(f, "r");

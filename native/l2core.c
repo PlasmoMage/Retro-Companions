@@ -39,6 +39,7 @@ static bool fe_env(unsigned cmd, void *d) {
     if (!strcmp(v->key, "bsnes_ppu_fast")) v->value = "ON";
     else if (!strcmp(v->key, "bsnes_dsp_fast")) v->value = "ON";
     else if (!strcmp(v->key, "bsnes_run_ahead_frames")) v->value = "OFF";
+    else if (!strcmp(v->key, "bsnes_coprocessor_prefer_hle")) v->value = "ON";   /* X2 / X3's Cx4 chip without a firmware file */
     return v->value != NULL;
   }
   case RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE: *(bool *)d = false; return true;

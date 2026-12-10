@@ -1,49 +1,43 @@
-# Lufia II Dual (aka Zufia 2)
+# MMX Companion
 
-A dual-screen companion for **Lufia II: Rise of the Sinistrals** (SNES, USA, CRC32 `20F2AC29`), aimed at the AYN Thor.
-The game runs in a built-in emulator on the top screen; the lower screen shows a live companion page.
-Nothing from the game ships: the player picks their own ROM, and names and map graphics are read from it while it runs.
+A second-screen companion for **Mega Man X, X2 and X3** (SNES, USA), for Android handhelds with one screen
+(Retroid Pocket 5) or two (Retroid Pocket Duo). The game runs in a built-in SNES emulator (bsnes); the companion page
+sits on the second screen, or beside the game on a single screen. Nothing from the games ships: you pick your own ROM.
 
-**Test build 0.5.** Reported working on an AYN Thor.
+**Version 0.1, early test build.** Not yet tried on a device.
 
-## Lower screen
-- **MAP**: the current area, or the world map, drawn from the game's own graphics, with position and trail. ROOM / FLOOR / FOLLOW views,
-  fog of war (on by default), and tappable markers for exits, chests and characters. Chest contents need a second tap.
-- **PARTY**: level, HP, MP, EXP, stats, gear, spells, gold and inventory.
-- **GUIDE**: spoiler-light notes for the area you are in, chest progress, general tips. Boss notes come from player guides and are unverified.
-- **BATTLE**: each enemy's HP, MP and weaknesses; tap for stats, EXP, gold and drop. Opens by itself in fights and returns to the map afterwards (can be turned off).
-- **STATES** (8 slots, each with a picture), **FF** (2x/3x/4x/6x, L3 toggles; music keeps its normal speed unless turned off).
-- Settings: RetroAchievements (softcore), cheats, screen filter, FF speed, font (including the game's own, read from the ROM),
-  side bars, button mapping, change ROM, debug.
-- Cheats: codes, plus HEAL PARTY, MAX STATS and an item giver. Any of them switches achievements off until the app is
-  restarted with all codes off; loading a state saved while cheating does the same.
+## What works now
+- One app for all three games. The game is recognised from the cartridge header (USA releases; X1 revision 0 or 1).
+  Each game keeps its own save states.
+- X2 and X3's Cx4 chip runs on bsnes's built-in substitute (HLE), so no firmware file is needed.
+- Bottom bar: **INVENTORY** (Heart Tanks, Sub Tanks, armor, weapons, extras), **MAP** (stage select with what each stage holds),
+  **HELP** (boss weaknesses, hidden until you ask, plus tips), and settings.
+- Checklists are tap-to-tick for now and are kept for each game. They will fill in by themselves once the games' memory is mapped.
+- From the base app: 8 save-state slots, fast-forward with music at normal speed, screen filters, RetroAchievements (softcore),
+  button mapping, a memory viewer and RAM snapshot/diff under DEBUG.
 
-Defeated monsters: no flag for them is known, so when party EXP rises the marker next to you is dropped until you leave the area.
-Ancient Cave is untested. RetroAchievements and the ROM-patch cheats are untested; the max-gold code is confirmed in the harness.
-
-## Memory used (work-RAM offsets)
-`0A80` party, `0A8A` gold, `0A8D` bag, `0BAD` characters (0xBE each), `093B` opened-chest bits, `05AC` location (0 = world map), `11E8`/`11EA` world position in pixels, `7F:4000` world blocks (128x128 u16), `06BA`/`06E2` player tile, `05A4`/`05A6` camera. Bank 7F: `+00` layer count, `+08` width, `+09` height, layer 0 from
-`+0A` (u16 per tile, layers 4 bytes apart), 8-byte tile table (TL, BL, TR, BR) 0x10 after the last layer.
-
-## Battle, font and music facts
-Six enemy records at `161B` (0xBE each): name +0, HP +17, MP +19, max HP +37, max MP +39, ATK +41, DEF +43, AGI +47, INT +49,
-GUT +51, MGR +53, ROM record pointer +69, id +80. Monster table: ROM `0xB05C0`, 224 relative u16 pointers. Weaknesses are
-`42 <type> 00` entries in a monster's defence script; types 6, 7, 9-11, 13, 14 and 17 are not identified.
-Font: ROM `0xF8500 + 16*ASCII`, 8x8 2bpp, colour 3. FF music: only the SPC700/DSP clock is divided by the FF factor.
-Base stats for the max-stats action: character struct +0x51 (HP, MP, STR, AGL, INT, GUT, MGR).
+## Planned
+- Live reading of the game's memory: items, weapon energy, boss HP, current stage.
+- Drawn stage maps with your position and item locations.
+- Password tool, missable tracker (X-Hunters, Zero's parts, Vile, Bit and Byte), tap-to-switch weapons, practice/speedrun mode.
+- Later: split the shared shell from the game layer so it can be reused as a template for other games.
 
 ## Build
 ```
-tools/setup_toolchain.sh                     # once: sysroot and C++ runtime, no NDK
-python3 native/bsnes_patch.py <clean bsnes>  # libretro/bsnes commit 63ee22f7
+tools/setup_toolchain.sh                     # once: sysroot, C++ runtime, patched bsnes (no NDK needed)
 tools/build_native.sh android
-tools/build_apk.sh
+NEW_KEY=1 tools/build_apk.sh                 # NEW_KEY=1 only for the very first build: it creates the signing key
 ```
-**Updates:** the signing key is `tools/lufia2dual.keystore` (+ `.pass`). It is in the private source zip and git-ignored, so each new
-version installs over the last. Don't share that zip publicly. Bump `VERSION` in `LinkActivity.java` for each release.
-`build_native.sh` reuses its copy of bsnes: delete `out/` after changing the patch.
+Needs clang, lld, llvm, cmake, ninja, python3, a JDK, and `aapt zipalign apksigner dalvik-exchange` (Debian/Ubuntu packages).
+The signing key `tools/mmxcompanion.keystore` (+ `.pass`) is git-ignored. Keep it safe: later versions only install over
+earlier ones when signed with the same key. Bump `VERSION` in `LinkActivity.java` for each release.
+
+**Never commit ROMs, saves or save states.** `.gitignore` blocks the usual file types.
 
 ## Credits and licence
+MMX Companion is adapted from **Lufia II Dual** by Zu Reviews ([Lufia2Screens](https://github.com/ZuReviews/Lufia2Screens), GPL-3.0),
+whose credits follow. Fan-made, not affiliated with Capcom or Nintendo.
+
 Licensed **GPL-3.0-or-later** (see `LICENSE`), because bsnes is GPLv3.
 The app shell (ROM picker, WebView page, emulator thread, audio, second-screen window, build scripts) is adapted from
 [SMBA-Dual-Screen-Mods](https://github.com/Nihilspire/SMBA-Dual-Screen-Mods) by Jack (Nihilspire), GPL-2.0-or-later, used with his
@@ -51,6 +45,4 @@ permission. **Playtester: Jack.**
 Emulation is **bsnes** (GPLv3, github.com/libretro/bsnes). Also LLVM libc++, libc++abi, libunwind and compiler-rt builtins
 (Apache-2.0 with LLVM exception). **rcheevos** (MIT, RetroAchievements; licence in `native/rcheevos/LICENSE`).
 Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1), and a digits-only subset of Roboto (Apache-2.0).
-Cheat codes are community Pro Action Replay codes as collected in the libretro cheat database.
-Chest and map data layouts were worked out with help from the facts documented in the terrorwave project; no code was copied.
-Fan-made, not affiliated with Nintendo, Natsume, Taito or Square Enix. The launcher icon is original.
+The launcher icon is still Lufia II Dual's for now.

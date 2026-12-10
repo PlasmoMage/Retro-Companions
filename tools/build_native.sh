@@ -31,8 +31,8 @@ if [ "$T" = android ]; then
       -I"$RC/include" -I"$RC/src" -I"$ROOT/native" -c "$f" -o "$o"
   done
   $CC -shared -nostdlib -fuse-ld=lld -Wl,--no-dependent-libraries -Wl,--no-undefined -Wl,--version-script="$ROOT/native/jni.map" \
-    -Wl,-soname,libl2dual.so -Wl,-z,max-page-size=16384 -Wl,-s "$O/l2core.o" "$O/l2jni.o" $RCOBJS $OBJS \
-    "$C/lib/libc++.a" "$C/lib/libc++abi.a" "$C/lib/libunwind.a" -L"$SYS/usr/lib" -lbuiltins -llog -lm -ldl -lc -o "$O/libl2dual.so"
+    -Wl,-soname,libmmxdual.so -Wl,-z,max-page-size=16384 -Wl,-s "$O/l2core.o" "$O/l2jni.o" $RCOBJS $OBJS \
+    "$C/lib/libc++.a" "$C/lib/libc++abi.a" "$C/lib/libunwind.a" -L"$SYS/usr/lib" -lbuiltins -llog -lm -ldl -lc -o "$O/libmmxdual.so"
 else
   $CC -O2 -g -Wall -I"$H" -I"$ROOT/native" -c "$ROOT/native/l2core.c" -o "$O/l2core.o"
   $CC -O2 -g -I"$ROOT/native" -c "$ROOT/tests/native_test.c" -o "$O/native_test.o"

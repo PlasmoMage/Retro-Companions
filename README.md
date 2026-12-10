@@ -14,7 +14,7 @@ Nothing from the games ships: you pick your own ROM. Each companion installs as 
 | 3 | [Golden Sun](#3-golden-sun-gbands) | GBA / NDS | Planned |
 | 4 | [Mega Man Battle Network](#4-mega-man-battle-network-gba) | GBA | Planned |
 | 5 | [Kirby](#5-kirby-nesgbgbcgba) | NES / GB / GBC / GBA | Planned |
-| 6 | [Final Fantasy](#6-final-fantasy-snes) | SNES | Planned |
+| 6 | [Final Fantasy](#6-final-fantasy-snes) | NES / SNES / GBA | Planned |
 
 Finished apps are in `downloads/`, one folder per companion. To install: download the `.apk` on the device and open it (allow installs from that
 app if Android asks). A new version installs over the old one and keeps your ROM, saves and save states.

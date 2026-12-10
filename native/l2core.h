@@ -1,24 +1,30 @@
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
-/* l2core.c - minimal libretro frontend; the core (bsnes) is its own library, opened with dlopen. Shared by the Android JNI layer (l2jni.c)
- * and the desktop test driver (tests/native_test.c). */
+/* l2core.c - minimal libretro frontend. Each system's core is its own library (libcore_snes.so is bsnes, libcore_nes.so
+ * FCEUmm), opened with dlopen. Shared by the Android JNI layer (l2jni.c) and the desktop tests (tests/). */
 #define L2_MAX_W 512
 #define L2_MAX_H 480
 void l2_log(const char *msg);                     /* provided by the frontend */
-void l2_use_core(const char *lib);               /* core library to dlopen, set before l2_init (default libcore_snes.so) */
+int l2_use_system(const char *name);              /* "snes" (default), "nes", "gba"; before l2_init. Another system closes the open core */
+void l2_use_core(const char *lib);               /* a core file other than libcore_<system>.so; after l2_use_system */
+const char *l2_system(void);
+uint32_t l2_mem_space(void);                      /* size of the system's address space for l2_read (0x20000 for SNES) */
+double l2_aspect(void);                           /* the picture's display aspect, from the core */
 int l2_init(const char *sysdir, const char *savedir);
 int l2_load(const char *path);                    /* the battery save is <savedir>/<rom name>.srm */
 void l2_unload(void);
 void l2_set_pad(unsigned bits);                   /* RETRO_DEVICE_ID_JOYPAD_* bits */
 void l2_run(void);
 void l2_set_music_divider(unsigned n);            /* sound chips run n times slower (for music during n-times fast-forward) */
-void l2_write(uint32_t off, const uint8_t *in, size_t n);   /* work RAM, once (cheat actions) */
+void l2_write(uint32_t off, const uint8_t *in, size_t n);   /* the system's address space (as l2_read), once (cheat actions) */
 const uint16_t *l2_frame(int *w, int *h, int *fresh);   /* RGB565 */
 int l2_audio(int16_t *out, int max);              /* interleaved stereo samples */
 double l2_fps(void);
 double l2_rate(void);
-/* work RAM, 0 - 1FFFF (SNES 7E0000 - 7FFFFF) */
+/* The system's address space, laid out as RetroAchievements does it; bytes outside its RAM read as 0.
+ * SNES: work RAM 0 - 1FFFF (7E0000 - 7FFFFF). NES: the CPU's 0000 - 07FF RAM and 6000 - 7FFF cartridge RAM.
+ * GBA: IWRAM 00000 - 07FFF, EWRAM 08000 - 47FFF. */
 void l2_read(uint32_t off, uint8_t *out, size_t n);
 /* video RAM (0 - FFFF) followed by the palette (10000 - 101FF) and 16 bytes of screen settings (10200), for the map */
 #define L2_VIDEO_SIZE 0x10210

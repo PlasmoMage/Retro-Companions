@@ -1,10 +1,14 @@
 #!/bin/bash
-# build_native.sh android|host : bsnes objects (built in a copy of the patched checkout) + the app's glue.
+# build_native.sh android|host : one library per emulator core (each built in a copy of its checkout from
+# tools/setup_toolchain.sh) + the app's glue. l2core.c opens the core a game needs with dlopen (docs/PLAN_NES_GBA.md).
+#   libcore_snes.so  bsnes (patched by native/bsnes_patch.py)
+#   libcore_nes.so   FCEUmm
+#   libmmxdual.so    the frontend: l2core, the JNI layer, RetroAchievements (android only)
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SRC=${SRC:-$HOME/src/l2}
 T=${1:-android}; O=$ROOT/out/$T; mkdir -p "$O"
-[ -d "$O/bsnes" ] || cp -r "$SRC/bsnes" "$O/bsnes"
+for c in bsnes fceumm; do [ -d "$O/$c" ] || cp -r "$SRC/$c" "$O/$c"; done
 J=$(nproc)
 if [ "$T" = android ]; then
   SYS=$SRC/sysroot; C=$SRC/cxx; X="--target=aarch64-linux-android23 --sysroot=$SYS"
@@ -12,9 +16,23 @@ if [ "$T" = android ]; then
 else
   CC=clang; CXX=clang++
 fi
-# build the core's objects only; the link below is ours
+# Links a core library from its objects. Only the libretro API leaves it (native/core.map). $3 = cxx for a C++ core.
+core_link() {
+  if [ "$T" = android ]; then
+    local cxxlibs=; [ "$3" = cxx ] && cxxlibs="$C/lib/libc++.a $C/lib/libc++abi.a $C/lib/libunwind.a"
+    # --undefined-version: core.map names bsnes's extras, which other cores don't have
+    $CC -shared -nostdlib -fuse-ld=lld -Wl,--no-dependent-libraries -Wl,--no-undefined -Wl,--undefined-version -Wl,--version-script="$ROOT/native/core.map" \
+      -Wl,-soname,libcore_$1.so -Wl,-z,max-page-size=16384 -Wl,-s $2 $cxxlibs -L"$SYS/usr/lib" -lbuiltins -llog -lm -ldl -lc -o "$O/libcore_$1.so"
+  else
+    $CXX -shared -Wl,--version-script="$ROOT/native/core.map" -Wl,--no-undefined -Wl,-soname,libcore_$1.so $2 -lpthread -ldl -lm -o "$O/libcore_$1.so"
+  fi
+}
+# build each core's objects only (LD=true skips its own link); the links are ours
 make -C "$O/bsnes" -j"$J" platform=unix IS_X86=0 CC="$CC" CXX="$CXX" TARGET=core.so LD=true >/dev/null 2>"$O/core.log" || { tail -30 "$O/core.log"; exit 1; }
-OBJS=$(find "$O/bsnes" -name '*.o')
+core_link snes "$(find "$O/bsnes" -name '*.o')" cxx
+# FCEUmm in 16-bit colour (RGB565), without HD packs
+make -C "$O/fceumm" -f Makefile.libretro -j"$J" platform=unix CC="$CC" LD=true WANT_32BPP=0 HAVE_HDPACK=0 >/dev/null 2>"$O/fceumm.log" || { tail -30 "$O/fceumm.log"; exit 1; }
+core_link nes "$(find "$O/fceumm" -name '*.o')"
 H=$(dirname "$(find "$O/bsnes/bsnes" -name libretro.h | head -1)")
 if [ "$T" = android ]; then
   for f in l2core l2jni; do $CC -O2 -fPIC -fvisibility=hidden -Wall -I"$H" -c "$ROOT/native/$f.c" -o "$O/$f.o"; done
@@ -30,19 +48,14 @@ if [ "$T" = android ]; then
     $CC -O2 -fPIC -fvisibility=hidden -w -DRC_CLIENT_SUPPORTS_HASH -DRC_NO_THREADS -DRC_HASH_NO_DISC -DRC_HASH_NO_ENCRYPTED \
       -I"$RC/include" -I"$RC/src" -I"$ROOT/native" -c "$f" -o "$o"
   done
-  # the core is its own library (l2core.c opens it with dlopen); only the libretro API leaves it (native/core.map)
-  $CC -shared -nostdlib -fuse-ld=lld -Wl,--no-dependent-libraries -Wl,--no-undefined -Wl,--version-script="$ROOT/native/core.map" \
-    -Wl,-soname,libcore_snes.so -Wl,-z,max-page-size=16384 -Wl,-s $OBJS \
-    "$C/lib/libc++.a" "$C/lib/libc++abi.a" "$C/lib/libunwind.a" -L"$SYS/usr/lib" -lbuiltins -llog -lm -ldl -lc -o "$O/libcore_snes.so"
   $CC -shared -nostdlib -fuse-ld=lld -Wl,--no-dependent-libraries -Wl,--no-undefined -Wl,--version-script="$ROOT/native/jni.map" \
     -Wl,-soname,libmmxdual.so -Wl,-z,max-page-size=16384 -Wl,-s "$O/l2core.o" "$O/l2jni.o" $RCOBJS \
     -L"$SYS/usr/lib" -lbuiltins -llog -lm -ldl -lc -o "$O/libmmxdual.so"
 else
-  $CXX -shared -Wl,--version-script="$ROOT/native/core.map" -Wl,-soname,libcore_snes.so $OBJS -lpthread -ldl -lm -o "$O/libcore_snes.so"
   $CC -O2 -g -Wall -I"$H" -I"$ROOT/native" -c "$ROOT/native/l2core.c" -o "$O/l2core.o"
-  $CC -O2 -g -I"$ROOT/native" -c "$ROOT/tests/native_test.c" -o "$O/native_test.o"
-  $CC "$O/native_test.o" "$O/l2core.o" -ldl -lm -o "$O/native_test"
-  $CC -O2 -g -I"$ROOT/native" -c "$ROOT/tests/probe.c" -o "$O/probe.o"
-  $CC "$O/probe.o" "$O/l2core.o" -ldl -lm -o "$O/probe"
+  for t in native_test probe; do
+    $CC -O2 -g -Wall -I"$ROOT/native" -I"$ROOT/tests" -c "$ROOT/tests/$t.c" -o "$O/$t.o"
+    $CC "$O/$t.o" "$O/l2core.o" -ldl -lm -o "$O/$t"
+  done
 fi
 echo "native ($T) ok"

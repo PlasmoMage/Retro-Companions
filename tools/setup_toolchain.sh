@@ -1,12 +1,12 @@
 #!/bin/bash
-# Android (API 23, arm64) sysroot without the NDK, a static libc++, and the patched bsnes, all under $SRC (default ~/src/l2).
+# Android (API 24, Android 7.0, arm64) sysroot without the NDK, a static libc++, and the patched bsnes, all under $SRC (default ~/src/l2).
 # The sysroot part is Jack's tools/setup_toolchain.sh (SMBA-Dual-Screen-Mods, GPL-2.0-or-later).
 # Needs: clang lld llvm git cmake ninja python3.
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SRC=${SRC:-$HOME/src/l2}
 SYS=$SRC/sysroot
-API=23
+API=24   # also in build_native.sh (--target), build_apk.sh and AndroidManifest.xml
 mkdir -p "$SRC"
 [ -d "$SRC/bionic" ] || { git clone -q --depth 1 --filter=blob:none --sparse https://github.com/aosp-mirror/platform_bionic "$SRC/bionic"
   (cd "$SRC/bionic" && git sparse-checkout set --skip-checks libc/include libc/kernel/uapi libc/kernel/android/uapi libc/libc.map.txt libm/libm.map.txt libdl/libdl.map.txt); }

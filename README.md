@@ -1,9 +1,28 @@
-# Retro Companions
+<h1 align="center">Retro Companions</h1>
 
-Second-screen companion apps for retro games on Android handhelds with one screen (Retroid Pocket 5) or two
-(Retroid Pocket Duo). Each app runs the game in a built-in emulator; the companion page (inventory, maps, help, live
-tracking read from the game's memory) sits on the second screen, or slides in over the game on a single screen.
-Nothing from the games ships: you pick your own ROM. Each companion installs as its own app.
+<p align="center">
+  Second-screen companion apps for retro games on Android handhelds, with the game in a built-in emulator.
+</p>
+
+<p align="center">
+  <img alt="release" src="https://img.shields.io/badge/release-MMX%201.3%20%7C%20Zelda%200.1%20%7C%20FF%200.2-brightgreen">
+  <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue">
+  <img alt="platform" src="https://img.shields.io/badge/platform-Android%207.0%2B%20%28arm64%29-green">
+</p>
+
+> [!NOTE]
+> Fan-made and in development; not affiliated with Capcom, Nintendo or Square Enix. No game files are included: you pick
+> your own ROM. The latest version of each companion is in the table below and in [`downloads/`](downloads/README.md).
+
+## Contents
+
+[What it is](#what-it-is) | [Companions](#companions) | [Build](#build) | [Credits and licence](#credits-and-licence)
+
+## What it is
+
+Companion apps for Android handhelds with one screen (Retroid Pocket 5) or two (Retroid Pocket Duo). Each app runs the
+game in a built-in emulator; the companion page (inventory, maps, help, live tracking read from the game's memory) sits
+on the second screen, or slides in over the game on a single screen. Each companion installs as its own app.
 
 ## Companions
 
@@ -121,15 +140,18 @@ earlier ones when signed with the same key. Bump `version` in `packs/mmx/pack.js
 
 ## Credits and licence
 The companions are adapted from **Lufia II Dual** by Zu Reviews ([Lufia2Screens](https://github.com/ZuReviews/Lufia2Screens), GPL-3.0),
-whose credits follow. Fan-made, not affiliated with Capcom or Nintendo.
+whose credits follow. Fan-made, not affiliated with Capcom, Nintendo or Square Enix.
 
-Licensed **GPL-3.0-or-later** (see `LICENSE`), because bsnes is GPLv3.
+Licensed **GPL-3.0-or-later** (see `LICENSE`), because bsnes is GPLv3. Every licence text, and what it covers, is listed in
+[`licenses/`](licenses/README.md).
 The app shell (ROM picker, WebView page, emulator thread, audio, second-screen window, build scripts) is adapted from
 [SMBA-Dual-Screen-Mods](https://github.com/Nihilspire/SMBA-Dual-Screen-Mods) by Jack (Nihilspire), GPL-2.0-or-later, used with his
 permission. **Playtester: Jack.**
 Emulation is **bsnes** (GPLv3, github.com/libretro/bsnes), **FCEUmm** (GPL-2.0-or-later, github.com/libretro/libretro-fceumm;
 licence in `licenses/FCEUmm-GPL-2.0.txt`) and **mGBA** (Copyright © 2013 – 2026 Jeffrey Pfau, MPL-2.0, github.com/libretro/mgba;
-licence in `licenses/mGBA-MPL-2.0.txt`), each unmodified at the commit `tools/setup_toolchain.sh` pins. Also LLVM libc++, libc++abi, libunwind and compiler-rt builtins
-(Apache-2.0 with LLVM exception). **rcheevos** (MIT, RetroAchievements; licence in `native/rcheevos/LICENSE`).
-Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1), and a digits-only subset of Roboto (Apache-2.0).
+licence in `licenses/mGBA-MPL-2.0.txt`), each at the commit `tools/setup_toolchain.sh` pins; FCEUmm and mGBA unmodified, bsnes with the small additions in
+`native/bsnes_patch.py`. Also LLVM libc++, libc++abi, libunwind and compiler-rt builtins
+(Apache-2.0 with LLVM exception; `licenses/LLVM-Apache-2.0-with-LLVM-exception.txt`). **rcheevos** (MIT, RetroAchievements; licence in `native/rcheevos/LICENSE`).
+Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1; `licenses/Fonts-OFL-1.1.txt`), and a digits-only subset of Roboto
+(Apache-2.0; `licenses/Roboto-Apache-2.0.txt`).
 The launcher icon is still Lufia II Dual's for now.

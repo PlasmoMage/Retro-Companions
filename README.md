@@ -10,7 +10,7 @@ Nothing from the games ships: you pick your own ROM. Each companion installs as 
 | # | Companion | System | Status |
 |---|---|---|---|
 | 1 | [Mega Man X](#1-mega-man-x-snes) | SNES | **Version 1.2: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.2.apk)** |
-| 2 | [The Legend of Zelda](#2-the-legend-of-zelda-gbc) | GBC | Planned |
+| 2 | [The Legend of Zelda](#2-the-legend-of-zelda-gbc) | GBC | **Version 0.1: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/zelda/Zelda-GBC-Companion-0.1.apk)** |
 | 3 | [Golden Sun](#3-golden-sun-gbands) | GBA / NDS | Planned |
 | 4 | [Mega Man Battle Network](#4-mega-man-battle-network-gba) | GBA | Planned |
 | 5 | [Kirby](#5-kirby-nesgbgbcgba) | NES / GB / GBC / GBA | Planned |
@@ -19,8 +19,9 @@ Nothing from the games ships: you pick your own ROM. Each companion installs as 
 Finished apps are in `downloads/`, one folder per companion. To install: download the `.apk` on the device and open it (allow installs from that
 app if Android asks). A new version installs over the old one and keeps your ROM, saves and save states.
 
-The shared base currently runs SNES games only (bsnes). Final Fantasy (II, III and Mystic Quest) fits it as a new game pack. The GB, GBC, GBA, NDS and NES companions each need their
-system's emulator added to the base first.
+The shared base here runs SNES games (bsnes). Final Fantasy (II, III and Mystic Quest) fits it as a new game pack. The Legend of Zelda (GBC)
+is its own app built on SameBoy, in [TLOZ-GBC](https://github.com/PlasmoMage/TLOZ-GBC). The GB, GBA, NDS and NES companions each need their
+system's emulator added first.
 
 ---
 
@@ -65,7 +66,22 @@ build it as its own app (`PACK=name tools/build_apk.sh`).
 - Password tool, missable tracker (X-Hunters, Zero's parts, Vile, Bit and Byte), tap-to-switch weapons, practice/speedrun mode.
 
 ### 2. The Legend of Zelda (GBC)
-Planned.
+
+A companion for **Link's Awakening DX, Oracle of Ages and Oracle of Seasons** (Game Boy Color, USA). Source:
+[PlasmoMage/TLOZ-GBC](https://github.com/PlasmoMage/TLOZ-GBC). The game runs in a built-in SameBoy emulator.
+
+**Version 0.1**: [download Zelda-GBC-Companion-0.1.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/zelda/Zelda-GBC-Companion-0.1.apk) (also in `downloads/zelda/`). First test build: checked in
+the emulator on a computer, not yet on a handheld.
+
+#### What works now
+- One app for all three games, recognised from the cartridge header; each keeps its own battery save and save states.
+- STATUS: hearts, rupees, B and A, items with levels and ammo, key items, ocarina songs or harp tunes or the rod's seasons,
+  seeds, and the eight instruments or essences, all read live from the game's memory.
+- DUNGEONS: map, compass, boss key (or nightmare key and stone beak) and small keys for every dungeon, and where you are.
+- QUESTS: pieces of heart, the trading sequence, seashells, golden leaves and photos (Link's Awakening DX); all 64 rings,
+  gasha seeds, ore chunks and golden beasts (Oracles); tips.
+- From the base: 8 save-state slots per game, fast-forward, colour correction, filters, RetroAchievements (softcore),
+  Game Genie and GameShark codes, button mapping.
 
 ### 3. Golden Sun (GBA/NDS)
 Planned (its own project session).

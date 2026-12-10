@@ -5,6 +5,7 @@ import java.io.OutputStream;
 import android.provider.MediaStore;
 import android.os.Build;
 import android.content.ContentValues;
+import android.app.ActivityOptions;
 import android.app.Presentation;
 import android.content.Context;
 import android.content.Intent;
@@ -49,7 +50,7 @@ import java.io.RandomAccessFile;
  */
 public class LinkActivity extends Activity {
     static final int SLOTS = 8;
-    static final String VERSION = "0.2";
+    static final String VERSION = "0.3";
     static final int PICK_ROM = 1;
     /** Which game is loaded: 1, 2 or 3 for Mega Man X, X2, X3 (USA), 0 for none. Picked from the cartridge header (Rom.identify). */
     volatile int gameId;
@@ -82,6 +83,7 @@ public class LinkActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        if (reopenOnMainDisplay()) { moving = true; return; }
         prefs = getSharedPreferences("mmxcompanion", MODE_PRIVATE);
         labelButtons = prefs.getBoolean("labelButtons", true);
         filter = prefs.getInt("filter", 0);
@@ -168,9 +170,9 @@ public class LinkActivity extends Activity {
         } catch (Throwable ignored) { }
     }
 
-    @Override protected void onStart() { super.onStart(); startEmu(); unpause(); }
+    @Override protected void onStart() { super.onStart(); if (!moving) { startEmu(); unpause(); } }
     @Override protected void onStop() {
-        if (emu != null) { emu.setPaused(true); emu.flush(); }
+        if (!moving && emu != null) { emu.setPaused(true); emu.flush(); }
         super.onStop();
     }
     /** Stops the emulator thread and waits for it to let go of the core (a new one can't load until it has). */
@@ -185,8 +187,8 @@ public class LinkActivity extends Activity {
         if (presentation != null) { try { presentation.dismiss(); } catch (Exception e) { } }
         super.onDestroy();
     }
-    @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); arrange(); }
-    @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) immersive(); }
+    @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); if (!moving) arrange(); }
+    @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f && !moving) immersive(); }
     @Override public void onBackPressed() { moveTaskToBack(true); }
 
     void immersive() { immersive(getWindow().getDecorView()); }
@@ -211,11 +213,63 @@ public class LinkActivity extends Activity {
         game.setLayoutParams(gp); linkPane.setLayoutParams(lp);
     }
 
+    /**
+     * The second screen, or null with one. The AYN Thor marks its lower screen as a presentation display; the Retroid Pocket
+     * Duo can show its as a plain secondary display instead, so any other valid public display will do. Never the main
+     * display (some handhelds mark both screens as presentation displays) and never the one the game is on.
+     */
+    static Display secondDisplay(DisplayManager dm, int mine) {
+        if (dm == null) return null;
+        for (Display d : dm.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION))
+            if (d.isValid() && d.getDisplayId() != Display.DEFAULT_DISPLAY && d.getDisplayId() != mine) return d;
+        for (Display d : dm.getDisplays())
+            if (d.isValid() && d.getDisplayId() != Display.DEFAULT_DISPLAY && d.getDisplayId() != mine
+                && (d.getFlags() & Display.FLAG_PRIVATE) == 0) return d;
+        return null;
+    }
+
+    /** This instance is closing because it reopened on the main display: nothing was set up, so the lifecycle does nothing. */
+    boolean moving;
+    static final String EXTRA_MOVED_AT = "com.plasmomage.mmxcompanion.MOVED_AT";
+    /**
+     * Opened on the second screen (its icon tapped on the lower screen's launcher): start again on the main display, so the
+     * game gets the main screen and the page the other one. Not again within a few seconds, in case Android keeps it there.
+     */
+    boolean reopenOnMainDisplay() {
+        if (Build.VERSION.SDK_INT < 26) return false;
+        int mine = getWindowManager().getDefaultDisplay().getDisplayId();
+        if (mine == Display.DEFAULT_DISPLAY) return false;
+        long since = System.currentTimeMillis() - (getIntent() == null ? 0 : getIntent().getLongExtra(EXTRA_MOVED_AT, 0));
+        if (since >= 0 && since < 5000) return false;
+        try {
+            Intent next = new Intent(getIntent() == null ? new Intent() : getIntent()).setClass(this, LinkActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
+                .putExtra(EXTRA_MOVED_AT, System.currentTimeMillis());
+            startActivity(next, ActivityOptions.makeBasic().setLaunchDisplayId(Display.DEFAULT_DISPLAY).toBundle());
+            finishAndRemoveTask();
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
+    /** Every screen Android reports, for the DEBUG page: id, size, name, and whether it is a presentation display. */
+    String screensReport() {
+        StringBuilder b = new StringBuilder();
+        java.util.HashSet<Integer> pres = new java.util.HashSet<Integer>();
+        for (Display d : displays.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION)) pres.add(d.getDisplayId());
+        int mine = getWindowManager().getDefaultDisplay().getDisplayId();
+        for (Display d : displays.getDisplays()) {
+            android.graphics.Point p = new android.graphics.Point(); d.getRealSize(p);
+            b.append("\nscreen ").append(d.getDisplayId()).append(": ").append(p.x).append('x').append(p.y).append(' ').append(d.getName())
+             .append(pres.contains(d.getDisplayId()) ? ", presentation" : "").append((d.getFlags() & Display.FLAG_PRIVATE) != 0 ? ", private" : "")
+             .append(d.getDisplayId() == mine ? ", game here" : "")
+             .append(presentation != null && presentation.getDisplay().getDisplayId() == d.getDisplayId() ? ", page here" : "");
+        }
+        return b.toString();
+    }
+
     void updatePresentation() {
-        Display target = null;
         Display mine = getWindowManager().getDefaultDisplay();
-        for (Display d : displays.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION))
-            if (d.getDisplayId() != mine.getDisplayId()) { target = d; break; }
+        Display target = secondDisplay(displays, mine.getDisplayId());
         if (presentation != null && (target == null || presentation.getDisplay().getDisplayId() != target.getDisplayId())) {
             ((ViewGroup) web.getParent()).removeView(web);
             presentation.dismiss();
@@ -280,6 +334,7 @@ public class LinkActivity extends Activity {
 
     // ------------------------------------------------------------------ input
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (moving) return super.dispatchKeyEvent(e);
         int code = e.getKeyCode();
         if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN || code == KeyEvent.KEYCODE_VOLUME_MUTE
             || code == KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(e);
@@ -313,6 +368,7 @@ public class LinkActivity extends Activity {
     }
 
     @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
+        if (moving) return super.dispatchGenericMotionEvent(e);
         if ((e.getSource() & InputDevice.SOURCE_JOYSTICK) != InputDevice.SOURCE_JOYSTICK || e.getAction() != MotionEvent.ACTION_MOVE)
             return super.dispatchGenericMotionEvent(e);
         float x = e.getAxisValue(MotionEvent.AXIS_HAT_X), y = e.getAxisValue(MotionEvent.AXIS_HAT_Y);
@@ -527,7 +583,9 @@ public class LinkActivity extends Activity {
         @JavascriptInterface public void setLabelButtons(boolean v) { labelButtons = v; prefs.edit().putBoolean("labelButtons", v).apply(); }
         @JavascriptInterface public String diag() {
             Emu e = emu;
-            return "built-in bsnes" + (e == null ? ", not started" : ", frames " + e.frames) + (e != null && !e.error.isEmpty() ? " | " + e.error : "");
+            String screens = "";
+            try { screens = screensReport(); } catch (Exception x) { }
+            return "built-in bsnes" + (e == null ? ", not started" : ", frames " + e.frames) + (e != null && !e.error.isEmpty() ? " | " + e.error : "") + screens;
         }
         @JavascriptInterface public int ffSpeed() { return ffSpeed; }
         @JavascriptInterface public void setFfSpeed(int v) {

@@ -5,10 +5,10 @@ screen (Retroid Pocket 5) or two (Retroid Pocket Duo, AYN Thor). The game runs i
 Game Boy Color emulator (SameBoy); the companion page sits on the second screen, or beside the game on a single screen.
 Nothing from the games ships: you pick your own ROMs.
 
-**Version 0.1, first test build.** Checked in the emulator on a computer, not yet on a handheld.
+**Version 0.2, test build.** Checked in the emulator on a computer, not yet on a handheld.
 
 ## Download
-**[Download Zelda-GBC-Companion-0.1.apk](https://github.com/PlasmoMage/TLOZ-GBC/raw/main/downloads/zelda-gbc/Zelda-GBC-Companion-0.1.apk)** (Android 6.0 or newer, arm64). Download it on the device and open it (allow installs from that app if Android asks).
+**[Download Zelda-GBC-Companion-0.2.apk](https://github.com/PlasmoMage/TLOZ-GBC/raw/main/downloads/zelda-gbc/Zelda-GBC-Companion-0.2.apk)** (Android 6.0 or newer, arm64). Download it on the device and open it (allow installs from that app if Android asks).
 A new version installs over the old one and keeps your ROMs, saves and save states. Release notes and the file's
 checksum are in [`downloads/README.md`](downloads/README.md).
 
@@ -70,4 +70,4 @@ Fan-made, not affiliated with Nintendo. Licensed **GPL-3.0-or-later** (see `LICE
 - Memory addresses come from the community disassemblies [LADX-Disassembly](https://github.com/zladx/LADX-Disassembly)
   and [oracles-disasm](https://github.com/Stewmath/oracles-disasm), checked against the running games.
 - Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1), and a digits-only subset of Roboto (Apache-2.0).
-- Launcher icon: a pixel heart drawn for this app.
+- Launcher icon supplied by PlasmoMage (full-size image in `docs/icon.png`).

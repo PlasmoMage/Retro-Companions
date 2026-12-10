@@ -51,7 +51,7 @@ import java.io.RandomAccessFile;
  */
 public class LinkActivity extends Activity {
     static final int SLOTS = 8;
-    static final String VERSION = "0.1";
+    static final String VERSION = "0.2";
     static final int PICK_ROM = 1;
     /** Which game is loaded: Rom.LA, Rom.AGES or Rom.SEASONS, 0 for none. Picked from the cartridge header (Rom.identify). */
     volatile int gameId;

@@ -2,9 +2,10 @@ package com.plasmomage.mmxcompanion;
 
 import java.nio.ByteBuffer;
 
-/** JNI entry points into libmmxdual.so (the bsnes libretro core + glue in native/). After Jack's Native.java. */
+/** JNI entry points into libmmxdual.so (the frontend in native/; the bsnes core is libcore_snes.so). After Jack's Native.java. */
 public final class Native {
-    static { System.loadLibrary("mmxdual"); }
+    // The core first: l2core.c then finds it already loaded when it dlopens libcore_snes.so by name (any Android version).
+    static { System.loadLibrary("core_snes"); System.loadLibrary("mmxdual"); }
     private Native() {}
     public static native int init(String sysDir, String saveDir);
     public static native int load(String romPath);

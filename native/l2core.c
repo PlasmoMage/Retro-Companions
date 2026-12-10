@@ -1,17 +1,90 @@
-/* l2core.c - Lufia II Dual's libretro frontend for bsnes. After Sacred Stones DS's gbacore.c, which is after Super Mario
+/* l2core.c - Lufia II Dual's libretro frontend. After Sacred Stones DS's gbacore.c, which is after Super Mario
  * Advance Dual's by Jack (github.com/Nihilspire/SMBA-Dual-Screen-Mods, GPL-2.0-or-later; credit: "playtester").
- * GPL-3.0-or-later (bsnes is GPL-3.0). */
+ * GPL-3.0-or-later (bsnes is GPL-3.0).
+ * The core is a shared library of its own (libcore_snes.so is bsnes), opened with dlopen: each libretro core defines the
+ * same retro_* names, so two can't be linked into one library. See docs/PLAN_NES_GBA.md. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
 #include <stdbool.h>
 #include <ctype.h>
+#include <dlfcn.h>
 #include "libretro.h"
 #include "l2core.h"
 
-void l2_audio_flush(void);       /* added to bsnes by bsnes_patch.py */
-void l2_write_save(void);
+/* The open core's entry points. The macros below keep the rest of this file reading like a plain libretro frontend. */
+static struct {
+  void *lib;
+  void (*set_environment)(retro_environment_t);
+  void (*set_video_refresh)(retro_video_refresh_t);
+  void (*set_audio_sample)(retro_audio_sample_t);
+  void (*set_audio_sample_batch)(retro_audio_sample_batch_t);
+  void (*set_input_poll)(retro_input_poll_t);
+  void (*set_input_state)(retro_input_state_t);
+  void (*init)(void);
+  bool (*load_game)(const struct retro_game_info *);
+  void (*unload_game)(void);
+  void (*run)(void);
+  void *(*get_memory_data)(unsigned);
+  size_t (*get_memory_size)(unsigned);
+  void (*get_system_av_info)(struct retro_system_av_info *);
+  size_t (*serialize_size)(void);
+  bool (*serialize)(void *, size_t);
+  bool (*unserialize)(const void *, size_t);
+  void (*cheat_reset)(void);
+  void (*cheat_set)(unsigned, bool, const char *);
+  /* added to bsnes by bsnes_patch.py; optional, so other cores can do without them */
+  void (*audio_flush)(void);
+  void (*write_save)(void);
+  void (*apu_divider)(unsigned);
+} C;
+#define retro_set_environment (*C.set_environment)
+#define retro_set_video_refresh (*C.set_video_refresh)
+#define retro_set_audio_sample (*C.set_audio_sample)
+#define retro_set_audio_sample_batch (*C.set_audio_sample_batch)
+#define retro_set_input_poll (*C.set_input_poll)
+#define retro_set_input_state (*C.set_input_state)
+#define retro_init (*C.init)
+#define retro_load_game (*C.load_game)
+#define retro_unload_game (*C.unload_game)
+#define retro_run (*C.run)
+#define retro_get_memory_data (*C.get_memory_data)
+#define retro_get_memory_size (*C.get_memory_size)
+#define retro_get_system_av_info (*C.get_system_av_info)
+#define retro_serialize_size (*C.serialize_size)
+#define retro_serialize (*C.serialize)
+#define retro_unserialize (*C.unserialize)
+#define retro_cheat_reset (*C.cheat_reset)
+#define retro_cheat_set (*C.cheat_set)
+static void l2_audio_flush(void) { if (C.audio_flush) C.audio_flush(); }
+static void l2_write_save(void) { if (C.write_save) C.write_save(); }
+static void l2_apu_divider(unsigned n) { if (C.apu_divider) C.apu_divider(n); }
+
+static char core_lib[512] = "libcore_snes.so";
+void l2_use_core(const char *lib) { snprintf(core_lib, sizeof core_lib, "%s", lib); }
+/* Opens core_lib and looks up its entry points. 0 on success. */
+static int open_core(void) {
+  void *h = dlopen(core_lib, RTLD_NOW | RTLD_LOCAL);
+  if (!h) { char b[600]; snprintf(b, sizeof b, "dlopen %s: %s\n", core_lib, dlerror()); l2_log(b); return -1; }
+  int miss = 0;
+#define SYM(f, name) do { *(void **)&C.f = dlsym(h, name); if (!C.f) { l2_log("core lacks " name "\n"); miss = 1; } } while (0)
+  SYM(set_environment, "retro_set_environment"); SYM(set_video_refresh, "retro_set_video_refresh");
+  SYM(set_audio_sample, "retro_set_audio_sample"); SYM(set_audio_sample_batch, "retro_set_audio_sample_batch");
+  SYM(set_input_poll, "retro_set_input_poll"); SYM(set_input_state, "retro_set_input_state");
+  SYM(init, "retro_init"); SYM(load_game, "retro_load_game"); SYM(unload_game, "retro_unload_game"); SYM(run, "retro_run");
+  SYM(get_memory_data, "retro_get_memory_data"); SYM(get_memory_size, "retro_get_memory_size");
+  SYM(get_system_av_info, "retro_get_system_av_info"); SYM(serialize_size, "retro_serialize_size");
+  SYM(serialize, "retro_serialize"); SYM(unserialize, "retro_unserialize");
+  SYM(cheat_reset, "retro_cheat_reset"); SYM(cheat_set, "retro_cheat_set");
+#undef SYM
+  *(void **)&C.audio_flush = dlsym(h, "l2_audio_flush");
+  *(void **)&C.write_save = dlsym(h, "l2_write_save");
+  *(void **)&C.apu_divider = dlsym(h, "l2_apu_divider");
+  if (miss) { dlclose(h); memset(&C, 0, sizeof C); return -2; }
+  C.lib = h;
+  return 0;
+}
 
 static char fe_sysdir[512] = ".", fe_savedir[512] = ".", fe_rom[1024];
 static uint16_t fb[L2_MAX_W * L2_MAX_H];
@@ -75,6 +148,7 @@ static int16_t fe_input(unsigned port, unsigned dev, unsigned idx, unsigned id) 
 int l2_init(const char *sys, const char *save) {
   snprintf(fe_sysdir, sizeof fe_sysdir, "%s", sys); snprintf(fe_savedir, sizeof fe_savedir, "%s", save);
   if (inited) return 0;
+  if (!C.lib && open_core()) return -1;
   retro_set_environment(fe_env);
   retro_set_video_refresh(fe_video);
   retro_set_audio_sample(fe_audio);
@@ -117,7 +191,6 @@ static void apply_pokes(void) {
   uint8_t *w = npoke ? retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM) : NULL;
   if (w) for (int i = 0; i < npoke; i++) w[poke[i].off] = poke[i].v;
 }
-void l2_apu_divider(unsigned n);                          /* added to bsnes by bsnes_patch.py */
 static unsigned music_div = 1;
 void l2_set_music_divider(unsigned n) { music_div = n >= 1 && n <= 8 ? n : 1; }
 /* set before every frame: a loaded save state brings back whatever clock it was saved with */

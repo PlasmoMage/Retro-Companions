@@ -35,7 +35,10 @@ function readLive() {
   if (!R) return null;
   var hp = mem(R.hp, 1), b = mem(0x1F80, 0x20);
   if (hp.length < 1 || b.length < 0x20) return null;
+  var st = mem(R.stage, 1);
   var at = function (a) { return b[a - 0x1F80]; }, L = { hp: hp[0] & 0x7F, maxHp: at(R.maxHp), lives: at(R.lives), hearts: bits(at(R.hearts)) };
+  L.stage = st.length ? st[0] : -1;
+  L.boss = L.stage >= 1 && L.stage <= 8 ? R.weaponSlots[L.stage - 1] : -1;   // boss index of the stage you are in
   L.armor = R.armorBits.map(function (m) { return !!(at(R.armor) & m); });
   L.subs = [0, 1, 2, 3].map(function (i) { var v = at(R.subtanks + i); return { own: !!(v & 0x80), fill: v & 0x7F }; });
   L.weapons = [];
@@ -58,6 +61,11 @@ function liveInvHtml(L) {
   });
   if (G.extras.length) { h += '<h3>Extras (tap to tick)</h3><div class="ticks">'; G.extras.forEach(function (x, k) { h += tickBtn('x' + k, x); }); h += '</div>'; }
   return h;
+}
+function stageName(L) {
+  if (L.stage === 0) return 'Opening stage';
+  if (L.boss >= 0) return G.bosses[L.boss][0];
+  return L.stage > 8 ? "Sigma's fortress" : '';
 }
 function beaten(k) { return live ? !!(live.weapons[k] && live.weapons[k].own) : ticked('b' + k); }
 
@@ -85,7 +93,8 @@ function mapHtml() {
   var h = '<h3>Stage select ' + nb + ' / 8 beaten</h3><div class="list">';
   G.bosses.forEach(function (b, k) {
     var done = beaten(k), items = G.where && G.where[b[0]];
-    h += '<button data-stage="' + k + '"' + (done ? ' class="on"' : '') + '>' + (done ? '✓ ' : '') + esc(b[0]) +
+    var here = live && live.boss === k;
+    h += '<button data-stage="' + k + '"' + (done ? ' class="on"' : '') + '>' + (done ? '✓ ' : '') + (here ? '▶ ' : '') + esc(b[0]) + (here ? ' (you are here)' : '') +
       '<small>' + esc(b[3]) + ' &middot; weak to ' + esc(b[2]) + (items ? ' &middot; ' + items.length + ' item' + (items.length > 1 ? 's' : '') : '') + '</small></button>';
     if (openStage === k) {
       h += '<div class="card">' + (live ? '<div class="dim">' + (done ? 'Beaten: you have its weapon.' : 'Not beaten yet.') + '</div>' : '<div class="row">' + tickBtn('b' + k, done ? 'BEATEN' : 'MARK AS BEATEN') + '</div>');
@@ -297,6 +306,7 @@ function tick() {
   var g = N.game();
   if (g !== gameId) { gameId = g; G = MMX.GAMES[g] || null; loadTicks(); openStage = -1; if (G) $('gname').textContent = G.title; render(true); }
   live = readLive();
+  if (G) $('gname').textContent = G.title + (live ? ' · ' + stageName(live) : '');
   raEvents();
   $('ff').classList.toggle('on', N.fastForward());
   if (++n % 5 === 0) {

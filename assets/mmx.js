@@ -45,7 +45,9 @@ var MMX = (function () {
       weapons: 0x1F88,                                      // 2 bytes apart: bit 6 owned, low 6 bits energy (28 = full)
       weaponFull: 28,
       // boss index (bosses[] order) for each weapon slot in memory, which follows the pause menu
-      weaponSlots: [3, 5, 2, 7, 6, 1, 4, 0]
+      weaponSlots: [3, 5, 2, 7, 6, 1, 4, 0],
+      // current stage: 0 the opening highway, 1-8 the Maverick stages in weapon-slot order, 9 and up Sigma's fortress
+      stage: 0x1F7A, introCleared: 0x1F9B
     }
   };
 

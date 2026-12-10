@@ -20,18 +20,18 @@ var MMX = (function () {
     hearts: 8, subtanks: 4,
     armor: ['Legs (dash)', 'Helmet', 'Body', 'Arms (charged weapons)'],
     extras: ['Hadouken'],
-    // where things are, by boss stage. verify: from memory, to be checked in the game
+    // where things are, by boss stage: read from each stage's item list in the ROM (see docs/RAM_X1.md)
     where: {
       'Chill Penguin': ['Heart Tank', 'Legs (dash)'],
       'Spark Mandrill': ['Heart Tank', 'Sub Tank'],
       'Armored Armadillo': ['Heart Tank', 'Sub Tank', 'Hadouken'],
       'Launch Octopus': ['Heart Tank'],
       'Boomer Kuwanger': ['Heart Tank'],
-      'Sting Chameleon': ['Heart Tank', 'Arms (charged weapons)'],
+      'Sting Chameleon': ['Heart Tank', 'Body'],
       'Storm Eagle': ['Heart Tank', 'Sub Tank', 'Helmet'],
-      'Flame Mammoth': ['Heart Tank', 'Sub Tank', 'Body']
+      'Flame Mammoth': ['Heart Tank', 'Sub Tank', 'Arms (charged weapons)']
     },
-    whereVerify: true,
+    whereVerify: false,
     tips: [
       'A suggested order that always has the weakness ready: Chill Penguin, Spark Mandrill, Armored Armadillo, Launch Octopus, Boomer Kuwanger, Sting Chameleon, Storm Eagle, Flame Mammoth.',
       'Mega Man X has no battery save: write down the password the game gives you, or use a save state.'
@@ -40,7 +40,7 @@ var MMX = (function () {
     ram: {
       hp: 0x0BCF, maxHp: 0x1F9A, lives: 0x1F80,
       armor: 0x1F99, armorBits: [0x08, 0x01, 0x04, 0x02],   // same order as armor[]: legs, helmet, body, arms
-      hearts: 0x1F9C,                                       // one bit per Heart Tank; which bit is which stage is not known yet
+      hearts: 0x1F9C,                                       // one bit per Heart Tank, set per stage (found[] below)
       subtanks: 0x1F83,                                     // 4 bytes: bit 7 owned, low bits the fill
       weapons: 0x1F88,                                      // 2 bytes apart: bit 6 owned, low 6 bits energy (28 = full)
       weaponFull: 28,
@@ -51,7 +51,18 @@ var MMX = (function () {
       // boss fights: life in the first enemy record (32 = full); 1F10 is nonzero only while a boss fight is on
       bossHp: 0x0E8F, bossFight: 0x1F10, bossFull: 32,
       // extras[] read live: Hadouken = 1F7E bit 7 (set by the capsule code in Armored Armadillo's stage)
-      extrasLive: [[0x1F7E, 0x80]]
+      extrasLive: [[0x1F7E, 0x80]],
+      // the flag each where[] item sets when collected, [address, bit]: from the stage item lists and capsule code
+      found: {
+        'Chill Penguin': [[0x1F9C, 0x01], [0x1F99, 0x08]],
+        'Spark Mandrill': [[0x1F9C, 0x40], [0x1F99, 0x40]],
+        'Armored Armadillo': [[0x1F9C, 0x02], [0x1F99, 0x20], [0x1F7E, 0x80]],
+        'Launch Octopus': [[0x1F9C, 0x80]],
+        'Boomer Kuwanger': [[0x1F9C, 0x20]],
+        'Sting Chameleon': [[0x1F9C, 0x08], [0x1F99, 0x04]],
+        'Storm Eagle': [[0x1F9C, 0x04], [0x1F99, 0x10], [0x1F99, 0x01]],
+        'Flame Mammoth': [[0x1F9C, 0x10], [0x1F99, 0x80], [0x1F99, 0x02]]
+      }
     }
   };
 

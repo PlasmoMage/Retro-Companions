@@ -44,6 +44,8 @@ function readLive() {
   L.boss = L.stage >= 1 && L.stage <= 8 ? R.weaponSlots[L.stage - 1] : -1;   // boss index of the stage you are in
   L.armor = R.armorBits.map(function (m) { return !!(at(R.armor) & m); });
   L.subs = [0, 1, 2, 3].map(function (i) { var v = at(R.subtanks + i); return { own: !!(v & 0x80), fill: v & 0x7F }; });
+  L.found = {};                                                               // where[] items collected, per boss
+  Object.keys(R.found || {}).forEach(function (n) { L.found[n] = R.found[n].map(function (f) { return !!(at(f[0]) & f[1]); }); });
   L.weapons = [];
   R.weaponSlots.forEach(function (boss, i) { var v = at(R.weapons + i * 2); L.weapons[boss] = { own: !!(v & 0x40), energy: v & 0x3F }; });
   return L;
@@ -55,7 +57,8 @@ function liveInvHtml(L) {
     (L.boss >= 0 && showWeak ? '<span>weak to ' + esc(G.bosses[L.boss][2]) + '</span>' : '<span></span>') + '</div>' + meter(L.bossHp, G.ram.bossFull) + '</div>';
   h += '<div class="card"><div class="top"><b>Life ' + L.hp + ' / ' + L.maxHp + '</b><span>Lives ' + L.lives + '</span></div>' + meter(L.hp, L.maxHp) + '</div>';
   h += '<h3>Heart Tanks ' + L.hearts + ' / ' + G.hearts + '</h3><div class="ticks">';
-  for (var i = 0; i < G.hearts; i++) h += '<span class="pill' + (i < L.hearts ? ' on' : '') + '">\u2665</span>';
+  if (G.ram.found) G.bosses.forEach(function (b) { var f = L.found[b[0]]; h += '<span class="pill' + (f && f[0] ? ' on' : '') + '">\u2665 ' + esc(b[0].split(' ').pop()) + '</span>'; });
+  else for (var i = 0; i < G.hearts; i++) h += '<span class="pill' + (i < L.hearts ? ' on' : '') + '">\u2665</span>';
   h += '</div><h3>Sub Tanks ' + L.subs.filter(function (t) { return t.own; }).length + ' / ' + G.subtanks + '</h3><div class="ticks">';
   L.subs.forEach(function (t, k) { h += '<span class="pill' + (t.own ? ' on' : '') + '">S' + (k + 1) + (t.own ? ' ' + t.fill : '') + '</span>'; });
   h += '</div><h3>Armor</h3><div class="ticks">';
@@ -105,10 +108,10 @@ function mapHtml() {
     var done = beaten(k), items = G.where && G.where[b[0]];
     var here = live && live.boss === k;
     h += '<button data-stage="' + k + '"' + (done ? ' class="on"' : '') + '>' + (done ? '✓ ' : '') + (here ? '▶ ' : '') + esc(b[0]) + (here ? ' (you are here)' : '') +
-      '<small>' + esc(b[3]) + ' &middot; weak to ' + esc(b[2]) + (items ? ' &middot; ' + items.length + ' item' + (items.length > 1 ? 's' : '') : '') + '</small></button>';
+      '<small>' + esc(b[3]) + ' &middot; weak to ' + esc(b[2]) + (items ? ' &middot; ' + (live && live.found[b[0]] ? live.found[b[0]].filter(Boolean).length + ' / ' : '') + items.length + ' item' + (items.length > 1 ? 's' : '') : '') + '</small></button>';
     if (openStage === k) {
       h += '<div class="card">' + (live ? '<div class="dim">' + (done ? 'Beaten: you have its weapon.' : 'Not beaten yet.') + '</div>' : '<div class="row">' + tickBtn('b' + k, done ? 'BEATEN' : 'MARK AS BEATEN') + '</div>');
-      if (items) h += '<div class="dim">In this stage' + (G.whereVerify ? ' (not yet checked in the game)' : '') + ':</div><ul>' + items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+      if (items) h += '<div class="dim">In this stage' + (G.whereVerify ? ' (not yet checked in the game)' : '') + ':</div><ul>' + items.map(function (x, i) { var f = live && live.found[b[0]]; return '<li>' + (f ? (f[i] ? '\u2713 ' : '\u2610 ') : '') + esc(x) + (f && f[i] ? ' <span class="dim">(have it)</span>' : '') + '</li>'; }).join('') + '</ul>';
       else h += '<div class="dim">Item locations for this game are not written up yet.</div>';
       h += '</div>';
     }

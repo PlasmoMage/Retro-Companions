@@ -40,6 +40,8 @@ if [ ! -d "$SRC/bsnes" ]; then
   git clone -q https://github.com/libretro/bsnes "$SRC/bsnes" && git -C "$SRC/bsnes" checkout -q 63ee22f7af8f5d1ada295c2c98fd7bf261fa62a7
   python3 "$ROOT/native/bsnes_patch.py" "$SRC/bsnes"
 fi
+# NES core: FCEUmm (GPL-2.0, its files "or any later version")
+[ -d "$SRC/fceumm" ] || { git clone -q https://github.com/libretro/libretro-fceumm "$SRC/fceumm" && git -C "$SRC/fceumm" checkout -q fb919fb6fa881aaa6279b765d480220579e5c606; }
 [ -f "$SRC/android-33/android.jar" ] || { git clone -q --depth 1 --filter=blob:none --sparse https://github.com/Sable/android-platforms "$SRC/android-platforms"
   (cd "$SRC/android-platforms" && git sparse-checkout set android-33); mkdir -p "$SRC/android-33"; cp "$SRC/android-platforms/android-33/android.jar" "$SRC/android-33/"; }
 echo "toolchain ready in $SRC"

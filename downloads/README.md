@@ -10,6 +10,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Planned |
 | 4. Mega Man Battle Network (GBA) | `battle-network/` | Planned |
 | 5. Kirby (NES/GB/GBC/GBA) | `kirby/` | Planned |
+| 6. Final Fantasy (SNES) | `final-fantasy/` | Planned |
 
 ## Mega Man X: version 1.2
 Mega Man X, X2 and X3 (SNES, USA). Android 6.0 or newer, arm64 (Retroid Pocket 5, Retroid Pocket Duo and similar).

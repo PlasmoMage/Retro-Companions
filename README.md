@@ -14,11 +14,12 @@ Nothing from the games ships: you pick your own ROM. Each companion installs as 
 | 3 | [Golden Sun](#3-golden-sun-gbands) | GBA / NDS | Planned |
 | 4 | [Mega Man Battle Network](#4-mega-man-battle-network-gba) | GBA | Planned |
 | 5 | [Kirby](#5-kirby-nesgbgbcgba) | NES / GB / GBC / GBA | Planned |
+| 6 | [Final Fantasy](#6-final-fantasy-snes) | SNES | Planned |
 
 Finished apps are in `downloads/`, one folder per companion. To install: download the `.apk` on the device and open it (allow installs from that
 app if Android asks). A new version installs over the old one and keeps your ROM, saves and save states.
 
-The shared base currently runs SNES games only (bsnes). The GB, GBC, GBA, NDS and NES companions each need their
+The shared base currently runs SNES games only (bsnes). Final Fantasy (II, III and Mystic Quest) fits it as a new game pack. The GB, GBC, GBA, NDS and NES companions each need their
 system's emulator added to the base first.
 
 ---
@@ -74,6 +75,9 @@ Planned.
 
 ### 5. Kirby (NES/GB/GBC/GBA)
 Planned.
+
+### 6. Final Fantasy (SNES)
+Planned: Final Fantasy II, Final Fantasy III and Mystic Quest (USA, Rev 1), as a new game pack on the SNES base.
 
 ---
 

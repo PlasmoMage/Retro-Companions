@@ -14,12 +14,12 @@ Nothing from the games ships: you pick your own ROM. Each companion installs as 
 | 3 | [Golden Sun](#3-golden-sun-gbands) | GBA / NDS | Planned |
 | 4 | [Mega Man Battle Network](#4-mega-man-battle-network-gba) | GBA | Planned |
 | 5 | [Kirby](#5-kirby-nesgbgbcgba) | NES / GB / GBC / GBA | Planned |
-| 6 | [Final Fantasy](#6-final-fantasy-snes) | SNES | Planned |
+| 6 | [Final Fantasy](#6-final-fantasy-snes-nes-gba) | SNES / NES / GBA | In progress: pack written, not tested on a device yet |
 
 Finished apps are in `downloads/`, one folder per companion. To install: download the `.apk` on the device and open it (allow installs from that
 app if Android asks). A new version installs over the old one and keeps your ROM, saves and save states.
 
-The shared base currently runs SNES games only (bsnes). Final Fantasy (II, III and Mystic Quest) fits it as a new game pack. The GB, GBC, GBA, NDS and NES companions each need their
+The shared base currently runs SNES games only (bsnes). Final Fantasy (II, III and Mystic Quest) runs on it as the ff game pack. The GB, GBC, GBA, NDS and NES companions each need their
 system's emulator added to the base first.
 
 ---
@@ -76,8 +76,13 @@ Planned.
 ### 5. Kirby (NES/GB/GBC/GBA)
 Planned.
 
-### 6. Final Fantasy (SNES)
-Planned: Final Fantasy II, Final Fantasy III and Mystic Quest (USA, Rev 1), as a new game pack on the SNES base.
+### 6. Final Fantasy (SNES, NES, GBA)
+Game pack: [packs/ff](packs/ff). Not built or tested on a device yet.
+
+- **Nine games (USA):** on SNES Final Fantasy II, Final Fantasy III and Mystic Quest; on NES Final Fantasy; on GBA Dawn of Souls (I & II), IV Advance, V Advance, VI Advance and Tactics Advance. The app recognises which one you picked: SNES by the cartridge header, NES by a checksum of the file, GBA by the game code.
+- Bottom bar, laid out like Mega Man X's: PARTY (who has joined, plus each game's collections: summons, espers, jobs, key items, crystals), MAP (the story path place by place, with what to get and the boss; the next place shows in the top bar), HELP (boss tips hidden until you ask, things not to miss, tips).
+- Everything is ticked by hand for now, per game. No memory is read until addresses are checked: leads are in [packs/ff/RAM.md](packs/ff/RAM.md).
+- Build: `PACK=ff NEW_KEY=1 tools/build_apk.sh` the first time, then `PACK=ff tools/build_apk.sh`.
 
 ---
 

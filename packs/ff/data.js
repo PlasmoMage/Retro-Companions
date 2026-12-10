@@ -1,0 +1,404 @@
+// FF Companion pack: game data for the Final Fantasy games on SNES, NES and GBA. GPL-3.0-or-later.
+// Facts here are general game knowledge written by hand; nothing is copied from the ROMs. None of it has been checked in play
+// yet (checked: false), and no work-RAM addresses are used until they are checked with tests/probe.c: see packs/ff/RAM.md.
+//
+// Each game: { title, short, system, checked, parts: [part, ...] }. Most games have one part; Dawn of Souls has two
+// (Final Fantasy I and II on one cartridge). A part:
+//   party:     [[name, note], ...]                      who joins (or the classes/jobs you pick); ticked on PARTY
+//   collect:   [{ name, note, items: [...] }, ...]      other checklists on PARTY (key items, summons, crystals ...)
+//   places:    [[place, what happens, [things there], boss], ...]   the story path, in order, on MAP
+//   bosses:    [[boss, where, how to win], ...]         HELP, hidden until asked for
+//   missables: [...]                                    HELP
+//   tips:      [...]                                    HELP
+var FF = (function () {
+  'use strict';
+
+  // A deep copy of o with whole words renamed: the SNES and GBA releases of the same game use different names.
+  function renamed(o, names) {
+    var keys = Object.keys(names).sort(function (a, b) { return b.length - a.length; });
+    var re = new RegExp('(^|[^A-Za-z])(' + keys.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')(?![A-Za-z])', 'g');
+    return JSON.parse(JSON.stringify(o), function (k, v) {
+      return typeof v === 'string' ? v.replace(re, function (m, pre, w) { return pre + names[w]; }) : v;
+    });
+  }
+
+  // ------------------------------------------------------------------ Final Fantasy IV (written with the GBA names)
+  var FF4 = {
+    party: [
+      ['Cecil', 'Dark Knight, later a Paladin'], ['Kain', 'Dragoon'], ['Rydia', 'Summoner'], ['Tellah', 'Sage'],
+      ['Edward', 'Bard'], ['Rosa', 'White Mage'], ['Yang', 'Monk'], ['Palom', 'Black Mage'], ['Porom', 'White Mage'],
+      ['Cid', 'Engineer'], ['Edge', 'Ninja'], ['FuSoYa', 'Lunarian']
+    ],
+    collect: [
+      { name: 'Summons', note: 'Rydia\'s summons. Asura and Leviathan wait in the Land of Summons, Bahamut on the moon, Odin under Baron Castle.',
+        items: ['Chocobo', 'Shiva', 'Ramuh', 'Ifrit', 'Titan', 'Mist Dragon', 'Sylph', 'Odin', 'Leviathan', 'Asura', 'Bahamut'] },
+      { name: 'Key items',
+        items: ['Sand Ruby', 'Baron Key', 'Twin Harp', 'Earth Crystal', 'Magma Key', 'Luca Key', 'Rat Tail', 'Adamantite', 'Pink Tail', 'Pan', 'Spoon', 'Legend Sword'] },
+      { name: 'Ships', items: ['Hovercraft', 'Enterprise', 'Falcon', 'Lunar Whale'] }
+    ],
+    places: [
+      ['Baron Castle', 'Cecil returns from Mysidia and questions the king. He and Kain are sent to the Valley of Mist.', [], ''],
+      ['Mist Cave and Mist', 'The ring burns the village of Mist. Rydia joins after a fight with Cecil.', ['Rydia joins'], 'Mist Dragon'],
+      ['Kaipo', 'Rosa lies ill with desert fever: a Sand Ruby will cure her.', [], ''],
+      ['Underground Waterway', 'Tellah joins on the way to Damcyan.', ['Tellah joins'], 'Octomammoth'],
+      ['Damcyan', 'The Red Wings bomb the castle. Edward joins.', ['Edward joins', 'Hovercraft'], ''],
+      ['Antlion\'s Den', 'The Sand Ruby is in the Antlion\'s nest.', ['Sand Ruby'], 'Antlion'],
+      ['Mount Hobs', 'Yang joins at the top.', ['Yang joins'], 'Mom Bomb'],
+      ['Fabul', 'Defend the castle. Kain turns on Cecil and Golbez takes the Wind Crystal.', [], 'Kain'],
+      ['Mysidia', 'Palom and Porom join for the climb of Mount Ordeals.', ['Palom and Porom join'], ''],
+      ['Mount Ordeals', 'Cecil faces his past and becomes a Paladin. Tellah remembers Meteor.', ['Cecil becomes a Paladin'], 'Milon, Milon Z., Dark Knight'],
+      ['Baron', 'Yang is found in the inn. The old waterway leads into the castle.', ['Baron Key'], 'Baigan, Cagnazzo'],
+      ['Troia', 'The clerics ask for the Earth Crystal back from the Dark Elf.', [], ''],
+      ['Cave of Magnetism', 'No metal gear works here. The Twin Harp breaks the Dark Elf\'s spell.', ['Twin Harp', 'Earth Crystal'], 'Dark Elf'],
+      ['Tower of Zot', 'Trade the crystal for Rosa. Tellah leaves, and Kain joins.', ['Rosa rejoins', 'Kain joins'], 'Magus Sisters, Barbariccia, Golbez'],
+      ['Agart', 'Drop the Magma Key into the well to open the way to the underworld.', ['Magma Key'], ''],
+      ['Dwarven Castle', 'Defend the dwarves\' crystal. Rydia returns from the Land of Summons.', ['Rydia rejoins'], 'Calcabrina, Golbez'],
+      ['Tower of Babil (underground)', 'Steal back the crystals. Yang stays behind.', [], 'Dr. Lugae'],
+      ['Eblan Cave and Tower of Babil', 'Edge joins and climbs the upper tower with you.', ['Edge joins', 'Falcon'], 'Rubicant'],
+      ['Sylph Cave', 'Wake Yang with the Pan, then take his wife\'s Spoon to Edge.', ['Pan', 'Spoon'], ''],
+      ['Sealed Cave', 'The Luca Key opens it. The last dark crystal is here.', ['Luca Key'], 'Demon Wall'],
+      ['Mysidia and the Lunar Whale', 'The Lunar Whale rises and flies to the moon.', ['Lunar Whale'], ''],
+      ['The Moon: Crystal Palace', 'FuSoYa joins. Bahamut\'s cave is nearby.', ['FuSoYa joins', 'Bahamut'], ''],
+      ['Giant of Babil', 'Climb the giant to its CPU. Golbez and Kain come back to you.', [], 'Elementals, CPU'],
+      ['Lunar Subterrane', 'The way down to the moon\'s core.', ['Pink Tail (rare drop)'], 'Zemus, Zeromus']
+    ],
+    bosses: [
+      ['Mist Dragon', 'Mist Cave', 'Don\'t attack while it is mist: wait for it to take form again.'],
+      ['Octomammoth', 'Underground Waterway', 'Weak to lightning.'],
+      ['Antlion', 'Antlion\'s Den', 'Counters physical hits; Rydia\'s fire and Tellah\'s spells do well.'],
+      ['Mom Bomb', 'Mount Hobs', 'It explodes into smaller bombs part way through: heal after the blast. Ice works well.'],
+      ['Milon Z.', 'Mount Ordeals', 'Undead: fire and healing spells hurt it.'],
+      ['Dark Knight', 'Mount Ordeals', 'Do nothing but defend until the fight ends.'],
+      ['Baigan', 'Baron Castle', 'The arms come back when cut off; hit the body.'],
+      ['Cagnazzo', 'Baron Castle', 'Weak to lightning, above all when he pulls into his shell to heal.'],
+      ['Dark Elf', 'Cave of Magnetism', 'Unbeatable until the Twin Harp plays. Take off metal gear in this cave.'],
+      ['Magus Sisters', 'Tower of Zot', 'Cindy can bring her sisters back: take her down first.'],
+      ['Barbariccia', 'Tower of Zot', 'Kain\'s Jump knocks her out of her whirlwind.'],
+      ['Calcabrina', 'Dwarven Castle', 'The dolls come back unless they all fall close together. Hit them all at once.'],
+      ['Rubicant', 'Tower of Babil', 'Weak to ice while his cloak is open; closed, it shrugs off ice.'],
+      ['Demon Wall', 'Sealed Cave', 'It moves closer each turn: beat it quickly. Slow and Stop help.'],
+      ['CPU', 'Giant of Babil', 'Destroy only the defense node, which heals it; break both nodes and the CPU restores them.'],
+      ['Zeromus', 'Lunar Subterrane', 'Use the Crystal from the item menu when he appears, then heal often.']
+    ],
+    missables: [
+      'People who leave take their gear with them: unequip Palom and Porom before Cagnazzo, and Tellah before the top of the Tower of Zot.'
+    ],
+    tips: [
+      'Cecil starts over at level 1 as a Paladin: a little training at Mount Ordeals helps.',
+      'Trade the Rat Tail at the Adamant Grotto for Adamantite. The smith Kokkol forges it with the Legend Sword into Excalibur.',
+      'Trade the Pink Tail at the Adamant Grotto for Adamant Armor, the best armor in the game.',
+      'The Land of Summons is in the underworld, reached once the Falcon can cross the lava.'
+    ]
+  };
+  // FF4 in Final Fantasy II (SNES, USA): the names that differ
+  var FF4_SNES_NAMES = {
+    'Ramuh': 'Indra', 'Ifrit': 'Jinn', 'Mist Dragon': 'Mist', 'Leviathan': 'Levia', 'Octomammoth': 'Octomamm', 'Mom Bomb': 'MomBomb',
+    'Barbariccia': 'Valvalis', 'Calcabrina': 'Calbrena', 'Demon Wall': 'Evil Wall', 'Troia': 'Toroia', 'Elementals': 'the Elements',
+    'Cave of Magnetism': 'Magnetic Cave', 'Adamantite': 'Adamant', 'Antlion\'s Den': 'Antlion\'s Nest', 'Lunar Whale': 'Big Whale',
+    'Sylph Cave': 'Sylvan Cave', 'Kokkol': 'Kokkol'
+  };
+
+  // ------------------------------------------------------------------ Final Fantasy VI (written with the SNES USA names)
+  var FF6 = {
+    party: [
+      ['Terra', ''], ['Locke', 'Steal'], ['Edgar', 'Tools'], ['Sabin', 'Blitz'], ['Celes', 'Runic'], ['Cyan', 'SwdTech'],
+      ['Shadow', 'Throw'], ['Gau', 'Rage'], ['Setzer', 'Slot'], ['Mog', 'Dance'], ['Strago', 'Lore'], ['Relm', 'Sketch'],
+      ['Gogo', 'Mimic (optional)'], ['Umaro', 'optional']
+    ],
+    collect: [
+      { name: 'Espers', note: 'Odin turns into Raiden at the Ancient Castle (you keep only one). Ragnarok is an esper or a sword: you pick.',
+        items: ['Ramuh', 'Ifrit', 'Shiva', 'Siren', 'Terrato', 'Shoat', 'Maduin', 'Bismark', 'Stray', 'Palidor', 'Tritoch', 'Odin', 'Raiden',
+          'Bahamut', 'Alexandr', 'Crusader', 'Ragnarok', 'Kirin', 'Zoneseek', 'Carbunkl', 'Phantom', 'Sraphim', 'Golem', 'Unicorn',
+          'Fenrir', 'Starlet', 'Phoenix'] },
+      { name: 'The eight dragons', note: 'World of Ruin. Beating all eight opens a reward in Kefka\'s Tower.',
+        items: ['Ice Dragon (Narshe)', 'Storm Dragon (Mt. Zozo)', 'Red Dragon (Phoenix Cave)', 'Blue Dragon (Ancient Castle)',
+          'Earth Dragon (Opera House)', 'Holy Dragon (Fanatics\' Tower)', 'Gold Dragon (Kefka\'s Tower)', 'Skull Dragon (Kefka\'s Tower)'] },
+      { name: 'Airships', items: ['Blackjack', 'Falcon'] }
+    ],
+    places: [
+      ['Narshe', 'The Magitek raid on the frozen esper. Terra wakes up, and Locke gets her out through the mines.', ['Tritoch (frozen, later)'], 'Whelk'],
+      ['Figaro Castle', 'Edgar shelters Terra; Kefka burns the castle, and it dives into the sand.', ['Edgar joins'], ''],
+      ['South Figaro cave and Mt. Kolts', 'Sabin is found on Mt. Kolts.', ['Sabin joins'], 'Vargas'],
+      ['Returners\' Hideout', 'Banon asks Terra to join the Returners.', ['Banon joins (for a while)'], ''],
+      ['Lethe River', 'The raft trip; the party splits three ways here. You pick the order of the three stories.', [], 'Ultros'],
+      ['Locke\'s story: South Figaro', 'Locke sneaks through occupied South Figaro and frees Celes.', ['Celes joins'], 'TunnelArmr'],
+      ['Sabin\'s story: Imperial Camp and Doma', 'Kefka poisons Doma\'s river. Cyan joins. Shadow travels with Sabin for a while.', ['Cyan joins', 'Shadow (for a while)'], ''],
+      ['Sabin\'s story: Phantom Forest and Phantom Train', 'Cyan loses his family on the train of the dead.', [], 'Phantom Train'],
+      ['Sabin\'s story: Barren Falls and the Veldt', 'Gau joins on the Veldt: feed him Dried Meat.', ['Gau joins'], ''],
+      ['Sabin\'s story: Serpent Trench and Nikeah', 'Ride the trench in diving helmets back to the mainland.', [], ''],
+      ['Terra\'s story: Narshe', 'Everyone meets in Narshe and defends the frozen esper.', [], 'Kefka'],
+      ['Zozo', 'Terra is found in the town of thieves after she turns into an esper.', ['Ramuh', 'Kirin', 'Siren', 'Stray (magicite)'], 'Dadaluma'],
+      ['Opera House', 'Celes takes the stage as Maria so Setzer will kidnap her.', ['Setzer joins', 'Blackjack'], 'Ultros'],
+      ['Vector: Magitek Research Facility', 'Free the espers. Cid helps the party escape on a mine cart.', ['Shiva', 'Ifrit', 'Bismark', 'Shoat', 'Unicorn', 'Maduin'], 'Ifrit and Shiva, Number 024, Number 128'],
+      ['Esper World and the Sealed Gate', 'Terra learns her past and the espers break through the gate.', [], 'Cranes (Vector)'],
+      ['Imperial dinner', 'Gestahl\'s banquet: your answers decide the reward.', [], ''],
+      ['Thamasa and Esper Mountain', 'Strago and Relm join. Leo and the espers meet Kefka.', ['Strago joins', 'Relm joins'], 'Ultros'],
+      ['Floating Continent', 'Wait for Shadow on the way out.', [], 'Ultros and Chupon, Air Force, AtmaWeapon'],
+      ['Solitary Island', 'World of Ruin: Celes wakes a year later. Care for Cid.', ['Celes'], ''],
+      ['Albrook, Tzen and Mobliz', 'Sabin holds up a house in Tzen. Terra cares for the children of Mobliz.', ['Sabin rejoins', 'Terra rejoins (later)'], 'Phunbaba'],
+      ['Figaro Castle (again)', 'Edgar leads thieves into the stranded castle.', ['Edgar rejoins'], 'Tentacles'],
+      ['Darill\'s Tomb', 'Setzer raises the Falcon.', ['Setzer rejoins', 'Falcon'], 'Dullahan'],
+      ['Doma Castle and Mt. Zozo', 'Cyan\'s nightmare, then Cyan on Mt. Zozo.', ['Cyan rejoins'], 'Wrexsoul'],
+      ['Narshe (World of Ruin)', 'Mog and the yeti Umaro in the mines.', ['Mog rejoins', 'Umaro joins'], 'Tritoch'],
+      ['Zone Eater', 'Let it swallow you to find Gogo.', ['Gogo joins'], ''],
+      ['Phoenix Cave', 'Locke\'s search for the Phoenix.', ['Locke rejoins', 'Phoenix'], ''],
+      ['Fanatics\' Tower', 'Strago goes after the Cult of Kefka.', ['Strago rejoins'], ''],
+      ['Owzer\'s Mansion', 'Relm and the painting that comes alive.', ['Relm rejoins', 'Starlet'], 'Chadarnook'],
+      ['Ancient Castle', 'Under the desert near Figaro; Odin\'s queen.', ['Odin', 'Raiden'], ''],
+      ['Kefka\'s Tower', 'Three teams climb the tower.', [], 'Inferno, Guardian, the three statues, Kefka']
+    ],
+    bosses: [
+      ['Whelk', 'Narshe', 'Hit the head, never the shell: the shell answers with a strong lightning attack.'],
+      ['Vargas', 'Mt. Kolts', 'Sabin\'s Pummel blitz ends the fight (LEFT, RIGHT, LEFT, then A).'],
+      ['TunnelArmr', 'South Figaro', 'Weak to lightning.'],
+      ['Ultros', 'Lethe River, Opera House', 'Weak to fire.'],
+      ['Phantom Train', 'Phantom Forest', 'It is undead: a Fenix Down thrown at it, or Sabin\'s Suplex, wins.'],
+      ['Ifrit and Shiva', 'Magitek Research Facility', 'Ifrit is weak to ice, Shiva to fire.'],
+      ['Number 024', 'Magitek Research Facility', 'It changes its weakness with Wall Change: check it again after each change.'],
+      ['AtmaWeapon', 'Floating Continent', 'Keep life high: it ends with Flare Star.'],
+      ['Wrexsoul', 'Doma Castle', 'He hides inside a party member. Knock out the one he is in.'],
+      ['Kefka', 'Kefka\'s Tower', 'The last climb is four tiers before Kefka himself. Have Life 3 or Reraise ready.']
+    ],
+    missables: [
+      'Shadow: on the Floating Continent, wait for him at the edge until the countdown is nearly out, or he is lost for good.',
+      'Cid: on Solitary Island, feed him the fast fish; slow ones make him worse. The story goes on either way, but the scene differs.',
+      'Odin or Raiden: upgrading Odin at the Ancient Castle\'s queen statue costs you Odin.',
+      'Ragnarok: in Narshe you take it as an esper or as a sword, not both.',
+      'Umaro joins only if Mog is in your party when you reach him.'
+    ],
+    tips: [
+      'Equip an esper to learn its spells as you earn magic points; a character keeps a spell once fully learned.',
+      'Locke can steal rare gear from bosses: try before each big fight.',
+      'Gau learns Rages by Leaping into fights on the Veldt and coming back with the monsters he met.',
+      'Strago learns Lores by seeing enemies use them on the party.',
+      'Sprint Shoes double your walking speed.'
+    ]
+  };
+  // FF6 in Final Fantasy VI Advance: the names that differ, and the GBA extras
+  var FF6_GBA_NAMES = {
+    'Stray': 'Cait Sith', 'Shoat': 'Catoblepas', 'Tritoch': 'Valigarmanda', 'Bismark': 'Bismarck', 'Alexandr': 'Alexander',
+    'Carbunkl': 'Carbuncle', 'Sraphim': 'Seraph', 'Starlet': 'Lakshmi', 'Zoneseek': 'Zona Seeker', 'Phunbaba': 'Humbaba',
+    'TunnelArmr': 'Tunnel Armor', 'Fenix Down': 'Phoenix Down', 'SwdTech': 'Bushido', 
+    'AtmaWeapon': 'Ultima Buster'
+  };
+
+  // ------------------------------------------------------------------ Final Fantasy (NES) and its GBA remake in Dawn of Souls
+  var FF1 = {
+    party: [
+      ['Fighter', 'becomes Knight'], ['Thief', 'becomes Ninja'], ['Black Belt', 'becomes Master'],
+      ['Red Mage', 'becomes Red Wizard'], ['White Mage', 'becomes White Wizard'], ['Black Mage', 'becomes Black Wizard']
+    ],
+    collect: [
+      { name: 'Orbs lit', items: ['Earth', 'Fire', 'Water', 'Wind'] },
+      { name: 'Story items',
+        items: ['Lute', 'Crown', 'Crystal', 'Herb', 'Key', 'TNT', 'Adamant', 'Slab', 'Ruby', 'Rod', 'Floater', 'Chime', 'Tail', 'Cube', 'Bottle', 'Oxyale', 'Canoe'] },
+      { name: 'Vehicles', items: ['Ship', 'Canoe', 'Airship'] }
+    ],
+    places: [
+      ['Cornelia and the Temple of Fiends', 'Rescue Princess Sara. The king builds the bridge north.', ['Lute'], 'Garland'],
+      ['Pravoka', 'Take the ship from the pirate Bikke.', ['Ship'], 'Bikke'],
+      ['Elfland and the Marsh Cave', 'The elf prince sleeps under a curse. The Crown is deep in the Marsh Cave.', ['Crown'], ''],
+      ['Northwest Castle', 'The king there is Astos in disguise.', ['Crystal'], 'Astos'],
+      ['Matoya\'s Cave', 'The Crystal restores Matoya\'s sight: she gives the Herb that wakes the elf prince.', ['Herb'], ''],
+      ['Elfland', 'The prince gives the Key that opens locked doors everywhere.', ['Key'], ''],
+      ['Cornelia Castle', 'The Key opens the locked room with the TNT.', ['TNT'], ''],
+      ['Dwarf Cave', 'Nerrick blasts the canal open with the TNT.', [], ''],
+      ['Melmond and the Earth Cave', 'The Vampire is draining the land. Trade the Ruby to the Titan for passage.', ['Ruby'], 'Vampire'],
+      ['Sage\'s Cave', 'Sarda gives the Rod to break the Earth Cave\'s stone plate.', ['Rod'], ''],
+      ['Earth Cave (lower floors)', 'The first fiend.', ['Earth Orb'], 'Lich'],
+      ['Crescent Lake', 'The sages give you the Canoe.', ['Canoe'], ''],
+      ['Gurgu Volcano', 'The second fiend.', ['Fire Orb'], 'Kary'],
+      ['Ice Cave', 'The Floater raises the airship from the desert.', ['Floater', 'Airship'], ''],
+      ['Castle of Ordeals', 'Bring the Tail to Bahamut to change class.', ['Tail', 'Class change'], ''],
+      ['Gaia and the Waterfall', 'The robot in the waterfall gives the Cube; the Bottle frees the fairy who makes Oxyale.', ['Cube', 'Bottle', 'Oxyale'], ''],
+      ['Onrac and the Sunken Shrine', 'Breathe underwater with Oxyale. The Slab lets Dr. Unne teach the Lefein language.', ['Slab', 'Water Orb'], 'Kraken'],
+      ['Lefein', 'The Chime opens the Mirage Tower.', ['Chime'], ''],
+      ['Mirage Tower and Flying Fortress', 'The Cube takes you up to the fortress.', ['Wind Orb'], 'Tiamat'],
+      ['Temple of Fiends, 2000 years ago', 'The lit orbs open the way into the past.', [], 'the four fiends again, Chaos']
+    ],
+    bosses: [
+      ['Garland', 'Temple of Fiends', 'An easy first fight: attack and heal.'],
+      ['Astos', 'Northwest Castle', 'He can kill with one spell: keep spare healing and finish him fast.'],
+      ['Vampire', 'Earth Cave', 'Undead: fire and white magic that harms the undead work well.'],
+      ['Lich', 'Earth Cave', 'Weak to fire.'],
+      ['Kary', 'Gurgu Volcano', 'Weak to ice.'],
+      ['Kraken', 'Sunken Shrine', 'Weak to lightning.'],
+      ['Tiamat', 'Flying Fortress', 'No weakness to lean on: buff and hit hard.'],
+      ['Chaos', 'Temple of Fiends', 'He can heal himself fully: keep up the pressure and your party\'s life.']
+    ],
+    missables: [],
+    tips: [
+      'Class change happens once, at Bahamut\'s cave with the Tail.'
+    ]
+  };
+  var FF1_GBA_NAMES = {
+    'Fighter': 'Warrior', 'Black Belt': 'Monk', 'Kary': 'Marilith', 'Crystal': 'Crystal Eye', 'Herb': 'Jolt Tonic', 'Key': 'Mystic Key',
+    'TNT': 'Nitro Powder', 'Adamant': 'Adamantite', 'Slab': 'Rosetta Stone', 'Ruby': 'Star Ruby', 'Rod': 'Earth Rod', 'Floater': 'Levistone',
+    'Tail': 'Rat\'s Tail', 'Cube': 'Warp Cube', 'Bottle': 'Bottled Faerie', 'Orbs': 'Crystals', 'Orb': 'Crystal',
+    'Sara': 'Sarah'
+  };
+  var FF1_GBA_EXTRA = {
+    collect: [{ name: 'Soul of Chaos (bonus dungeons)', note: 'Each opens after you beat its fiend.',
+      items: ['Earthgift Shrine', 'Hellfire Chasm', 'Lifespring Grotto', 'Whisperwind Cove'] }],
+    tips: ['Dawn of Souls uses magic points instead of the NES spell charges per level.']
+  };
+
+  var FF2 = {
+    party: [
+      ['Firion', ''], ['Maria', ''], ['Guy', ''], ['Minwu', 'for a while'], ['Josef', 'for a while'], ['Gordon', 'for a while'],
+      ['Leila', 'for a while'], ['Ricard', 'for a while'], ['Leon', 'at the end']
+    ],
+    collect: [
+      { name: 'Keywords', note: 'Learn words in conversation, then ask people about them.',
+        items: ['Wild Rose', 'Mythril', 'Dreadnought', 'Ultima'] },
+      { name: 'Key items', items: ['Mythril', 'Snowcraft', 'Goddess\'s Bell', 'Sunfire', 'Pendant', 'Wyvern Egg'] },
+      { name: 'Soul of Rebirth (GBA bonus)', items: ['Minwu', 'Scott', 'Josef', 'Ricard'] }
+    ],
+    places: [
+      ['Altair', 'Firion, Maria and Guy wake in Altair, where Princess Hilda leads the rebels.', ['Wild Rose'], ''],
+      ['Semitt Falls', 'Fetch the Mythril with Minwu.', ['Mythril', 'Minwu joins'], ''],
+      ['Salamand and the Snow Cavern', 'Josef joins and guides you through the Snow Cavern to the Goddess\'s Bell.', ['Josef joins', 'Snowcraft', 'Goddess\'s Bell'], 'Adamantoise'],
+      ['Kashuon Keep', 'The Goddess\'s Bell opens the keep, where the Sunfire waits.', ['Sunfire'], ''],
+      ['Dreadnought', 'Sneak aboard the Empire\'s airship and destroy it with the Sunfire.', [], ''],
+      ['Deist', 'The last wyvern; Ricard joins.', ['Pendant', 'Wyvern Egg', 'Ricard joins'], ''],
+      ['Mysidian Tower', 'Minwu breaks the seal on Ultima.', ['Ultima'], ''],
+      ['The Cyclone', 'Ride the wyvern into the Emperor\'s storm.', [], 'Emperor'],
+      ['Palamecia, Jade Passage and Pandaemonium', 'Leon joins for the last road into hell.', ['Leon joins'], 'Emperor']
+    ],
+    bosses: [
+      ['Adamantoise', 'Snow Cavern', 'Very tough shell: use magic rather than weapons.'],
+      ['Emperor', 'The Cyclone, Pandaemonium', 'He casts powerful magic: Blink and Shell help, and keep life high.']
+    ],
+    missables: ['Guest party members take their gear with them when they leave: unequip what you want to keep.'],
+    tips: [
+      'There are no levels: stats rise with what you do. Use a weapon type to raise its skill; take damage to raise HP.',
+      'Spells level up with use. Casting a lot raises Intelligence or Spirit.'
+    ]
+  };
+
+  // ------------------------------------------------------------------ Final Fantasy V Advance
+  var FF5 = {
+    party: [['Bartz', ''], ['Lenna', ''], ['Galuf', ''], ['Faris', ''], ['Krile', 'takes Galuf\'s place']],
+    collect: [
+      { name: 'Jobs: Wind crystal', items: ['Knight', 'Monk', 'Thief', 'White Mage', 'Black Mage', 'Blue Mage'] },
+      { name: 'Jobs: Water crystal', items: ['Berserker', 'Red Mage', 'Summoner', 'Time Mage', 'Mystic Knight'] },
+      { name: 'Jobs: Fire crystal', items: ['Beastmaster', 'Geomancer', 'Ninja', 'Ranger', 'Bard'] },
+      { name: 'Jobs: Earth crystal', items: ['Dragoon', 'Dancer', 'Samurai', 'Chemist'] },
+      { name: 'More jobs', items: ['Mime', 'Gladiator (GBA)', 'Cannoneer (GBA)', 'Oracle (GBA)', 'Necromancer (GBA)'] }
+    ],
+    places: [
+      ['Tycoon Meteor', 'Bartz meets Lenna and Galuf.', ['Lenna joins', 'Galuf joins'], 'Goblin'],
+      ['Pirates\' Hideout', 'Faris and her pirates join for the trip.', ['Faris joins'], ''],
+      ['Tule and the Torna Canal', 'Sail through the canal.', [], 'Karlabos'],
+      ['Wind Shrine', 'The wind crystal shatters.', ['Wind crystal jobs'], 'Wing Raptor'],
+      ['Ship Graveyard', 'The ghost ship fight.', [], 'Siren'],
+      ['Carwen and North Mountain', 'Help the wind drake.', [], 'Magissa and Forza'],
+      ['Walse', 'The water crystal.', ['Water crystal jobs'], 'Shiva'],
+      ['Karnak', 'The fire crystal and the escape.', ['Fire crystal jobs'], 'Iron Claw, Liquid Flame'],
+      ['Library of the Ancients', 'Ifrit and the book monster.', ['Ifrit'], 'Byblos'],
+      ['Ronka Ruins', 'The last crystal rises with the ruins.', ['Earth crystal jobs'], 'Soul Cannon, Archeoaevis'],
+      ['Exdeath\'s Castle (Galuf\'s world)', 'The second world. Galuf faces Exdeath.', ['Krile joins'], 'Gilgamesh, Exdeath'],
+      ['The Interdimensional Rift', 'The worlds join; the last climb.', [], 'Neo Exdeath']
+    ],
+    bosses: [
+      ['Wing Raptor', 'Wind Shrine', 'Don\'t hit it while its wings are folded: it counters.'],
+      ['Siren', 'Ship Graveyard', 'When she turns undead, healing items and Phoenix Downs hurt her.'],
+      ['Byblos', 'Library of the Ancients', 'A book: fire is the obvious answer.'],
+      ['Archeoaevis', 'Ronka Ruins', 'It changes form, each with its own weakness: Libra or Scan as it changes.'],
+      ['Gilgamesh', 'Several times', 'A recurring rival; each fight he gets tougher.'],
+      ['Neo Exdeath', 'The Interdimensional Rift', 'Four parts: take down the ones that heal or cast first.']
+    ],
+    missables: ['Blue magic is learned by being hit by it as a Blue Mage. Some monsters appear in only one world, so learn their skills while you can.'],
+    tips: [
+      'Abilities stay after you change job: a Freelancer or Mime uses the best of all you mastered.',
+      'Mime comes from Gogo late in the game.'
+    ]
+  };
+
+  // ------------------------------------------------------------------ Final Fantasy Tactics Advance
+  var FFTA = {
+    party: [['Marche', 'Soldier at the start'], ['Montblanc', 'Moogle'], ['Ritz', 'Viera'], ['Shara', 'Viera']],
+    collect: [
+      { name: 'Totema', items: ['Famfrit (Moogle)', 'Adrammelech (Bangaa)', 'Mateus (Nu Mou)', 'Ultima (Human)', 'Exodus (Viera)'] },
+      { name: 'Human jobs', items: ['Soldier', 'Paladin', 'Fighter', 'Thief', 'Ninja', 'White Mage', 'Black Mage', 'Illusionist', 'Blue Mage', 'Archer', 'Hunter'] },
+      { name: 'Bangaa jobs', items: ['Warrior', 'Dragoon', 'Defender', 'Gladiator', 'White Monk', 'Bishop', 'Templar'] },
+      { name: 'Nu Mou jobs', items: ['White Mage', 'Black Mage', 'Time Mage', 'Illusionist', 'Alchemist', 'Beastmaster', 'Morpher', 'Sage'] },
+      { name: 'Viera jobs', items: ['Fencer', 'Elementalist', 'Red Mage', 'White Mage', 'Summoner', 'Archer', 'Assassin', 'Sniper'] },
+      { name: 'Moogle jobs', items: ['Animist', 'Mog Knight', 'Gunner', 'Thief', 'Juggler', 'Gadgeteer', 'Black Mage', 'Time Mage'] }
+    ],
+    places: [],
+    bosses: [],
+    missables: ['Some missions show up only for a while or only once: take the ones you want when they appear.'],
+    tips: [
+      'Check each day\'s laws before a battle: breaking one sends a unit to jail.',
+      'Abilities come from equipment: master one (fill its AP) and the unit keeps it.',
+      'Totema join as a race\'s summon once you beat them in the story.'
+    ]
+  };
+
+  // ------------------------------------------------------------------ Final Fantasy Mystic Quest
+  var FFMQ = {
+    party: [['Benjamin', 'the hero'], ['Kaeli', 'axe'], ['Tristam', 'ninja stars and bombs'], ['Phoebe', 'bow'], ['Reuben', 'morning star']],
+    collect: [
+      { name: 'Crystals', items: ['Earth', 'Water', 'Fire', 'Wind'] },
+      { name: 'Coins', note: 'Each opens a way at the Focus Tower.', items: ['Sand Coin', 'River Coin', 'Sun Coin', 'Sky Coin'] },
+      { name: 'Key items', items: ['Elixir', 'Tree Wither', 'Wakewater', 'Venus Key', 'Multi-Key', 'Mask', 'Magic Mirror', 'Thunder Rock',
+        'Captain\'s Cap', 'Libra Crest', 'Gemini Crest', 'Mobius Crest'] },
+      { name: 'Weapons', items: ['Steel Sword', 'Knight Sword', 'Excalibur', 'Axe', 'Battle Axe', 'Giant\'s Axe', 'Cat Claw', 'Charm Claw',
+        'Dragon Claw', 'Bomb', 'Jumbo Bomb', 'Mega Grenade'] }
+    ],
+    places: [
+      ['Hill of Destiny', 'The old man tells Benjamin of the four crystals.', [], ''],
+      ['Level Forest and Foresta', 'Kaeli joins; the forest is withered.', ['Kaeli joins'], ''],
+      ['Sand Temple and Bone Dungeon', 'Tristam joins to raid the Bone Dungeon.', ['Tristam joins', 'Sand Coin', 'Earth crystal'], 'Flamerus Rex'],
+      ['Focus Tower and Aquaria', 'Aquaria is frozen. Phoebe joins.', ['Phoebe joins'], ''],
+      ['Wintry Cave and Ice Pyramid', 'The water crystal.', ['Water crystal'], 'Ice Golem'],
+      ['Fireburg and the Mine', 'Reuben joins to save his father.', ['Reuben joins'], ''],
+      ['Volcano and Lava Dome', 'The fire crystal.', ['Fire crystal'], 'Dualhead Hydra'],
+      ['Alive Forest and Windia', 'The rainbow road and Windia\'s wind.', [], ''],
+      ['Mount Gale and Pazuzu\'s Tower', 'The wind crystal.', ['Wind crystal'], 'Pazuzu'],
+      ['Ship Dock and Mac\'s Ship', 'Captain Mac\'s ship.', ['Captain\'s Cap'], ''],
+      ['Doom Castle', 'The Focus Tower\'s last stair.', [], 'Dark King']
+    ],
+    bosses: [
+      ['Flamerus Rex', 'Bone Dungeon', 'Undead: the Cure and Life spells hurt it.'],
+      ['Ice Golem', 'Ice Pyramid', 'A tough first big fight: keep life up and use bombs.'],
+      ['Dualhead Hydra', 'Volcano', 'Hits hard on both heads: cure often.'],
+      ['Pazuzu', 'Pazuzu\'s Tower', 'Keep life high and use your strongest weapon and spells.'],
+      ['Dark King', 'Doom Castle', 'Several forms, each tougher: stock up on cures before the top.']
+    ],
+    missables: [],
+    tips: [
+      'Benjamin can jump gaps; many chests are reached that way.',
+      'Battlefields on the world map give experience, gold or gear once cleared.',
+      'Set the partner to AUTO in the menu if you don\'t want to control them.'
+    ]
+  };
+
+  function merge(base, extra) {
+    var o = JSON.parse(JSON.stringify(base));
+    Object.keys(extra).forEach(function (k) { o[k] = (o[k] || []).concat(extra[k]); });
+    return o;
+  }
+
+  var GAMES = {
+    1: { title: 'Final Fantasy II (SNES)', short: 'FF II', system: 'SNES', checked: false,
+         parts: [renamed(FF4, FF4_SNES_NAMES)] },
+    2: { title: 'Final Fantasy III (SNES)', short: 'FF III', system: 'SNES', checked: false, parts: [FF6] },
+    3: { title: 'Final Fantasy Mystic Quest', short: 'MQ', system: 'SNES', checked: false, parts: [FFMQ] },
+    4: { title: 'Final Fantasy (NES)', short: 'FF', system: 'NES', checked: false,
+         parts: [merge(FF1, { tips: ['Mages buy spells in shops, and each level of magic holds only three of its four spells: choose.',
+           'A few NES spells do nothing at all, TMPR being the best known.'] })] },
+    5: { title: 'Final Fantasy I & II: Dawn of Souls', short: 'DoS', system: 'GBA', checked: false,
+         parts: [merge(renamed(FF1, FF1_GBA_NAMES), FF1_GBA_EXTRA), FF2], partNames: ['FF I', 'FF II'] },
+    6: { title: 'Final Fantasy IV Advance', short: 'FF IV', system: 'GBA', checked: false,
+         parts: [merge(FF4, { collect: [{ name: 'Bonus', items: ['Lunar Ruins', 'Party change at the end'] }] })] },
+    7: { title: 'Final Fantasy V Advance', short: 'FF V', system: 'GBA', checked: false, parts: [FF5] },
+    8: { title: 'Final Fantasy VI Advance', short: 'FF VI', system: 'GBA', checked: false,
+         parts: [merge(renamed(FF6, FF6_GBA_NAMES), { collect: [{ name: 'GBA espers', items: ['Leviathan', 'Gilgamesh', 'Cactuar', 'Diabolos'] },
+           { name: 'GBA bonus', items: ['Dragons\' Den', 'Soul Shrine'] }] })] },
+    9: { title: 'Final Fantasy Tactics Advance', short: 'FFTA', system: 'GBA', checked: false, parts: [FFTA] }
+  };
+
+  return { GAMES: GAMES, renamed: renamed };
+})();

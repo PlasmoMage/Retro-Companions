@@ -34,18 +34,21 @@ function bits(v) { var n = 0; while (v) { n += v & 1; v >>= 1; } return n; }
 function readLive() {
   var R = G && G.ram;
   if (!R) return null;
-  var hp = mem(R.hp, 1), b = mem(0x1F80, 0x20);
-  if (hp.length < 1 || b.length < 0x20) return null;
+  var blk = R.block || [0x1F80, 0x20], hp = mem(R.hp, 1), b = mem(blk[0], blk[1]);   // the game's saved-progress bytes
+  if (hp.length < 1 || b.length < blk[1]) return null;
   var st = mem(R.stage, 1), boss = mem(R.bossHp, 1), fight = mem(R.bossFight, 1);
-  var at = function (a) { return b[a - 0x1F80]; }, L = { hp: hp[0] & 0x7F, maxHp: at(R.maxHp), lives: at(R.lives), hearts: bits(at(R.hearts)) };
+  var at = function (a) { return b[a - blk[0]]; }, L = { hp: hp[0] & 0x7F, maxHp: at(R.maxHp), lives: at(R.lives), hearts: bits(at(R.hearts)) };
   L.stage = st.length ? st[0] : -1;
   L.bossHp = fight.length && fight[0] && boss.length ? boss[0] & 0x7F : -1;      // -1: no boss fight on
   L.extras = (R.extrasLive || []).map(function (e) { return !!(at(e[0]) & e[1]); });
-  L.boss = L.stage >= 1 && L.stage <= 8 ? R.weaponSlots[L.stage - 1] : -1;   // boss index of the stage you are in
+  L.boss = R.stageBoss[L.stage] !== undefined ? R.stageBoss[L.stage] : -1;     // boss index of the stage you are in
   L.armor = R.armorBits.map(function (m) { return !!(at(R.armor) & m); });
   L.subs = [0, 1, 2, 3].map(function (i) { var v = at(R.subtanks + i); return { own: !!(v & 0x80), fill: v & 0x7F }; });
   L.found = {};                                                               // where[] items collected, per boss
   Object.keys(R.found || {}).forEach(function (n) { L.found[n] = R.found[n].map(function (f) { return !!(at(f[0]) & f[1]); }); });
+  L.more = (R.moreWeapons || []).map(function (m) { var v = at(m[1]); return { own: !!(v & 0x40), energy: v & 0x3F }; });
+  // X-Hunters (X2): 0 = not out yet, low 4 bits = the stage they wait in, bit 7 = beaten (that hunter's Zero part)
+  L.hunters = R.hunters ? [0, 1, 2].map(function (i) { var v = at(R.hunters + i); return { beaten: !!(v & 0x80), stage: v & 0x80 ? -1 : v & 0x0F }; }) : null;
   L.weapons = [];
   R.weaponSlots.forEach(function (boss, i) { var v = at(R.weapons + i * 2); L.weapons[boss] = { own: !!(v & 0x40), energy: v & 0x3F }; });
   return L;
@@ -68,6 +71,17 @@ function liveInvHtml(L) {
     var w = L.weapons[k];
     h += '<div class="wrow' + (w && w.own ? '' : ' off') + '"><span>' + esc(b[1]) + '</span>' + (w && w.own ? meter(w.energy, G.ram.weaponFull) : '<em>not yet</em>') + '</div>';
   });
+  (G.ram.moreWeapons || []).forEach(function (m, k) {
+    var w = L.more[k];
+    h += '<div class="wrow' + (w.own ? '' : ' off') + '"><span>' + esc(m[0]) + '</span>' + (w.own ? meter(w.energy, G.ram.weaponFull) : '<em>not yet</em>') + '</div>';
+  });
+  if (L.hunters) {
+    var nz = L.hunters.filter(function (x) { return x.beaten; }).length;
+    h += '<h3>X-Hunters beaten ' + nz + ' / 3 (Zero\'s parts)</h3>';
+    var out = L.hunters.filter(function (x) { return x.stage > 0; });
+    h += out.length ? '<div class="dim">' + out.map(function (x) { var k = G.ram.stageBoss[x.stage]; return 'An X-Hunter is waiting in ' + esc(k >= 0 ? G.bosses[k][0] + '\'s stage' : 'stage ' + x.stage); }).join('<br>') + '</div>'
+      : '<div class="dim">' + (nz === 3 ? 'All three beaten.' : 'None out right now.') + '</div>';
+  }
   if (G.extras.length) {
     h += '<h3>Extras</h3><div class="ticks">';
     G.extras.forEach(function (x, k) { h += k < L.extras.length ? '<span class="pill' + (L.extras[k] ? ' on' : '') + '">' + esc(x) + '</span>' : tickBtn('x' + k, x); });
@@ -78,7 +92,8 @@ function liveInvHtml(L) {
 function stageName(L) {
   if (L.stage === 0) return 'Opening stage';
   if (L.boss >= 0) return G.bosses[L.boss][0];
-  return L.stage > 8 ? "Sigma's fortress" : '';
+  var f = G.ram.fortress;                                                       // [first, last, name] of the stages after the eight
+  return f && L.stage >= f[0] && L.stage <= f[1] ? f[2] : '';
 }
 function beaten(k) { return live ? !!(live.weapons[k] && live.weapons[k].own) : ticked('b' + k); }
 
@@ -101,13 +116,14 @@ function invHtml() {
 }
 
 var openStage = -1;
+function hunted(k) { return !!(live && live.hunters && live.hunters.some(function (x) { return x.stage > 0 && G.ram.stageBoss[x.stage] === k; })); }
 function mapHtml() {
   var nb = 0; G.bosses.forEach(function (b, k) { if (beaten(k)) nb++; });
   var h = '<h3>Stage select ' + nb + ' / 8 beaten</h3><div class="list">';
   G.bosses.forEach(function (b, k) {
     var done = beaten(k), items = G.where && G.where[b[0]];
     var here = live && live.boss === k;
-    h += '<button data-stage="' + k + '"' + (done ? ' class="on"' : '') + '>' + (done ? '✓ ' : '') + (here ? '▶ ' : '') + esc(b[0]) + (here ? ' (you are here)' : '') +
+    h += '<button data-stage="' + k + '"' + (done ? ' class="on"' : '') + '>' + (done ? '✓ ' : '') + (here ? '▶ ' : '') + esc(b[0]) + (here ? ' (you are here)' : '') + (hunted(k) ? ' \u00b7 X-Hunter here' : '') +
       '<small>' + esc(b[3]) + ' &middot; weak to ' + esc(b[2]) + (items ? ' &middot; ' + (live && live.found[b[0]] ? live.found[b[0]].filter(Boolean).length + ' / ' : '') + items.length + ' item' + (items.length > 1 ? 's' : '') : '') + '</small></button>';
     if (openStage === k) {
       h += '<div class="card">' + (live ? '<div class="dim">' + (done ? 'Beaten: you have its weapon.' : 'Not beaten yet.') + '</div>' : '<div class="row">' + tickBtn('b' + k, done ? 'BEATEN' : 'MARK AS BEATEN') + '</div>');

@@ -46,6 +46,9 @@ var MMX = (function () {
       weaponFull: 28,
       // boss index (bosses[] order) for each weapon slot in memory, which follows the pause menu
       weaponSlots: [3, 5, 2, 7, 6, 1, 4, 0],
+      // boss index for each stage number (index = the stage value at 1F7A; -1 = no Maverick)
+      stageBoss: [-1, 3, 5, 2, 7, 6, 1, 4, 0],
+      fortress: [9, 12, "Sigma's fortress"],
       // current stage: 0 the opening highway, 1-8 the Maverick stages in weapon-slot order, 9 and up Sigma's fortress
       stage: 0x1F7A, introCleared: 0x1F9B,
       // boss fights: life in the first enemy record (32 = full); 1F10 is nonzero only while a boss fight is on
@@ -73,7 +76,7 @@ var MMX = (function () {
       ['Wheel Gator', 'Spin Wheel', 'Strike Chain', 'Dinosaur Tank'],
       ['Bubble Crab', 'Bubble Splash', 'Spin Wheel', 'Deep-Sea Base'],
       ['Flame Stag', 'Speed Burner', 'Bubble Splash', 'Volcanic Zone'],
-      ['Morph Moth', 'Silk Shot', 'Speed Burner', 'Recycle Lab'],
+      ['Morph Moth', 'Silk Shot', 'Speed Burner', 'Robot Junkyard'],
       ['Magna Centipede', 'Magnet Mine', 'Silk Shot', 'Central Computer'],
       ['Crystal Snail', 'Crystal Hunter', 'Magnet Mine', 'Crystal Mine'],
       ['Overdrive Ostrich', 'Sonic Slicer', 'Crystal Hunter', 'Desert Base']
@@ -81,12 +84,50 @@ var MMX = (function () {
     hearts: 8, subtanks: 4,
     armor: ['Legs (air dash)', 'Helmet (radar)', 'Body (Giga Crush)', 'Arms (double charge)'],
     extras: ['Shoryuken'],
-    where: null,
+    // where things are, by boss stage: read from each stage's item list in the ROM (see docs/RAM_X2.md)
+    where: {
+      'Wire Sponge': ['Heart Tank', 'Sub Tank'],
+      'Wheel Gator': ['Heart Tank', 'Arms (double charge)'],
+      'Bubble Crab': ['Heart Tank', 'Sub Tank'],
+      'Flame Stag': ['Heart Tank', 'Sub Tank'],
+      'Morph Moth': ['Heart Tank', 'Body (Giga Crush)'],
+      'Magna Centipede': ['Heart Tank', 'Sub Tank'],
+      'Crystal Snail': ['Heart Tank', 'Helmet (radar)'],
+      'Overdrive Ostrich': ['Heart Tank', 'Legs (air dash)']
+    },
+    whereVerify: false,
     tips: [
-      'X-Hunters (Serges, Agile, Violen) show up in beaten stages. Beating them earns Zero\'s parts, which change a later part of the story.',
+      'X-Hunters (Serges, Agile, Violen) show up in stages whose boss you have beaten. Beating them earns Zero\'s parts, which change a later part of the story. INVENTORY shows where they are waiting.',
+      'The Shoryuken is in a capsule in the X-Hunter base: you need every Heart Tank, Sub Tank and armor part, and full life.',
       'Mega Man X2 has no battery save: use the password or a save state.'
     ],
-    ram: null
+    // Work-RAM offsets (7E0000 = 0), checked with tests/probe.c on the USA ROM: see docs/RAM_X2.md.
+    ram: {
+      block: [0x1FA0, 0x40],                                // saved progress lives in 1FA0-1FDF
+      hp: 0x09FF, maxHp: 0x1FD1, lives: 0x1FB3,
+      armor: 0x1FD0, armorBits: [0x08, 0x01, 0x04, 0x02],   // legs, helmet, body, arms; bits 4-7 Sub Tanks found
+      hearts: 0x1FD3,
+      subtanks: 0x1FB6,                                     // 4 bytes: bit 7 owned, low bits the fill
+      weapons: 0x1FBB, weaponFull: 28,                      // 2 bytes apart: bit 6 owned, low 6 bits energy
+      weaponSlots: [6, 2, 4, 1, 7, 0, 5, 3],                // pause-menu order: Crystal Hunter first, Speed Burner last
+      moreWeapons: [['Giga Crush', 0x1FCB]],
+      stageBoss: [-1, 4, 0, 2, 3, 5, 6, 7, 1],
+      fortress: [9, 12, 'The final stages'],
+      stage: 0x1FAD, introCleared: 0x1FD2,
+      bossHp: 0x0D3F, bossFight: 0x1F38, bossFull: 32,
+      extrasLive: [[0x1FB1, 0x80]],                         // Shoryuken
+      hunters: 0x1FD6,
+      found: {
+        'Wire Sponge': [[0x1FD3, 0x80], [0x1FD0, 0x40]],
+        'Wheel Gator': [[0x1FD3, 0x20], [0x1FD0, 0x02]],
+        'Bubble Crab': [[0x1FD3, 0x40], [0x1FD0, 0x80]],
+        'Flame Stag': [[0x1FD3, 0x02], [0x1FD0, 0x20]],
+        'Morph Moth': [[0x1FD3, 0x01], [0x1FD0, 0x04]],
+        'Magna Centipede': [[0x1FD3, 0x08], [0x1FD0, 0x10]],
+        'Crystal Snail': [[0x1FD3, 0x10], [0x1FD0, 0x01]],
+        'Overdrive Ostrich': [[0x1FD3, 0x04], [0x1FD0, 0x08]]
+      }
+    }
   };
 
   var X3 = {

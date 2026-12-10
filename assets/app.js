@@ -10,6 +10,7 @@ function setHtml(el, h) { if (el._h !== h) { el.innerHTML = h; el._h = h; } }
 function mem(off, len) { return MMX.hexToBytes(N.mem(off.toString(16) + ':' + len)); }
 
 var page = 'inv', sub = 'main', gameId = 0, G = null;
+var showWeak = store('showweak') === '1';
 
 // ---------------------------------------------------------------- checklists (tap to tick; filled from the game once ram is mapped)
 var ticks = {};
@@ -35,9 +36,11 @@ function readLive() {
   if (!R) return null;
   var hp = mem(R.hp, 1), b = mem(0x1F80, 0x20);
   if (hp.length < 1 || b.length < 0x20) return null;
-  var st = mem(R.stage, 1);
+  var st = mem(R.stage, 1), boss = mem(R.bossHp, 1), fight = mem(R.bossFight, 1);
   var at = function (a) { return b[a - 0x1F80]; }, L = { hp: hp[0] & 0x7F, maxHp: at(R.maxHp), lives: at(R.lives), hearts: bits(at(R.hearts)) };
   L.stage = st.length ? st[0] : -1;
+  L.bossHp = fight.length && fight[0] && boss.length ? boss[0] & 0x7F : -1;      // -1: no boss fight on
+  L.extras = (R.extrasLive || []).map(function (e) { return !!(at(e[0]) & e[1]); });
   L.boss = L.stage >= 1 && L.stage <= 8 ? R.weaponSlots[L.stage - 1] : -1;   // boss index of the stage you are in
   L.armor = R.armorBits.map(function (m) { return !!(at(R.armor) & m); });
   L.subs = [0, 1, 2, 3].map(function (i) { var v = at(R.subtanks + i); return { own: !!(v & 0x80), fill: v & 0x7F }; });
@@ -47,7 +50,10 @@ function readLive() {
 }
 function meter(cur, max) { var pct = max ? Math.max(0, Math.min(100, Math.round(cur * 100 / max))) : 0; return '<i class="meter"><b style="width:' + pct + '%"></b></i>'; }
 function liveInvHtml(L) {
-  var h = '<div class="card"><div class="top"><b>Life ' + L.hp + ' / ' + L.maxHp + '</b><span>Lives ' + L.lives + '</span></div>' + meter(L.hp, L.maxHp) + '</div>';
+  var h = '';
+  if (L.bossHp >= 0) h += '<div class="card boss"><div class="top"><b>' + esc(L.boss >= 0 ? G.bosses[L.boss][0] : 'Boss') + ' ' + L.bossHp + ' / ' + G.ram.bossFull + '</b>' +
+    (L.boss >= 0 && showWeak ? '<span>weak to ' + esc(G.bosses[L.boss][2]) + '</span>' : '<span></span>') + '</div>' + meter(L.bossHp, G.ram.bossFull) + '</div>';
+  h += '<div class="card"><div class="top"><b>Life ' + L.hp + ' / ' + L.maxHp + '</b><span>Lives ' + L.lives + '</span></div>' + meter(L.hp, L.maxHp) + '</div>';
   h += '<h3>Heart Tanks ' + L.hearts + ' / ' + G.hearts + '</h3><div class="ticks">';
   for (var i = 0; i < G.hearts; i++) h += '<span class="pill' + (i < L.hearts ? ' on' : '') + '">\u2665</span>';
   h += '</div><h3>Sub Tanks ' + L.subs.filter(function (t) { return t.own; }).length + ' / ' + G.subtanks + '</h3><div class="ticks">';
@@ -59,7 +65,11 @@ function liveInvHtml(L) {
     var w = L.weapons[k];
     h += '<div class="wrow' + (w && w.own ? '' : ' off') + '"><span>' + esc(b[1]) + '</span>' + (w && w.own ? meter(w.energy, G.ram.weaponFull) : '<em>not yet</em>') + '</div>';
   });
-  if (G.extras.length) { h += '<h3>Extras (tap to tick)</h3><div class="ticks">'; G.extras.forEach(function (x, k) { h += tickBtn('x' + k, x); }); h += '</div>'; }
+  if (G.extras.length) {
+    h += '<h3>Extras</h3><div class="ticks">';
+    G.extras.forEach(function (x, k) { h += k < L.extras.length ? '<span class="pill' + (L.extras[k] ? ' on' : '') + '">' + esc(x) + '</span>' : tickBtn('x' + k, x); });
+    h += '</div>';
+  }
   return h;
 }
 function stageName(L) {
@@ -113,7 +123,6 @@ $('map').onclick = function (e) {
   render(true);
 };
 
-var showWeak = store('showweak') === '1';
 function helpHtml() {
   var h = '<h3>Weaknesses</h3>';
   if (!showWeak) return h + '<div class="dim">Hidden in case you want to work them out.</div><div class="row"><button id="showweak">SHOW WEAKNESSES</button></div>' + tipsHtml();

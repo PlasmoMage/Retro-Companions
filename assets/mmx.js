@@ -47,7 +47,11 @@ var MMX = (function () {
       // boss index (bosses[] order) for each weapon slot in memory, which follows the pause menu
       weaponSlots: [3, 5, 2, 7, 6, 1, 4, 0],
       // current stage: 0 the opening highway, 1-8 the Maverick stages in weapon-slot order, 9 and up Sigma's fortress
-      stage: 0x1F7A, introCleared: 0x1F9B
+      stage: 0x1F7A, introCleared: 0x1F9B,
+      // boss fights: life in the first enemy record (32 = full); 1F10 is nonzero only while a boss fight is on
+      bossHp: 0x0E8F, bossFight: 0x1F10, bossFull: 32,
+      // extras[] read live: Hadouken = 1F7E bit 7 (set by the capsule code in Armored Armadillo's stage)
+      extrasLive: [[0x1F7E, 0x80]]
     }
   };
 

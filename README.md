@@ -4,7 +4,7 @@ A second-screen companion for **Mega Man X, X2 and X3** (SNES, USA), for Android
 (Retroid Pocket 5) or two (Retroid Pocket Duo). The game runs in a built-in SNES emulator (bsnes); the companion page
 sits on the second screen, or beside the game on a single screen. Nothing from the games ships: you pick your own ROM.
 
-**Version 0.4, early test build.** Tested on a Retroid Pocket Duo: game, settings and the companion on the lower screen work (0.3).
+**Version 0.5, early test build.** Tested on a Retroid Pocket Duo: game, settings and the companion on the lower screen work (0.3).
 
 ## What works now
 - One app for all three games. The game is recognised from the cartridge header (USA releases; X1 revision 0 or 1).
@@ -12,7 +12,8 @@ sits on the second screen, or beside the game on a single screen. Nothing from t
 - X2 and X3's Cx4 chip runs on bsnes's built-in substitute (HLE), so no firmware file is needed.
 - Bottom bar: **INVENTORY** (Heart Tanks, Sub Tanks, armor, weapons, extras), **MAP** (stage select with what each stage holds),
   **HELP** (boss weaknesses, hidden until you ask, plus tips), and settings.
-- **Mega Man X reads the game live**: life and max life, lives, Heart Tanks, Sub Tanks, armor, and each weapon with its energy.
+- **Mega Man X reads the game live**: life and max life, lives, Heart Tanks, Sub Tanks, armor, each weapon with its energy,
+  the Hadouken, and the boss's life during boss fights.
   The current stage shows in the top bar and on MAP. Stages count as beaten once you have their weapon (the game itself
   keeps no other record). Memory map: `docs/RAM_X1.md`.
 - X2 and X3 use tap-to-tick checklists (kept for each game) until their memory is mapped.
@@ -20,7 +21,7 @@ sits on the second screen, or beside the game on a single screen. Nothing from t
   button mapping, a memory viewer and RAM snapshot/diff under DEBUG.
 
 ## Planned
-- Live reading for X2 and X3; for X1 also boss life and Heart Tank locations.
+- Live reading for X2 and X3; for X1, which Heart Tank belongs to which stage.
 - Drawn stage maps with your position and item locations.
 - Password tool, missable tracker (X-Hunters, Zero's parts, Vile, Bit and Byte), tap-to-switch weapons, practice/speedrun mode.
 - Later: split the shared shell from the game layer so it can be reused as a template for other games.

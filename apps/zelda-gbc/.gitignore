@@ -1,0 +1,16 @@
+out/
+__pycache__/
+# never commit games, saves or save states
+*.gb
+*.gbc
+*.sgb
+*.zip
+*.7z
+*.sav
+*.srm
+*.rtc
+*.state
+*.ppm
+# the signing key stays private
+*.keystore
+*.pass

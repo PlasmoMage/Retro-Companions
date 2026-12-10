@@ -1,0 +1,66 @@
+# Zelda GBC Companion
+
+A second-screen companion for the three **Legend of Zelda** games on the Game Boy Color, for Android handhelds with one
+screen (Retroid Pocket 5, AYN Thor in single mode) or two (Retroid Pocket Duo, AYN Thor). The game runs in a built-in
+Game Boy Color emulator (SameBoy); the companion page sits on the second screen, or beside the game on a single screen.
+Nothing from the games ships: you pick your own ROMs.
+
+**Version 0.1, first test build.** Not yet tested on a device.
+
+## Games
+The game is recognised from the cartridge header. Each game keeps its own battery save and save states, and the
+settings page switches between the games you have added.
+
+| Game | ROM | Live page |
+|---|---|---|
+| Link's Awakening DX | USA/Europe, any revision (built against Rev 2) | yes |
+| Oracle of Ages | USA | yes |
+| Oracle of Seasons | USA | yes |
+
+## What the page shows
+Bottom bar: **STATUS**, **DUNGEONS**, **QUESTS** and settings. Everything is read from the game's memory while you play.
+
+- **Link's Awakening DX**: hearts, rupees, what is on B and A, every item with its level and ammo, the five key items,
+  ocarina songs, the eight instruments; per dungeon (and the Color Dungeon) the map, compass, stone beak, nightmare key,
+  small keys and whether it is won; pieces of heart, Secret Seashells (and the L-2 sword), golden leaves, the photo album
+  (all 12), the trading sequence, and who is following you. Memory map: `docs/RAM_LA.md`.
+- **Oracle of Ages / Seasons**: hearts, rupees, B and A, items with levels (sword, shield, bracelet or glove, switch hook,
+  slingshot, boomerang, feather or cape), seeds and satchel size, harp tunes (Ages) or the rod's seasons (Seasons),
+  key items you are carrying, the eight essences; per dungeon map, compass, boss key and small keys (Mermaid's Cave adds
+  its present and past halves); pieces of heart, all 64 rings and the ring box, gasha seeds, ore chunks and golden
+  beasts (Seasons), the trading sequence, deaths. Memory map: `docs/RAM_ORACLES.md`.
+
+From the base app: 8 save-state slots per game, fast-forward, screen filters, Game Boy Color colour correction,
+RetroAchievements (softcore), Game Genie and GameShark codes, button mapping, and a memory viewer and RAM
+snapshot/diff under DEBUG.
+
+## Build
+```
+tools/setup_toolchain.sh                     # once: sysroot stubs, SameBoy at a pinned commit, RGBDS for its boot ROM
+tools/build_native.sh android
+NEW_KEY=1 tools/build_apk.sh                 # NEW_KEY=1 only for the very first build: it creates the signing key
+```
+Needs clang, lld, llvm, python3, a JDK, git, make and bison (for RGBDS), and `aapt zipalign apksigner dalvik-exchange`
+(Debian/Ubuntu packages). `tools/build_native.sh host` builds `out/host/native_test` and `out/host/probe` (a scripted
+runner used to check memory addresses: see `tests/probe.c`). `tests/page_preview.js` renders the page from a RAM dump.
+
+The signing key `tools/zeldagbc.keystore` (+ `.pass`) is git-ignored. Keep it safe: later versions only install over
+earlier ones when signed with the same key. Bump `VERSION` in `LinkActivity.java` for each release.
+
+**Never commit ROMs, saves or save states.** `.gitignore` blocks the usual file types.
+
+## Credits and licence
+Fan-made, not affiliated with Nintendo. Licensed **GPL-3.0-or-later** (see `LICENSE`).
+
+- Adapted from **MMX Companion**, itself adapted from **Lufia II Dual** by Zu Reviews
+  ([Lufia2Screens](https://github.com/ZuReviews/Lufia2Screens), GPL-3.0).
+- The app shell (ROM picker, WebView page, emulator thread, audio, second-screen window, build scripts) comes from
+  [SMBA-Dual-Screen-Mods](https://github.com/Nihilspire/SMBA-Dual-Screen-Mods) by Jack (Nihilspire), GPL-2.0-or-later,
+  used with his permission. **Playtester: Jack.**
+- Emulation is **SameBoy** by Lior Halphon (MIT, [github.com/LIJI32/SameBoy](https://github.com/LIJI32/SameBoy); licence in
+  `docs/licenses/SameBoy.txt`), including its open-source Game Boy Color boot ROM, assembled with RGBDS.
+- **rcheevos** (MIT, RetroAchievements; licence in `native/rcheevos/LICENSE`). Compiler-rt builtins (Apache-2.0 with LLVM exception).
+- Memory addresses come from the community disassemblies [LADX-Disassembly](https://github.com/zladx/LADX-Disassembly)
+  and [oracles-disasm](https://github.com/Stewmath/oracles-disasm), checked against the running games.
+- Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1), and a digits-only subset of Roboto (Apache-2.0).
+- Launcher icon: a pixel heart drawn for this app.

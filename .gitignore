@@ -1,0 +1,11 @@
+out/
+tools/*.keystore
+tools/*.keystore.pass
+__pycache__/
+*.sfc
+*.smc
+*.srm
+*.state
+out/
+*.keystore
+*.pass

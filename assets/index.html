@@ -38,13 +38,31 @@ ul{margin:4px 0;padding-left:18px}li{margin-bottom:4px}
 #toast{position:fixed;left:8px;right:8px;bottom:60px;display:none;gap:10px;align-items:center;background:#0f2a50;border:2px solid #38c8f0;border-radius:8px;padding:8px;z-index:6}
 #toast.show{display:flex}#toast img,.ra img{width:44px;height:44px;flex:none}
 .ra{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ra.lk{opacity:.55}.ra div{flex:1;font-size:13px}.ra b{font-size:14px;display:block}
+#top .short,nav .short{display:none}
+@media (max-width:230px){nav .full,#top button .full{display:none}nav .short,#top button .short{display:inline}nav button{min-width:0;font-size:10px;padding:2px}#top b{font-size:12px}}
+/* small panes: one screen split with the game (Retroid Pocket 5 and the like) */
+@media (max-height:520px),(max-width:340px){
+html,body{font-size:13px}
+#top{padding:3px 6px;gap:4px}#top b{font-size:13px}#gname .full{display:none}#gname .short{display:inline}
+#top button{min-height:28px;padding:3px 7px;font-size:11px}
+nav{padding:3px;gap:3px}nav button{min-height:32px;font-size:12px;padding:3px}
+.page{padding:6px}
+h3{font-size:11px;margin:8px 0 4px}
+.card{padding:5px 8px;margin-bottom:5px}.card .top b{font-size:13px}.card .top span{font-size:12px}
+.meter{height:7px;margin-top:3px}
+.pill{padding:3px 6px;font-size:11px}.ticks{gap:4px}
+.ticks button{min-width:36px;min-height:28px;padding:3px 6px;font-size:11px}
+.wrow{font-size:12px;margin-bottom:3px;gap:6px}.wrow span{width:8.5em}.wrow em{font-size:11px}
+.list button{padding:4px 7px;min-height:28px;font-size:12px;margin-bottom:4px}.list button small{font-size:11px}
+.dim,.warn{font-size:12px}li{margin-bottom:2px}.card ul{font-size:12px}
+}
 #cover{position:fixed;inset:0;background:#06101f;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;z-index:5}
 #cover h1{margin:0;font-size:28px;color:#38c8f0}#cover button{min-width:190px;font-size:16px;padding:12px}
 #states{position:fixed;inset:0;background:#06101f;display:none;overflow:auto;padding:10px;z-index:4}
 .slot{display:flex;gap:6px;align-items:center;margin-bottom:6px}.slot span{flex:1;min-width:0;font-size:13px}
 .slot img,.slot .nopic{width:80px;height:70px;flex:none;border:1px solid #1f4a80;border-radius:4px;background:#000;image-rendering:pixelated}
 </style></head><body>
-<div id="top"><b id="gname">MMX Companion</b><button id="ff">FF</button><button id="stbtn">STATES</button></div>
+<div id="top"><b id="gname">MMX Companion</b><button id="ff">FF</button><button id="stbtn"><span class="full">STATES</span><span class="short">SAVE</span></button></div>
 <main>
   <section class="page on" id="p-inv"><div id="inv"></div></section>
   <section class="page" id="p-map"><div id="map"></div></section>
@@ -56,6 +74,8 @@ ul{margin:4px 0;padding-left:18px}li{margin-bottom:4px}
       <h3>Fast-forward speed</h3><div class="row" id="speeds"><button>2x</button><button>3x</button><button>4x</button><button>6x</button></div>
       <div class="row"><button id="ffmusic">MUSIC AT NORMAL SPEED</button></div>
       <div class="dim">Click the left stick (L3) for fast-forward. L2 saves state 1, R2 loads it.</div>
+      <h3>One screen</h3><div class="row" id="split"><button>GAME BIGGER</button><button>EVEN</button><button>PAGE BIGGER</button></div>
+      <div class="dim">How the screen is shared when there is no second screen. GAME BIGGER shows the game at full height.</div>
       <h3>Side bars</h3><div class="row"><button id="amb">AMBIENT FILL</button></div>
       <h3>Buttons</h3><div class="row"><button id="map-label">MATCH LABELS</button><button id="map-pos">MATCH SNES POSITIONS</button></div>
       <h3>Checklists</h3><div class="row"><button id="reset">CLEAR THIS GAME'S TICKS</button></div>
@@ -71,7 +91,7 @@ ul{margin:4px 0;padding-left:18px}li{margin-bottom:4px}
     </div>
   </section>
 </main>
-<nav><button data-p="inv" class="on">INVENTORY</button><button data-p="map">MAP</button><button data-p="help">HELP</button><button data-p="gear">&#9881;</button></nav>
+<nav><button data-p="inv" class="on"><span class="full">INVENTORY</span><span class="short">ITEMS</span></button><button data-p="map">MAP</button><button data-p="help">HELP</button><button data-p="gear">&#9881;</button></nav>
 <div id="states"></div>
 <div id="toast"></div>
 <div id="cover"><h1>MMX Companion</h1><div id="msg"></div><button id="go">CONTINUE</button><button id="pick">CHOOSE ROM</button><div id="ver" style="color:#8fb4dc;font-size:12px"></div></div>

@@ -49,6 +49,13 @@ function readLive() {
   L.more = (R.moreWeapons || []).map(function (m) { var v = at(m[1]); return { own: !!(v & 0x40), energy: v & 0x3F }; });
   // X-Hunters (X2): 0 = not out yet, low 4 bits = the stage they wait in, bit 7 = beaten (that hunter's Zero part)
   L.hunters = R.hunters ? [0, 1, 2].map(function (i) { var v = at(R.hunters + i); return { beaten: !!(v & 0x80), stage: v & 0x80 ? -1 : v & 0x0F }; }) : null;
+  // story[] (X3): each entry's first matching state wins; at: [address, shift] holds the stage it was met in (4 bits)
+  L.story = (R.story || []).map(function (e) {
+    var st = null;
+    e.states.some(function (x) { if ((at(x[0]) & x[1]) === x[1]) { st = x[2]; return true; } return false; });
+    var where = e.at ? (at(e.at[0]) >> e.at[1]) & 0x0F : 0;
+    return { text: st || e.otherwise, where: where };
+  });
   L.weapons = [];
   R.weaponSlots.forEach(function (boss, i) { var v = at(R.weapons + i * 2); L.weapons[boss] = { own: !!(v & 0x40), energy: v & 0x3F }; });
   return L;
@@ -75,6 +82,13 @@ function liveInvHtml(L) {
     var w = L.more[k];
     h += '<div class="wrow' + (w.own ? '' : ' off') + '"><span>' + esc(m[0]) + '</span>' + (w.own ? meter(w.energy, G.ram.weaponFull) : '<em>not yet</em>') + '</div>';
   });
+  if (L.story.length) {
+    h += '<h3>Story</h3>';
+    G.ram.story.forEach(function (e, k) {
+      var x = L.story[k], b = x.where ? G.ram.stageBoss[x.where] : -1;
+      h += '<div class="wrow"><span>' + esc(e.name) + '</span><em>' + esc(x.text) + (b >= 0 ? ' (' + esc(G.bosses[b][0]) + '\'s stage)' : '') + '</em></div>';
+    });
+  }
   if (L.hunters) {
     var nz = L.hunters.filter(function (x) { return x.beaten; }).length;
     h += '<h3>X-Hunters beaten ' + nz + ' / 3 (Zero\'s parts)</h3>';
@@ -92,6 +106,7 @@ function liveInvHtml(L) {
 function stageName(L) {
   if (L.stage === 0) return 'Opening stage';
   if (L.boss >= 0) return G.bosses[L.boss][0];
+  if (G.ram.stageNames && G.ram.stageNames[L.stage]) return G.ram.stageNames[L.stage];
   var f = G.ram.fortress;                                                       // [first, last, name] of the stages after the eight
   return f && L.stage >= f[0] && L.stage <= f[1] ? f[2] : '';
 }
@@ -116,6 +131,13 @@ function invHtml() {
 }
 
 var openStage = -1;
+var lastTitle = null;
+function setTitle(stage) {                                           // the full name, or the short one on a small pane (CSS)
+  var t = G.title + '|' + stage;
+  if (t === lastTitle) return;
+  lastTitle = t;
+  setHtml($('gname'), '<span class="full">' + esc(G.title) + '</span><span class="short">' + esc(G.short || G.title) + '</span>' + (stage ? ' · ' + esc(stage) : ''));
+}
 function hunted(k) { return !!(live && live.hunters && live.hunters.some(function (x) { return x.stage > 0 && G.ram.stageBoss[x.stage] === k; })); }
 function mapHtml() {
   var nb = 0; G.bosses.forEach(function (b, k) { if (beaten(k)) nb++; });
@@ -233,6 +255,8 @@ function gear() {
   each('#speeds button', function (b) { var v = parseInt(b.textContent, 10); b.classList.toggle('on', v === sp); b.onclick = function () { N.setFfSpeed(v); gear(); }; });
   $('ffmusic').classList.toggle('on', N.ffMusic());
   $('amb').classList.toggle('on', N.ambient());
+  var spl = N.split ? N.split() : 1;
+  each('#split button', function (b, i) { b.classList.toggle('on', i === spl); b.onclick = function () { N.setSplit(i); gear(); }; });
   $('map-label').classList.toggle('on', N.labelButtons()); $('map-pos').classList.toggle('on', !N.labelButtons());
   $('about').textContent = N.romName() + '\nMMX Companion ' + N.version();
   raPull(true);
@@ -332,9 +356,9 @@ function tick() {
     return;
   }
   var g = N.game();
-  if (g !== gameId) { gameId = g; G = MMX.GAMES[g] || null; loadTicks(); openStage = -1; if (G) $('gname').textContent = G.title; render(true); }
+  if (g !== gameId) { gameId = g; G = MMX.GAMES[g] || null; loadTicks(); openStage = -1; if (G) setTitle(''); render(true); }
   live = readLive();
-  if (G) $('gname').textContent = G.title + (live ? ' · ' + stageName(live) : '');
+  if (G) setTitle(live ? stageName(live) : '');
   raEvents();
   $('ff').classList.toggle('on', N.fastForward());
   if (++n % 5 === 0) {

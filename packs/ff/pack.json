@@ -1,0 +1,20 @@
+{
+  "name": "FF Companion",
+  "appId": "com.plasmomage.ffcompanion",
+  "version": "0.2",
+  "keystore": "ffcompanion",
+  "agent": "FFCompanion",
+  "filePrefix": "f",
+  "scripts": ["data.js", "game.js"],
+  "games": [
+    { "id": 1, "header": "FINAL FANTASY 2", "region": 1, "name": "Final Fantasy II (SNES, USA)" },
+    { "id": 2, "header": "FINAL FANTASY 3", "region": 1, "name": "Final Fantasy III (SNES, USA)" },
+    { "id": 3, "header": "FF MYSTIC QUEST", "region": 1, "name": "Final Fantasy Mystic Quest (SNES, USA)" },
+    { "id": 4, "system": "nes", "crc32": "CEBD2A31", "name": "Final Fantasy (NES, USA)" },
+    { "id": 5, "system": "gba", "code": "BFFE", "header": "FF1&2DAWNOFS", "name": "Final Fantasy I & II: Dawn of Souls (GBA, USA)" },
+    { "id": 6, "system": "gba", "code": "BZ4E", "header": "FF4ADVANCE", "name": "Final Fantasy IV Advance (GBA, USA)" },
+    { "id": 7, "system": "gba", "code": "BZ5E", "header": "FF5ADVANCE", "name": "Final Fantasy V Advance (GBA, USA)" },
+    { "id": 8, "system": "gba", "code": "BZ6E", "header": "FF6ADVANCE", "name": "Final Fantasy VI Advance (GBA, USA)" },
+    { "id": 9, "system": "gba", "code": "AFXE", "header": "FFTA_USVER.", "name": "Final Fantasy Tactics Advance (GBA, USA)" }
+  ]
+}

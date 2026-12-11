@@ -293,7 +293,7 @@ BSD-2-Clause, `licenses/FreeBIOS-BSD-2-Clause.txt`), each at the commit `tools/s
 (Apache-2.0 with LLVM exception; `licenses/LLVM-Apache-2.0-with-LLVM-exception.txt`). **rcheevos** (MIT, RetroAchievements; licence in `native/rcheevos/LICENSE`).
 Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1; `licenses/Fonts-OFL-1.1.txt`), and a digits-only subset of Roboto
 (Apache-2.0; `licenses/Roboto-Apache-2.0.txt`).
-Mega Man X Companion's launcher icon (1.4 on), Zelda GBC Companion's (0.2 on), MMBN Companion's, Castlevania Companion's (0.3 on), Mega Man Companion's (0.3 on) and GS Companion's were generated with AI image tools and supplied by the project owner.
+Mega Man X Companion's launcher icon (1.4 on), Zelda GBC Companion's (0.2 on), MMBN Companion's, Castlevania Companion's (0.3 on), Mega Man Companion's (0.3 on), FF Companion's (0.3 on) and GS Companion's were generated with AI image tools and supplied by the project owner.
 The BN3 mystery data and job flags in `packs/mmbn/bn3quests.js` come from the Archipelago MMBN3 world (MIT; `licenses/Archipelago-MIT.txt`).
 The Golden Sun Djinn and summon facts follow the Golden Sun Universe wiki (goldensunwiki.net); the pages are written by hand.
 The Castlevania addresses come from LagoLunatic's **DSVEdit** RAM maps (MIT; `licenses/DSVEdit-MIT.txt`), Jack's

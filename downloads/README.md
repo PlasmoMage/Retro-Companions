@@ -37,7 +37,7 @@ SHA-256 of MMX-Companion-1.2.apk: `a61a92feaf3a36fb76d860d1885e63c029322f9fa1d6e
 
 ## The Legend of Zelda: version 0.2
 Link's Awakening DX, Oracle of Ages and Oracle of Seasons (Game Boy Color, USA). Android 6.0 or newer, arm64
-(Retroid Pocket 5, Retroid Pocket Duo and similar). Source: [PlasmoMage/TLOZ-GBC](https://github.com/PlasmoMage/TLOZ-GBC).
+(Retroid Pocket 5, Retroid Pocket Duo and similar). Source: [`apps/zelda-gbc`](../apps/zelda-gbc).
 
 - One app for all three games, picked from the ROM's header; each game keeps its own battery save and save states.
 - Live page: hearts, rupees, items, key items, instruments or essences; every dungeon's map, compass, boss key and

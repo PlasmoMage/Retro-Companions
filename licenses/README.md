@@ -6,6 +6,7 @@ the parts below, each under its own licence.
 | Part | Where it is used | Licence | Text |
 |---|---|---|---|
 | bsnes | SNES emulator | GPL-3.0 | [`../LICENSE`](../LICENSE) |
+| SameBoy (Lior Halphon), with its open-source GBC boot ROM | Game Boy Color emulator of the Zelda GBC Companion (`apps/zelda-gbc`) | MIT | [`../apps/zelda-gbc/docs/licenses/SameBoy.txt`](../apps/zelda-gbc/docs/licenses/SameBoy.txt) |
 | FCEUmm | NES emulator | GPL-2.0-or-later | [`FCEUmm-GPL-2.0.txt`](FCEUmm-GPL-2.0.txt) |
 | mGBA | GBA emulator | MPL-2.0 | [`mGBA-MPL-2.0.txt`](mGBA-MPL-2.0.txt) |
 | melonDS (libretro) | DS emulator | GPL-3.0 | [`../LICENSE`](../LICENSE) |
@@ -22,4 +23,4 @@ Source of the emulators: each is fetched by `tools/setup_toolchain.sh` at the co
 used unmodified; bsnes gets the small additions in `native/bsnes_patch.py`, and melonDS those in `native/melonds_patch.py`
 (a build fix for Android, and a fuller made-up firmware taken from melonDS 0.9.5), which `tools/setup_toolchain.sh` applies after fetching them.
 
-The Zelda GBC Companion APK in `downloads/zelda/` is built from [PlasmoMage/TLOZ-GBC](https://github.com/PlasmoMage/TLOZ-GBC), which holds its source and licences (SameBoy, MIT).
+The Zelda GBC Companion APK in `downloads/zelda/` is built from [`apps/zelda-gbc`](../apps/zelda-gbc); its licences (SameBoy, MIT, and the rest) are in [`apps/zelda-gbc/docs/licenses/`](../apps/zelda-gbc/docs/licenses/).

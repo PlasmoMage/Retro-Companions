@@ -44,7 +44,7 @@ Finished apps are in `downloads/`, one folder per companion. To install: downloa
 app if Android asks). A new version installs over the old one and keeps your ROM, saves and save states.
 
 The shared base here runs SNES (bsnes), NES (FCEUmm) and GBA (mGBA) games; each app carries only the emulators its games need.
-The Legend of Zelda (GBC) is its own app built on SameBoy, in [TLOZ-GBC](https://github.com/PlasmoMage/TLOZ-GBC). The GB, NDS and PS1 companions
+The Legend of Zelda (GBC) is its own app built on SameBoy, in [`apps/zelda-gbc`](apps/zelda-gbc). The GB, NDS and PS1 companions
 each need their system's emulator added first; the NDS and PS1 plan is in [docs/PLAN_PS1_DS.md](docs/PLAN_PS1_DS.md).
 
 ---
@@ -93,7 +93,7 @@ build it as its own app (`PACK=name tools/build_apk.sh`).
 ### 2. The Legend of Zelda (GBC)
 
 A companion for **Link's Awakening DX, Oracle of Ages and Oracle of Seasons** (Game Boy Color, USA). Source:
-[PlasmoMage/TLOZ-GBC](https://github.com/PlasmoMage/TLOZ-GBC). The game runs in a built-in SameBoy emulator.
+[`apps/zelda-gbc`](apps/zelda-gbc) (build it with `apps/zelda-gbc/tools/build_apk.sh`). The game runs in a built-in SameBoy emulator.
 
 **Version 0.2**: [download Zelda-GBC-Companion-0.2.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/zelda/Zelda-GBC-Companion-0.2.apk) (also in `downloads/zelda/`). Test build (0.2 adds a new app icon): checked in
 the emulator on a computer, not yet on a handheld.
@@ -248,7 +248,7 @@ companion pages are written by hand. The app icons are fan art supplied by the p
 **Source for each download.** Every APK is built from this repository with `tools/build_apk.sh` at the commit that adds
 it (its release tag, once releases are used). The emulators are fetched at the commits `tools/setup_toolchain.sh` pins,
 with the patches in `native/`. The Zelda GBC Companion is built from
-[PlasmoMage/TLOZ-GBC](https://github.com/PlasmoMage/TLOZ-GBC), which holds its source and licences (SameBoy, MIT).
+[`apps/zelda-gbc`](apps/zelda-gbc), which has its own build scripts and licences (SameBoy, MIT, in `apps/zelda-gbc/docs/licenses/`).
 
 The companions are adapted from **Lufia II Dual** by Zu Reviews ([Lufia2Screens](https://github.com/ZuReviews/Lufia2Screens), GPL-3.0),
 whose credits follow. Fan-made, not affiliated with Capcom, Konami, Nintendo or Square Enix.

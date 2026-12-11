@@ -1,7 +1,7 @@
 # Mega Man Battle Network pack: where the data is
 
 The pack reads two things: the **ROM you load** (chip names, codes, damage, element, MB, library numbers and Program
-Advance recipes, through `Native.rom`) and **work RAM** (your folders, library, chip counts, HP and Zenny, through
+Advance recipes, through `Native.rom`) and **work RAM** (your folders, library, chip counts, HP, Zenny and BugFrags, through
 `SHELL.mem`). Nothing of the game is copied into the repository. The addresses are in `data.js`.
 
 RAM offsets are into the shell's GBA address space: IWRAM `0x03000000` = `0x0000`, EWRAM `0x02000000` = `0x8000`.
@@ -24,6 +24,24 @@ from those dumps in a desktop browser.
   that starts at the next 4-byte boundary after the first table's last string. Character sets are in `data.js`.
 - BN3 Giga chips that differ between White and Blue share one library number; the page lists the pair until one is in
   your library.
+### BN4, BN5, BN6
+
+| | BN4 Red Sun (`B4WE`) | BN4 Blue Moon (`B4BE`) | BN5 ProtoMan (`BRBE`) | BN5 Colonel (`BRKE`) | BN6 Gregar (`BR5E`) | BN6 Falzar (`BR6E`) |
+|---|---|---|---|---|---|---|
+| Chip data, 0x2C bytes | `0x0197EC` | `0x0197EC` | `0x01E214` | `0x01E210` | `0x021DA8` | `0x021DA8` |
+| Chip-name table | `0x7481D8` | `0x747CCC` | `0x734DC8` | `0x736084` | `0x6E88D0` | `0x6EA94C` |
+
+- Found from the game's chip lookup (`ldr r1,=table; movs r2,#0x2C; muls`). Record: codes +0..3, element +4 (0 none,
+  1 Fire, 2 Aqua, 3 Elec, 4 Wood), MB +6 (BN4) or +8, class +8 (BN4) or +7 (0 standard, 1 mega, 2 giga, 3 secret,
+  4 Program Advance), kind +9 (bit 0x04 = Navi chip), damage +0x1A (u16), library number +0x1C (u16).
+- Name strings end in 0xE5 (BN4) or 0xE6 (BN5, BN6). Navi chip versions are spelt into the name (BN4 `RollSP`) or are
+  one glyph (BN5 SP/DS, BN6 EX/SP).
+- Program Advances are records of class 4, but their recipes are not in a plain table (packed, as in BN3).
+- The player record: BN4 at r10 entry 16 (Zenny +0x74, BugFrags +0x78, HP +0x20, max HP +0x22); BN5/BN6 at entry 15
+  (Zenny +0x5C, BugFrags +0x60). BN4-BN6 keep an inverted copy of Zenny and BugFrags and flag a mismatch, so a poke
+  shows 0 on the PET; the pack only reads them. BN5/BN6 HP is in MegaMan's Navi stats (checked by poking it and
+  opening the PET).
+
 - The r10 pointer table (BN1 `0x0800046C`, BN2 `0x0800049C`, BN3 `0x080004C0`) gives each game's player record at
   entry 2. The game's add-Zenny code (`999999` cap, `str r0,[rX,#0x74]`) puts Zenny at record + 0x74.
 
@@ -39,6 +57,16 @@ from those dumps in a desktop browser.
 | Zenny (u32) | `0x8284` | `0x8E34` | `0x98F4` |
 | BugFrags (u16) | - | - | `0x98F8` |
 
+| | BN4 Red Sun | BN4 Blue Moon | BN5 (both) | BN6 (both) |
+|---|---|---|---|---|
+| Folder 1 (30 x u16: id in the low 9 bits, code above) | `0xA820` | `0xA6A4` | `0xADF4` | `0xA178` |
+| More folders | +0x3C, +0x78 | +0x3C, +0x78 | +0x3C, +0x78 | +0x3C, +0x78 |
+| Library (bit per chip id, high bit first) | `0xA714` | `0xA598` | `0xACC8` | `0xA04C` |
+| Chips owned (count per code, folder included) | `0xA8D8`, 0x0C per chip | `0xA75C` | `0xAEAC` | `0xA230` |
+| HP / max HP (u16) | `0xA344` / `0xA346` | `0xA1C8` / `0xA1CA` | `0xD2E8` / `0xD2EA` | `0xC80C` / `0xC80E` |
+| Zenny (u32) | `0xA398` | `0xA21C` | `0xA99C` | `0x9BDC` |
+| BugFrags (u32) | `0xA39C` | `0xA220` | `0xA9A0` | `0x9BE0` |
+
 BN3's mystery data, jobs and other one-time rewards (`bn3quests.js`) use the save flags from the Archipelago MMBN3
 world (MIT; see `licenses/`). It was written for Blue; White's save uses the same layout (folders, library, HP and Zenny
 were checked on both).
@@ -47,4 +75,6 @@ were checked on both).
 - Zenny and chip counts after real play (a new game has 0 Zenny and only the starting folder). The Zenny address
   comes from the game's own code, as above.
 - Which folder is equipped (BN2, BN3): every folder that holds chips is shown.
-- BN3 Program Advance recipes, and anything for BN4-BN6.
+- Program Advance recipes for BN3 to BN6.
+- BN4 to BN6 after real play: Zenny, BugFrags, chip counts and folders 2 and 3 were only seen at their new-game values.
+  BN4's HP on the PET was not seen (the PET comes later in the story); its address is the player record's.

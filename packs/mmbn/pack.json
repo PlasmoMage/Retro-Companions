@@ -1,7 +1,7 @@
 {
   "name": "MMBN Companion",
   "appId": "com.plasmomage.mmbncompanion",
-  "version": "0.1",
+  "version": "0.2",
   "keystore": "mmbncompanion",
   "agent": "MMBNCompanion",
   "filePrefix": "n",
@@ -10,6 +10,12 @@
     { "id": 1, "system": "gba", "code": "AREE", "header": "MEGAMAN_BN", "name": "Mega Man Battle Network (GBA, USA)" },
     { "id": 2, "system": "gba", "code": "AE2E", "header": "MEGAMAN_EXE2", "name": "Mega Man Battle Network 2 (GBA, USA)" },
     { "id": 3, "system": "gba", "code": "A6BE", "header": "MEGA_EXE3_WH", "name": "Mega Man Battle Network 3 White (GBA, USA)" },
-    { "id": 4, "system": "gba", "code": "A3XE", "header": "MEGA_EXE3_BL", "name": "Mega Man Battle Network 3 Blue (GBA, USA)" }
+    { "id": 4, "system": "gba", "code": "A3XE", "header": "MEGA_EXE3_BL", "name": "Mega Man Battle Network 3 Blue (GBA, USA)" },
+    { "id": 5, "system": "gba", "code": "B4WE", "header": "MEGAMANBN4RS", "name": "Mega Man Battle Network 4 Red Sun (GBA, USA)" },
+    { "id": 6, "system": "gba", "code": "B4BE", "header": "MEGAMANBN4BM", "name": "Mega Man Battle Network 4 Blue Moon (GBA, USA)" },
+    { "id": 7, "system": "gba", "code": "BRBE", "header": "MEGAMAN5_TP_", "name": "Mega Man Battle Network 5 Team ProtoMan (GBA, USA)" },
+    { "id": 8, "system": "gba", "code": "BRKE", "header": "MEGAMAN5_TC_", "name": "Mega Man Battle Network 5 Team Colonel (GBA, USA)" },
+    { "id": 9, "system": "gba", "code": "BR5E", "header": "MEGAMAN6_GXX", "name": "Mega Man Battle Network 6 Cybeast Gregar (GBA, USA)" },
+    { "id": 10, "system": "gba", "code": "BR6E", "header": "MEGAMAN6_FXX", "name": "Mega Man Battle Network 6 Cybeast Falzar (GBA, USA)" }
   ]
 }

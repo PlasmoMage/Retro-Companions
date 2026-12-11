@@ -15,7 +15,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | 8. Spyro the Dragon (PS1) | `spyro/` | Planned |
 | 9. Resident Evil (PS1) | `resident-evil/` | Planned |
 | 10. Crash Bandicoot (PS1) | `crash/` | Planned |
-| 11. Mega Man (NES) | `mega-man-nes/` | [MM-Companion-0.2.apk](mega-man-nes/MM-Companion-0.2.apk) |
+| 11. Mega Man (NES) | `mega-man-nes/` | [MM-Companion-0.3.apk](mega-man-nes/MM-Companion-0.3.apk) |
 
 ## Mega Man X: version 1.4
 Mega Man X, X2 and X3 (SNES, USA). Android 7.0 or newer, arm64 (Retroid Pocket 5, Retroid Pocket Duo and similar).
@@ -105,7 +105,12 @@ files needed for the DS games.
 
 0.1 and 0.2 are replaced by 0.3 and no longer in this folder.
 
-## Mega Man: version 0.2
+## Mega Man: version 0.3
+New app icon. Nothing else changed. Installs over 0.1 and 0.2 (same signing key) and keeps your save states.
+
+SHA-256 of MM-Companion-0.3.apk: `8bf17f7b149e99a320b9a90c1956bdb70edf66d5ed041ca852d47308ce380fb3`
+
+### Version 0.2
 Adds **Mega Man 6** (NES, USA). Installs over 0.1 (same signing key) and keeps your save states.
 
 - Mega Man 6: life, lives, E-tanks, every weapon with its energy (a full bar is 27 in this game), the Power and Jet
@@ -113,7 +118,7 @@ Adds **Mega Man 6** (NES, USA). Installs over 0.1 (same signing key) and keeps y
   holds each plate.
 - No boss life bar in Mega Man 6 yet (as in Mega Man 5).
 
-SHA-256 of MM-Companion-0.2.apk: `1e59fdeac6c3ac30115792b31fd5d5f8d79d0f6759b21b82994491817fba1d53`
+0.2 is replaced by 0.3 and no longer in this folder.
 
 ### Version 0.1
 Mega Man 1, 2, 3, 4 and 5 (NES, USA; Mega Man 4 is the Rev 1 dump). Android 7.0 or newer, arm64 (Retroid Pocket 5,

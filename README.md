@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img alt="release" src="https://img.shields.io/badge/release-MMX%201.4%20%7C%20Zelda%200.2%20%7C%20MMBN%200.2%20%7C%20FF%200.3%20%7C%20MM%200.2%20%7C%20CV%200.1-brightgreen">
+  <img alt="release" src="https://img.shields.io/badge/release-MMX%201.4%20%7C%20Zelda%200.2%20%7C%20MMBN%200.2%20%7C%20FF%200.3%20%7C%20MM%200.2%20%7C%20CV%200.2-brightgreen">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-Android%207.0%2B%20%28arm64%29-green">
 </p>
@@ -34,7 +34,7 @@ on the second screen, or slides in over the game on a single screen. Each compan
 | 4 | [Mega Man Battle Network](#4-mega-man-battle-network-gba) | GBA | **Version 0.2: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/battle-network/MMBN-Companion-0.2.apk)** |
 | 5 | [Kirby](#5-kirby-nesgbgbcgba) | NES / GB / GBC / GBA | Planned |
 | 6 | [Final Fantasy](#6-final-fantasy-nessnesgba) | NES / SNES / GBA | **Version 0.3: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy/FF-Companion-0.3.apk)** |
-| 7 | [Castlevania](#7-castlevania-gbands) | GBA / NDS | **Version 0.1: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania/CV-Companion-0.1.apk)** |
+| 7 | [Castlevania](#7-castlevania-gbands) | GBA / NDS | **Version 0.2: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania/CV-Companion-0.2.apk)** |
 | 8 | [Spyro the Dragon](#8-spyro-the-dragon-ps1) | PS1 | Planned |
 | 9 | [Resident Evil](#9-resident-evil-ps1) | PS1 | Planned |
 | 10 | [Crash Bandicoot](#10-crash-bandicoot-ps1) | PS1 | Planned |
@@ -160,7 +160,7 @@ A companion for six Castlevania games (USA): **Harmony of Dissonance, Circle of 
 **Dawn of Sorrow, Portrait of Ruin and Order of Ecclesia** (DS). Game pack: [packs/castlevania](packs/castlevania).
 It is the first companion that plays DS games.
 
-**Version 0.1**: [download CV-Companion-0.1.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania/CV-Companion-0.1.apk) (also in `downloads/castlevania/`). Android 7.0 or newer.
+**Version 0.2**: [download CV-Companion-0.2.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania/CV-Companion-0.2.apk) (also in `downloads/castlevania/`). Android 7.0 or newer.
 Test build: checked in the emulator on a computer, not yet on a handheld.
 
 #### What works now
@@ -170,7 +170,7 @@ Test build: checked in the emulator on a computer, not yet on a handheld.
   with touch, on the second display. The companion page then slides in from the left edge. On one display, the two screens sit
   one above the other or side by side (⚙ → DS screens; AUTO picks the bigger fit). Touch the lower screen to tap or drag (Magic
   Seals, menus).
-- **STATUS** (live): level, HP, MP, hearts, EXP, gold, play time, the area (Portrait of Ruin, Order of Ecclesia) and the souls you wear
+- **STATUS** (live): level, HP, MP, hearts (each with its maximum), EXP, gold, play time, the area (Portrait of Ruin, Order of Ecclesia) and the souls you wear
   (Dawn of Sorrow); every boss, ticked as it falls.
 - **COLLECT** (live): souls by colour (Aria of Sorrow, Dawn of Sorrow) with counts, Portrait of Ruin's sub-weapons, skills, spells, Dual
   Crushes and relics, Order of Ecclesia's glyphs and relics, Harmony of Dissonance's relics, spell books and whip upgrades, Circle of

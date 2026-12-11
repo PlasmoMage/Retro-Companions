@@ -23,6 +23,8 @@ Circle of the Moon client, and the Harmony of Dissonance save editor. Every stat
 | HoD | level, HP, MP, max HP, max MP, max hearts, hearts | 0201877C, 0201854E, 50, 02018786, 88, 8A, 94 | 1, 50, 100, 50, 100, 30, 10 |
 | HoD | game state (3 in play) | 0200000C | 3 |
 | CotM | HP, MP, hearts | 0202562E, 36, 3C | 100, 100, 25 |
+| CotM | max HP, max MP, max hearts | 02025632, 3A, 3E | 160, 160, 62 after level was set to 7 (the pause screen recomputes them) |
+| CotM | level, EXP | 02025664, 02025668 | poked 7 and 33: the pause screen showed LV 7, EXP 33 |
 | CotM | game state (6 in play) | 020045D8 | 6 |
 
 From the sources and not yet seen changing in a game: the boss flags, quest and villager states, PoR skills, OoE

@@ -30,7 +30,7 @@ CV.GAMES[1] = {
 };
 CV.GAMES[2] = {
   kind: 'cotm', title: 'Castlevania: Circle of the Moon', short: 'Circle of the Moon', hero: 'Nathan',
-  state: [0xC5D8, 6], hp: [0x2D62E], mp: [0x2D636], hearts: [0x2D63C],
+  state: [0xC5D8, 6], lv: 0x2D664, hp: [0x2D62E, 0x2D632], mp: [0x2D636, 0x2D63A], hearts: [0x2D63C, 0x2D63E], exp: 0x2D668,
   bosses: { at: 0x2D374, size: 32, list: [[0xB3, 'Cerberus'], [0xB4, 'Necromancer'], [0xB5, 'Iron Golem'], [0xB6, 'Adramelech'],
     [0xB7, 'Dragon Zombies'], [0xB8, 'Death'], [0xB9, 'Camilla'], [0xBA, 'Hugh'], [0xBB, 'Dracula'], [0xBC, 'Dracula (true form)']] },
   cards: { at: 0x2D674, action: ['Mercury', 'Venus', 'Jupiter', 'Mars', 'Diana', 'Apollo', 'Neptune', 'Saturn', 'Uranus', 'Pluto'],

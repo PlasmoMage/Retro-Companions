@@ -1,7 +1,7 @@
 {
   "name": "Castlevania Companion",
   "appId": "com.plasmomage.cvcompanion",
-  "version": "0.1",
+  "version": "0.2",
   "keystore": "cvcompanion",
   "agent": "CVCompanion",
   "filePrefix": "c",

@@ -16,13 +16,24 @@
 
 ## Contents
 
-[What it is](#what-it-is) | [Companions](#companions) | [Build](#build) | [Credits and licence](#credits-and-licence)
+[What it is](#what-it-is) | [How it was made](#how-it-was-made) | [Companions](#companions) | [Build](#build) | [Credits and licence](#credits-and-licence)
 
 ## What it is
 
 Companion apps for Android handhelds with one screen (Retroid Pocket 5) or two (Retroid Pocket Duo). Each app runs the
 game in a built-in emulator; the companion page (inventory, maps, help, live tracking read from the game's memory) sits
 on the second screen, or slides in over the game on a single screen. Each companion installs as its own app.
+
+## How it was made
+
+The companions are written with AI assistance: the code, the game data and the documentation are produced by
+**Claude** (Anthropic's AI model, through Claude Code), working from the project owner's direction. PlasmoMage
+chooses what is built, tests the apps on real handhelds, reviews the results and decides what is released. Commits
+made this way name Claude as a co-author.
+
+Game facts and memory addresses are checked against the games where the notes say so (for example `docs/RAM_X1.md` and
+each pack's `RAM.md`); anything not yet checked is marked as such, and each release says whether it has been tested on
+a handheld. If you find something wrong, please open an issue.
 
 ## Companions
 

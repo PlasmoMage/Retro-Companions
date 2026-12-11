@@ -7,7 +7,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 |---|---|---|
 | 1. Mega Man X (SNES) | `mega-man-x/` | [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
-| 3. Golden Sun (GBA/NDS) | `golden-sun/` | Planned |
+| 3. Golden Sun (GBA/NDS) | `golden-sun/` | [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
 | 4. Mega Man Battle Network (GBA) | `battle-network/` | [MMBN-Companion-0.2.apk](battle-network/MMBN-Companion-0.2.apk) |
 | 5. Kirby (NES/GB/GBC/GBA) | `kirby/` | Planned |
 | 6. Final Fantasy (NES/SNES/GBA) | `final-fantasy/` | [FF-Companion-0.3.apk](final-fantasy/FF-Companion-0.3.apk) |
@@ -47,6 +47,21 @@ Link's Awakening DX, Oracle of Ages and Oracle of Seasons (Game Boy Color, USA).
 - Test build: checked in the emulator on a computer, not yet on a handheld.
 
 SHA-256 of Zelda-GBC-Companion-0.2.apk: `9308ac9e94591dea8549d803f0aaabb52d079a7f42418b42bb1cbf690c8142ad`
+
+## Golden Sun: version 0.1
+Golden Sun and The Lost Age (GBA, USA/Europe) and Dark Dawn (DS, USA/Australia). Android 7.0 or newer, arm64
+(Retroid Pocket 5, Retroid Pocket Duo and similar). No BIOS or firmware files needed.
+
+- One app for all three, picked from the ROM's game code; each game keeps its own saves and save states.
+- DJINN: every Djinni by element (where to find each hidden until you ask), the summons your Djinn pay for, summon
+  tablets, party and field Psynergy items. MAP: the story path place by place, with what to get and the boss.
+  HELP: boss tips (hidden until you ask), things not to miss, tips.
+- Ticked by hand for now: nothing is read from the game's memory yet, and the story paths are not yet checked in play.
+- Dark Dawn: both DS screens (the touch screen on the Retroid Pocket Duo's lower display), and the page slides in from
+  the left edge.
+- Test build: the pages are checked on a computer; not yet run with the games on a handheld.
+
+SHA-256 of GS-Companion-0.1.apk: `9ef542ae73cb0e438d1b2467c62d044d9a23e9304bd3acb9cb6c748f54fe8e73`
 
 ## Mega Man Battle Network: version 0.2
 Every Mega Man Battle Network game on the GBA (USA): BN1, BN2, BN3 White and Blue, BN4 Red Sun and Blue Moon, BN5 Team

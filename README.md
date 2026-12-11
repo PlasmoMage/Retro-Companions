@@ -30,7 +30,7 @@ on the second screen, or slides in over the game on a single screen. Each compan
 |---|---|---|---|
 | 1 | [Mega Man X](#1-mega-man-x-snes) | SNES | **Version 1.4: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.4.apk)** |
 | 2 | [The Legend of Zelda](#2-the-legend-of-zelda-gbc) | GBC | **Version 0.2: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/zelda/Zelda-GBC-Companion-0.2.apk)** |
-| 3 | [Golden Sun](#3-golden-sun-gbands) | GBA / NDS | Planned |
+| 3 | [Golden Sun](#3-golden-sun-gbands) | GBA / NDS | **Version 0.1: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/golden-sun/GS-Companion-0.1.apk)** |
 | 4 | [Mega Man Battle Network](#4-mega-man-battle-network-gba) | GBA | **Version 0.2: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/battle-network/MMBN-Companion-0.2.apk)** |
 | 5 | [Kirby](#5-kirby-nesgbgbcgba) | NES / GB / GBC / GBA | Planned |
 | 6 | [Final Fantasy](#6-final-fantasy-nessnesgba) | NES / SNES / GBA | **Version 0.3: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy/FF-Companion-0.3.apk)** |
@@ -43,9 +43,9 @@ on the second screen, or slides in over the game on a single screen. Each compan
 Finished apps are in `downloads/`, one folder per companion. To install: download the `.apk` on the device and open it (allow installs from that
 app if Android asks). A new version installs over the old one and keeps your ROM, saves and save states.
 
-The shared base here runs SNES (bsnes), NES (FCEUmm) and GBA (mGBA) games; each app carries only the emulators its games need.
-The Legend of Zelda (GBC) is its own app built on SameBoy, in [`apps/zelda-gbc`](apps/zelda-gbc). The GB, NDS and PS1 companions
-each need their system's emulator added first; the NDS and PS1 plan is in [docs/PLAN_PS1_DS.md](docs/PLAN_PS1_DS.md).
+The shared base here runs SNES (bsnes), NES (FCEUmm), GBA (mGBA) and DS (melonDS) games; each app carries only the emulators its games need.
+The Legend of Zelda (GBC) is its own app built on SameBoy, in [`apps/zelda-gbc`](apps/zelda-gbc). The GB and PS1 companions
+each need their system's emulator added first; the PS1 plan (and how the DS one was done) is in [docs/PLAN_PS1_DS.md](docs/PLAN_PS1_DS.md).
 
 ---
 
@@ -109,7 +109,23 @@ the emulator on a computer, not yet on a handheld.
   Game Genie and GameShark codes, button mapping.
 
 ### 3. Golden Sun (GBA/NDS)
-Planned (its own project session).
+A companion for **Golden Sun** and **Golden Sun: The Lost Age** (GBA, USA/Europe) and **Golden Sun: Dark Dawn** (DS,
+USA/Australia). Game pack: [packs/gs](packs/gs).
+
+**Version 0.1**: [download GS-Companion-0.1.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/golden-sun/GS-Companion-0.1.apk) (also in `downloads/golden-sun/`). Android 7.0 or newer.
+Test build: the pages are checked on a computer; the app has not yet been run with the games on a handheld.
+
+#### What works now
+- **Three games, one app:** recognised from the ROM's game code; each game keeps its own saves and save states. Dark
+  Dawn runs on the DS emulator, with both DS screens (on the Retroid Pocket Duo the touch screen is on the lower display)
+  and the page sliding in from the left edge. No BIOS or firmware files needed.
+- Bottom bar, laid out like Mega Man X's: **DJINN** (every Djinni by element, where to find each hidden until you ask,
+  which summons your Djinn pay for, summon tablets, party, field Psynergy items), **MAP** (the story path place by place,
+  with what to get and the boss; the next place shows in the top bar), **HELP** (boss tips hidden until you ask, things
+  not to miss, tips).
+- Ticked by hand for now, per game: nothing is read from the game's memory yet (leads in [packs/gs/RAM.md](packs/gs/RAM.md)).
+  Djinn and summon data follows the Golden Sun Universe wiki; the story paths are not yet checked in play.
+- Build: `PACK=gs tools/build_apk.sh` (signed with `tools/gscompanion.keystore`, kept out of git).
 
 ### 4. Mega Man Battle Network (GBA)
 A companion for **every Mega Man Battle Network game on the GBA** (USA): BN1, BN2, BN3 White and Blue, BN4 Red Sun and
@@ -240,7 +256,7 @@ Copyright © 2026 PlasmoMage and contributors. Retro Companions is free software
 it under the terms of the GNU General Public License, version 3 or (at your option) any later version. It comes with
 **no warranty**; see `LICENSE`.
 
-**Trademarks and game content.** Mega Man, Mega Man X and Mega Man Battle Network are trademarks of Capcom; Castlevania
+**Trademarks and game content.** Mega Man, Mega Man X and Mega Man Battle Network are trademarks of Capcom; Golden Sun of Nintendo; Castlevania
 of Konami; The Legend of Zelda of Nintendo; Final Fantasy of Square Enix. They are used only to say which games each
 companion works with. No game code, graphics, music or text is included: every app needs the player's own ROM, and the
 companion pages are written by hand. The app icons are fan art supplied by the project owner.
@@ -266,8 +282,9 @@ BSD-2-Clause, `licenses/FreeBIOS-BSD-2-Clause.txt`), each at the commit `tools/s
 (Apache-2.0 with LLVM exception; `licenses/LLVM-Apache-2.0-with-LLVM-exception.txt`). **rcheevos** (MIT, RetroAchievements; licence in `native/rcheevos/LICENSE`).
 Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1; `licenses/Fonts-OFL-1.1.txt`), and a digits-only subset of Roboto
 (Apache-2.0; `licenses/Roboto-Apache-2.0.txt`).
-Mega Man X Companion's launcher icon (1.4 on), Zelda GBC Companion's (0.2 on), MMBN Companion's, Castlevania Companion's (0.3 on) and Mega Man Companion's (0.3 on) were supplied by the project owner.
+Mega Man X Companion's launcher icon (1.4 on), Zelda GBC Companion's (0.2 on), MMBN Companion's, Castlevania Companion's (0.3 on), Mega Man Companion's (0.3 on) and GS Companion's were supplied by the project owner.
 The BN3 mystery data and job flags in `packs/mmbn/bn3quests.js` come from the Archipelago MMBN3 world (MIT; `licenses/Archipelago-MIT.txt`).
+The Golden Sun Djinn and summon facts follow the Golden Sun Universe wiki (goldensunwiki.net); the pages are written by hand.
 The Castlevania addresses come from LagoLunatic's **DSVEdit** RAM maps (MIT; `licenses/DSVEdit-MIT.txt`), Jack's
 **Castlevania-PoR-Dual** RAM map, the Archipelago Circle of the Moon client (MIT) and the Harmony of Dissonance save editor,
 each checked against the game where `packs/castlevania/RAM.md` says so.

@@ -1,8 +1,15 @@
 # Plan: one app for every system, with packs you download
 
 Goal: one **Retro Companions** app instead of one APK per series. Pick a game from your ROM folder, play it, and the
-companion pack for that game is offered in the app. The plan starts small, with **NES and Sega Genesis**. The other
-systems come back one at a time, once the app works.
+companion pack for that game is offered in the app. The plan starts small, with **NES first, then Sega Genesis**. The
+other systems come back one at a time, once the app works.
+
+**One app, not one per system.**
+- The library, saves, pack loader, catalog, cheats and RetroAchievements are the same for every system. Two apps would
+  mean building and updating two of each.
+- Each system's emulator is already its own library file, loaded only when one of its games starts. Adding Genesis
+  later means adding one file to the same app, not making a new one.
+- So the first release is the app with NES only, and Genesis is added to it afterwards.
 
 It takes the best of both projects:
 
@@ -35,7 +42,8 @@ my-pack/
   res/               icons and pictures (no ROM data)
 ```
 
-- **The language stays JS**, not GBADuo's Lua. All 7 of our packs are already JS and HTML, and a page can be checked in
+- **The language stays JS**, not GBADuo's Lua. Lua's real advantage is that it starts with no network or file access;
+  the rules under "Downloaded packs are untrusted" below give our JS packs the same limits. All 7 of our packs are already JS and HTML, and a page can be checked in
   any desktop browser with `preview.json`, so we don't need a separate simulator.
 - **Games are matched without a ROM serial where the system has none.**
   - NES has no serial, so packs match on the CRC32 of the ROM with its 16-byte iNES header removed (the No-Intro hash).
@@ -49,6 +57,28 @@ my-pack/
   - Other packs come from `catalog.json` in this repo. Each zip is attached to a GitHub release and checked against its
     sha256 before it is installed.
 
+### Downloaded packs are untrusted
+
+A pack from the catalog may come from anyone, so the app limits what it can do:
+
+- **No network.** The pack's page can't load or send anything outside its own zip.
+  - Pages are served from a local address that only maps to the pack's files.
+  - Every other request is refused, and a Content-Security-Policy says the same.
+  - Pages don't get the app's internet permission.
+- **Read-only memory.** Once per tick, the app hands `update()` a copy of the game's memory (one handover, not one
+  call per byte). The page never holds the emulator's own memory.
+- **Writing to the game** is possible only through one call, and only if `pack.json` declares `writesMemory`:
+  - you agree once per pack, and the pack screen shows that it can write;
+  - each write is limited in size and to the system's RAM.
+- **A small bridge.** The page gets only what a companion needs: memory, the ROM header, its own saved settings,
+  switching pages and writes as above. It gets no file paths, no settings of other packs and no RetroAchievements login.
+- **Checked downloads.**
+  - Each zip must match the sha256 in the catalog before it is installed.
+  - It is unpacked only into the pack's own folder (no `..` paths, no links).
+  - Size limits apply.
+- **Built-in packs** follow the same rules, so a pack behaves the same whether it shipped with the app or was
+  downloaded.
+
 ## The app
 
 | Part | First version |
@@ -58,10 +88,33 @@ my-pack/
 | Saves | Battery saves and states go in a folder you choose, so Syncthing or similar can sync them between devices. |
 | Screens | Duo: the page on the bottom screen (Presentation), as now. RP5 and other single screens: swipe from the left edge or press R3, as now. Also tested on an AYN Thor if someone has one. |
 | Packs | A pack screen with installed packs, updates and the catalog. When a game starts, the matching pack opens. If there is none, the page says so and links to the template. |
+| Cheats | Type codes, or load a cheat file (below). |
 | Settings | Controls, video scale, ROM and save folders. Shaders come later. |
 
 Java package `com.plasmomage.mmxcompanion` stays (the JNI names depend on it). The application id becomes new
 (e.g. `com.plasmomage.retrocompanions`), so the app installs next to the old ones.
+
+## Cheats
+
+The shared base already has cheat codes: `Native.setCheats` hands them to the core (`retro_cheat_set`), and once a cheat
+is used, achievements stay off until the game is started again, including from a save state made while cheating. The
+one-app version adds **cheat files**:
+
+- **Format.** RetroArch's `.cht` files:
+  - `cheats = N`, then `cheat0_desc`, `cheat0_code` and `cheat0_enable` for each cheat.
+  - Codes joined with `+` are one cheat.
+  - Files in this format are easy to find, and you can write your own.
+- **Loading a file.** You pick one with the system file picker, or put it in `<ROM folder>/cheats/` with the same name
+  as the ROM (`Mega Man 2 (USA).cht`), where it is found by itself.
+- **The cheat page.** Each cheat in the file is listed by its description with an on/off switch. Your switches are
+  remembered per game, and you can still type a code by hand.
+- **What the NES core reads** (FCEUmm): Game Genie codes (6 or 8 letters) and raw `AAAA:VV` / `AAAA?CC:VV` codes.
+  - Lines it can't read are shown as "not supported" instead of failing.
+  - Genesis codes are handled the same way once that core is added.
+- **No cheat files in the repo or the app.** They are often copied from other sites without a licence.
+- **Two effects to know:**
+  - Achievements stay off once a cheat is used, as now.
+  - A cheat can change what a pack shows, e.g. lives stuck at 9.
 
 ## Cores for NES and Genesis
 
@@ -72,20 +125,31 @@ Java package `com.plasmomage.mmxcompanion` stays (the JNI names depend on it). T
 | Genesis | BlastEm (libretro) | GPL-3.0 | The best licence fit. Check that it builds and runs fast enough on arm64 before choosing it. |
 | Genesis | ~~Genesis Plus GX~~, ~~PicoDrive~~ | non-commercial licences | **Can't be used.** They are the usual picks, but their licences forbid commercial use and aren't GPL-compatible, so they can't ship in a GPL-3.0 app. |
 
-Step one is a quick test of clownmdemu and BlastEm on the RP5: which one builds, keeps full speed and lets us read work
+Before Genesis is added, test clownmdemu and BlastEm on the RP5: which one builds, keeps full speed and lets us read work
 RAM (0xFF0000–0xFFFFFF) through `retro_get_memory_data`. Pick the winner and write it into `licenses/README.md`.
 
 ## Order
 
-1. **Genesis core test** (above). It is the only real unknown.
-2. **App shell:** library, NES and Genesis playing, saves, states and RetroAchievements. No packs yet.
-3. **Pack loader:** the new `pack.json`, `update()` at `tickHz`, the swipe-in and second-screen page.
+**NES first:**
+
+1. **App shell, NES only:** library, playing, saves, save states, RetroAchievements, typed cheat codes.
+2. **Pack loader:** the new `pack.json`, `update()` at `tickHz`, the swipe-in and second-screen page, and the
+   untrusted-pack rules.
    - Port **packs/mm** (Mega Man 1–6, live) as the first pack. It already reads memory live, so it proves the loader.
    - Then port the NES part of packs/ff (Final Fantasy).
-4. **First Genesis pack.** You pick the games. Good first picks: Sonic 1–3, Phantasy Star II–IV, Shining Force I–II,
+3. **Cheat files:** `.cht` loading and the cheat page.
+4. **Catalog:** `catalog.json`, zips on releases, in-app install and update, and auto-opening pages.
+   - Release this as the first version of the app.
+
+**Then Genesis:**
+
+5. **Genesis core test** (above), then add the core to the app.
+6. **First Genesis pack.** You pick the games. Good first picks: Sonic 1–3, Phantasy Star II–IV, Shining Force I–II,
    Streets of Rage. Their memory maps are well documented.
-5. **Catalog:** `catalog.json`, zips on releases, in-app install and update, and auto-opening pages.
-6. **Bring the other systems back:** SNES (bsnes: MMX, FF SNES), GBA (mGBA: MMBN, Castlevania, FF Advance, Golden Sun),
+
+**Then the rest:**
+
+7. **Bring the other systems back:** SNES (bsnes: MMX, FF SNES), GBA (mGBA: MMBN, Castlevania, FF Advance, Golden Sun),
    DS (melonDS), then PS1 when that core is built. Each comes back with its packs ported.
    - At that point the old per-series APKs can stop getting new versions.
 

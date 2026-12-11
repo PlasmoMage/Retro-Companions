@@ -11,6 +11,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | 4. Mega Man Battle Network (GBA) | `battle-network/` | Planned |
 | 5. Kirby (NES/GB/GBC/GBA) | `kirby/` | Planned |
 | 6. Final Fantasy (NES/SNES/GBA) | `final-fantasy/` | [FF-Companion-0.3.apk](final-fantasy/FF-Companion-0.3.apk) |
+| 7. Mega Man (NES) | `mega-man-nes/` | [MM-Companion-0.1.apk](mega-man-nes/MM-Companion-0.1.apk) |
 
 ## Mega Man X: version 1.4
 Mega Man X, X2 and X3 (SNES, USA). Android 7.0 or newer, arm64 (Retroid Pocket 5, Retroid Pocket Duo and similar).
@@ -58,3 +59,18 @@ Retroid Pocket Duo and similar).
 - New in 0.3: its own app icon, a crystal.
 
 SHA-256 of FF-Companion-0.3.apk: `f4c42415f20d3f60d1ea8d4d4485051f747b6dd05c7931209bedd9b5a2a7cf2a`
+
+## Mega Man: version 0.1
+Mega Man 1, 2, 3, 4 and 5 (NES, USA; Mega Man 4 is the Rev 1 dump). Android 7.0 or newer, arm64 (Retroid Pocket 5,
+Retroid Pocket Duo and similar).
+
+- One app for all five, picked from the ROM itself; each game keeps its own save states.
+- Live inventory: life, lives, E-tanks (and M-tanks in 5), every weapon with its energy, Rush and the other helpers,
+  boss life during fights (1-4), Mega Man 3's Doc Robot stages and Mega Man 5's Beat plates.
+- MAP: the stage select, with each beaten Robot Master ticked off and what each boss gives. HELP: boss weaknesses
+  (hidden until you ask) and tips.
+- Two screens: the page stays on the second screen. One screen: the game is full screen and the page slides in from
+  the left edge (swipe right, or press R3).
+- Test build: checked in the emulator on a computer, not yet on a handheld.
+
+SHA-256 of MM-Companion-0.1.apk: `ed68abac9d6a0f51a220f725831c3feca5d180735409725b6383ed354a1cb2f4`

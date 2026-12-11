@@ -1,0 +1,17 @@
+{
+  "name": "Mega Man Companion",
+  "appId": "com.plasmomage.mmnescompanion",
+  "version": "0.2",
+  "keystore": "mmnescompanion",
+  "agent": "MMNESCompanion",
+  "filePrefix": "n",
+  "scripts": ["data.js", "game.js"],
+  "games": [
+    { "id": 1, "system": "nes", "crc32": "6EE4BB0A", "name": "Mega Man (NES, USA)" },
+    { "id": 2, "system": "nes", "crc32": "0FCFC04D", "name": "Mega Man 2 (NES, USA)" },
+    { "id": 3, "system": "nes", "crc32": "603AAA57", "name": "Mega Man 3 (NES, USA)" },
+    { "id": 4, "system": "nes", "crc32": "18A2E74F", "name": "Mega Man 4 (NES, USA, Rev 1)" },
+    { "id": 5, "system": "nes", "crc32": "3EDCF7E8", "name": "Mega Man 5 (NES, USA)" },
+    { "id": 6, "system": "nes", "crc32": "988798A8", "name": "Mega Man 6 (NES, USA)" }
+  ]
+}

@@ -15,6 +15,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | 8. Spyro the Dragon (PS1) | `spyro/` | Planned |
 | 9. Resident Evil (PS1) | `resident-evil/` | Planned |
 | 10. Crash Bandicoot (PS1) | `crash/` | Planned |
+| 11. Mega Man (NES) | `mega-man-nes/` | [MM-Companion-0.2.apk](mega-man-nes/MM-Companion-0.2.apk) |
 
 ## Mega Man X: version 1.4
 Mega Man X, X2 and X3 (SNES, USA). Android 7.0 or newer, arm64 (Retroid Pocket 5, Retroid Pocket Duo and similar).
@@ -80,3 +81,28 @@ Retroid Pocket Duo and similar).
 - New in 0.3: its own app icon, a crystal.
 
 SHA-256 of FF-Companion-0.3.apk: `f4c42415f20d3f60d1ea8d4d4485051f747b6dd05c7931209bedd9b5a2a7cf2a`
+
+## Mega Man: version 0.2
+Adds **Mega Man 6** (NES, USA). Installs over 0.1 (same signing key) and keeps your save states.
+
+- Mega Man 6: life, lives, E-tanks, every weapon with its energy (a full bar is 27 in this game), the Power and Jet
+  adaptors, Beat, the Energy Balancer and the B-E-A-T plates; MAP ticks off the Robot Masters and shows which stage
+  holds each plate.
+- No boss life bar in Mega Man 6 yet (as in Mega Man 5).
+
+SHA-256 of MM-Companion-0.2.apk: `1e59fdeac6c3ac30115792b31fd5d5f8d79d0f6759b21b82994491817fba1d53`
+
+### Version 0.1
+Mega Man 1, 2, 3, 4 and 5 (NES, USA; Mega Man 4 is the Rev 1 dump). Android 7.0 or newer, arm64 (Retroid Pocket 5,
+Retroid Pocket Duo and similar).
+
+- One app for all five, picked from the ROM itself; each game keeps its own save states.
+- Live inventory: life, lives, E-tanks (and M-tanks in 5), every weapon with its energy, Rush and the other helpers,
+  boss life during fights (1-4), Mega Man 3's Doc Robot stages and Mega Man 5's Beat plates.
+- MAP: the stage select, with each beaten Robot Master ticked off and what each boss gives. HELP: boss weaknesses
+  (hidden until you ask) and tips.
+- Two screens: the page stays on the second screen. One screen: the game is full screen and the page slides in from
+  the left edge (swipe right, or press R3).
+- Test build: checked in the emulator on a computer, not yet on a handheld.
+
+0.1 is replaced by 0.2 and no longer in this folder.

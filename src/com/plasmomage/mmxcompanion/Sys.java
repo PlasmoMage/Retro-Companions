@@ -25,8 +25,12 @@ final class Sys {
     static final Sys SNES = new Sys("snes", ".sfc", "SNES", 0x20000, (8 << 20) + 512, 8);   // + a copier header
     static final Sys NES = new Sys("nes", ".nes", "NES", 0x10000, (4 << 20) + 16, 8);       // + the iNES header
     static final Sys GBA = new Sys("gba", ".gba", "GBA", 0x48000, 32 << 20, 8);
-    static final Sys[] ALL = { SNES, NES, GBA };
-    static final int MAX_ROM = 32 << 20;
+    /** Both screens come as one 256x384 picture, top above bottom; the app splits it (GameView). Fast-forward is capped
+     *  lower: a DS frame costs far more. */
+    static final Sys NDS = new Sys("nds", ".nds", "DS", 0x400000, 512 << 20, 3);
+    static final Sys[] ALL = { SNES, NES, GBA, NDS };
+    static final int MAX_ROM = 512 << 20;
+    boolean dual() { return this == NDS; }
 
     /** The system called name; SNES when it is missing or unknown (older packs say nothing). */
     static Sys of(String name) {

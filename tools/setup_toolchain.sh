@@ -44,6 +44,9 @@ fi
 [ -d "$SRC/fceumm" ] || { git clone -q https://github.com/libretro/libretro-fceumm "$SRC/fceumm" && git -C "$SRC/fceumm" checkout -q fb919fb6fa881aaa6279b765d480220579e5c606; }
 # GBA core: mGBA (MPL-2.0), libretro's copy
 [ -d "$SRC/mgba" ] || { git clone -q https://github.com/libretro/mgba "$SRC/mgba" && git -C "$SRC/mgba" checkout -q 0756cfb071bf1031b60777cfa02efa360a015c32; }
+# DS core: melonDS (GPL-3.0), libretro's copy
+[ -d "$SRC/melonds" ] || { git clone -q https://github.com/libretro/melonDS "$SRC/melonds" && git -C "$SRC/melonds" checkout -q 4081e8358e66f1ea11879560be6b813dfeaab75a
+  python3 "$ROOT/native/melonds_patch.py" "$SRC/melonds"; }
 [ -f "$SRC/android-33/android.jar" ] || { git clone -q --depth 1 --filter=blob:none --sparse https://github.com/Sable/android-platforms "$SRC/android-platforms"
   (cd "$SRC/android-platforms" && git sparse-checkout set android-33); mkdir -p "$SRC/android-33"; cp "$SRC/android-platforms/android-33/android.jar" "$SRC/android-33/"; }
 echo "toolchain ready in $SRC"

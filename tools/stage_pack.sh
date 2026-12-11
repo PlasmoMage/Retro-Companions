@@ -30,7 +30,7 @@ open(s + '/res/values/strings.xml', 'w').write('<?xml version="1.0" encoding="ut
 maj, mi = (p['version'].split('.') + ['0'])[:2]
 # the systems the pack's games run on: build_apk.sh packs only their cores
 systems = sorted(set(g.get('system', 'snes') for g in p['games']))
-bad = [x for x in systems if x not in ('snes', 'nes', 'gba')]
+bad = [x for x in systems if x not in ('snes', 'nes', 'gba', 'nds')]
 if bad: sys.exit('pack.json: unknown system %s' % bad)
 for k, v in (('PACK_NAME', p['name']), ('APP_ID', p['appId']), ('VER', p['version']), ('CODE', str(int(maj) * 1000 + int(mi))),
              ('KEY', p.get('keystore', p['appId'].split('.')[-1])), ('STAGE', s), ('SYSTEMS', ' '.join(systems))):

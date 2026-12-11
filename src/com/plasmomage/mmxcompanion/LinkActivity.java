@@ -45,7 +45,7 @@ import java.io.InputStream;
 import java.io.RandomAccessFile;
 
 /**
- * A second-screen companion for SNES, NES and GBA games (the games and the page come from a game pack: packs/NAME, docs/TEMPLATE.md). Adapted from Lufia II Dual. The game runs in this app's own core (bsnes, FCEUmm or mGBA)
+ * A second-screen companion for SNES, NES, GBA and DS games (the games and the page come from a game pack: packs/NAME, docs/TEMPLATE.md). Adapted from Lufia II Dual. The game runs in this app's own core (bsnes, FCEUmm or mGBA)
  * on one screen and the companion page fills the other (a second display such as the AYN Thor's lower screen gets the page through
  * a Presentation; on one screen the two sit side by side or one above the other).
  *
@@ -56,7 +56,7 @@ import java.io.RandomAccessFile;
 public class LinkActivity extends Activity {
     static final int SLOTS = 8;
     static final java.util.Map<String, String> CORES = new java.util.HashMap<String, String>();
-    static { CORES.put("snes", "bsnes"); CORES.put("nes", "FCEUmm"); CORES.put("gba", "mGBA"); }
+    static { CORES.put("snes", "bsnes"); CORES.put("nes", "FCEUmm"); CORES.put("gba", "mGBA"); CORES.put("nds", "melonDS"); }
     /** From the manifest, which tools/build_apk.sh fills in from the pack's pack.json. */
     static String VERSION = "?";
     static final int PICK_ROM = 1;
@@ -67,6 +67,12 @@ public class LinkActivity extends Activity {
     volatile int ffSpeed = 4;
     volatile boolean ffMusic = true;
     GameView game;
+    /** A DS game's bottom screen on the second display (the Retroid Pocket Duo's lower screen); the page is then the drawer. */
+    GameView gameLow;
+    /** The presentation shows gameLow (a DS game) rather than the page. */
+    boolean presDs;
+    /** One screen, DS game: 0 whichever fits bigger, 1 one above the other, 2 side by side. */
+    int dsLayout;
     LinearLayout root;
     FrameLayout linkPane;
     Presentation presentation;
@@ -108,6 +114,7 @@ public class LinkActivity extends Activity {
         filter = prefs.getInt("filter", 0);
         ambient = prefs.getBoolean("ambient", true);
         split = prefs.getInt("split", 3);
+        dsLayout = prefs.getInt("dsLayout", 0);
         ffSpeed = prefs.getInt("ffSpeed", 4);
         ffMusic = prefs.getBoolean("ffMusic", true);
         gameId = prefs.getInt("game", 0);
@@ -133,6 +140,7 @@ public class LinkActivity extends Activity {
         linkPane = new FrameLayout(this);
         linkPane.addView(web, new FrameLayout.LayoutParams(-1, -1));
         game = new GameView(this); game.setFilter(filter); game.setAmbient(ambient);
+        gameLow = new GameView(this, game.lock); gameLow.setFilter(filter); gameLow.setMode(GameView.DS_BOTTOM);
         root.addView(game, new LinearLayout.LayoutParams(0, -1, 1));
         root.addView(linkPane, new LinearLayout.LayoutParams(0, -1, 1));
         frame = new FrameLayout(this);
@@ -217,7 +225,7 @@ public class LinkActivity extends Activity {
     }
     @Override protected void onDestroy() {
         stopEmu();
-        if (presentation != null) { try { presentation.dismiss(); } catch (Exception e) { } }
+        dismissPresentation();
         super.onDestroy();
     }
     @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); if (!moving) arrange(); }
@@ -238,8 +246,8 @@ public class LinkActivity extends Activity {
         boolean wide = root.getWidth() > 0 ? root.getWidth() >= root.getHeight()
             : getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         root.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
-        boolean own = presentation != null;
-        if (layoutDrawer(!own && split == 3)) return;
+        boolean own = presentation != null && !presDs;      // the page has a screen of its own
+        if (layoutDrawer(presDs || (!own && split == 3))) return;
         linkPane.setVisibility(own ? View.GONE : View.VISIBLE);
         LinearLayout.LayoutParams gp = (LinearLayout.LayoutParams) game.getLayoutParams(), lp = (LinearLayout.LayoutParams) linkPane.getLayoutParams();
         gp.width = wide ? 0 : -1; gp.height = wide ? -1 : 0; gp.weight = own ? 1 : (wide ? 3 : 1);
@@ -249,7 +257,8 @@ public class LinkActivity extends Activity {
             if (split == 2) { gp.weight = 1; lp.weight = 1; }          // page bigger: half and half
             else {                                                        // game bigger: the picture at full size, the page gets the rest
                 int minPage = Math.round(170 * getResources().getDisplayMetrics().density);
-                int g = wide ? Math.min(Math.round(H * 4f / 3f), W - minPage) : Math.min(Math.round(W * 3f / 4f), H - minPage);
+                float ar = game.layoutAspect(wide ? W - minPage : W, wide ? H : H - minPage);
+                int g = wide ? Math.min(Math.round(H * ar), W - minPage) : Math.min(Math.round(W / ar), H - minPage);
                 if (g > 0) { if (wide) gp.width = g; else gp.height = g; gp.weight = 0; lp.weight = 1; }
             }
         }
@@ -410,38 +419,59 @@ public class LinkActivity extends Activity {
             b.append("\nscreen ").append(d.getDisplayId()).append(": ").append(p.x).append('x').append(p.y).append(' ').append(d.getName())
              .append(pres.contains(d.getDisplayId()) ? ", presentation" : "").append((d.getFlags() & Display.FLAG_PRIVATE) != 0 ? ", private" : "")
              .append(d.getDisplayId() == mine ? ", game here" : "")
-             .append(presentation != null && presentation.getDisplay().getDisplayId() == d.getDisplayId() ? ", page here" : "");
+             .append(presentation != null && presentation.getDisplay().getDisplayId() == d.getDisplayId() ? (presDs ? ", DS bottom screen here" : ", page here") : "");
         }
         return b.toString();
     }
 
+    /** The loaded game is a DS game: it takes both screens itself. */
+    boolean dsGame() { return Pack.system(gameId).dual(); }
+
+    void dismissPresentation() {
+        if (presentation == null) return;
+        if (web.getParent() != linkPane) {
+            if (web.getParent() != null) ((ViewGroup) web.getParent()).removeView(web);
+            linkPane.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        }
+        if (gameLow.getParent() != null) ((ViewGroup) gameLow.getParent()).removeView(gameLow);
+        try { presentation.dismiss(); } catch (Exception ignored) { }
+        presentation = null; presDs = false;
+        Emu e = emu; if (e != null) e.view2 = null;
+    }
+
+    /**
+     * The second screen gets the page, or for a DS game its bottom screen (touch goes to the game) while the page becomes the
+     * drawer on the main screen. Called again when screens come and go and when the game changes.
+     */
     void updatePresentation() {
         Display mine = getWindowManager().getDefaultDisplay();
         Display target = secondDisplay(displays, mine.getDisplayId());
-        if (presentation != null && (target == null || presentation.getDisplay().getDisplayId() != target.getDisplayId())) {
-            ((ViewGroup) web.getParent()).removeView(web);
-            presentation.dismiss();
-            presentation = null;
-            linkPane.addView(web, new FrameLayout.LayoutParams(-1, -1));
-        }
+        boolean ds = dsGame();
+        if (presentation != null && (target == null || presentation.getDisplay().getDisplayId() != target.getDisplayId() || presDs != ds))
+            dismissPresentation();
         if (target != null && presentation == null) {
             try {
                 presentation = new LinkPresentation(this, target);
                 // The page's window can be touched but never takes input focus, so tapping it doesn't pull the controller
                 // away from the game (Android moves focus to the last touched display otherwise).
                 presentation.getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                ((ViewGroup) web.getParent()).removeView(web);
                 FrameLayout box = new FrameLayout(presentation.getContext());
                 box.setBackgroundColor(0xFF000000);
-                box.addView(web, new FrameLayout.LayoutParams(-1, -1));
+                if (ds) box.addView(gameLow, new FrameLayout.LayoutParams(-1, -1));
+                else { ((ViewGroup) web.getParent()).removeView(web); box.addView(web, new FrameLayout.LayoutParams(-1, -1)); }
                 presentation.setContentView(box);
                 presentation.show();
+                presDs = ds;
                 immersive(presentation.getWindow().getDecorView());
             } catch (Exception e) {
-                presentation = null;
+                presentation = null; presDs = false;
+                if (gameLow.getParent() != null) ((ViewGroup) gameLow.getParent()).removeView(gameLow);
                 if (web.getParent() == null) linkPane.addView(web, new FrameLayout.LayoutParams(-1, -1));
             }
         }
+        game.setMode(!ds ? GameView.SINGLE : presDs ? GameView.DS_TOP
+            : dsLayout == 1 ? GameView.DS_STACKED : dsLayout == 2 ? GameView.DS_SIDE : GameView.DS_AUTO);
+        Emu e = emu; if (e != null) e.view2 = presDs ? gameLow : null;
         arrange();
     }
 
@@ -458,6 +488,7 @@ public class LinkActivity extends Activity {
     // ------------------------------------------------------------------ the emulator
     void startEmu() {
         if (!go || emu != null || romState != 2) return;
+        updatePresentation();                                 // a DS game takes the second screen, any other gives it to the page
         File saves = new File(getFilesDir(), "saves"), states = statesDir();
         saves.mkdirs(); states.mkdirs();
         emu = new Emu(game, new Emu.Host() { public void osd(String s) { game.showOsd(s); } }, Pack.system(gameId),
@@ -465,6 +496,7 @@ public class LinkActivity extends Activity {
         emu.cheats = prefs.getString("cheats", "");
         emu.ffMusic = ffMusic;
         emu.fastRuns = ffSpeed;
+        emu.view2 = presDs ? gameLow : null;
         emu.start();
         unpause();
     }
@@ -762,7 +794,14 @@ public class LinkActivity extends Activity {
         @JavascriptInterface public void setSplit(int v) { split = Math.max(0, Math.min(3, v)); prefs.edit().putInt("split", split).apply(); ui.post(new Runnable() { public void run() { arrange(); } }); }
         @JavascriptInterface public void setAmbient(final boolean v) { ambient = v; prefs.edit().putBoolean("ambient", v).apply(); ui.post(new Runnable() { public void run() { game.setAmbient(v); } }); }
         @JavascriptInterface public int filter() { return filter; }
-        @JavascriptInterface public void setFilter(final int v) { filter = v; prefs.edit().putInt("filter", v).apply(); ui.post(new Runnable() { public void run() { game.setFilter(v); } }); }
+        @JavascriptInterface public void setFilter(final int v) { filter = v; prefs.edit().putInt("filter", v).apply(); ui.post(new Runnable() { public void run() { game.setFilter(v); gameLow.setFilter(v); } }); }
+        /** A DS game is loaded (both screens are the game's). */
+        @JavascriptInterface public boolean ds() { return dsGame(); }
+        @JavascriptInterface public int dsLayout() { return dsLayout; }
+        @JavascriptInterface public void setDsLayout(int v) {
+            dsLayout = Math.max(0, Math.min(2, v)); prefs.edit().putInt("dsLayout", dsLayout).apply();
+            ui.post(new Runnable() { public void run() { updatePresentation(); } });
+        }
         @JavascriptInterface public boolean labelButtons() { return labelButtons; }
         @JavascriptInterface public void setLabelButtons(boolean v) { labelButtons = v; prefs.edit().putBoolean("labelButtons", v).apply(); }
         @JavascriptInterface public String diag() {

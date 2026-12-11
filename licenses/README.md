@@ -8,11 +8,15 @@ the parts below, each under its own licence.
 | bsnes | SNES emulator | GPL-3.0 | [`../LICENSE`](../LICENSE) |
 | FCEUmm | NES emulator | GPL-2.0-or-later | [`FCEUmm-GPL-2.0.txt`](FCEUmm-GPL-2.0.txt) |
 | mGBA | GBA emulator | MPL-2.0 | [`mGBA-MPL-2.0.txt`](mGBA-MPL-2.0.txt) |
+| melonDS (libretro) | DS emulator | GPL-3.0 | [`../LICENSE`](../LICENSE) |
+| FreeBIOS (Gilead Kutnick), built into melonDS | DS BIOS replacement, so no BIOS files are needed | BSD-2-Clause | [`FreeBIOS-BSD-2-Clause.txt`](FreeBIOS-BSD-2-Clause.txt) |
 | rcheevos | RetroAchievements | MIT | [`../native/rcheevos/LICENSE`](../native/rcheevos/LICENSE) |
 | LLVM libc++, libc++abi, libunwind, compiler-rt builtins | C++ runtime in the native libraries | Apache-2.0 with LLVM exception | [`LLVM-Apache-2.0-with-LLVM-exception.txt`](LLVM-Apache-2.0-with-LLVM-exception.txt) |
 | Pixelify Sans, Lora, Belleza | Fonts on the companion page | SIL OFL 1.1 | [`Fonts-OFL-1.1.txt`](Fonts-OFL-1.1.txt) |
 | Roboto (digits only) | Numbers on the companion page | Apache-2.0 | [`Roboto-Apache-2.0.txt`](Roboto-Apache-2.0.txt) |
-| Archipelago MMBN3 world (flag addresses only) | The BN3 mystery data and job list in `packs/mmbn/bn3quests.js` | MIT | [`Archipelago-MIT.txt`](Archipelago-MIT.txt) |
+| DSVEdit (RAM maps, read as documentation) | The Castlevania addresses in `packs/castlevania/data.js` | MIT | [`DSVEdit-MIT.txt`](DSVEdit-MIT.txt) |
+| Archipelago MMBN3 and CotM worlds (addresses only) | The BN3 mystery data and job list in `packs/mmbn/bn3quests.js`; Circle of the Moon's cards, magic items and boss flags in `packs/castlevania/data.js` | MIT | [`Archipelago-MIT.txt`](Archipelago-MIT.txt) |
 
 Source of the emulators: each is fetched by `tools/setup_toolchain.sh` at the commit it pins. FCEUmm and mGBA are
-used unmodified; bsnes gets the small additions in `native/bsnes_patch.py`, which `tools/setup_toolchain.sh` applies after fetching it.
+used unmodified; bsnes gets the small additions in `native/bsnes_patch.py`, and melonDS those in `native/melonds_patch.py`
+(a build fix for Android, and a fuller made-up firmware taken from melonDS 0.9.5), which `tools/setup_toolchain.sh` applies after fetching them.

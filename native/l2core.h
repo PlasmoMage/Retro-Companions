@@ -6,7 +6,7 @@
 #define L2_MAX_W 512
 #define L2_MAX_H 480
 void l2_log(const char *msg);                     /* provided by the frontend */
-int l2_use_system(const char *name);              /* "snes" (default), "nes", "gba"; before l2_init. Another system closes the open core */
+int l2_use_system(const char *name);              /* "snes" (default), "nes", "gba", "nds"; before l2_init. Another system closes the open core */
 void l2_use_core(const char *lib);               /* a core file other than libcore_<system>.so; after l2_use_system */
 const char *l2_system(void);
 uint32_t l2_mem_space(void);                      /* size of the system's address space for l2_read (0x20000 for SNES) */
@@ -26,7 +26,7 @@ double l2_fps(void);
 double l2_rate(void);
 /* The system's address space, laid out as RetroAchievements does it; bytes outside its RAM read as 0.
  * SNES: work RAM 0 - 1FFFF (7E0000 - 7FFFFF). NES: the CPU's 0000 - 07FF RAM and 6000 - 7FFF cartridge RAM.
- * GBA: IWRAM 00000 - 07FFF, EWRAM 08000 - 47FFF. */
+ * GBA: IWRAM 00000 - 07FFF, EWRAM 08000 - 47FFF. NDS: main RAM 000000 - 3FFFFF (02000000 - 023FFFFF). */
 void l2_read(uint32_t off, uint8_t *out, size_t n);
 /* video RAM (0 - FFFF) followed by the palette (10000 - 101FF) and 16 bytes of screen settings (10200), for the map */
 #define L2_VIDEO_SIZE 0x10210

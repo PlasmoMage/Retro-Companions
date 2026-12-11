@@ -50,7 +50,8 @@ static size_t jesc(char *o, size_t cap, const char *s) {       /* JSON string bo
  * what it leaves out is added here:
  *   SNES  0x00000 work RAM (7E0000 - 7FFFFF), 0x20000 cartridge save RAM
  *   NES   0x0000 - 0x07FF RAM, mirrored up to 0x1FFF; 0x6000 - 0x7FFF cartridge RAM (the CPU's address space)
- *   GBA   0x00000 IWRAM, 0x08000 EWRAM, 0x48000 - 0x57FFF cartridge save RAM */
+ *   GBA   0x00000 IWRAM, 0x08000 EWRAM, 0x48000 - 0x57FFF cartridge save RAM
+ *   NDS   0x000000 - 0x3FFFFF main RAM (02000000 - 023FFFFF); the 16K data TCM after it is not read (reads 0) */
 static uint32_t ra_read(uint32_t a, uint8_t *buf, uint32_t n, rc_client_t *c) {
   switch (want_console) {
   case RC_CONSOLE_NINTENDO:
@@ -69,6 +70,11 @@ static uint32_t ra_read(uint32_t a, uint8_t *buf, uint32_t n, rc_client_t *c) {
     if (a >= 0x58000) return 0;
     if (n > 0x58000 - a) n = 0x58000 - a;
     return l2_read_sram(a - 0x48000, buf, n);
+  case RC_CONSOLE_NINTENDO_DS:
+    if (a >= 0x400000) { memset(buf, 0, n); return n; }
+    if (n > 0x400000 - a) n = 0x400000 - a;
+    l2_read(a, buf, n);
+    return n;
   default:
     if (a < 0x20000) {
       if (n > 0x20000 - a) n = 0x20000 - a;
@@ -79,7 +85,8 @@ static uint32_t ra_read(uint32_t a, uint8_t *buf, uint32_t n, rc_client_t *c) {
   }
 }
 static int console_of(const char *sys) {
-  return !strcmp(sys, "nes") ? RC_CONSOLE_NINTENDO : !strcmp(sys, "gba") ? RC_CONSOLE_GAMEBOY_ADVANCE : RC_CONSOLE_SUPER_NINTENDO;
+  return !strcmp(sys, "nes") ? RC_CONSOLE_NINTENDO : !strcmp(sys, "gba") ? RC_CONSOLE_GAMEBOY_ADVANCE
+       : !strcmp(sys, "nds") ? RC_CONSOLE_NINTENDO_DS : RC_CONSOLE_SUPER_NINTENDO;
 }
 
 static void server_call(const rc_api_request_t *r, rc_client_server_callback_t cb, void *ud, rc_client_t *c) {

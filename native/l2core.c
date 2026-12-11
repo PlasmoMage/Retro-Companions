@@ -102,6 +102,7 @@ static const struct sysdesc SYSTEMS[] = {
                        { 0x6000, 0x2000, RETRO_MEMORY_SAVE_RAM, 0 } } },                 /* cartridge RAM (battery carts) */
   { "gba",  0x48000, { { 0x00000, 0x08000, MAPPED, 0x03000000 },                         /* IWRAM */
                        { 0x08000, 0x40000, MAPPED, 0x02000000 } } },                     /* EWRAM */
+  { "nds",  0x400000, { { 0x000000, 0x400000, RETRO_MEMORY_SYSTEM_RAM, 0 } } },          /* main RAM, 02000000 - 023FFFFF */
 };
 static const struct sysdesc *sys = &SYSTEMS[0];
 static int is_snes(void) { return sys == &SYSTEMS[0]; }
@@ -179,6 +180,13 @@ static const char *OPTIONS[][2] = {
   { "fceumm_aspect", "4:3" }, { "fceumm_overscan", "disabled" }, { "fceumm_overscan_v_top", "8" },
   { "fceumm_overscan_v_bottom", "8" }, { "fceumm_overscan_h_left", "0" }, { "fceumm_overscan_h_right", "0" },
   { "fceumm_sndrate_hint", "48KHz" },
+  /* melonDS: both screens in one 256x384 picture, top above bottom (the app splits it), touch from the pointer, no BIOS
+   * files (its built-in substitutes boot the game directly), the JIT without its fast-memory trick (mmap tricks Android
+   * may refuse), and the 2D/3D renderer on its own thread */
+  { "melonds_screen_layout", "Top/Bottom" }, { "melonds_screen_gap", "0" }, { "melonds_touch_mode", "Touch" },
+  { "melonds_console_mode", "DS" }, { "melonds_boot_directly", "enabled" }, { "melonds_use_fw_settings", "disabled" },
+  { "melonds_language", "English" }, { "melonds_jit_enable", "enabled" }, { "melonds_jit_fast_memory", "disabled" },
+  { "melonds_threaded_renderer", "enabled" }, { "melonds_audio_interpolation", "None" }, { "melonds_mic_input", "Blow Noise" },
 };
 static bool fe_env(unsigned cmd, void *d) {
   switch (cmd) {
@@ -193,6 +201,11 @@ static bool fe_env(unsigned cmd, void *d) {
   case RETRO_ENVIRONMENT_GET_VARIABLE: {
     struct retro_variable *v = d; v->value = NULL;
     for (unsigned i = 0; i < sizeof OPTIONS / sizeof *OPTIONS; i++) if (!strcmp(v->key, OPTIONS[i][0])) v->value = OPTIONS[i][1];
+#ifdef L2_TEST_OPTIONS                                         /* desktop tests: L2_OPT="key=value;key=value" overrides */
+    { const char *e = getenv("L2_OPT"); static char buf[256]; size_t k = strlen(v->key);
+      for (const char *p = e; p && *p; p = strchr(p, ';') ? strchr(p, ';') + 1 : NULL)
+        if (!strncmp(p, v->key, k) && p[k] == '=') { snprintf(buf, sizeof buf, "%.*s", (int)strcspn(p + k + 1, ";"), p + k + 1); v->value = buf; } }
+#endif
     return v->value != NULL;
   }
   case RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE: *(bool *)d = false; return true;
@@ -292,7 +305,7 @@ static int write_srm(void) {
 static uint8_t *read_file(const char *path, size_t *n) {
   FILE *f = fopen(path, "rb"); if (!f) return NULL;
   fseek(f, 0, SEEK_END); long len = ftell(f); fseek(f, 0, SEEK_SET);
-  uint8_t *d = len > 0 && len <= (64 << 20) ? malloc((size_t)len) : NULL;
+  uint8_t *d = len > 0 && len <= (512 << 20) ? malloc((size_t)len) : NULL;
   if (d && fread(d, 1, (size_t)len, f) != (size_t)len) { free(d); d = NULL; }
   fclose(f); *n = d ? (size_t)len : 0;
   return d;

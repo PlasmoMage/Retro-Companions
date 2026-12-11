@@ -61,6 +61,8 @@ the app packs only the emulators its games need, so an SNES-only pack stays as s
   value No-Intro lists for the ROM, so headers that differ between dumps don't matter.
 - **GBA:** `code` is the 4-letter game code at 0xAC of the .gba file, and `header` the title at 0xA0 (up to 12
   characters); leave `header` out to go by the code alone.
+- **NDS:** `code` is the 4-letter game code at 0x0C of the .nds file, and `header` the title at 0x00 (up to 12 characters).
+  The app carries melonDS when a pack has a DS game; both screens and touch are handled by the shell.
 - The ROM's `id` is the number the page gets from `Native.game()`. `Native.system()` says which system it is.
 
 ## game.js: window.PACK
@@ -104,6 +106,7 @@ achievement and the other way round:
 | SNES | 0x00000-0x1FFFF work RAM (7E0000-7FFFFF) | 128 KB |
 | NES | the CPU's address space: 0x0000-0x07FF RAM, 0x6000-0x7FFF cartridge RAM; the rest reads 0 | 64 KB |
 | GBA | 0x00000-0x07FFF IWRAM, 0x08000-0x47FFF EWRAM | 288 KB |
+| NDS | 0x000000-0x3FFFFF main RAM (02000000-023FFFFF) | 4 MB |
 
 1. Open ⚙ → DEBUG while the game runs.
 2. Tap SNAPSHOT (it takes the whole table above), then do one thing in the game (pick up an item, lose a life), then tap SHOW CHANGES.
@@ -111,7 +114,7 @@ achievement and the other way round:
 
 SAVE DUMP TO DOWNLOADS writes all of it to a file for a closer look. `docs/RAM_X1.md` shows how the Mega Man X addresses were found and written down.
 
-On a computer, `tools/build_native.sh host` builds `out/host/probe`. It runs the same cores from a script (the system follows the ROM's extension: .sfc/.smc, .nes, .gba): press buttons, peek and poke memory, read cartridge save RAM (`speek`), and take screenshots.
+On a computer, `tools/build_native.sh host` builds `out/host/probe`. It runs the same cores from a script (the system follows the ROM's extension: .sfc/.smc, .nes, .gba, .nds; `touch` and `drag` work the DS lower screen): press buttons, peek and poke memory, read cartridge save RAM (`speek`), and take screenshots.
 
 ## Building
 

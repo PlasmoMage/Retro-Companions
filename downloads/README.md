@@ -11,7 +11,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | 4. Mega Man Battle Network (GBA) | `battle-network/` | [MMBN-Companion-0.2.apk](battle-network/MMBN-Companion-0.2.apk) |
 | 5. Kirby (NES/GB/GBC/GBA) | `kirby/` | Planned |
 | 6. Final Fantasy (NES/SNES/GBA) | `final-fantasy/` | [FF-Companion-0.3.apk](final-fantasy/FF-Companion-0.3.apk) |
-| 7. Castlevania (NES/GBA/NDS) | `castlevania/` | Planned |
+| 7. Castlevania (GBA/NDS) | `castlevania/` | [CV-Companion-0.1.apk](castlevania/CV-Companion-0.1.apk) |
 | 8. Spyro the Dragon (PS1) | `spyro/` | Planned |
 | 9. Resident Evil (PS1) | `resident-evil/` | Planned |
 | 10. Crash Bandicoot (PS1) | `crash/` | Planned |
@@ -81,6 +81,20 @@ Retroid Pocket Duo and similar).
 - New in 0.3: its own app icon, a crystal.
 
 SHA-256 of FF-Companion-0.3.apk: `f4c42415f20d3f60d1ea8d4d4485051f747b6dd05c7931209bedd9b5a2a7cf2a`
+
+## Castlevania: version 0.1
+Harmony of Dissonance, Circle of the Moon and Aria of Sorrow (GBA), Dawn of Sorrow, Portrait of Ruin and Order of Ecclesia
+(DS); USA releases. Android 7.0 or newer, arm64 (Retroid Pocket 5, Retroid Pocket Duo and similar). No BIOS or firmware
+files needed for the DS games.
+
+- One app for all six, picked from the ROM itself; each game keeps its own saves and save states.
+- DS games: on two displays the top screen is on the main one and the touch screen on the second, with the page sliding in
+  from the left edge; on one display the screens sit stacked or side by side (⚙ → DS screens).
+- STATUS: level, HP, MP, hearts, EXP, gold, play time and bosses beaten, live. COLLECT: souls, glyphs, skills, relics or
+  DSS cards. EXTRAS: quests, villagers, furniture, magic items, souls still to find. HELP: tips.
+- Test build: checked in the emulator on a computer, not yet on a handheld.
+
+SHA-256 of CV-Companion-0.1.apk: `f53036164809992deedf33a6a61d9f8efecf32550c0411afb81f263c56aef874`
 
 ## Mega Man: version 0.2
 Adds **Mega Man 6** (NES, USA). Installs over 0.1 (same signing key) and keeps your save states.

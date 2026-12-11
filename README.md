@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img alt="release" src="https://img.shields.io/badge/release-MMX%201.4%20%7C%20Zelda%200.2%20%7C%20FF%200.3-brightgreen">
+  <img alt="release" src="https://img.shields.io/badge/release-MMX%201.4%20%7C%20Zelda%200.2%20%7C%20MMBN%200.1%20%7C%20FF%200.3-brightgreen">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-Android%207.0%2B%20%28arm64%29-green">
 </p>
@@ -31,7 +31,7 @@ on the second screen, or slides in over the game on a single screen. Each compan
 | 1 | [Mega Man X](#1-mega-man-x-snes) | SNES | **Version 1.4: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.4.apk)** |
 | 2 | [The Legend of Zelda](#2-the-legend-of-zelda-gbc) | GBC | **Version 0.2: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/zelda/Zelda-GBC-Companion-0.2.apk)** |
 | 3 | [Golden Sun](#3-golden-sun-gbands) | GBA / NDS | Planned |
-| 4 | [Mega Man Battle Network](#4-mega-man-battle-network-gba) | GBA | Planned |
+| 4 | [Mega Man Battle Network](#4-mega-man-battle-network-gba) | GBA | **Version 0.1: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/battle-network/MMBN-Companion-0.1.apk)** |
 | 5 | [Kirby](#5-kirby-nesgbgbcgba) | NES / GB / GBC / GBA | Planned |
 | 6 | [Final Fantasy](#6-final-fantasy-nessnesgba) | NES / SNES / GBA | **Version 0.3: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy/FF-Companion-0.3.apk)** |
 
@@ -107,7 +107,30 @@ the emulator on a computer, not yet on a handheld.
 Planned (its own project session).
 
 ### 4. Mega Man Battle Network (GBA)
-Planned.
+A companion for **Mega Man Battle Network 1, 2 and 3 (White and Blue)** (GBA, USA). Game pack: [packs/mmbn](packs/mmbn).
+BN4, BN5 and BN6 come next, once their ROMs are checked.
+
+**Version 0.1**: [download MMBN-Companion-0.1.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/battle-network/MMBN-Companion-0.1.apk) (also in `downloads/battle-network/`). Android 7.0 or newer.
+Test build: the pages were checked on a computer against each ROM and a new game's memory, not yet on a handheld.
+
+#### What works now
+- One app for all four games, recognised from the game code; each keeps its own saves and save states.
+- **Chip data comes from your ROM**: names, codes, damage, element, MB and library numbers are read from the cartridge you
+  load, so the lists match the game exactly and nothing of the game is copied into the app.
+- **FOLDER** (live): HP, Zenny (and BugFrags in BN3), library totals, every folder you have with each chip's code, damage,
+  element and MB, and which Program Advances that folder can make (BN1, BN2).
+- **LIBRARY** (live): every library chip in the game's order, ticked from the game's own library, with the codes you own
+  in bold and how many copies you have. BN3 splits Standard, Mega and Giga. MISSING ONLY shows what is left.
+- **NAVIS**: every Navi with its chips (V2, V3 ...), lit once in your library; element and weakness hidden until you ask.
+- **GUIDE**: every Program Advance recipe read from the ROM (BN1, BN2); BN3's mystery data (blue and purple), jobs and
+  other one-time rewards, ticked live from your save; tips.
+- From the base app: 8 save-state slots, fast-forward, screen filters, RetroAchievements (softcore), button mapping.
+- Where it all is in the ROM and in memory: [packs/mmbn/RAM.md](packs/mmbn/RAM.md).
+- Build: `PACK=mmbn tools/build_apk.sh` (signed with `tools/mmbncompanion.keystore`, kept out of git).
+
+#### Planned
+- BN4 (Red Sun, Blue Moon), BN5 (Team ProtoMan, Team Colonel), BN6 (Cybeast Gregar, Cybeast Falzar).
+- BN3 Program Advances, Navi Customizer programs, styles, the current area in the top bar, and chip locations.
 
 ### 5. Kirby (NES/GB/GBC/GBA)
 Planned.
@@ -154,4 +177,5 @@ licence in `licenses/mGBA-MPL-2.0.txt`), each at the commit `tools/setup_toolcha
 (Apache-2.0 with LLVM exception; `licenses/LLVM-Apache-2.0-with-LLVM-exception.txt`). **rcheevos** (MIT, RetroAchievements; licence in `native/rcheevos/LICENSE`).
 Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1; `licenses/Fonts-OFL-1.1.txt`), and a digits-only subset of Roboto
 (Apache-2.0; `licenses/Roboto-Apache-2.0.txt`).
-Mega Man X Companion's launcher icon (1.4 on) and Zelda GBC Companion's (0.2 on) were supplied by the project owner.
+Mega Man X Companion's launcher icon (1.4 on), Zelda GBC Companion's (0.2 on) and MMBN Companion's were supplied by the project owner.
+The BN3 mystery data and job flags in `packs/mmbn/bn3quests.js` come from the Archipelago MMBN3 world (MIT; `licenses/Archipelago-MIT.txt`).

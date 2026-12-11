@@ -8,7 +8,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | 1. Mega Man X (SNES) | `mega-man-x/` | [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Planned |
-| 4. Mega Man Battle Network (GBA) | `battle-network/` | Planned |
+| 4. Mega Man Battle Network (GBA) | `battle-network/` | [MMBN-Companion-0.1.apk](battle-network/MMBN-Companion-0.1.apk) |
 | 5. Kirby (NES/GB/GBC/GBA) | `kirby/` | Planned |
 | 6. Final Fantasy (NES/SNES/GBA) | `final-fantasy/` | [FF-Companion-0.3.apk](final-fantasy/FF-Companion-0.3.apk) |
 
@@ -42,6 +42,21 @@ Link's Awakening DX, Oracle of Ages and Oracle of Seasons (Game Boy Color, USA).
 - Test build: checked in the emulator on a computer, not yet on a handheld.
 
 SHA-256 of Zelda-GBC-Companion-0.2.apk: `9308ac9e94591dea8549d803f0aaabb52d079a7f42418b42bb1cbf690c8142ad`
+
+## Mega Man Battle Network: version 0.1
+Mega Man Battle Network 1, 2 and 3 (White and Blue) (GBA, USA). Android 7.0 or newer, arm64 (Retroid Pocket 5, Retroid
+Pocket Duo and similar).
+
+- One app for all four, picked from the ROM's game code; each game keeps its own saves and save states.
+- Chip names, codes, damage, elements and Program Advance recipes are read from your ROM.
+- FOLDER: HP, Zenny, every folder you have, and the Program Advances in it (BN1, BN2). LIBRARY: every chip, ticked from
+  the game's library, with the codes you own. NAVIS: each Navi's chips, element and weakness (hidden until you ask).
+  GUIDE: Program Advance recipes (BN1, BN2), BN3's mystery data and jobs ticked live, tips.
+- Two screens: the page stays on the second screen. One screen: the game is full screen and the page slides in from
+  the left edge (swipe right, or press R3).
+- Test build: checked on a computer against each ROM, not yet on a handheld.
+
+SHA-256 of MMBN-Companion-0.1.apk: `7a13d0fe448efc41df7f2c43164e91705e834fc540f8e8c8702a515fa533341c`
 
 ## Final Fantasy: version 0.3
 Nine Final Fantasy games (USA): Final Fantasy (NES); Final Fantasy II, Final Fantasy III and Mystic Quest (SNES); Dawn of

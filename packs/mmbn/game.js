@@ -1,0 +1,314 @@
+(function () {
+// The Mega Man Battle Network pack (BN1, BN2, BN3 White and Blue; GBA, USA): the FOLDER, LIBRARY, NAVIS and GUIDE pages.
+// GPL-3.0-or-later. Where things are is in data.js (MMBN) and bn3quests.js; the shell (assets/shell.js) does the rest.
+// Chip names, codes, damage and Program Advance recipes are read from the ROM you load, so nothing of the game is copied here.
+'use strict';
+var S = window.SHELL, esc = S.esc, mem = S.mem, store = S.store;
+var G = null, gid = 0, chips = null, pas = null, live = null, romTried = 0, packAll = null;
+var showWeak = store('bn-showweak') === '1', libClass = 'std', missingOnly = false, openChip = -1;
+var CODES = MMBN.CODES, ELEMENTS = MMBN.ELEMENTS;
+
+// ---------------------------------------------------------------- reading the ROM (once per game)
+function romBytes(off, len) {
+  var s = S.N && S.N.rom ? S.N.rom(off, len) : '';
+  if (!s) return null;
+  var b = atob(s), u = new Uint8Array(b.length);
+  for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  return u;
+}
+function u16(b, o) { return b[o] | b[o + 1] << 8; }
+function decode(b, p) {                                       // one string in the game's own character set
+  var T = G.text, s = '';
+  for (var n = 0; n < 40 && p < b.length && b[p] !== 0xE7; n++, p++) {
+    var c = b[p];
+    if (c === 0) s += ' ';
+    else if (c >= T.d0 && c < T.d0 + 10) s += String.fromCharCode(48 + c - T.d0);
+    else if (c >= T.A && c < T.A + 26) s += String.fromCharCode(65 + c - T.A);
+    else if (c >= T.a && c < T.a + 26) s += String.fromCharCode(97 + c - T.a);
+    else if (T.glyph[c] !== undefined) s += T.glyph[c];
+    else return null;                                         // not a chip name
+  }
+  return s;
+}
+function readNames() {                                        // chip id -> name, from one or two text tables
+  var base = G.rom.names, b = romBytes(base, 0x6000);
+  if (!b) return null;
+  var names = [], t = 0, n = u16(b, 0) >> 1, i;
+  for (i = 0; i < n; i++) names[i] = decode(b, u16(b, 2 * i));
+  var last = u16(b, 2 * n - 2);                               // the second table starts after the first one's last string
+  while (last < b.length && b[last] !== 0xE7) last++;
+  t = (last + 4) & ~3;
+  var n2 = u16(b, t) >> 1;
+  if (n2 > 1 && n2 < 512 && t + 2 * n2 < b.length) for (i = 0; i < n2; i++) names[256 + i] = decode(b, t + u16(b, t + 2 * i));
+  return names;
+}
+function readChips() {
+  var R = G.rom, names = readNames(), b = romBytes(R.chips, R.count * R.rec);
+  if (!names || !b) return null;
+  var list = [];
+  for (var id = 0; id < R.count; id++) {
+    var o = id * R.rec, c = { id: id, name: names[id] };
+    if (!c.name || !/[A-Za-z]/.test(c.name)) continue;
+    if (G.gen === 1) {
+      c.codes = Array.prototype.slice.call(b, o, o + 5); c.el = b[o + 5]; c.navi = b[o + 6] === 0x40; c.lib = b[o + 9];
+      c.dmg = u16(b, o + 12); c.mb = 0; c.cls = 'std';
+    } else {
+      c.codes = Array.prototype.slice.call(b, o, o + 6); c.el = b[o + 6]; c.mb = b[o + 10]; c.dmg = u16(b, o + 12); c.lib = u16(b, o + 14);
+      c.navi = (b[o + 11] & 0x44) === 0x44;
+      var k = b[o + 19];
+      c.cls = G.gen === 2 ? 'std' : !(k & 0x80) ? 'std' : (k & 0xC3) === 0x81 ? 'mega' : (k & 0xC3) === 0x82 ? 'giga' : (k & 0xC0) === 0x80 && !(k & 3) ? 'pa' : null;
+    }
+    c.codes = c.codes.filter(function (x) { return x < 27; });
+    c.inLib = c.cls && c.cls !== 'pa' && c.lib >= 1 && c.lib <= R.maxLib;
+    list[id] = c;
+  }
+  return list;
+}
+function readPAs() {                                          // [{ result: id, recipes: [[[id, code], ...], ...] }]
+  var R = G.rom, out = {}, order = [];
+  function add(res, rec) { if (!out[res]) { out[res] = []; order.push(res); } out[res].push(rec); }
+  (R.pa || []).forEach(function (t) {
+    var b = romBytes(t[0], 0x1000), p = 0, i;
+    if (!b) return;
+    if (G.gen === 1) {
+      var n = t[1];
+      while (p + 2 * n + 2 <= b.length && b[p] !== 0xFF) {
+        var rec = []; for (i = 0; i < n; i++) rec.push([b[p + 2 * i], b[p + 2 * i + 1]]);
+        add(u16(b, p + 2 * n), rec); p += 2 * n + 2;
+      }
+    } else {
+      while (p + 4 <= b.length && b[p] !== 0xFF) {
+        var cnt = b[p + 1], rec2 = [];
+        if (cnt < 2 || cnt > 8) break;
+        for (i = 0; i < cnt; i++) rec2.push([u16(b, p + 4 + 4 * i), u16(b, p + 6 + 4 * i)]);
+        add(u16(b, p + 2), rec2); p += 4 + 4 * cnt;
+      }
+    }
+  });
+  return order.map(function (r) { return { result: r, recipes: out[r] }; });
+}
+function ensureRom() {                                       // the ROM may still be importing: try again at most once a second
+  if (chips || Date.now() - romTried < 1000) return !!chips;
+  romTried = Date.now();
+  try { chips = readChips(); pas = chips ? readPAs() : null; } catch (e) { chips = null; }
+  return !!chips;
+}
+function chipName(id) { var c = chips && chips[id]; return c ? c.name : '#' + id; }
+
+// ---------------------------------------------------------------- reading the game's memory
+function readLive() {
+  var R = G && G.ram;
+  if (!R || !chips) return null;
+  var st = mem(R.hp, 4), z = mem(R.zenny, 4);
+  if (st.length < 4) return null;
+  var L = { hp: u16(st, 0), maxHp: u16(st, 2), zenny: (z[0] | z[1] << 8 | z[2] << 16) + z[3] * 16777216 };
+  if (R.frags) { var f = mem(R.frags, 2); L.frags = u16(f, 0); }
+  L.lib = mem(R.lib, 0x40);
+  var fb = mem(R.folder, 0x78 * R.folders);
+  L.folders = [];
+  for (var k = 0; k < R.folders; k++) {
+    var list = [], good = 0;
+    for (var j = 0; j < 30; j++) {
+      var id, code;
+      if (R.fmt === 'bb') { id = fb[k * 0x78 + 2 * j]; code = fb[k * 0x78 + 2 * j + 1]; }
+      else { id = u16(fb, k * 0x78 + 4 * j); code = u16(fb, k * 0x78 + 4 * j + 2); }
+      var c = chips[id];
+      if (id > 0 && c && c.codes.indexOf(code) >= 0) good++;
+      list.push([id, code]);
+    }
+    L.folders.push(good >= 25 ? list : null);
+  }
+  L.valid = !!L.folders[0] && L.maxHp > 0 && L.maxHp < 10000;
+  return L;
+}
+function inLib(id) { return !!(live && live.lib.length && live.lib[id >> 3] & (0x80 >> (id & 7))); }
+function packOf(id) {                                         // how many you own of each of the chip's codes (folder included)
+  var R = G.ram, o = id * R.packRec;
+  return packAll && packAll.length >= o + 6 ? Array.prototype.slice.call(packAll, o, o + 6) : [];
+}
+
+// ---------------------------------------------------------------- shared bits of HTML
+function meter(cur, max) { var pct = max ? Math.max(0, Math.min(100, Math.round(cur * 100 / max))) : 0; return '<i class="meter"><b style="width:' + pct + '%"></b></i>'; }
+function code(c) { return c < 27 ? CODES[c] : '?'; }
+function el(e) { return '<span class="el el' + e + '">' + esc(ELEMENTS[e] || '?') + '</span>'; }
+function stats(c) {
+  var s = [];
+  if (c.dmg && c.dmg < 9999) s.push(c.dmg + ' dmg');
+  if (c.el) s.push(el(c.el));
+  if (c.mb) s.push(c.mb + ' MB');
+  return s.join(' &middot; ');
+}
+function notReady() {
+  if (!chips) return '<div class="dim">Reading the chip list from the ROM…</div>';
+  return '<div class="dim">Load your save (or start a new game) to see your chips here.</div>';
+}
+
+// ---------------------------------------------------------------- FOLDER: HP, money, folders and the Program Advances in them
+function libCounts() {
+  var n = { std: [0, 0], mega: [0, 0], giga: [0, 0] }, seen = {};
+  chips.forEach(function (c) {
+    if (!c || !c.inLib) return;
+    var key = c.cls + c.lib;
+    if (!seen[key]) { seen[key] = { have: false }; n[c.cls][1]++; }
+    if (inLib(c.id) && !seen[key].have) { seen[key].have = true; n[c.cls][0]++; }
+  });
+  return n;
+}
+function canMake(rec, folder) {
+  var has = function (id, cd) { return folder.some(function (f) { return f[0] === id && f[1] === cd; }); };
+  if (rec.every(function (x) { return x[1] === 26; })) {      // * in every slot: any one code shared by all (or * chips)
+    for (var cd = 0; cd < 27; cd++) if (rec.every(function (x) { return folder.some(function (f) { return f[0] === x[0] && (f[1] === cd || f[1] === 26); }); })) return true;
+    return false;
+  }
+  return rec.every(function (x) { return has(x[0], x[1]); });
+}
+function recipeText(rec) { return rec.map(function (x) { return esc(chipName(x[0])) + ' ' + code(x[1]); }).join(', '); }
+function folderHtml() {
+  if (!ensureRom() || !live || !live.valid) return notReady();
+  var L = live, h = '';
+  h += '<div class="card"><div class="top"><b>HP ' + L.hp + ' / ' + L.maxHp + '</b><span>' + L.zenny + ' z' + (L.frags !== undefined ? ' &middot; ' + L.frags + ' BugFrags' : '') + '</span></div>' + meter(L.hp, L.maxHp) + '</div>';
+  var n = libCounts();
+  h += '<div class="dim">Library: ' + n.std[0] + ' / ' + n.std[1] + ' chips' + (n.mega[1] ? ' &middot; Mega ' + n.mega[0] + ' / ' + n.mega[1] : '') + (n.giga[1] ? ' &middot; Giga ' + n.giga[0] + ' / ' + n.giga[1] : '') + '</div>';
+  L.folders.forEach(function (f, k) {
+    if (!f) return;
+    h += '<h3>' + (L.folders.length > 1 ? 'Folder ' + (k + 1) : 'Folder') + '</h3><div class="fold">';
+    var runs = [];                                            // the same chip and code in a row shows once, with a count
+    f.forEach(function (x) { var r = runs[runs.length - 1]; if (r && r.id === x[0] && r.code === x[1]) r.n++; else runs.push({ id: x[0], code: x[1], n: 1 }); });
+    runs.forEach(function (x) {
+      var c = chips[x.id];
+      h += '<div class="wrow' + (c && c.cls === 'mega' ? ' mega' : c && c.cls === 'giga' ? ' giga' : '') + '"><span>' + esc(c ? c.name : '#' + x.id) + ' <b>' + code(x.code) + '</b>' + (x.n > 1 ? ' \u00d7' + x.n : '') + '</span><em>' + (c ? stats(c) : '') + '</em></div>';
+    });
+    h += '</div>';
+    if (pas && pas.length) {
+      var ok = pas.filter(function (p) { return p.recipes.some(function (r) { return canMake(r, f); }); });
+      h += '<div class="dim">Program Advances in this folder: ' + (ok.length ? ok.map(function (p) { return '<b>' + esc(chipName(p.result)) + '</b>'; }).join(', ') : 'none') + '</div>';
+    }
+  });
+  return h;
+}
+
+// ---------------------------------------------------------------- LIBRARY: every chip, read from the ROM, ticked from the game's library
+function libHtml() {
+  if (!ensureRom()) return notReady();
+  var h = '<div class="row">';
+  if (G.gen === 3) ['std', 'mega', 'giga'].forEach(function (k) { h += '<button data-cls="' + k + '"' + (libClass === k ? ' class="on"' : '') + '>' + { std: 'STANDARD', mega: 'MEGA', giga: 'GIGA' }[k] + '</button>'; });
+  h += '<button id="missing"' + (missingOnly ? ' class="on"' : '') + '>MISSING ONLY</button></div>';
+  var cls = G.gen === 3 ? libClass : 'std', groups = {}, keys = [];
+  packAll = live && live.valid ? mem(G.ram.pack, G.rom.count * G.ram.packRec) : null;   // one read for the whole page
+  chips.forEach(function (c) {
+    if (!c || !c.inLib || c.cls !== cls) return;
+    if (!groups[c.lib]) { groups[c.lib] = []; keys.push(c.lib); }
+    groups[c.lib].push(c);
+  });
+  keys.sort(function (a, b) { return a - b; });
+  var first = keys.length ? keys[0] : 1, have = 0, shown = 0, body = '';
+  keys.forEach(function (k) {
+    var g = groups[k], got = g.filter(function (c) { return inLib(c.id); }), c = got[0] || g[0];
+    if (got.length) have++;
+    if (missingOnly && got.length) return;
+    shown++;
+    var num = ('00' + (k - first + 1)).slice(-3), pack = live && live.valid ? packOf(c.id) : [];
+    var own = pack.slice(0, c.codes.length).reduce(function (a, v) { return a + (v > 0 && v < 100 ? v : 0); }, 0);
+    var title = got.length ? c.name : g.map(function (x) { return x.name; }).join(' / ');
+    body += '<button data-chip="' + c.id + '"' + (got.length ? ' class="on"' : '') + '>' + (got.length ? '✓ ' : '') + num + ' ' + esc(title) +
+      ' <span class="codes">' + c.codes.map(function (cd, j) { return pack[j] > 0 && pack[j] < 100 ? '<b>' + code(cd) + '</b>' : code(cd); }).join(' ') + '</span>' +
+      '<small>' + stats(c) + (own ? ' &middot; you own ' + own : '') + (g.length > 1 && !got.length ? ' &middot; one per version' : '') + '</small></button>';
+    if (openChip === c.id) {
+      body += '<div class="card">' + (pack.length ? c.codes.map(function (cd, j) { return code(cd) + ' ×' + (pack[j] < 100 ? pack[j] : 0); }).join(' &middot; ') : '<span class="dim">Counts show once your save is loaded.</span>') +
+        '<div class="dim">Codes in bold are ones you own.' + (c.navi ? ' A Navi chip.' : '') + '</div></div>';
+    }
+  });
+  h += '<h3>' + (G.gen === 3 ? { std: 'Standard', mega: 'Mega', giga: 'Giga' }[cls] + ' chips ' : 'Library ') + have + ' / ' + keys.length + '</h3>';
+  if (!live || !live.valid) h += '<div class="dim">Ticks show once your save is loaded.</div>';
+  h += '<div class="list lib">' + body + '</div>';
+  if (missingOnly && !shown) h += '<div class="dim">Nothing missing here.</div>';
+  return h;
+}
+
+// ---------------------------------------------------------------- NAVIS: every Navi chip, grouped by Navi, with element and weakness
+function navisHtml() {
+  if (!ensureRom()) return notReady();
+  var groups = [], byKey = {}, last = null;
+  chips.forEach(function (c) {                                // V2, V3 ... (BN1: 2, 3) join their Navi's group
+    if (!c || !c.navi || !c.inLib) return;
+    var ver = / V\d$|[2-5]$/.test(c.name), key = c.name.replace(/ V\d$|[2-5]$/, '').replace(/Mn$/, 'Man');
+    var g = byKey[key] || (ver && last);                       // a V2 spelt unlike its V1 (KnightMn, KnghtMn V2) goes with the one before
+    if (!g) { g = byKey[key] = { name: c.name.replace(/ V\d$/, ''), el: c.el, chips: [] }; groups.push(g); }
+    g.chips.push(c); last = g;
+  });
+  var beaten = groups.filter(function (g) { return g.chips.some(function (c) { return inLib(c.id); }); }).length;
+  var h = '<h3>Navis ' + beaten + ' / ' + groups.length + ' with a chip</h3>';
+  h += '<div class="row"><button id="showweak"' + (showWeak ? ' class="on"' : '') + '>' + (showWeak ? 'HIDE WEAKNESSES' : 'SHOW WEAKNESSES') + '</button></div>';
+  h += '<div class="list">';
+  groups.forEach(function (g) {
+    var w = MMBN.WEAK[g.el];
+    h += '<div class="card"><div class="top"><b>' + esc(g.name) + '</b><span>' + el(g.el) + (showWeak ? ' &middot; ' + (w ? 'weak to ' + el(w) : 'no elemental weakness') : '') + '</span></div><div class="ticks">' +
+      g.chips.map(function (c) { return '<span class="pill' + (inLib(c.id) ? ' on' : '') + '">' + esc(c.name) + '</span>'; }).join('') + '</div></div>';
+  });
+  h += '</div><div class="dim">Element from each Navi\'s chip in the ROM; a lit chip is in your library. Elements do double damage to the one they beat: Fire › Wood › Elec › Aqua › Fire.</div>';
+  return h;
+}
+
+// ---------------------------------------------------------------- GUIDE: Program Advance recipes (BN1, BN2), BN3's one-time rewards, tips
+function questsHtml() {
+  var h = '';
+  MMBN_BN3_QUESTS.forEach(function (q) {
+    var b = q.items.map(function (x) { var v = mem(x[1], 1); return v.length ? !!(v[0] & x[2]) : false; });
+    h += '<h3>' + esc(q.name) + ' ' + b.filter(Boolean).length + ' / ' + q.items.length + '</h3><div class="ticks">';
+    q.items.forEach(function (x, i) { h += '<span class="pill' + (b[i] ? ' on' : '') + '">' + esc(x[0]) + '</span>'; });
+    h += '</div>';
+  });
+  return h + '<div class="dim">Read live from your save: lit means collected or done.</div>';
+}
+function paHtml() {
+  if (!pas || !pas.length) return '';
+  var h = '<h3>Program Advances (' + pas.length + ')</h3><div class="pa">';
+  pas.forEach(function (p) {
+    h += '<div class="wrow"><span><b>' + esc(chipName(p.result)) + '</b></span><em>' + recipeText(p.recipes[0]) +
+      (p.recipes.length > 1 ? '<br><small class="dim">or ' + p.recipes.slice(1, 4).map(recipeText).join('; ') + (p.recipes.length > 4 ? ' …' : '') + '</small>' : '') + '</em></div>';
+  });
+  return h + '</div><div class="dim">Recipes read from the ROM. Pick the chips in this order in one Custom screen.</div>';
+}
+function guideHtml() {
+  if (!ensureRom()) return notReady();
+  var h = '';
+  if (G.quests) h += (live && live.valid ? questsHtml() : '<div class="dim">Mystery data and jobs show once your save is loaded.</div>');
+  h += paHtml();
+  if (G.gen === 3) h += '<div class="dim">Program Advance recipes for BN3 are not read yet (the game keeps them packed).</div>';
+  h += '<h3>Tips</h3><ul>' + (G.tips || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
+  return h;
+}
+
+window.PACK = {
+  name: 'MMBN Companion',
+  pages: [{ id: 'fold', label: 'FOLDER', short: 'FLDR' }, { id: 'lib', label: 'LIBRARY', short: 'LIB' }, { id: 'navi', label: 'NAVIS' }, { id: 'guide', label: 'GUIDE' }],
+  cover: {
+    norom: 'Choose your Mega Man Battle Network ROM (BN1, BN2, or BN3 White or Blue; GBA, USA) to begin.',
+    badrom: 'That file is not Mega Man Battle Network 1, 2 or 3 for the GBA (USA).'
+  },
+  disclaimer: 'Fan-made and not affiliated with Capcom or Nintendo. No game files are included: you use your own.',
+  setGame: function (g) {
+    G = MMBN.GAMES[g] || null; gid = g; chips = null; pas = null; live = null; romTried = 0; packAll = null; openChip = -1; libClass = 'std';
+    return G ? { title: G.title, short: G.short } : null;
+  },
+  update: function () {
+    if (!G) return '';
+    ensureRom();
+    live = readLive();
+    return live && live.valid ? 'HP ' + live.hp + '/' + live.maxHp : '';
+  },
+  html: function (p) { return !G ? '' : p === 'fold' ? folderHtml() : p === 'lib' ? libHtml() : p === 'navi' ? navisHtml() : p === 'guide' ? guideHtml() : ''; },
+  click: function (p, e) {
+    var t = e.target;
+    if (p === 'lib') {
+      var b = t.closest('[data-cls]');
+      if (b) { libClass = b.getAttribute('data-cls'); openChip = -1; return true; }
+      if (t.id === 'missing') { missingOnly = !missingOnly; return true; }
+      var c = t.closest('[data-chip]');
+      if (c) { var k = +c.getAttribute('data-chip'); openChip = openChip === k ? -1 : k; return true; }
+    }
+    if (p === 'navi' && t.id === 'showweak') { showWeak = !showWeak; store('bn-showweak', showWeak ? '1' : '0'); return true; }
+    return false;
+  }
+};
+})();

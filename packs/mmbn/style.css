@@ -1,0 +1,8 @@
+/* MMBN Companion: element colours, chip codes, Mega and Giga rows. */
+.el{font-weight:600}.el1{color:#ffe066}.el2{color:#ff8a65}.el3{color:#6ec6ff}.el4{color:#8bd17c}
+.codes{font-family:monospace;font-weight:400;color:#8d9aab;margin-left:4px}.codes b{color:#38c8f0}
+.list button.on .codes{color:#04121f;opacity:.7}.list button.on .codes b{color:#04121f;opacity:1}
+.list button.on .el{color:inherit}
+.wrow.mega span{color:#ff9de0}.wrow.giga span{color:#ffd36a}
+.fold .wrow span,.pa .wrow span{width:9.5em}
+.lib button{padding-top:5px;padding-bottom:5px}

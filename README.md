@@ -236,6 +236,20 @@ earlier ones when signed with the same key. Bump `version` in `packs/mmx/pack.js
 **Never commit ROMs, saves or save states.** `.gitignore` blocks the usual file types.
 
 ## Credits and licence
+Copyright © 2026 PlasmoMage and contributors. Retro Companions is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License, version 3 or (at your option) any later version. It comes with
+**no warranty**; see `LICENSE`.
+
+**Trademarks and game content.** Mega Man, Mega Man X and Mega Man Battle Network are trademarks of Capcom; Castlevania
+of Konami; The Legend of Zelda of Nintendo; Final Fantasy of Square Enix. They are used only to say which games each
+companion works with. No game code, graphics, music or text is included: every app needs the player's own ROM, and the
+companion pages are written by hand. The app icons are fan art supplied by the project owner.
+
+**Source for each download.** Every APK is built from this repository with `tools/build_apk.sh` at the commit that adds
+it (its release tag, once releases are used). The emulators are fetched at the commits `tools/setup_toolchain.sh` pins,
+with the patches in `native/`. The Zelda GBC Companion is built from
+[PlasmoMage/TLOZ-GBC](https://github.com/PlasmoMage/TLOZ-GBC), which holds its source and licences (SameBoy, MIT).
+
 The companions are adapted from **Lufia II Dual** by Zu Reviews ([Lufia2Screens](https://github.com/ZuReviews/Lufia2Screens), GPL-3.0),
 whose credits follow. Fan-made, not affiliated with Capcom, Konami, Nintendo or Square Enix.
 

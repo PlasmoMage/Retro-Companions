@@ -15,8 +15,11 @@ the parts below, each under its own licence.
 | Pixelify Sans, Lora, Belleza | Fonts on the companion page | SIL OFL 1.1 | [`Fonts-OFL-1.1.txt`](Fonts-OFL-1.1.txt) |
 | Roboto (digits only) | Numbers on the companion page | Apache-2.0 | [`Roboto-Apache-2.0.txt`](Roboto-Apache-2.0.txt) |
 | DSVEdit (RAM maps, read as documentation) | The Castlevania addresses in `packs/castlevania/data.js` | MIT | [`DSVEdit-MIT.txt`](DSVEdit-MIT.txt) |
+| Castlevania-PoR-Dual by Jack (Nihilspire); the Harmony of Dissonance save editor | More Castlevania addresses and names in `packs/castlevania/data.js`, credited in the main README | Addresses and item names, used as facts; no code copied | — |
 | Archipelago MMBN3 and CotM worlds (addresses only) | The BN3 mystery data and job list in `packs/mmbn/bn3quests.js`; Circle of the Moon's cards, magic items and boss flags in `packs/castlevania/data.js` | MIT | [`Archipelago-MIT.txt`](Archipelago-MIT.txt) |
 
 Source of the emulators: each is fetched by `tools/setup_toolchain.sh` at the commit it pins. FCEUmm and mGBA are
 used unmodified; bsnes gets the small additions in `native/bsnes_patch.py`, and melonDS those in `native/melonds_patch.py`
 (a build fix for Android, and a fuller made-up firmware taken from melonDS 0.9.5), which `tools/setup_toolchain.sh` applies after fetching them.
+
+The Zelda GBC Companion APK in `downloads/zelda/` is built from [PlasmoMage/TLOZ-GBC](https://github.com/PlasmoMage/TLOZ-GBC), which holds its source and licences (SameBoy, MIT).

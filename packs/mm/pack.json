@@ -1,7 +1,7 @@
 {
   "name": "Mega Man Companion",
   "appId": "com.plasmomage.mmnescompanion",
-  "version": "0.2",
+  "version": "0.3",
   "keystore": "mmnescompanion",
   "agent": "MMNESCompanion",
   "filePrefix": "n",

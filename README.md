@@ -29,7 +29,7 @@ on the second screen, or slides in over the game on a single screen. Each compan
 The companions are written with AI assistance: the code, the game data and the documentation are produced by
 **Claude** (Anthropic's AI model, through Claude Code), working from the project owner's direction. PlasmoMage
 chooses what is built, tests the apps on real handhelds, reviews the results and decides what is released. Commits
-made this way name Claude as a co-author.
+made this way name Claude as a co-author. The app icons are AI-generated images, made and supplied by the project owner.
 
 Game facts and memory addresses are checked against the games where the notes say so (for example `docs/RAM_X1.md` and
 each pack's `RAM.md`); anything not yet checked is marked as such, and each release says whether it has been tested on
@@ -270,7 +270,7 @@ it under the terms of the GNU General Public License, version 3 or (at your opti
 **Trademarks and game content.** Mega Man, Mega Man X and Mega Man Battle Network are trademarks of Capcom; Golden Sun of Nintendo; Castlevania
 of Konami; The Legend of Zelda of Nintendo; Final Fantasy of Square Enix. They are used only to say which games each
 companion works with. No game code, graphics, music or text is included: every app needs the player's own ROM, and the
-companion pages are written by hand. The app icons are fan art supplied by the project owner.
+companion pages are written by hand. The app icons are AI-generated fan art supplied by the project owner.
 
 **Source for each download.** Every APK is built from this repository with `tools/build_apk.sh` at the commit that adds
 it (its release tag, once releases are used). The emulators are fetched at the commits `tools/setup_toolchain.sh` pins,
@@ -293,7 +293,7 @@ BSD-2-Clause, `licenses/FreeBIOS-BSD-2-Clause.txt`), each at the commit `tools/s
 (Apache-2.0 with LLVM exception; `licenses/LLVM-Apache-2.0-with-LLVM-exception.txt`). **rcheevos** (MIT, RetroAchievements; licence in `native/rcheevos/LICENSE`).
 Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1; `licenses/Fonts-OFL-1.1.txt`), and a digits-only subset of Roboto
 (Apache-2.0; `licenses/Roboto-Apache-2.0.txt`).
-Mega Man X Companion's launcher icon (1.4 on), Zelda GBC Companion's (0.2 on), MMBN Companion's, Castlevania Companion's (0.3 on), Mega Man Companion's (0.3 on) and GS Companion's were supplied by the project owner.
+Mega Man X Companion's launcher icon (1.4 on), Zelda GBC Companion's (0.2 on), MMBN Companion's, Castlevania Companion's (0.3 on), Mega Man Companion's (0.3 on) and GS Companion's were generated with AI image tools and supplied by the project owner.
 The BN3 mystery data and job flags in `packs/mmbn/bn3quests.js` come from the Archipelago MMBN3 world (MIT; `licenses/Archipelago-MIT.txt`).
 The Golden Sun Djinn and summon facts follow the Golden Sun Universe wiki (goldensunwiki.net); the pages are written by hand.
 The Castlevania addresses come from LagoLunatic's **DSVEdit** RAM maps (MIT; `licenses/DSVEdit-MIT.txt`), Jack's

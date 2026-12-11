@@ -1,0 +1,91 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Zelda GBC Companion</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+:root{--ac:#3fbf7f;--bg:#0d1210;--pan:#151d19;--line:#2a3a32;--ink:#eef3ee;--dim:#9db0a5;--off:#5f7067}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 "Num","Pixelify Sans",system-ui,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column}
+button{font:600 13px "Num","Pixelify Sans",system-ui,sans-serif;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-height:36px}
+button.on{background:var(--ac);border-color:var(--ac);color:#08100c}
+button:disabled{opacity:.4}
+#top{display:flex;gap:6px;align-items:center;padding:5px 8px;background:var(--pan);border-bottom:2px solid var(--ac);flex:none}
+#top b{flex:1;min-width:0;color:var(--ac);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top b small{color:var(--dim);font-size:13px;font-weight:400}
+main{flex:1;min-height:0;position:relative}
+.page{position:absolute;inset:0;overflow:auto;padding:8px 10px;display:none}.page.on{display:block}
+nav{display:flex;gap:4px;padding:5px;background:var(--pan);border-top:2px solid var(--ac);flex:none}
+nav button{flex:1;min-height:44px;font-size:14px}
+h3{font-size:13px;color:var(--ac);margin:14px 0 6px;font-weight:600}
+h3 span{color:var(--dim);font-weight:400;float:right}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.dim{color:var(--dim);font-size:13px}.warn{color:#ffd36a;font-size:13px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.life{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hearts{display:flex;flex-wrap:wrap;gap:2px;max-width:100%}.hearts svg{width:20px;height:18px}
+.big{font-size:22px;font-weight:700}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.btns div{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:14px}.btns i{font-style:normal;color:var(--dim);font-size:12px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.pill{display:inline-block;padding:6px 9px;border-radius:6px;border:1px solid var(--line);background:var(--pan);color:var(--off);font-weight:600;font-size:13px}
+.pill.on{background:var(--ac);border-color:var(--ac);color:#08100c}.pill em{font-style:normal;font-weight:400}
+.dun{display:grid;grid-template-columns:2.2em 1fr;gap:2px 8px;padding:8px 10px}
+.dun .n{grid-row:span 3;font-size:22px;font-weight:700;color:var(--off);text-align:center;align-self:center}
+.dun.done .n{color:var(--ac)}.dun.here{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
+.dun b{font-size:15px}.dun .p{color:var(--dim);font-size:13px}.dun.done .p{color:var(--ac)}
+.flags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.flags span{font-size:12px;padding:2px 6px;border-radius:4px;border:1px solid var(--line);color:var(--off)}.flags span.on{color:var(--ink);border-color:var(--ac)}
+.meter{display:block;height:8px;background:var(--bg);border-radius:4px;overflow:hidden;margin-top:4px}.meter b{display:block;height:100%;background:var(--ac)}
+.count{margin-bottom:10px}.count .t{display:flex;justify-content:space-between;font-size:14px}.count .t b{white-space:nowrap}
+.trade{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5em,1fr));gap:4px}
+.trade span{font-size:13px;padding:6px;border-radius:6px;border:1px solid var(--line);color:var(--off)}
+.trade span.past{color:var(--dim);text-decoration:line-through}.trade span.cur{border-color:var(--ac);color:var(--ink);font-weight:600}
+.list{columns:2;column-gap:10px;font-size:13px}.list div{break-inside:avoid;margin-bottom:3px;color:var(--off)}.list div.on{color:var(--ink)}
+ul{margin:4px 0;padding-left:18px}li{margin-bottom:5px}
+pre{font:12px/1.35 monospace;white-space:pre-wrap;word-break:break-all;margin:6px 0}
+input{font:14px monospace;width:7em;background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px}
+#toast{position:fixed;left:8px;right:8px;bottom:60px;display:none;gap:10px;align-items:center;background:var(--pan);border:2px solid var(--ac);border-radius:8px;padding:8px;z-index:6}
+#toast.show{display:flex}#toast img,.ra img{width:44px;height:44px;flex:none}
+.ra{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ra.lk{opacity:.55}.ra div{flex:1;font-size:13px}.ra b{font-size:14px;display:block}
+#cover{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;z-index:5}
+#cover h1{margin:0;font-size:26px;color:var(--ac)}#cover button{min-width:200px;font-size:16px;padding:12px}
+#states{position:fixed;inset:0;background:var(--bg);display:none;overflow:auto;padding:10px;z-index:4}
+.slot{display:flex;gap:6px;align-items:center;margin-bottom:6px}.slot span{flex:1;min-width:0;font-size:13px}
+.slot img,.slot .nopic{width:80px;height:72px;flex:none;border:1px solid var(--line);border-radius:4px;background:#000;image-rendering:pixelated}
+</style></head><body>
+<div id="top"><b id="gname">Zelda GBC Companion</b><button id="ff">FF</button><button id="stbtn">STATES</button></div>
+<main>
+  <section class="page on" id="p-status"><div id="status"></div></section>
+  <section class="page" id="p-dun"><div id="dun"></div></section>
+  <section class="page" id="p-quest"><div id="quest"></div></section>
+  <section class="page" id="p-gear">
+    <div id="g-main">
+      <h3>Games</h3><div class="row" id="games"></div>
+      <div class="row"><button id="change">ADD OR REPLACE A GAME</button></div>
+      <button class="wide" data-g="ra" style="display:block;width:100%;text-align:left">ACHIEVEMENTS<br><small id="ra-line" class="dim">RetroAchievements</small></button>
+      <h3>Colours</h3><div class="row" id="colors"><button>ORIGINAL</button><button>NATURAL</button><button>VIVID</button><button>LIKE THE GBC SCREEN</button></div>
+      <h3>Screen filter</h3><div class="row" id="filters"><button>OFF</button><button>LCD3x</button><button>LCD GRID</button><button>CRT</button></div>
+      <h3>Fast-forward speed</h3><div class="row" id="speeds"><button>2x</button><button>3x</button><button>4x</button><button>6x</button></div>
+      <div class="dim">Click the left stick (L3) for fast-forward (it is silent). L2 saves state 1, R2 loads it. L1 is SELECT and R1 is START.</div>
+      <h3>Side bars</h3><div class="row"><button id="amb">AMBIENT FILL</button></div>
+      <h3>Buttons</h3><div class="row"><button id="map-label">MATCH LABELS</button><button id="map-pos">MATCH GAME BOY POSITIONS</button></div>
+      <h3>About</h3><div class="row"><button data-g="debug">DEBUG</button></div><pre id="about"></pre>
+      <div class="dim">Fan-made and not affiliated with Nintendo. No game files are included: you use your own.</div>
+    </div>
+    <div id="g-ra" hidden><div class="row"><button data-g="main">&lsaquo; BACK</button><b>ACHIEVEMENTS</b></div><div id="ra"></div></div>
+    <div id="g-debug" hidden><div class="row"><button data-g="main">&lsaquo; BACK</button><b>DEBUG</b></div>
+      <pre id="diag"></pre>
+      <h3>Memory (hex offset: C000 = 0, D000 of bank n = n000, FF80 = 8000)</h3>
+      <div class="row"><input id="addr" value="1b00"><button id="snap">SNAPSHOT</button><button id="diff">SHOW CHANGES</button><button id="dump">SAVE DUMP TO DOWNLOADS</button></div>
+      <pre id="memview"></pre><pre id="diffview"></pre>
+    </div>
+  </section>
+</main>
+<nav><button data-p="status" class="on">STATUS</button><button data-p="dun">DUNGEONS</button><button data-p="quest">QUESTS</button><button data-p="gear">&#9881;</button></nav>
+<div id="states"></div>
+<div id="toast"></div>
+<div id="cover"><h1>Zelda GBC Companion</h1><div id="msg"></div><button id="go">CONTINUE</button><div class="row" id="cgames" style="justify-content:center"></div><button id="pick">CHOOSE ROM</button><div id="ver" class="dim"></div></div>
+<script src="games.js"></script>
+<script src="app.js"></script>
+</body></html>

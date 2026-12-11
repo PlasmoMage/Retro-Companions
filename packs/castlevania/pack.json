@@ -1,0 +1,17 @@
+{
+  "name": "Castlevania Companion",
+  "appId": "com.plasmomage.cvcompanion",
+  "version": "0.1",
+  "keystore": "cvcompanion",
+  "agent": "CVCompanion",
+  "filePrefix": "c",
+  "scripts": ["names.js", "data.js", "game.js"],
+  "games": [
+    { "id": 1, "system": "gba", "code": "ACHE", "header": "CASTLEVANIA1", "name": "Castlevania: Harmony of Dissonance (GBA, USA)" },
+    { "id": 2, "system": "gba", "code": "AAME", "header": "DRACULA AGB1", "name": "Castlevania: Circle of the Moon (GBA, USA)" },
+    { "id": 3, "system": "gba", "code": "A2CE", "header": "CASTLEVANIA2", "name": "Castlevania: Aria of Sorrow (GBA, USA)" },
+    { "id": 4, "system": "nds", "code": "ACVE", "header": "CASTLEVANIA1", "name": "Castlevania: Dawn of Sorrow (DS, USA)" },
+    { "id": 5, "system": "nds", "code": "ACBE", "header": "CASTLEVANIA2", "name": "Castlevania: Portrait of Ruin (DS, USA)" },
+    { "id": 6, "system": "nds", "code": "YR9E", "header": "CASTLEVANIA3", "name": "Castlevania: Order of Ecclesia (DS, USA)" }
+  ]
+}

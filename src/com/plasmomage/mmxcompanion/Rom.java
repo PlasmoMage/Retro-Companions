@@ -8,7 +8,7 @@ import java.util.zip.CRC32;
 /**
  * Tells the pack's games apart (see Pack and docs/TEMPLATE.md), so one app can play several:
  * SNES by the cartridge header's title and region, NES by the CRC32 of the file without its 16-byte iNES header,
- * GBA by the game code (0xAC) and title (0xA0) in the cartridge header.
+ * GBA by the game code (0xAC) and title (0xA0) in the cartridge header, NDS by the game code (0x0C) and title (0x00).
  */
 final class Rom {
     private Rom() { }
@@ -22,8 +22,14 @@ final class Rom {
     static boolean isNes(byte[] h, int n) { return n >= 16 && h[0] == 'N' && h[1] == 'E' && h[2] == 'S' && h[3] == 0x1A; }
     /** The GBA header's fixed byte (0x96 at 0xB2) and the start of the ARM branch at 0. */
     static boolean isGba(byte[] h, int n) { return n >= 0xC0 && (h[0xB2] & 0xFF) == 0x96 && (h[3] & 0xFF) == 0xEA; }
+    /** The NDS header: the unit code (0x12) is 0 (DS) or 2/3 (DSi), and the ARM9 entry address (0x24) is in main RAM. */
+    static boolean isNds(byte[] h, int n) {
+        if (n < 0x200) return false;
+        int u = h[0x12] & 0xFF, e = h[0x27] & 0xFF;
+        return (u == 0 || u == 2 || u == 3) && e == 0x02 && h[0x15] == 0 && (h[0x0C] & 0xFF) >= 'A' && (h[0x0C] & 0xFF) <= 'Z';
+    }
     /** A SNES file whose size is 512 past a multiple of 1 KB starts with a copier's header, which is dropped. */
-    static int copierSkip(byte[] h, int n, long total) { return !isNes(h, n) && !isGba(h, n) && total % 1024 == 512 ? 512 : 0; }
+    static int copierSkip(byte[] h, int n, long total) { return !isNes(h, n) && !isGba(h, n) && !isNds(h, n) && total % 1024 == 512 ? 512 : 0; }
 
     private static String text(byte[] d, int off, int len) {
         StringBuilder t = new StringBuilder();
@@ -46,6 +52,13 @@ final class Rom {
             String code = text(head, 0xAC, 4), title = text(head, 0xA0, 12);
             for (int i = 0; i < Pack.ids.length; i++)
                 if (Pack.systems[i] == Sys.GBA && code.equals(Pack.codes[i]) && (Pack.titles[i].isEmpty() || title.equals(Pack.titles[i])))
+                    return Pack.ids[i];
+            return 0;
+        }
+        if (isNds(head, n)) {
+            String code = text(head, 0x0C, 4), title = text(head, 0x00, 12);
+            for (int i = 0; i < Pack.ids.length; i++)
+                if (Pack.systems[i] == Sys.NDS && code.equals(Pack.codes[i]) && (Pack.titles[i].isEmpty() || title.equals(Pack.titles[i])))
                     return Pack.ids[i];
             return 0;
         }

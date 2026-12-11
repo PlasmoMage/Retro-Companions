@@ -9,7 +9,8 @@ Goal: the shared base can also play PlayStation 1 and Nintendo DS games, so thes
 | 9 | Resident Evil | Resident Evil, Resident Evil 2, Resident Evil 3: Nemesis, Resident Evil Survivor | PS1 core |
 | 10 | Crash Bandicoot | Crash Bandicoot, Cortex Strikes Back, Warped | PS1 core |
 
-**Status:** planned, nothing built yet. `docs/PLAN_NES_GBA.md` shows how the NES and GBA cores were added. Follow the
+**Status:** the DS core is built and in use (Castlevania Companion 0.1, the DS games of packs/castlevania); the PS1 core is
+planned, nothing built yet. `docs/PLAN_NES_GBA.md` shows how the NES and GBA cores were added. Follow the
 same pattern: one shared library per core, opened with dlopen, and each app carries only the cores its pack's games need.
 
 ## Order
@@ -39,7 +40,14 @@ same pattern: one shared library per core, opened with dlopen, and each app carr
 - **Picture:** the resolution changes with each game and screen (256 to 640 wide, sometimes interlaced). The view keeps
   4:3.
 
-## DS core
+## DS core (done)
+
+Built as described below, ahead of the PS1 core. What it took, as built: melonDS at the commit `tools/setup_toolchain.sh`
+pins, with `native/melonds_patch.py` (bionic's strerror_r; a fuller made-up firmware, without which Order of Ecclesia
+stops after its intro); `nds` in `native/l2core.c` (4 MB main RAM, core options: Top/Bottom layout, touch from the
+pointer, direct boot, JIT on); `Sys.NDS`, `Rom.isNds`, and the DS screen modes in `GameView.java` (the second view on the
+Duo's lower display takes touch). The probe's `touch X Y` and `drag X1 Y1 X2 Y2` drive the lower screen on a computer.
+
 
 - **Emulator:** melonDS (libretro/melonDS, GPL-3.0), with the built-in BIOS/firmware substitute. Real BIOS files are
   optional, as with PS1.

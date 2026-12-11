@@ -4,12 +4,13 @@
 #   libcore_snes.so  bsnes (patched by native/bsnes_patch.py)
 #   libcore_nes.so   FCEUmm
 #   libcore_gba.so   mGBA (its libretro target, without optional libraries; the GB core stays in, as its glue needs it)
+#   libcore_nds.so   melonDS (software renderer, ARM64 JIT on the device; no OpenGL)
 #   libmmxdual.so    the frontend: l2core, the JNI layer, RetroAchievements (android only)
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SRC=${SRC:-$HOME/src/l2}
 T=${1:-android}; O=$ROOT/out/$T; mkdir -p "$O"
-for c in bsnes fceumm; do [ -d "$O/$c" ] || cp -r "$SRC/$c" "$O/$c"; done
+for c in bsnes fceumm melonds; do [ -d "$O/$c" ] || cp -r "$SRC/$c" "$O/$c"; done
 J=$(nproc)
 if [ "$T" = android ]; then
   SYS=$SRC/sysroot; C=$SRC/cxx; X="--target=aarch64-linux-android24 --sysroot=$SYS"
@@ -46,6 +47,10 @@ fi
 [ -f "$O/mgba/build.ninja" ] || cmake -S "$SRC/mgba" -B "$O/mgba" -G Ninja $CM -DCMAKE_C_COMPILER=clang -DCMAKE_C_FLAGS="$CMF" >"$O/mgba.log" 2>&1 || { tail -30 "$O/mgba.log"; exit 1; }
 ninja -C "$O/mgba" mgba_libretro >>"$O/mgba.log" 2>&1 || { tail -30 "$O/mgba.log"; exit 1; }
 core_link gba "-Wl,--whole-archive $O/mgba/mgba_libretro.a -Wl,--no-whole-archive"
+# melonDS: software renderer on its own thread; the JIT on arm64 (x86-64 on the desktop). No OpenGL, no network.
+if [ "$T" = android ]; then MA="ARCH=arm64"; else MA="ARCH=x86_64 DISABLE_OPENGL=1"; fi
+make -C "$O/melonds" -j"$J" platform=unix $MA HAVE_WIFI=0 CC="$CC" CXX="$CXX" LD=true GIT_VERSION=" 4081e83" >/dev/null 2>"$O/melonds.log" || { tail -30 "$O/melonds.log"; exit 1; }
+core_link nds "$(find "$O/melonds" -name '*.o')" cxx
 H=$(dirname "$(find "$O/bsnes/bsnes" -name libretro.h | head -1)")
 if [ "$T" = android ]; then
   for f in l2core l2jni; do $CC -O2 -fPIC -fvisibility=hidden -Wall -I"$H" -c "$ROOT/native/$f.c" -o "$O/$f.o"; done
@@ -65,7 +70,7 @@ if [ "$T" = android ]; then
     -Wl,-soname,libmmxdual.so -Wl,-z,max-page-size=16384 -Wl,-s "$O/l2core.o" "$O/l2jni.o" $RCOBJS \
     -L"$SYS/usr/lib" -lbuiltins -llog -lm -ldl -lc -o "$O/libmmxdual.so"
 else
-  $CC -O2 -g -Wall -I"$H" -I"$ROOT/native" -c "$ROOT/native/l2core.c" -o "$O/l2core.o"
+  $CC -O2 -g -Wall -DL2_TEST_OPTIONS -I"$H" -I"$ROOT/native" -c "$ROOT/native/l2core.c" -o "$O/l2core.o"
   for t in native_test probe; do
     $CC -O2 -g -Wall -I"$ROOT/native" -I"$ROOT/tests" -c "$ROOT/tests/$t.c" -o "$O/$t.o"
     $CC "$O/$t.o" "$O/l2core.o" -ldl -lm -o "$O/$t"

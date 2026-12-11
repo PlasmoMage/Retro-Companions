@@ -5,13 +5,13 @@
 </p>
 
 <p align="center">
-  <img alt="release" src="https://img.shields.io/badge/release-MMX%201.4%20%7C%20Zelda%200.2%20%7C%20MMBN%200.2%20%7C%20FF%200.3%20%7C%20MM%200.2-brightgreen">
+  <img alt="release" src="https://img.shields.io/badge/release-MMX%201.4%20%7C%20Zelda%200.2%20%7C%20MMBN%200.2%20%7C%20FF%200.3%20%7C%20MM%200.2%20%7C%20CV%200.1-brightgreen">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-Android%207.0%2B%20%28arm64%29-green">
 </p>
 
 > [!NOTE]
-> Fan-made and in development; not affiliated with Capcom, Nintendo or Square Enix. No game files are included: you pick
+> Fan-made and in development; not affiliated with Capcom, Konami, Nintendo or Square Enix. No game files are included: you pick
 > your own ROM. The latest version of each companion is in the table below and in [`downloads/`](downloads/README.md).
 
 ## Contents
@@ -34,7 +34,7 @@ on the second screen, or slides in over the game on a single screen. Each compan
 | 4 | [Mega Man Battle Network](#4-mega-man-battle-network-gba) | GBA | **Version 0.2: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/battle-network/MMBN-Companion-0.2.apk)** |
 | 5 | [Kirby](#5-kirby-nesgbgbcgba) | NES / GB / GBC / GBA | Planned |
 | 6 | [Final Fantasy](#6-final-fantasy-nessnesgba) | NES / SNES / GBA | **Version 0.3: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy/FF-Companion-0.3.apk)** |
-| 7 | [Castlevania](#7-castlevania-nesgbads) | NES / GBA / NDS | Planned |
+| 7 | [Castlevania](#7-castlevania-gbands) | GBA / NDS | **Version 0.1: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania/CV-Companion-0.1.apk)** |
 | 8 | [Spyro the Dragon](#8-spyro-the-dragon-ps1) | PS1 | Planned |
 | 9 | [Resident Evil](#9-resident-evil-ps1) | PS1 | Planned |
 | 10 | [Crash Bandicoot](#10-crash-bandicoot-ps1) | PS1 | Planned |
@@ -155,11 +155,35 @@ Tested on a handheld: every game boots, saves and loads, save states work, and s
 - From the base app: 8 save-state slots, fast-forward, screen filters, RetroAchievements (softcore), button mapping.
 - Build: `PACK=ff tools/build_apk.sh` (signed with `tools/ffcompanion.keystore`, kept out of git).
 
-### 7. Castlevania (NES/GBA/NDS)
-Planned. One app for the classic NES series (Castlevania, Simon's Quest, Dracula's Curse), the three GBA games
-(Circle of the Moon, Harmony of Dissonance, Aria of Sorrow) and the three DS games (Dawn of Sorrow, Portrait of Ruin,
-Order of Ecclesia). The NES and GBA games can start on the current base; the DS games need the DS emulator
-([plan](docs/PLAN_PS1_DS.md)). Ideas: map completion, souls, glyphs and relics collected, bosses, items.
+### 7. Castlevania (GBA/NDS)
+A companion for six Castlevania games (USA): **Harmony of Dissonance, Circle of the Moon and Aria of Sorrow** (GBA) and
+**Dawn of Sorrow, Portrait of Ruin and Order of Ecclesia** (DS). Game pack: [packs/castlevania](packs/castlevania).
+It is the first companion that plays DS games.
+
+**Version 0.1**: [download CV-Companion-0.1.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania/CV-Companion-0.1.apk) (also in `downloads/castlevania/`). Android 7.0 or newer.
+Test build: checked in the emulator on a computer, not yet on a handheld.
+
+#### What works now
+- **Six games, one app.** GBA games are recognised by the game code, DS games by the game code at 0x0C of the cartridge header.
+  Each game keeps its own saves and save states.
+- **DS screens:** on a phone with two displays (Retroid Pocket Duo), the top screen is on the main display and the lower screen,
+  with touch, on the second display. The companion page then slides in from the left edge. On one display, the two screens sit
+  one above the other or side by side (⚙ → DS screens; AUTO picks the bigger fit). Touch the lower screen to tap or drag (Magic
+  Seals, menus).
+- **STATUS** (live): level, HP, MP, hearts, EXP, gold, play time, the area (Portrait of Ruin, Order of Ecclesia) and the souls you wear
+  (Dawn of Sorrow); every boss, ticked as it falls.
+- **COLLECT** (live): souls by colour (Aria of Sorrow, Dawn of Sorrow) with counts, Portrait of Ruin's sub-weapons, skills, spells, Dual
+  Crushes and relics, Order of Ecclesia's glyphs and relics, Harmony of Dissonance's relics, spell books and whip upgrades, Circle of
+  the Moon's DSS cards.
+- **EXTRAS** (live): quests (Portrait of Ruin, Order of Ecclesia), the villagers of Wygol, Harmony of Dissonance's furniture,
+  Circle of the Moon's magic items and max ups, the souls still to find (Aria and Dawn of Sorrow). **HELP**: tips, including each
+  game's better ending.
+- Names come from each game's own text; the memory map, with what was checked in play: [packs/castlevania/RAM.md](packs/castlevania/RAM.md).
+- From the base app: 8 save-state slots, fast-forward, screen filters, RetroAchievements (softcore, DS included), button mapping.
+- Build: `PACK=castlevania tools/build_apk.sh` (signed with `tools/cvcompanion.keystore`, kept out of git).
+
+#### Planned
+- Map completion; the NES games (Castlevania, Simon's Quest, Dracula's Curse); boss HP during fights.
 
 ### 8. Spyro the Dragon (PS1)
 Planned. Spyro the Dragon, Ripto's Rage! and Year of the Dragon. Needs the PS1 emulator ([plan](docs/PLAN_PS1_DS.md)).
@@ -202,7 +226,7 @@ Test build: checked in the emulator on a computer, not yet on a handheld.
 
 ## Build
 ```
-tools/setup_toolchain.sh                     # once: sysroot, C++ runtime, patched bsnes, FCEUmm, mGBA (no NDK needed)
+tools/setup_toolchain.sh                     # once: sysroot, C++ runtime, patched bsnes, FCEUmm, mGBA, patched melonDS (no NDK needed)
 tools/build_apk.sh                           # builds packs/mmx; PACK=name for another pack (NEW_KEY=1 for a new pack's first build)
 ```
 Needs clang, lld, llvm, cmake, ninja, python3, a JDK, and `aapt zipalign apksigner dalvik-exchange` (Debian/Ubuntu packages).
@@ -213,7 +237,7 @@ earlier ones when signed with the same key. Bump `version` in `packs/mmx/pack.js
 
 ## Credits and licence
 The companions are adapted from **Lufia II Dual** by Zu Reviews ([Lufia2Screens](https://github.com/ZuReviews/Lufia2Screens), GPL-3.0),
-whose credits follow. Fan-made, not affiliated with Capcom, Nintendo or Square Enix.
+whose credits follow. Fan-made, not affiliated with Capcom, Konami, Nintendo or Square Enix.
 
 Licensed **GPL-3.0-or-later** (see `LICENSE`), because bsnes is GPLv3. Every licence text, and what it covers, is listed in
 [`licenses/`](licenses/README.md).
@@ -222,10 +246,14 @@ The app shell (ROM picker, WebView page, emulator thread, audio, second-screen w
 permission. **Playtester: Jack.**
 Emulation is **bsnes** (GPLv3, github.com/libretro/bsnes), **FCEUmm** (GPL-2.0-or-later, github.com/libretro/libretro-fceumm;
 licence in `licenses/FCEUmm-GPL-2.0.txt`) and **mGBA** (Copyright © 2013 – 2026 Jeffrey Pfau, MPL-2.0, github.com/libretro/mgba;
-licence in `licenses/mGBA-MPL-2.0.txt`), each at the commit `tools/setup_toolchain.sh` pins; FCEUmm and mGBA unmodified, bsnes with the small additions in
-`native/bsnes_patch.py`. Also LLVM libc++, libc++abi, libunwind and compiler-rt builtins
+licence in `licenses/mGBA-MPL-2.0.txt`) and **melonDS** (GPL-3.0, github.com/libretro/melonDS, with Gilead Kutnick's FreeBIOS,
+BSD-2-Clause, `licenses/FreeBIOS-BSD-2-Clause.txt`), each at the commit `tools/setup_toolchain.sh` pins; FCEUmm and mGBA unmodified, bsnes with the small additions in
+`native/bsnes_patch.py`, melonDS with those in `native/melonds_patch.py`. Also LLVM libc++, libc++abi, libunwind and compiler-rt builtins
 (Apache-2.0 with LLVM exception; `licenses/LLVM-Apache-2.0-with-LLVM-exception.txt`). **rcheevos** (MIT, RetroAchievements; licence in `native/rcheevos/LICENSE`).
 Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1; `licenses/Fonts-OFL-1.1.txt`), and a digits-only subset of Roboto
 (Apache-2.0; `licenses/Roboto-Apache-2.0.txt`).
 Mega Man X Companion's launcher icon (1.4 on), Zelda GBC Companion's (0.2 on) and MMBN Companion's were supplied by the project owner.
 The BN3 mystery data and job flags in `packs/mmbn/bn3quests.js` come from the Archipelago MMBN3 world (MIT; `licenses/Archipelago-MIT.txt`).
+The Castlevania addresses come from LagoLunatic's **DSVEdit** RAM maps (MIT; `licenses/DSVEdit-MIT.txt`), Jack's
+**Castlevania-PoR-Dual** RAM map, the Archipelago Circle of the Moon client (MIT) and the Harmony of Dissonance save editor,
+each checked against the game where `packs/castlevania/RAM.md` says so.

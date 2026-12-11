@@ -136,6 +136,9 @@ function gear() {
   $('amb').classList.toggle('on', N.ambient());
   var spl = N.split ? N.split() : 1;
   each('#split button', function (b) { var v = +b.getAttribute('data-v'); b.classList.toggle('on', v === spl); b.onclick = function () { N.setSplit(v); gear(); }; });
+  var ds = !!(N.ds && N.ds());
+  $('dsset').hidden = !ds;
+  if (ds) each('#dslayout button', function (b) { var v = +b.getAttribute('data-v'); b.classList.toggle('on', v === N.dsLayout()); b.onclick = function () { N.setDsLayout(v); gear(); }; });
   each('#fontset button', function (b) { var f = b.getAttribute('data-f'); b.classList.toggle('on', f === (store('font') || '')); b.onclick = function () { store('font', f); applyFont(); gear(); }; });
   if (N.systemLabel) $('map-pos').textContent = 'MATCH ' + N.systemLabel() + ' POSITIONS';
   $('map-label').classList.toggle('on', N.labelButtons()); $('map-pos').classList.toggle('on', !N.labelButtons());
@@ -162,7 +165,7 @@ function debug() {
   $('diag').textContent = N.diag();
   var a = parseInt($('addr').value, 16) || 0, b = mem(a, 96), out = '';
   for (var i = 0; i < b.length; i += 8)
-    out += hex(a + i, 5) + '  ' + Array.from(b.slice(i, i + 8), function (v) { return hex(v, 2); }).join(' ') + '\n';
+    out += hex(a + i, memSize() > 0xFFFFF ? 6 : 5) + '  ' + Array.from(b.slice(i, i + 8), function (v) { return hex(v, 2); }).join(' ') + '\n';
   $('memview').textContent = out;
 }
 function memSize() { return N.memSize ? N.memSize() : 0x20000; }
@@ -170,7 +173,7 @@ $('snap').onclick = function () { snapshot = mem(0, memSize()); $('diffview').te
 $('diff').onclick = function () {
   if (!snapshot) { $('diffview').textContent = 'Take a snapshot first.'; return; }
   var d = diffBytes(snapshot, mem(0, memSize()), 0);
-  $('diffview').textContent = d.length + ' bytes changed\n' + d.slice(0, 300).map(function (x) { return hex(x.addr, 5) + ' ' + hex(x.from, 2) + '>' + hex(x.to, 2); }).join('\n');
+  $('diffview').textContent = d.length + ' bytes changed\n' + d.slice(0, 300).map(function (x) { return hex(x.addr, memSize() > 0xFFFFF ? 6 : 5) + ' ' + hex(x.from, 2) + '>' + hex(x.to, 2); }).join('\n');
 };
 $('dump').onclick = function () { var f = N.dumpRam(); $('diffview').textContent = f ? 'Saved ' + f : 'Could not save.'; };
 

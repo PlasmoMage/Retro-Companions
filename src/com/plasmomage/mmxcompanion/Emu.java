@@ -17,6 +17,8 @@ final class Emu extends Thread {
 
     volatile String cheats = "";                      // switched-on codes, applied once the game is loaded
     private final GameView view;
+    /** The DS bottom screen's view on the second display (shares view's lock), or null. */
+    volatile GameView view2;
     private final Host host;
     private final String romPath, sysDir, saveDir, stateDir;
     final Sys sys;
@@ -208,8 +210,10 @@ final class Emu extends Thread {
         }
         px.rewind();
         b.copyPixelsFromBuffer(px);
-        synchronized (view.lock) { view.frame = b; }
+        GameView v2 = view2;
+        synchronized (view.lock) { view.frame = b; if (v2 != null) v2.frame = b; }
         bufIdx = (bufIdx + 1) % 3;
         view.postInvalidateOnAnimation();
+        if (v2 != null) v2.postInvalidateOnAnimation();
     }
 }

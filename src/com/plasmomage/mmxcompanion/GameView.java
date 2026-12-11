@@ -10,9 +10,14 @@ import android.graphics.RectF;
 import android.view.View;
 
 /** Draws the game's picture at the biggest size of its aspect (4:3, or 3:2 for GBA) that fits, black around it, plus a short
- *  on-screen message. */
+ *  on-screen message. A DS game's picture is both screens, top above bottom (256x384): it is split and laid out by mode,
+ *  and a touch on the lower screen goes to the game. */
 final class GameView extends View {
-    final Object lock = new Object();
+    /** Not a DS game; DS: both screens (stacked or side by side, whichever fits bigger, unless the player picked one),
+     *  the top screen alone, the bottom screen alone (the second display). */
+    static final int SINGLE = 0, DS_AUTO = 1, DS_STACKED = 2, DS_SIDE = 3, DS_TOP = 4, DS_BOTTOM = 5;
+    private volatile int mode = SINGLE;
+    final Object lock;
     Bitmap frame;                       // written by the emulation thread under lock
     volatile String osd = "";
     volatile long osdUntil;
@@ -28,6 +33,47 @@ final class GameView extends View {
     private volatile float aspect = 4f / 3f;
     /** The picture's display aspect, width / height (from the core). */
     void setAspect(float a) { if (a > 0.5f && a < 4f) { aspect = a; postInvalidate(); } }
+    void setMode(int m) { if (mode != m) { mode = m; postInvalidate(); } }
+    int mode() { return mode; }
+    /** The aspect this view lays out at: the core's for one picture, the screens' arrangement for DS. */
+    float layoutAspect() { return layoutAspect(getWidth(), getHeight()); }
+    float layoutAspect(float W, float H) {
+        switch (stacking(W, H)) {
+            case DS_STACKED: return 256f / 384f;
+            case DS_SIDE: return 512f / 192f;
+            case DS_TOP: case DS_BOTTOM: return 256f / 192f;
+            default: return aspect;
+        }
+    }
+    /** DS_AUTO resolved: side by side when that shows the screens bigger than one above the other. */
+    private int stacking(float W, float H) {
+        int m = mode;
+        if (m != DS_AUTO) return m;
+        if (W <= 0 || H <= 0) return DS_SIDE;
+        float side = Math.min(W / 512f, H / 192f), stack = Math.min(W / 256f, H / 384f);
+        return side >= stack ? DS_SIDE : DS_STACKED;
+    }
+    private final Rect srcB = new Rect();
+    private final RectF dstB = new RectF();
+    private boolean hasLower;                 // dstB holds the lower screen's place on this view
+
+    @Override public boolean onTouchEvent(android.view.MotionEvent e) {
+        if (mode == SINGLE || mode == DS_TOP) return super.onTouchEvent(e);
+        int a = e.getActionMasked();
+        boolean down = a == android.view.MotionEvent.ACTION_DOWN || a == android.view.MotionEvent.ACTION_MOVE
+            || a == android.view.MotionEvent.ACTION_POINTER_DOWN;
+        RectF r;
+        synchronized (lock) { r = hasLower ? new RectF(dstB) : null; }
+        if (r == null || r.width() <= 0) return true;
+        float x = (e.getX() - r.left) / r.width() * 256f, y = (e.getY() - r.top) / r.height() * 192f;
+        boolean inside = x >= 0 && x < 256 && y >= 0 && y < 192;
+        if (a == android.view.MotionEvent.ACTION_DOWN && !inside) return false;
+        x = Math.max(0, Math.min(255.99f, x)); y = Math.max(0, Math.min(191.99f, y)) + 192;
+        // libretro pointer: -0x7FFF .. 0x7FFF over the whole 256x384 picture
+        int px = (int) (x / 256f * 0xFFFE) - 0x7FFF, py = (int) (y / 384f * 0xFFFE) - 0x7FFF;
+        try { Native.setPointer(px, py, down && a != android.view.MotionEvent.ACTION_UP); } catch (Throwable ignored) { }
+        return true;
+    }
     private void drawAmbient(Canvas c, Bitmap f, float W, float H) {
         if (b1 == null) {
             b1 = Bitmap.createBitmap(120, 80, Bitmap.Config.ARGB_8888); b2 = Bitmap.createBitmap(60, 40, Bitmap.Config.ARGB_8888); b3 = Bitmap.createBitmap(30, 20, Bitmap.Config.ARGB_8888);
@@ -86,8 +132,11 @@ final class GameView extends View {
         }
     }
 
-    GameView(Context c) {
+    GameView(Context c) { this(c, new Object()); }
+    /** A view that shares another's lock and frame (the DS bottom screen on the second display). */
+    GameView(Context c, Object lock) {
         super(c);
+        this.lock = lock;
         pix.setFilterBitmap(false);
         pix.setDither(false);
         txt.setColor(0xFFE6B84A); txt.setAntiAlias(true); txt.setTextAlign(Paint.Align.CENTER); txt.setFakeBoldText(true);
@@ -97,6 +146,16 @@ final class GameView extends View {
 
     void showOsd(String s) { osd = s; osdUntil = System.currentTimeMillis() + 1500; postInvalidate(); }
 
+    /** One picture (or one DS screen) from f's src into dst, with the screen filter over it. */
+    private void drawScreen(Canvas c, Bitmap f, Rect s, RectF d) {
+        c.drawBitmap(f, s, d, pix);
+        int fm = filter, w = s.width(), h = s.height();
+        if (fm > 0 && w <= 256 && d.width() >= w * 2) {
+            ensureMask(Math.round(d.width()), Math.round(d.height()), w, h, fm);
+            c.drawBitmap(mask, d.left, d.top, fm == 1 ? maskP : mulP);
+        }
+    }
+
     @Override protected void onDraw(Canvas c) {
         c.drawColor(0xFF000000);
         Bitmap f;
@@ -104,15 +163,26 @@ final class GameView extends View {
             f = frame;
             if (f == null) return;
             float W = getWidth(), H = getHeight();
-            float ar = aspect, gh = Math.min(H, W / ar), gw = gh * ar;
+            int st = mode == SINGLE ? SINGLE : stacking(W, H);
+            float ar = layoutAspect(W, H), gh = Math.min(H, W / ar), gw = gh * ar;
             dst.set(Math.round((W - gw) / 2), Math.round((H - gh) / 2), Math.round((W + gw) / 2), Math.round((H + gh) / 2));
-            src.set(0, 0, f.getWidth(), f.getHeight());
-            if (amb && (W - gw > 2 || H - gh > 2)) drawAmbient(c, f, W, H);
-            c.drawBitmap(f, src, dst, pix);
-            int fm = filter;
-            if (fm > 0 && f.getWidth() <= 256 && dst.width() >= f.getWidth() * 2) {
-                ensureMask(Math.round(dst.width()), Math.round(dst.height()), f.getWidth(), f.getHeight(), fm);
-                c.drawBitmap(mask, dst.left, dst.top, fm == 1 ? maskP : mulP);
+            hasLower = false;
+            if (st == SINGLE || f.getHeight() < 384) {                     // one picture (or a DS frame not yet in)
+                src.set(0, 0, f.getWidth(), f.getHeight());
+                if (amb && (W - gw > 2 || H - gh > 2)) drawAmbient(c, f, W, H);
+                drawScreen(c, f, src, dst);
+            } else {
+                if (amb && (W - gw > 2 || H - gh > 2)) drawAmbient(c, f, W, H);
+                src.set(0, 0, 256, 192); srcB.set(0, 192, 256, 384);
+                if (st == DS_TOP) drawScreen(c, f, src, dst);
+                else if (st == DS_BOTTOM) { dstB.set(dst); hasLower = true; drawScreen(c, f, srcB, dstB); }
+                else {
+                    RectF top = new RectF(dst);
+                    if (st == DS_STACKED) { float mid = Math.round(dst.top + dst.height() / 2); top.bottom = mid; dstB.set(dst.left, mid, dst.right, dst.bottom); }
+                    else { float mid = Math.round(dst.left + dst.width() / 2); top.right = mid; dstB.set(mid, dst.top, dst.right, dst.bottom); }
+                    hasLower = true;
+                    drawScreen(c, f, src, top); drawScreen(c, f, srcB, dstB);
+                }
             }
         }
         if (System.currentTimeMillis() < osdUntil) {

@@ -1,6 +1,8 @@
 /* probe.c - drive a game from a script on the desktop, for mapping work RAM. Reads commands from stdin, one per line:
  *   run N [BUTTONS]    run N frames holding buttons, e.g. "run 30 RIGHT+B" (B Y SELECT START UP DOWN LEFT RIGHT A X L R)
  *   tap BUTTONS        hold for 4 frames, release for 12
+ *   drag X1 Y1 X2 Y2   (NDS) draw on the lower screen from one point to the other over 20 frames
+ *   touch X Y          (NDS) touch the lower screen at X Y (0-255, 0-191) for 6 frames, then release for 12
  *   shot FILE.ppm      screenshot
  *   ram FILE           dump the system's address space (l2_mem_space bytes: SNES work RAM, NES 64K, GBA IWRAM + EWRAM)
  *   peek ADDR LEN      print bytes of the address space (hex; SNES 7E0000 = 0, see l2core.h)
@@ -44,6 +46,21 @@ int main(int argc, char **argv) {
     if (sscanf(line, "%31s %255s %255s", cmd, a, b) < 1 || cmd[0] == '#') continue;
     if (!strcmp(cmd, "run")) run(atoi(a), buttons(b));
     else if (!strcmp(cmd, "tap")) { run(4, buttons(a)); run(12, 0); }
+    else if (!strcmp(cmd, "touch")) {         /* the picture is 256x384, top screen above the bottom one */
+      int x = atoi(a), y = atoi(b) + 192;
+      l2_set_pointer((x * 2 + 1) * 0x10000 / 512 - 0x8000, (y * 2 + 1) * 0x10000 / 768 - 0x8000, 1);
+      run(6, 0); l2_set_pointer(0, 0, 0); run(12, 0);
+    }
+    else if (!strcmp(cmd, "drag")) {
+      int x1, y1, x2, y2;
+      if (sscanf(line, "%*s %d %d %d %d", &x1, &y1, &x2, &y2) == 4) {
+        for (int i = 0; i <= 20; i++) {
+          int x = x1 + (x2 - x1) * i / 20, y = y1 + (y2 - y1) * i / 20 + 192;
+          l2_set_pointer((x * 2 + 1) * 0x10000 / 512 - 0x8000, (y * 2 + 1) * 0x10000 / 768 - 0x8000, 1); run(1, 0);
+        }
+        l2_set_pointer(0, 0, 0); run(12, 0);
+      }
+    }
     else if (!strcmp(cmd, "shot")) shot(a);
     else if (!strcmp(cmd, "ram")) { uint32_t n = l2_mem_space(); uint8_t *r = malloc(n); l2_read(0, r, n); FILE *f = fopen(a, "wb"); if (f) { fwrite(r, 1, n, f); fclose(f); } free(r); }
     else if (!strcmp(cmd, "speek")) {

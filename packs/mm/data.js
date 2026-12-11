@@ -1,4 +1,4 @@
-// Mega Man Companion pack: game data for Mega Man 1-5 (NES, USA). GPL-3.0-or-later.
+// Mega Man Companion pack: game data for Mega Man 1-6 (NES, USA). GPL-3.0-or-later.
 // Boss names, weapons and weaknesses are general game knowledge written by hand. Every RAM address below was checked
 // against the USA ROMs in the desktop harness (tests/probe.c): by writing it and watching the pause screen change, and
 // by reading the game's own code that sets it. How each was found: packs/mm/RAM.md.
@@ -165,5 +165,38 @@ var MM = (function () {
     }
   };
 
-  return { GAMES: { 1: MM1, 2: MM2, 3: MM3, 4: MM4, 5: MM5 } };
+  var MM6 = {
+    title: 'Mega Man 6', short: 'MM6',
+    bosses: [
+      ['Blizzard Man', 'Blizzard Attack', 'Flame Blast'],
+      ['Wind Man', 'Wind Storm', 'Centaur Flash'],
+      ['Plant Man', 'Plant Barrier', 'Blizzard Attack'],
+      ['Flame Man', 'Flame Blast', 'Wind Storm'],
+      ['Yamato Man', 'Yamato Spear', 'Silver Tomahawk'],
+      ['Tomahawk Man', 'Silver Tomahawk', 'Plant Barrier'],
+      ['Knight Man', 'Knight Crusher', 'Yamato Spear'],
+      ['Centaur Man', 'Centaur Flash', 'Knight Crusher']
+    ],
+    gives: { 2: ['the Jet adaptor'], 3: ['the Power adaptor'] },
+    found: { 4: ['Beat plate E'], 5: ['Beat plate B'], 6: ['Beat plate A'], 7: ['Beat plate T'] },
+    tips: [
+      'An order where each boss after the first meets its weakness: Blizzard Man, Plant Man, Tomahawk Man, Yamato Man, Knight Man, Centaur Man, Wind Man, Flame Man.',
+      'Some stages have two ways to the end. The Beat plates sit on the other paths, so the Power or Jet adaptor is often needed to reach them.',
+      'Power Mega Man (after Flame Man) breaks blocks with a charged punch; Jet Mega Man (after Plant Man) can hover for a short time.',
+      'With the Energy Balancer, weapon capsules refill the emptiest weapon when the buster is in use.',
+      'After the eight come Mr. X\'s fortress, then Wily\'s.'
+    ],
+    ram: {
+      full: 27,                                          // a full bar is 27 (0x1B) in this game
+      hp: 0x3E5, lives: 0xA9, livesShown: 0, stage: 0x51,
+      tanks: [['E-Tanks', 0x6A1]],
+      // weapon slots 0x0689-0x0690 hold the energy, or 0x80 when the weapon is not owned (bit 0 = "owned unless 0x80")
+      weapons: [[0x68B, 0x68B, 0], [0x68A, 0x68A, 0], [0x68D, 0x68D, 0], [0x68C, 0x68C, 0], [0x689, 0x689, 0], [0x68F, 0x68F, 0], [0x68E, 0x68E, 0], [0x690, 0x690, 0]],
+      more: [['Power adaptor', null, 0x694, 0x01], ['Jet adaptor', null, 0x695, 0x01], ['Beat', 0x691, 0x691, 0], ['Energy Balancer', null, 0x696, 0xFF]],
+      plates: [[[0x692, 4], [0x693, 4], [0x695, 4], [0x694, 4]], 'BEAT'],
+      fortress: [8, 'Mr. X\'s fortress, then Wily\'s']
+    }
+  };
+
+  return { GAMES: { 1: MM1, 2: MM2, 3: MM3, 4: MM4, 5: MM5, 6: MM6 } };
 })();

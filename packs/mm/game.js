@@ -1,5 +1,5 @@
 (function () {
-// The Mega Man pack (Mega Man 1-5 for the NES, USA): the INVENTORY, MAP and HELP pages. GPL-3.0-or-later.
+// The Mega Man pack (Mega Man 1-6 for the NES, USA): the INVENTORY, MAP and HELP pages. GPL-3.0-or-later.
 // Game facts and RAM addresses are in data.js (MM). The shell (assets/shell.js) does everything else; see docs/TEMPLATE.md.
 'use strict';
 var S = window.SHELL, esc = S.esc, mem = S.mem, store = S.store;
@@ -14,7 +14,11 @@ function readLive() {
   var m = mem(0, 0x800);
   if (m.length < 0x800) return null;
   var at = function (a) { return m[a]; };
-  var wpn = function (w) { return { own: !!(at(w[1]) & w[2]), energy: at(w[0]) & 0x1F }; };
+  // w = [energy address or null, owned address, owned bit]; bit 0 means "owned unless the byte is 0x80" (MM6)
+  var wpn = function (w) {
+    var o = at(w[1]);
+    return { own: w[2] ? !!(o & w[2]) : o !== 0x80, energy: w[0] === null ? -1 : at(w[0]) & 0x1F };
+  };
   var L = { hp: at(R.hp) & 0x1F, lives: Math.max(0, at(R.lives) + (R.livesShown || 0)), stage: at(R.stage) };
   L.tanks = R.tanks.map(function (t) { return at(t[1]); });
   L.weapons = R.weapons.map(wpn);
@@ -24,7 +28,10 @@ function readLive() {
     var b = at(R.boss.hp) & 0x1F;
     if (R.boss.flag !== undefined ? at(R.boss.flag) : at(R.boss.hp)) L.bossHp = b;
   }
-  if (R.plates) L.plates = at(R.plates[0]);
+  if (R.plates) {                                                            // a byte with one bit per letter, or [address, bit] per letter
+    if (typeof R.plates[0] === 'number') L.plates = at(R.plates[0]);
+    else { L.plates = 0; R.plates[0].forEach(function (p, i) { if (at(p[0]) & p[1]) L.plates |= 1 << i; }); }
+  }
   if (R.phase !== undefined) { L.phase = at(R.phase); L.done = at(R.done); }
   return L;
 }
@@ -44,8 +51,9 @@ function stageName(L) {
 }
 function hereBoss() { return live && live.stage < G.bosses.length ? live.stage : -1; }
 
+function full() { return G.ram.full || 28; }                             // a full bar: 28 points, 27 in MM6
 function meter(cur, max) { var pct = max ? Math.max(0, Math.min(100, Math.round(cur * 100 / max))) : 0; return '<i class="meter"><b style="width:' + pct + '%"></b></i>'; }
-function wrow(name, w) { return '<div class="wrow' + (w.own ? '' : ' off') + '"><span>' + esc(name) + '</span>' + (w.own ? meter(w.energy, 28) : '<em>not yet</em>') + '</div>'; }
+function wrow(name, w) { return '<div class="wrow' + (w.own ? '' : ' off') + '"><span>' + esc(name) + '</span>' + (!w.own ? '<em>not yet</em>' : w.energy < 0 ? '<em>got it</em>' : meter(w.energy, full())) + '</div>'; }
 
 // ---------------------------------------------------------------- INVENTORY
 function invHtml() {
@@ -53,10 +61,10 @@ function invHtml() {
   if (!L) return '<div class="dim">Waiting for the game...</div>';
   if (L.bossHp >= 0) {
     var k = hereBoss();
-    h += '<div class="card boss"><div class="top"><b>' + esc(k >= 0 ? G.bosses[k][0] : 'Boss') + ' ' + L.bossHp + ' / 28</b>' +
-      (k >= 0 && showWeak ? '<span>weak to ' + esc(G.bosses[k][2]) + '</span>' : '<span></span>') + '</div>' + meter(L.bossHp, 28) + '</div>';
+    h += '<div class="card boss"><div class="top"><b>' + esc(k >= 0 ? G.bosses[k][0] : 'Boss') + ' ' + L.bossHp + ' / ' + full() + '</b>' +
+      (k >= 0 && showWeak ? '<span>weak to ' + esc(G.bosses[k][2]) + '</span>' : '<span></span>') + '</div>' + meter(L.bossHp, full()) + '</div>';
   }
-  h += '<div class="card"><div class="top"><b>Life ' + L.hp + ' / 28</b><span>Lives ' + L.lives + '</span></div>' + meter(L.hp, 28) + '</div>';
+  h += '<div class="card"><div class="top"><b>Life ' + L.hp + ' / ' + full() + '</b><span>Lives ' + L.lives + '</span></div>' + meter(L.hp, full()) + '</div>';
   if (R.tanks.length) {
     h += '<div class="ticks">';
     R.tanks.forEach(function (t, i) { h += '<span class="pill' + (L.tanks[i] ? ' on' : '') + '">' + esc(t[0]) + ' ' + L.tanks[i] + '</span>'; });
@@ -67,8 +75,8 @@ function invHtml() {
   h += '<h3>' + esc(G.moreLabel || 'Helpers') + '</h3>';
   R.more.forEach(function (x, i) { h += wrow(x[0], L.more[i]); });
   if (R.plates) {
-    var n = 0; for (var i = 0; i < 8; i++) if (L.plates & (1 << i)) n++;
-    h += '<h3>Beat plates ' + n + ' / 8</h3><div class="ticks">';
+    var nl = R.plates[1].length, n = 0; for (var i = 0; i < nl; i++) if (L.plates & (1 << i)) n++;
+    h += '<h3>Beat plates ' + n + ' / ' + nl + '</h3><div class="ticks">';
     R.plates[1].split('').forEach(function (c, i) { h += '<span class="pill' + (L.plates & (1 << i) ? ' on' : '') + '">' + c + '</span>'; });
     h += '</div>';
   }
@@ -119,7 +127,7 @@ window.PACK = {
   name: 'Mega Man Companion',
   pages: [{ id: 'inv', label: 'INVENTORY', short: 'ITEMS' }, { id: 'map', label: 'MAP' }, { id: 'help', label: 'HELP' }],
   cover: {
-    norom: 'Choose your Mega Man 1-5 ROM (NES, USA) to begin.',
+    norom: 'Choose your Mega Man 1-6 ROM (NES, USA) to begin.',
     badrom: 'That file is not Mega Man 1, 2, 3, 4 or 5 for the NES (USA).'
   },
   disclaimer: 'Fan-made and not affiliated with Capcom or Nintendo. No game files are included: you use your own.',

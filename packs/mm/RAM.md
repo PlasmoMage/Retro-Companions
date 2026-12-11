@@ -1,4 +1,4 @@
-# Mega Man 1-5 (NES, USA) RAM map
+# Mega Man 1-6 (NES, USA) RAM map
 
 Offsets are the NES CPU's address space (RAM 0000-07FF), the same as RetroAchievements uses. Everything here was checked
 in the desktop harness (`tests/probe.c`, FCEUmm) on these ROMs (CRC32 of the file without its 16-byte header):
@@ -10,6 +10,7 @@ in the desktop harness (`tests/probe.c`, FCEUmm) on these ROMs (CRC32 of the fil
 | 3 | Mega Man 3 (USA) | `603AAA57` | MMC3 |
 | 4 | Mega Man 4 (USA) (Rev 1) | `18A2E74F` | MMC3 |
 | 5 | Mega Man 5 (USA) | `3EDCF7E8` | MMC3 |
+| 6 | Mega Man 6 (USA) | `988798A8` | MMC3 |
 
 How: start a stage, dump RAM, then write candidate values and open the pause screen (each game draws its weapons with
 their energy and the tank and lives counters, so a write shows up at once). Owned-weapon bits were written one at a
@@ -17,7 +18,8 @@ time. Where the game's own code sets a value (boss kills, item pickups), the cod
 where stage numbers and which boss gives what come from. "Screen" = seen on the pause screen or HUD; "code" = read in
 the ROM's code.
 
-Energy is 0-28 (0x1C = full) everywhere. Mega Man 3, 4 and 5 keep "owned" in bit 7 of each energy byte (0x9C = owned
+Energy is 0-28 (0x1C = full) in Mega Man 1-5 and 0-27 (0x1B = full) in Mega Man 6; writing 0x1C to a Mega Man 6
+weapon blanks the screen. Mega Man 3, 4 and 5 keep "owned" in bit 7 of each energy byte (0x9C = owned
 and full). Mega Man 1 and 2 keep owned weapons in separate bit fields.
 
 ## Mega Man (1)
@@ -106,8 +108,43 @@ Code (bank 57, 8D72): `LDY $22 / LDX $93B1,Y / LDA #$9C / STA $B0,X`, 93B1 = `0C
 Code (bank 23, 8F08): the "YOU GOT ..." messages are followed by the slots they fill; Gyro Man gives Gyro Attack and
 Rush Jet (02, 0B), Star Man Star Crash and Super Arrow (slots 09 and 05).
 
+## Mega Man 6
+
+Mega Man 6 moved its state out of zero page. Weapon slots hold the energy, or 0x80 when the weapon is not owned (a new
+game writes 0x80 to all ten: code at CD32, `LDX #9 / STA $0688,X`).
+
+| Offset | What | Checked |
+|---|---|---|
+| `03E5` | Mega Man's life (object life table `03E5,X`, Mega Man is slot 0); 0x1B full | screen (falls with damage; a write shows on the HUD and pause screen) |
+| `00A9` | Lives (as shown) | screen |
+| `06A1` | E-tanks | screen |
+| `0051` | Stage: 0 Blizzard, 1 Wind, 2 Plant, 3 Flame, 4 Yamato, 5 Tomahawk, 6 Knight, 7 Centaur | all eight entered from stage select (`063D` matches too) |
+| `0688` | Mega Buster (set to 0x1B when a stage starts) | screen |
+| `0689`-`0690` | Yamato Spear, Wind Storm, Blizzard Attack, Flame Blast, Plant Barrier, Knight Crusher, Silver Tomahawk, Centaur Flash | screen (each slot set to 0x0A) |
+| `0691` | Beat | screen |
+| `0696` | Energy Balancer (nonzero = owned) | screen |
+| `0699` | Weapon in use (slot index from `0688`) | code |
+| `0692`-`0695` | Progress bits, below | screen and code |
+
+Progress bits. Code at BA40 (file offset 0x77A40) runs when a stage loads (`$51` < 9). For Y = 11..0 it tests byte
+`$0692 + table1[Y]` against `table2[Y]` and, if set, fills slot `$0688 + table3[Y]` with 0x1B; if bit 2 is set in all
+four bytes it fills Beat. The tables (BA79, BA85, BA91):
+
+| Byte | Bit 0 (01) | Bit 1 (02) | Bit 2 (04) |
+|---|---|---|---|
+| `0692` | Blizzard Man beaten | Tomahawk Man beaten | Beat plate B (Tomahawk stage) |
+| `0693` | Wind Man beaten | Yamato Man beaten | Beat plate E (Yamato stage) |
+| `0694` | Flame Man beaten; the pause screen shows POWER | Centaur Man beaten | Beat plate T (Centaur stage) |
+| `0695` | Plant Man beaten; the pause screen shows JET | Knight Man beaten | Beat plate A (Knight stage) |
+
+The bit-2 rows fill the weapon of the stage they are in, which is how the plate's stage is read here. The adaptors share
+their bit with the boss (Flame Man: Power, Plant Man: Jet); the POWER and JET pictures appear on the pause screen when
+bit 0 of `0694` / `0695` is written. The plates show as B-E-A-T on the pause screen (screen, each bit).
+
 ## Still to find
 - Mega Man 5's boss life: bosses fill `$0450,X` (object table) to 28, but the slot the HUD shows was not found yet.
 - Where Mega Man 4's Wire and Balloon are picked up (the pickup code was not found; their owned bits are confirmed).
 - Which Mega Man 5 stage holds which Beat letter.
+- Mega Man 6's boss life (likely the object life table `03E5,X`; the boss slot was not found).
+- Where Mega Man 6's Energy Balancer is found.
 - Stage numbers inside the fortresses (counted from the first fortress stage, not checked one by one).

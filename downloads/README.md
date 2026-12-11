@@ -11,6 +11,10 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | 4. Mega Man Battle Network (GBA) | `battle-network/` | [MMBN-Companion-0.1.apk](battle-network/MMBN-Companion-0.1.apk) |
 | 5. Kirby (NES/GB/GBC/GBA) | `kirby/` | Planned |
 | 6. Final Fantasy (NES/SNES/GBA) | `final-fantasy/` | [FF-Companion-0.3.apk](final-fantasy/FF-Companion-0.3.apk) |
+| 7. Castlevania (NES/GBA/NDS) | `castlevania/` | Planned |
+| 8. Spyro the Dragon (PS1) | `spyro/` | Planned |
+| 9. Resident Evil (PS1) | `resident-evil/` | Planned |
+| 10. Crash Bandicoot (PS1) | `crash/` | Planned |
 
 ## Mega Man X: version 1.4
 Mega Man X, X2 and X3 (SNES, USA). Android 7.0 or newer, arm64 (Retroid Pocket 5, Retroid Pocket Duo and similar).

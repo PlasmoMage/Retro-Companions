@@ -1,0 +1,60 @@
+# Plan: PS1 and Nintendo DS in the shared base
+
+Goal: the shared base can also play PlayStation 1 and Nintendo DS games, so these companions can be built:
+
+| # | Companion | Games | Needs |
+|---|---|---|---|
+| 7 | Castlevania | NES: Castlevania, Simon's Quest, Dracula's Curse. GBA: Circle of the Moon, Harmony of Dissonance, Aria of Sorrow. DS: Dawn of Sorrow, Portrait of Ruin, Order of Ecclesia | NES and GBA: ready now. DS: the DS core |
+| 8 | Spyro the Dragon | Spyro the Dragon, Ripto's Rage!, Year of the Dragon | PS1 core |
+| 9 | Resident Evil | Resident Evil, Resident Evil 2, Resident Evil 3: Nemesis, Resident Evil Survivor | PS1 core |
+| 10 | Crash Bandicoot | Crash Bandicoot, Cortex Strikes Back, Warped | PS1 core |
+
+**Status:** planned, nothing built yet. `docs/PLAN_NES_GBA.md` shows how the NES and GBA cores were added. Follow the
+same pattern: one shared library per core, opened with dlopen, and each app carries only the cores its pack's games need.
+
+## Order
+
+1. **PS1 core, proven with Spyro.** A PS1 game draws one picture, so the screen handling works as it does for SNES:
+   the page goes on the second screen, or slides in on one screen. Spyro is quick to map and has a lot to track.
+2. **Crash and Resident Evil** on the PS1 core.
+3. **Castlevania, NES and GBA games first** (no new core), as packs/castlevania.
+4. **DS core, proven with the Castlevania DS games** (mostly buttons, little touch), then add them to the same pack.
+
+## PS1 core
+
+- **Emulator:** PCSX ReARMed (libretro/pcsx_rearmed, GPL-2.0). It is built for ARM handhelds, is fast on the Retroid
+  Pocket 5 and Duo, and has a built-in BIOS substitute (HLE). Fallback if it misbehaves: SwanStation (GPL-3.0).
+- **BIOS:** optional. HLE runs most games, and a real BIOS file (e.g. SCPH-1001, the player's own) can be picked in
+  settings for games that need it. Never ship one.
+- **Disc images:** these are large. Accept .chd (compressed), .cue/.bin and .pbp; copy or reference the files instead
+  of the 8 MB-capped ROM import.
+- **Multi-disc games:** none of the four planned PS1 companions have them, but Resident Evil 2 ships on two discs
+  (Leon and Claire). Add a disc-swap button and an .m3u playlist.
+- **Identifying games:** by the disc's serial (e.g. SCUS-94228), read from SYSTEM.CNF on the disc. The `games` entries
+  in pack.json get a `serial` field, as GBA games have a game code.
+- **Memory:** 2 MB main RAM at 80000000. Many values sit behind pointers, so packs need a `ptr` step (read a 32-bit
+  address, then add an offset) in the shell's memory helpers.
+- **RetroAchievements:** RC_CONSOLE_PLAYSTATION. RA has sets with memory notes for all of these games, which is a good
+  starting point for mapping.
+- **Picture:** the resolution changes with each game and screen (256 to 640 wide, sometimes interlaced). The view keeps
+  4:3.
+
+## DS core
+
+- **Emulator:** melonDS (libretro/melonDS, GPL-3.0), with the built-in BIOS/firmware substitute. Real BIOS files are
+  optional, as with PS1.
+- **Screens:** a DS game uses both screens itself, so the companion never gets a screen of its own.
+  - **Retroid Pocket Duo:** top screen, then bottom screen with touch input mapped to the game.
+  - **One screen:** both pictures side by side or stacked, with a choice of layout.
+  - **Companion:** in both cases, the slide-in page from the left edge (already in the shell).
+- **Touch:** the Duo's lower touchscreen goes to the game's touchscreen. On one screen, touches on the lower picture go
+  to the game, and the left-edge swipe still opens the page.
+- **Identifying games:** by the 4-letter game code in the ROM header (offset 0x0C), as for GBA.
+- **Memory:** 4 MB main RAM at 02000000, with pointers as for PS1.
+- **RetroAchievements:** RC_CONSOLE_NINTENDO_DS.
+- **ROM size:** up to 512 MB. Lift the import cap, as for PS1.
+
+## Not planned
+
+3DS (heavy emulation, no RetroAchievements support), and the PS1 games with little to track (Tekken, Syphon Filter).
+The DS Etrian Odyssey games would fit the DS core if wanted later.

@@ -34,13 +34,17 @@ on the second screen, or slides in over the game on a single screen. Each compan
 | 4 | [Mega Man Battle Network](#4-mega-man-battle-network-gba) | GBA | **Version 0.1: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/battle-network/MMBN-Companion-0.1.apk)** |
 | 5 | [Kirby](#5-kirby-nesgbgbcgba) | NES / GB / GBC / GBA | Planned |
 | 6 | [Final Fantasy](#6-final-fantasy-nessnesgba) | NES / SNES / GBA | **Version 0.3: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy/FF-Companion-0.3.apk)** |
+| 7 | [Castlevania](#7-castlevania-nesgbads) | NES / GBA / NDS | Planned |
+| 8 | [Spyro the Dragon](#8-spyro-the-dragon-ps1) | PS1 | Planned |
+| 9 | [Resident Evil](#9-resident-evil-ps1) | PS1 | Planned |
+| 10 | [Crash Bandicoot](#10-crash-bandicoot-ps1) | PS1 | Planned |
 
 Finished apps are in `downloads/`, one folder per companion. To install: download the `.apk` on the device and open it (allow installs from that
 app if Android asks). A new version installs over the old one and keeps your ROM, saves and save states.
 
 The shared base here runs SNES (bsnes), NES (FCEUmm) and GBA (mGBA) games; each app carries only the emulators its games need.
-The Legend of Zelda (GBC) is its own app built on SameBoy, in [TLOZ-GBC](https://github.com/PlasmoMage/TLOZ-GBC). The GB and NDS companions
-each need their system's emulator added first.
+The Legend of Zelda (GBC) is its own app built on SameBoy, in [TLOZ-GBC](https://github.com/PlasmoMage/TLOZ-GBC). The GB, NDS and PS1 companions
+each need their system's emulator added first; the NDS and PS1 plan is in [docs/PLAN_PS1_DS.md](docs/PLAN_PS1_DS.md).
 
 ---
 
@@ -147,6 +151,24 @@ Tested on a handheld: every game boots, saves and loads, save states work, and s
 - Everything is ticked by hand for now, per game; nothing is read from the game's memory yet. The lists are written from general knowledge of the games and not yet checked against play. Memory leads: [packs/ff/RAM.md](packs/ff/RAM.md).
 - From the base app: 8 save-state slots, fast-forward, screen filters, RetroAchievements (softcore), button mapping.
 - Build: `PACK=ff tools/build_apk.sh` (signed with `tools/ffcompanion.keystore`, kept out of git).
+
+### 7. Castlevania (NES/GBA/NDS)
+Planned. One app for the classic NES series (Castlevania, Simon's Quest, Dracula's Curse), the three GBA games
+(Circle of the Moon, Harmony of Dissonance, Aria of Sorrow) and the three DS games (Dawn of Sorrow, Portrait of Ruin,
+Order of Ecclesia). The NES and GBA games can start on the current base; the DS games need the DS emulator
+([plan](docs/PLAN_PS1_DS.md)). Ideas: map completion, souls, glyphs and relics collected, bosses, items.
+
+### 8. Spyro the Dragon (PS1)
+Planned. Spyro the Dragon, Ripto's Rage! and Year of the Dragon. Needs the PS1 emulator ([plan](docs/PLAN_PS1_DS.md)).
+Ideas: gems, dragons, orbs and eggs per level and per world, read live.
+
+### 9. Resident Evil (PS1)
+Planned. Resident Evil, Resident Evil 2, Resident Evil 3: Nemesis and Resident Evil Survivor. Needs the PS1 emulator.
+Ideas: item box, inventory, files, keys and maps; things you can miss.
+
+### 10. Crash Bandicoot (PS1)
+Planned. Crash Bandicoot, Cortex Strikes Back and Warped. Needs the PS1 emulator.
+Ideas: crystals, gems and relics per level, secret paths.
 
 ---
 

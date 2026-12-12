@@ -290,7 +290,7 @@ See the step 5 status above.
    - PS1 (0.8): PCSX ReARMed with its HLE BIOS; .chd, .cue/.bin and .pbp discs, copied into the app before play; games
      matched by the serial the core reads from SYSTEM.CNF; 2 MB of main RAM for packs; GameShark cheats. Not yet: a
      user-picked BIOS file, multi-disc games (.m3u and disc swap), and RetroAchievements for .chd/.pbp (rcheevos
-     hashes .cue/.bin here). The first PS1 pack comes next.
+     hashes .cue/.bin here). The first PS1 pack is Spyro (all three games); Crash and Resident Evil follow.
 
 ## Not in the first version
 

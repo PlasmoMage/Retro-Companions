@@ -58,12 +58,13 @@ Test build: checked on a computer, not yet on a handheld.
 | Castlevania | Three on GBA, three on DS (USA) | Live, as in the [Castlevania Companion](../packs/castlevania/README.md) |
 | Golden Sun | Golden Sun and The Lost Age (GBA), Dark Dawn (DS) | Ticked by hand, as in the [GS Companion](../packs/gs/README.md) |
 | Shining Force | Shining Force I and II (Genesis, USA) | Live: [packs/sf](../packs/sf/README.md) |
+| Spyro | Spyro the Dragon, Spyro 2, Year of the Dragon (PS1, USA) | Live: [packs/spyro](../packs/spyro/README.md) |
 
 ## Versions
 
 - **0.8** (step 7, PS1): PS1 games with PCSX ReARMed (GPL-2.0-or-later) and its built-in BIOS, so no BIOS file is
   needed. Discs as .chd, .cue with its .bin tracks, or .pbp; packs match a PS1 game by the serial on its disc
-  (`"serial": "SCUS-94228"`). L2 and R2 work on PS1; GameShark cheats. The new character-free app icon.
+  (`"serial": "SCUS-94228"`). L2 and R2 work on PS1; GameShark cheats. The Spyro pack, the first for PS1. The new character-free app icon.
 - **0.7** (step 7): SNES (bsnes), GBA (mGBA) and DS (melonDS) come back, with the Mega Man X, Battle Network,
   Castlevania and Golden Sun packs and all nine Final Fantasy games. Packs match a SNES game by its header title and
   region, a GBA or DS game by its game code. On the DS only the parts of memory a pack reads are copied each tick, and

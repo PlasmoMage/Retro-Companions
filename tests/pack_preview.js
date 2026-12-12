@@ -27,7 +27,7 @@ function cleanPath(p) {
   const romFile = romArg ? fs.readFileSync(romArg.slice(6)) : Buffer.alloc(0);   // "rom": "all" gets up to 32 MB, else 4 MB
   const rom = romFile.subarray(0, pj.rom === 'all' ? 32 << 20 : 4 << 20).toString('base64');
   const app = path.resolve(__dirname, '../out/stage/app/assets');
-  const SPACE = { snes: 0x20000, nes: 0x10000, gba: 0x48000, nds: 0x400000, md: 0x10000 };
+  const SPACE = { snes: 0x20000, nes: 0x10000, gba: 0x48000, nds: 0x400000, md: 0x10000, psx: 0x200000 };
   const g0 = pj.games.find(x => x.id === +game) || pj.games[0], space = SPACE[g0.system || 'snes'];
   const ram = Buffer.alloc(space);                                           // the system's address space, as Sys.space
   if (dump !== '-') fs.readFileSync(dump).copy(ram, 0, 0, space);
@@ -59,7 +59,7 @@ function cleanPath(p) {
     const store = {};
     let allow = true;
     const g = pj.games.find(x => x.id === game) || pj.games[0];               // the chosen game's entry
-    const sys = g.system || 'snes', label = { md: 'Genesis', nds: 'DS' }[sys] || sys.toUpperCase();
+    const sys = g.system || 'snes', label = { md: 'Genesis', nds: 'DS', psx: 'PS1' }[sys] || sys.toUpperCase();
     const ramBin = atob(ramB64), romBin = atob(rom);
     const b64 = (bin, off, len) => btoa(bin.substr(off, len));
     window.__pageReads = [];
@@ -115,7 +115,7 @@ function cleanPath(p) {
   await pg.screenshot({ path: path.join(out, 'gear.png') });
   const pwned = await pg.evaluate(() => window.__pwned || 0);
   const pr = await pg.evaluate(() => window.__pageReads);
-  if (pr.length) console.log('DS page copies per tick:', pr.slice(0, 12).join(' '), '(' + pr.length + ' ticks)');
+  if (pr.length) console.log('Page copies per tick (DS, PS1):', pr.slice(0, 12).join(' '), '(' + pr.length + ' ticks)');
   console.log('writes asked:', JSON.stringify(writes));
   console.log('refused requests to other hosts:', refused.length ? refused : 'none');
   console.log('page errors:', errs.length ? errs : 'none', '| script ran from pack HTML:', pwned ? 'YES ' + pwned : 'no');

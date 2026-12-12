@@ -59,13 +59,13 @@ and keep working.
 | 5 | Kirby | NES / GB / GBC / GBA | | Planned |
 | 6 | [Final Fantasy](packs/ff/README.md) | NES / SNES / GBA | Nine games: party, collections, story path (ticked by hand) | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy/FF-Companion-0.3.apk) |
 | 7 | [Castlevania](packs/castlevania/README.md) | GBA / NDS | Six games, read live: status, souls, glyphs, relics, quests | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania/CV-Companion-0.3.apk) |
-| 8 | Spyro the Dragon | PS1 | Gems, dragons, orbs and eggs | Planned |
+| 8 | [Spyro](packs/spyro/README.md) | PS1 | All three games, read live: gems, dragons, orbs, talismans, eggs, level by level | In Retro Companions 0.8 |
 | 9 | Resident Evil | PS1 | Item box, files, keys, things you can miss | Planned |
 | 10 | Crash Bandicoot | PS1 | Crystals, gems and relics | Planned |
 | 11 | [Mega Man](packs/mm/README.md) | NES | Mega Man 1-6, read live: weapons, tanks, boss life, stage select | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-nes/MM-Companion-0.3.apk) |
 
 Each name links to its page, with everything it does and what is planned. Release notes and checksums:
-[`downloads/`](downloads/README.md). The PS1 games need their emulator first ([plan](docs/PLAN_PS1_DS.md)).
+[`downloads/`](downloads/README.md). PS1 games run only in the one app, Retro Companions, from 0.8 ([plan](docs/PLAN_PS1_DS.md)).
 
 **To install:** download the `.apk` on the device and open it (allow installs from that app if Android asks). A new
 version installs over the old one and keeps your ROMs, saves and save states. Android 7.0 or newer, arm64 (Retroid
@@ -95,7 +95,7 @@ it under the terms of the GNU General Public License, version 3 or (at your opti
 **no warranty**; see `LICENSE`.
 
 **Trademarks and game content.** Mega Man, Mega Man X and Mega Man Battle Network are trademarks of Capcom; Golden Sun of Nintendo; Shining Force of Sega; Castlevania
-of Konami; The Legend of Zelda of Nintendo; Final Fantasy of Square Enix. They are used only to say which games each
+of Konami; Spyro the Dragon of Activision; The Legend of Zelda of Nintendo; Final Fantasy of Square Enix. They are used only to say which games each
 companion works with. No game code, graphics, music or text is included: every app needs the player's own ROM, and the
 companion pages are written by hand. The app icons are AI-generated fan art, made with ChatGPT and supplied by the project owner.
 
@@ -108,7 +108,7 @@ with the patches in `native/`. The Zelda GBC Companion is built from
 [`apps/zelda-gbc`](apps/zelda-gbc), which has its own build scripts and licences (SameBoy, MIT, in `apps/zelda-gbc/docs/licenses/`).
 
 The companions are adapted from **Lufia II Dual** by Zu Reviews ([Lufia2Screens](https://github.com/ZuReviews/Lufia2Screens), GPL-3.0),
-whose credits follow. Fan-made, not affiliated with Capcom, Konami, Nintendo, Sega or Square Enix.
+whose credits follow. Fan-made, not affiliated with Activision, Capcom, Insomniac Games, Konami, Nintendo, Sega, Sony Interactive Entertainment or Square Enix.
 
 Licensed **GPL-3.0-or-later** (see `LICENSE`), because bsnes is GPLv3. Every licence text, and what it covers, is listed in
 [`licenses/`](licenses/README.md).
@@ -129,6 +129,8 @@ Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1; `licenses/Fonts-OFL-1.1.txt
 Mega Man X Companion's launcher icon (1.4 on), Zelda GBC Companion's (0.2 on), MMBN Companion's, Castlevania Companion's (0.3 on), Mega Man Companion's (0.3 on), FF Companion's (0.3 on) and GS Companion's were generated with ChatGPT (OpenAI) and supplied by the project owner.
 Retro Companions' launcher icon (0.6 on; the current one from 0.8 on) was generated with ChatGPT (OpenAI) and supplied by the project owner.
 The BN3 mystery data and job flags in `packs/mmbn/bn3quests.js` come from the Archipelago MMBN3 world (MIT; `licenses/Archipelago-MIT.txt`).
+The Spyro addresses and level, orb, egg and skill point lists in `packs/spyro/data.js` come from the Archipelago worlds for the three
+games by Hecster4, ArsonAssassin and Uroogla (MIT; `licenses/Spyro-Archipelago-MIT.txt`).
 The Golden Sun Djinn and summon facts follow the Golden Sun Universe wiki (goldensunwiki.net); the pages are written by hand.
 The Shining Force addresses come from the Shining Force Central disassemblies (**SF1DISASM** and **SF2DISASM**), used as
 facts only: no code or text is copied from them, and the names the pack shows are read from the player's ROM.

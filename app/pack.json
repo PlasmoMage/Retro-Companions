@@ -8,7 +8,7 @@
   "systems": ["nes", "md", "snes", "gba", "nds", "psx"],
   "manifest": "AndroidManifest.xml",
   "scripts": ["game.js", "packhost.js"],
-  "packs": ["mm", "ff", "sf", "mmx", "mmbn", "castlevania", "gs"],
+  "packs": ["mm", "ff", "sf", "mmx", "mmbn", "castlevania", "gs", "spyro"],
   "catalog": "https://raw.githubusercontent.com/PlasmoMage/Retro-Companions/main/catalog.json",
   "catalogFiles": "https://github.com/PlasmoMage/Retro-Companions/releases/download/",
   "games": []

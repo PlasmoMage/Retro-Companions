@@ -22,6 +22,7 @@ the parts below, each under its own licence.
 | DSVEdit (RAM maps, read as documentation) | The Castlevania addresses in `packs/castlevania/data.js` | MIT | [`DSVEdit-MIT.txt`](DSVEdit-MIT.txt) |
 | Castlevania-PoR-Dual by Jack (Nihilspire); the Harmony of Dissonance save editor | More Castlevania addresses and names in `packs/castlevania/data.js`, credited in the main README | Addresses and item names, used as facts; no code copied | — |
 | Shining Force Central SF1DISASM and SF2DISASM (addresses only) | The RAM addresses, sizes and ROM table offsets in `packs/sf/data.js` | SF2DISASM is CC BY-NC 4.0 and SF1DISASM states no licence; only facts are used (addresses, sizes, bit layouts), no code or text copied, and names are read from the player's ROM | — |
+| Archipelago Spyro worlds: Spyro-Archipelago (Hecster4), S2AP and S3AP (ArsonAssassin, Uroogla) (addresses and lists only) | The addresses and the level, orb, egg and skill point lists in `packs/spyro/data.js` | MIT | [`Spyro-Archipelago-MIT.txt`](Spyro-Archipelago-MIT.txt) |
 | Archipelago MMBN3 and CotM worlds (addresses only) | The BN3 mystery data and job list in `packs/mmbn/bn3quests.js`; Circle of the Moon's cards, magic items and boss flags in `packs/castlevania/data.js` | MIT | [`Archipelago-MIT.txt`](Archipelago-MIT.txt) |
 
 Genesis core choice (plan step 5): clownmdemu was picked over BlastEm (GPL-3.0). BlastEm has no arm64 code

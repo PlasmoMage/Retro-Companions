@@ -42,7 +42,7 @@ app. The plan: [docs/PLAN_ONE_APP.md](docs/PLAN_ONE_APP.md). The app folder is [
 `AndroidManifest.xml`, the library page); it shares the emulators, the game screen and the companion page with the apps
 below. It installs as `com.plasmomage.retrocompanions`, next to the per-series apps, which stay as they are.
 
-**Version 0.1 (step 1 of the plan, a test build; not released).** What it does:
+**Version 0.2 (steps 1 and 2 of the plan, a test build; not released).** What it does:
 - **Library:** choose your ROM folder once (Android's folder picker); your NES games (`.nes` files, up to four folders
   down) are listed with recently played first. Box art comes from libretro-thumbnails (thumbnails.libretro.com) by the
   ROM's file name, and can be switched off. Touch, or the D-pad and A; START for settings.
@@ -54,8 +54,11 @@ below. It installs as `com.plasmomage.retrocompanions`, next to the per-series a
 - **Save states** (8 slots), **RetroAchievements** (softcore), and **typed cheat codes** per game (⚙ → CHEATS: Game Genie
   and raw `AAAA:VV` codes, each with an on/off switch). Achievements stay off once a cheat is used, until the game is
   started again.
-- Not yet: game packs (the GAME page only names the game for now), `.cht` cheat files, the pack catalog. No game files
-  or cheat files come with the app.
+- **Companion packs:** when a game starts, its pack opens by itself. Two are built in: Mega Man 1-6 (live, as in the
+  Mega Man Companion) and Final Fantasy (NES). Packs are treated as untrusted: their code runs walled off from the app
+  with no network, reads a copy of the game's memory, and may only write to the game if it says so and you agree.
+  How a pack works there: [docs/TEMPLATE.md](docs/TEMPLATE.md#the-same-pack-in-the-one-app-retro-companions).
+- Not yet: `.cht` cheat files, the pack catalog (downloads). No game files or cheat files come with the app.
 
 Build: `tools/build_app.sh` (see [Build](#build)). Like the companions, it is written with AI assistance (Claude); its
 icon is the shell's plain one, not an AI image. The library borrows ideas (a ROM-folder library, a syncable save folder) from

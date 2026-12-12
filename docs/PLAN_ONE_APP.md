@@ -39,6 +39,19 @@ The existing per-series APKs stay up and keep working. Nothing is taken down.
   - `tests/library_preview.js` shows the library and the CHEATS screen in a desktop browser; `tests/probe.c` has a `cheat`
     command for checking codes against a core.
 
+- **Step 2 (pack loader): built, version 0.2 test build, not yet tested on a handheld.**
+  - `Packs` finds the pack for the game (downloaded ones in `files/packs/ID` first, then built-in `assets/packs/ID`).
+  - `LinkActivity.serve` serves the page from `https://appassets.androidplatform.net`: `/app/` the page, `/pack/` the
+    pack's files, and `/ra/` RetroAchievements badges, which the app fetches itself. Every other request gets a 403, no
+    link navigates, and each answer carries a CSP allowing only this origin. The file access settings are off.
+  - `app/packworker.js` runs the pack in a Web Worker without network or storage functions.
+  - `app/packhost.js` hands the worker a copy of memory each tick, cleans the HTML it returns, and passes on clicks,
+    settings and allowed writes. It stops a pack that hangs.
+  - Writes are checked again in Java: `writesMemory`, the player's yes (asked once), 256 bytes, inside RAM.
+  - packs/mm (Mega Man 1-6) and the NES game of packs/ff (Final Fantasy) are built in, unchanged apart from `id` and `tickHz`.
+  - The CSP can't stop WebRTC, but WebRTC isn't available in workers, and no pack code runs in the page. "Pages don't get
+    the app's internet permission" can't be done per WebView on Android, so it is met by the layers above.
+
 ## What a pack is
 
 A pack is a zip, with `pack.json` at its root:

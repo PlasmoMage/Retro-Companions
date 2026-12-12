@@ -68,6 +68,10 @@ public class LinkActivity extends Activity {
         EXTRA_CRC = "com.plasmomage.mmxcompanion.CRC";
     /** The one app: the game's name for its save files, and the CRC32 shown on the GAME page. */
     String libName = "", libCrc = "";
+    /** The one app: the companion pack for the loaded game, or null (then the app's own GAME page shows). */
+    volatile Packs.Info pack;
+    /** Where the one app serves its page from (PageServer); nothing is ever fetched from this host. */
+    static final String ORIGIN = "https://appassets.androidplatform.net";
     /** Which of the pack's games is loaded (1, 2 ...; e.g. Mega Man X, X2, X3), 0 for none. Picked from the cartridge header (Rom.identify). */
     volatile int gameId;
 
@@ -151,7 +155,18 @@ public class LinkActivity extends Activity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
-        web.setWebViewClient(new WebViewClient());
+        if (Pack.library) {                                   // the one app: the page holds untrusted pack content (PageServer)
+            s.setAllowFileAccess(false);
+            s.setAllowContentAccess(false);
+            s.setAllowFileAccessFromFileURLs(false);
+            s.setAllowUniversalAccessFromFileURLs(false);
+            s.setGeolocationEnabled(false);
+            s.setJavaScriptCanOpenWindowsAutomatically(false);
+            s.setSupportMultipleWindows(false);
+            s.setMediaPlaybackRequiresUserGesture(true);
+            s.setSaveFormData(false);
+            web.setWebViewClient(new PageServer());
+        } else web.setWebViewClient(new WebViewClient());
         web.addJavascriptInterface(new Bridge(), "Native");
 
         root = new LinearLayout(this);
@@ -188,8 +203,94 @@ public class LinkActivity extends Activity {
         new Thread(new Runnable() { public void run() {
             checkRom();
             raStart();
-            ui.post(new Runnable() { public void run() { web.loadUrl("file:///android_asset/index.html"); startEmu(); } });
+            if (Pack.library) {
+                pack = Packs.find(LinkActivity.this, Pack.libSys, libCrc);
+                if (pack != null) gameId = pack.game;
+            }
+            ui.post(new Runnable() { public void run() {
+                web.loadUrl(Pack.library ? ORIGIN + "/app/index.html" : "file:///android_asset/index.html");
+                startEmu();
+                if (pack != null && pack.writes && Packs.writeAllowed(LinkActivity.this, pack.id) == null) askWrites();
+            } });
         } }, "rom").start();
+    }
+
+    /**
+     * The one app's page server (docs/PLAN_ONE_APP.md, "Downloaded packs are untrusted"). The page is served from ORIGIN:
+     *   /app/NAME        the app's own page files (assets/, top level only)
+     *   /pack/PATH       the loaded game's pack's files, nothing else
+     *   /ra/PATH         RetroAchievements badges, fetched by the app from media.retroachievements.org
+     * Every other request, to any host, gets an empty 403, and no link can navigate the page anywhere. Each answer carries a
+     * Content-Security-Policy that allows nothing but this origin (and data: images and fonts). The pack's scripts run in a
+     * Web Worker without network functions (assets/packworker.js), and its HTML is cleaned before it is shown (packhost.js).
+     */
+    static final String CSP = "default-src 'none'; script-src 'self'; worker-src 'self'; child-src 'self'; style-src 'self' 'unsafe-inline'; "
+        + "img-src 'self' data:; font-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; media-src 'none'; "
+        + "manifest-src 'none'; base-uri 'none'; form-action 'none'";
+    static final String[] APP_FILES = { "index.html", "shell.js", "fonts.css", "game.js", "packhost.js", "packworker.js" };
+    final class PageServer extends WebViewClient {
+        @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return true; }
+        @Override public boolean shouldOverrideUrlLoading(WebView v, android.webkit.WebResourceRequest r) { return true; }
+        @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v, android.webkit.WebResourceRequest r) {
+            return serve(r.getUrl(), r.getMethod());
+        }
+        @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v, String url) { return serve(Uri.parse(url), "GET"); }
+    }
+    android.webkit.WebResourceResponse serve(Uri u, String method) {
+        InputStream in = null; String path = null;
+        try {
+            String p = u.getPath();
+            if ("GET".equals(method) && "https".equals(u.getScheme()) && "appassets.androidplatform.net".equals(u.getHost()) && p != null) {
+                if (p.startsWith("/app/")) {
+                    String f = p.substring(5);
+                    for (String a : APP_FILES) if (a.equals(f)) { path = f; in = getAssets().open(f); }
+                } else if (p.startsWith("/pack/") && pack != null) {
+                    path = p.substring(6);
+                    in = Packs.open(this, pack, path);
+                } else if (p.startsWith("/ra/")) {
+                    path = p.substring(4);
+                    in = raImage(path);
+                }
+            }
+        } catch (Exception e) { in = null; }
+        java.util.Map<String, String> h = new java.util.HashMap<String, String>();
+        h.put("Content-Security-Policy", CSP);
+        h.put("X-Content-Type-Options", "nosniff");
+        h.put("Cache-Control", "no-store");
+        if (in == null) return new android.webkit.WebResourceResponse("text/plain", "utf-8", 403, "Refused", h, new java.io.ByteArrayInputStream(new byte[0]));
+        String mime = Packs.mime(path);
+        return new android.webkit.WebResourceResponse(mime, mime.startsWith("text/") || mime.endsWith("json") ? "utf-8" : null, 200, "OK", h, in);
+    }
+    /** A RetroAchievements picture (badge, game icon, user picture), kept in the cache folder. Only those paths are fetched. */
+    InputStream raImage(String path) throws java.io.IOException {
+        if (path == null || !path.matches("(Badge|Images|UserPic)/[A-Za-z0-9_\\-]{1,64}\\.png")) return null;
+        File f = new File(new File(getCacheDir(), "ra"), path.replace('/', '_'));
+        if (!f.isFile()) {
+            f.getParentFile().mkdirs();
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL("https://media.retroachievements.org/" + path).openConnection();
+            try {
+                c.setConnectTimeout(10000); c.setReadTimeout(15000);
+                c.setRequestProperty("User-Agent", Native.agent);
+                if (c.getResponseCode() != 200) return null;
+                byte[] b = Packs.readAll(c.getInputStream(), 1 << 20);
+                File t = new File(f.getPath() + ".part");
+                FileOutputStream o = new FileOutputStream(t); o.write(b); o.close();
+                if (!t.renameTo(f)) return null;
+            } finally { c.disconnect(); }
+        }
+        return new java.io.FileInputStream(f);
+    }
+    /** A pack that says it writes to the game's memory: asked once per pack; ⚙ → COMPANION PACK changes it later. */
+    void askWrites() {
+        final Packs.Info p = pack;
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("Let \"" + p.name + "\" change the game?")
+            .setMessage("This companion pack asks to write to the game's memory (for example to refill or give items). "
+                + "Writes count as cheats: achievements stay off until the game is started again. You can change this later in ⚙ → COMPANION PACK.")
+            .setPositiveButton("ALLOW", new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, int w) { Packs.setWriteAllowed(LinkActivity.this, p.id, true); } })
+            .setNegativeButton("DON'T ALLOW", new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, int w) { Packs.setWriteAllowed(LinkActivity.this, p.id, false); } })
+            .setOnDismissListener(new android.content.DialogInterface.OnDismissListener() { public void onDismiss(android.content.DialogInterface d) { immersive(); } })
+            .show();
     }
 
     /** The one app: hands this game's switched-on cheats to the core. */
@@ -936,6 +1037,80 @@ public class LinkActivity extends Activity {
         @JavascriptInterface public void cheatRemove(int i) { if (Pack.library) { Cheats.remove(prefs, libName, i); applyCheats(); } }
         /** A dialog to type a code (the page's own text fields don't raise the keyboard on the handhelds). */
         @JavascriptInterface public void cheatPrompt() { ui.post(new Runnable() { public void run() { LinkActivity.this.cheatPrompt(); } }); }
+        // ---- the one app's companion pack: what the page's pack host (packhost.js) hands the pack, and nothing more ----
+        /** The pack for this game: {"id", "name", "version", "game", "tickHz", "writes", "writeOk", "scripts": [...], "style"}, or "" for none. */
+        @JavascriptInterface public String packInfo() {
+            Packs.Info p = pack;
+            if (p == null) return "";
+            try {
+                Boolean ok = Packs.writeAllowed(LinkActivity.this, p.id);
+                return new org.json.JSONObject().put("id", p.id).put("name", p.name).put("version", p.version).put("game", p.game)
+                    .put("tickHz", p.tickHz).put("writes", p.writes).put("writeOk", ok != null && ok).put("builtIn", p.builtIn)
+                    .put("scripts", new org.json.JSONArray(p.scripts)).put("style", p.style).toString();
+            } catch (Exception e) { return ""; }
+        }
+        /** The pack's own saved settings, as a JSON object of strings. */
+        @JavascriptInterface public String packStore() {
+            Packs.Info p = pack;
+            if (p == null) return "{}";
+            org.json.JSONObject o = new org.json.JSONObject();
+            try { for (java.util.Map.Entry<String, ?> e : Packs.store(LinkActivity.this, p.id).getAll().entrySet()) o.put(e.getKey(), String.valueOf(e.getValue())); }
+            catch (Exception ignored) { }
+            return o.toString();
+        }
+        @JavascriptInterface public void packStorePut(String k, String v) {
+            Packs.Info p = pack;
+            if (p == null || k == null || k.isEmpty() || k.length() > Packs.STORE_KEY || (v != null && v.length() > Packs.STORE_VALUE)) return;
+            SharedPreferences sp = Packs.store(LinkActivity.this, p.id);
+            if (v == null) { sp.edit().remove(k).apply(); return; }
+            if (!sp.contains(k) && sp.getAll().size() >= Packs.STORE_KEYS) return;
+            sp.edit().putString(k, v).apply();
+        }
+        /** The pack's update() asked for its page: in swipe mode the page slides in (packhost.js allows it once in 10 s). */
+        @JavascriptInterface public void openPage() { ui.post(new Runnable() { public void run() { if (drawerOn && pack != null) slideDrawer(true); } }); }
+        @JavascriptInterface public void packSetWrites(boolean on) { Packs.Info p = pack; if (p != null && p.writes) Packs.setWriteAllowed(LinkActivity.this, p.id, on); }
+        /** One handover per tick: a copy of the system's address space as base64, "" while no game runs. */
+        @JavascriptInterface public String memB64() {
+            Emu e = emu;
+            if (e == null || !e.started) return "";
+            byte[] b; synchronized (e.ram) { b = e.ram.clone(); }
+            return Base64.encodeToString(b, Base64.NO_WRAP);
+        }
+        /** The ROM as base64 (the first 4 MB at most), for the pack's rom reads. */
+        @JavascriptInterface public String romB64() {
+            if (romState != 2) return "";
+            try {
+                RandomAccessFile f = new RandomAccessFile(romFile, "r");
+                try { byte[] b = new byte[(int) Math.min(f.length(), 4 << 20)]; f.readFully(b); return Base64.encodeToString(b, Base64.NO_WRAP); }
+                finally { f.close(); }
+            } catch (Exception e) { return ""; }
+        }
+        /** "off:hex;off:hex" from the pack: written only if pack.json says writesMemory and the player allowed it, each
+         *  part at most 256 bytes and wholly inside the system's RAM. */
+        @JavascriptInterface public boolean packWrite(String spec) {
+            Packs.Info p = pack; Emu e = emu;
+            Boolean ok = p == null ? null : Packs.writeAllowed(LinkActivity.this, p.id);
+            if (p == null || !p.writes || ok == null || !ok || e == null || !e.started || spec == null || spec.length() > 2200
+                || !spec.matches("[0-9a-f:;]+")) return false;
+            String[] parts = spec.split(";");
+            if (parts.length > 8) return false;
+            int[] regions = Native.regions(), offs = new int[parts.length];
+            byte[][] data = new byte[parts.length][];
+            try {
+                for (int i = 0; i < parts.length; i++) {
+                    String[] kv = parts[i].split(":");
+                    if (kv.length != 2 || (kv[1].length() & 1) != 0 || kv[0].length() > 8) return false;
+                    int off = Integer.parseInt(kv[0], 16), len = kv[1].length() / 2;
+                    boolean in = false;
+                    for (int r = 0; r + 1 < regions.length; r += 2) in |= off >= regions[r] && off + len <= regions[r] + regions[r + 1];
+                    if (len < 1 || len > 256 || !in) return false;
+                    offs[i] = off; data[i] = new byte[len];
+                    for (int k = 0; k < len; k++) data[i][k] = (byte) Integer.parseInt(kv[1].substring(2 * k, 2 * k + 2), 16);
+                }
+            } catch (NumberFormatException x) { return false; }
+            e.poke(offs, data);
+            return true;
+        }
         /** True once a cheat has been used since the game was started (achievements are off until then). */
         @JavascriptInterface public boolean cheated() { Emu e = emu; return e != null && e.cheated; }
         @JavascriptInterface public boolean toggleFastForward() { return LinkActivity.this.toggleFast(); }

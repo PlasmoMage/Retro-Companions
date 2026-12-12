@@ -1,4 +1,5 @@
 {
+  "id": "mm",
   "name": "Mega Man Companion",
   "appId": "com.plasmomage.mmnescompanion",
   "version": "0.3",
@@ -6,6 +7,7 @@
   "agent": "MMNESCompanion",
   "filePrefix": "n",
   "scripts": ["data.js", "game.js"],
+  "tickHz": 7,
   "games": [
     { "id": 1, "system": "nes", "crc32": "6EE4BB0A", "name": "Mega Man (NES, USA)" },
     { "id": 2, "system": "nes", "crc32": "0FCFC04D", "name": "Mega Man 2 (NES, USA)" },

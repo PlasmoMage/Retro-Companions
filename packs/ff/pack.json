@@ -1,4 +1,5 @@
 {
+  "id": "ff",
   "name": "FF Companion",
   "appId": "com.plasmomage.ffcompanion",
   "version": "0.3",
@@ -6,6 +7,7 @@
   "agent": "FFCompanion",
   "filePrefix": "f",
   "scripts": ["data.js", "game.js"],
+  "tickHz": 2,
   "games": [
     { "id": 1, "header": "FINAL FANTASY 2", "region": 1, "name": "Final Fantasy II (SNES, USA)" },
     { "id": 2, "header": "FINAL FANTASY 3", "region": 1, "name": "Final Fantasy III (SNES, USA)" },

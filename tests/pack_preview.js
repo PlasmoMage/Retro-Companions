@@ -1,0 +1,102 @@
+// Runs a companion pack in the one app's page in a desktop browser, served the way the app serves it
+// (LinkActivity.serve: /app/ the page's files, /pack/ the pack's, the same Content-Security-Policy, every other request
+// refused), with a stand-in for the Native bridge fed from a memory dump (tests/probe.c "ram FILE", or "-" for zeros).
+// Screenshots each of the pack's pages, and fails if any request left the page's origin, if anything ran as script from
+// the pack's HTML, or if the page had errors. Stage the app first (tools/build_app.sh, or PACK_DIR=app PACK=app
+// tools/stage_pack.sh). Needs Playwright.
+// usage: node tests/pack_preview.js PACKDIR GAMEID RAMDUMP|- OUTDIR [width] [height] [--hostile]
+//   --hostile: also taps the hostile test pack's buttons (tests/hostile_pack) and checks writes and the 5-second watchdog
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path');
+const ORIGIN = 'https://appassets.androidplatform.net';
+const APP_FILES = ['index.html', 'shell.js', 'fonts.css', 'game.js', 'packhost.js', 'packworker.js'];
+const CSP = "default-src 'none'; script-src 'self'; worker-src 'self'; child-src 'self'; style-src 'self' 'unsafe-inline'; " +
+  "img-src 'self' data:; font-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; media-src 'none'; " +
+  "manifest-src 'none'; base-uri 'none'; form-action 'none'";
+const MIME = { js: 'text/javascript', css: 'text/css', html: 'text/html', json: 'application/json', png: 'image/png' };
+function cleanPath(p) {
+  if (!p || p.length > 200 || !/^[A-Za-z0-9_.\-/]+$/.test(p)) return null;
+  return p.split('/').every(x => x && x !== '.' && x !== '..') ? p : null;
+}
+(async () => {
+  const args = process.argv.slice(2), hostile = args.includes('--hostile');
+  const [packDir, game, dump, out, w = '960', h = '540'] = args.filter(a => a !== '--hostile');
+  const pj = JSON.parse(fs.readFileSync(path.join(packDir, 'pack.json'), 'utf8'));
+  const app = path.resolve(__dirname, '../out/stage/app/assets');
+  const ram = dump === '-' ? Buffer.alloc(0x10000) : fs.readFileSync(dump);
+  fs.mkdirSync(out, { recursive: true });
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1 });
+  const refused = [], errs = [], writes = [];
+  await ctx.route('**/*', route => {
+    const u = new URL(route.request().url());
+    let file = null;
+    if (u.origin === ORIGIN && route.request().method() === 'GET') {
+      if (u.pathname.startsWith('/app/') && APP_FILES.includes(u.pathname.slice(5))) file = path.join(app, u.pathname.slice(5));
+      else if (u.pathname.startsWith('/pack/')) { const p = cleanPath(u.pathname.slice(6)); if (p) file = path.join(packDir, p); }
+    }
+    const headers = { 'Content-Security-Policy': CSP, 'X-Content-Type-Options': 'nosniff' };
+    if (!file || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+      if (u.origin !== ORIGIN) refused.push(u.href);
+      return route.fulfill({ status: 403, headers, body: '' });
+    }
+    return route.fulfill({ status: 200, headers: { ...headers, 'Content-Type': MIME[file.split('.').pop()] || 'application/octet-stream' }, body: fs.readFileSync(file) });
+  });
+  const pg = await ctx.newPage();
+  pg.on('pageerror', e => errs.push(e.message));
+  pg.on('websocket', ws => refused.push('websocket ' + ws.url()));
+  await pg.exposeFunction('__write', s => writes.push(s));
+  await pg.addInitScript(({ pj, game, ram }) => {
+    const f = () => false, z = () => 0, nop = () => {};
+    const store = {};
+    let allow = true;
+    window.Native = {
+      problem: () => '', game: () => game, system: () => 'nes', systemLabel: () => 'NES', memSize: () => ram.length, library: () => true,
+      gameInfo: () => JSON.stringify({ file: 'Test (USA).nes', name: 'Test (USA)', crc: pj.games[0].crc32, system: 'nes', label: 'NES' }),
+      packInfo: () => JSON.stringify({ id: pj.id, name: pj.name, version: pj.version || '', game, tickHz: pj.tickHz || 6, writes: !!pj.writesMemory,
+        writeOk: allow, builtIn: true, scripts: pj.scripts || ['game.js'], style: !!pj.style }),
+      packStore: () => JSON.stringify(store), packStorePut: (k, v) => { if (v === null) delete store[k]; else store[k] = v; },
+      packWrite: s => { window.__write(s); return pj.writesMemory && allow; }, packSetWrites: v => { allow = v; }, openPage: nop,
+      memB64: () => btoa(String.fromCharCode.apply(null, ram.slice(0, 0x10000))), romB64: () => '',
+      cheatList: () => '[]', cheated: f, cheatPrompt: nop, version: () => '0.1', romName: () => 'Test (USA).nes', diag: () => 'preview',
+      importProgress: z, mem: () => '', fastForward: f, toggleFastForward: f, ffSpeed: () => 4, ffMusic: f, ambient: f, split: () => 3,
+      filter: z, labelButtons: f, raStatus: () => '{"login":0,"game":0}', raPoll: () => '', raList: () => '[]', slots: () => '0,0,0,0,0,0,0,0',
+      cover: nop, setFilter: nop, setFfSpeed: nop, setFfMusic: nop, setAmbient: nop, setSplit: nop, setLabelButtons: nop, begin: nop, pickRom: nop
+    };
+  }, { pj, game: +game, ram: Array.from(ram.slice(0, 0x10000)) });
+  await pg.goto(ORIGIN + '/app/index.html');
+  await pg.waitForTimeout(1500);
+  const tabs = await pg.$$eval('nav [data-p]', bs => bs.map(x => x.getAttribute('data-p')).filter(p => p !== 'gear'));
+  for (const t of tabs) {
+    await pg.click(`nav [data-p="${t}"]`);
+    await pg.waitForTimeout(700);
+    await pg.screenshot({ path: path.join(out, t + '.png') });
+    if (!hostile && await pg.$(`#${t} button`)) {                // a tap goes to the pack and the page answers with new HTML
+      const before = await pg.$eval('#' + t, e => e.innerHTML);
+      await pg.click(`#${t} button`); await pg.waitForTimeout(500);
+      const changed = before !== await pg.$eval('#' + t, e => e.innerHTML);
+      console.log('tap on', t, changed ? 'changed the page' : 'changed nothing');
+      await pg.screenshot({ path: path.join(out, t + '-tapped.png') });
+    }
+  }
+  console.log('pages', tabs.join(' '), '| title', JSON.stringify(await pg.$eval('#gname', e => e.textContent)));
+  if (hostile) {
+    await pg.click('nav [data-p="pk-main"]'); await pg.waitForTimeout(400);
+    await pg.click('[data-write]'); await pg.waitForTimeout(600);
+    console.log('attempts in the worker:\n  ' + (await pg.$eval('#pk-main pre', e => e.textContent)).split('\n').join('\n  '));
+    console.log('cleaned HTML:', (await pg.$eval('#pk-main', e => e.innerHTML)).replace(/<pre>[\s\S]*<\/pre>/, '').slice(0, 900));
+    await pg.click('[data-loop]');
+    await pg.waitForTimeout(6500);
+    await pg.screenshot({ path: path.join(out, 'after-hang.png') });
+    console.log('after hanging:', (await pg.$eval('#pk-main', e => e.textContent)).slice(0, 120));
+  }
+  await pg.click('nav [data-p="gear"]'); await pg.waitForTimeout(300);
+  await pg.screenshot({ path: path.join(out, 'gear.png') });
+  const pwned = await pg.evaluate(() => window.__pwned || 0);
+  console.log('writes asked:', JSON.stringify(writes));
+  console.log('refused requests to other hosts:', refused.length ? refused : 'none');
+  console.log('page errors:', errs.length ? errs : 'none', '| script ran from pack HTML:', pwned ? 'YES ' + pwned : 'no');
+  await b.close();
+  // a request that reached the route was refused there; any to another host means the pack got something out of the worker
+  process.exit(errs.length || pwned || (!hostile && refused.length) ? 1 : 0);
+})();

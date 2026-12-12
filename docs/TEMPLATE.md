@@ -96,6 +96,42 @@ window.PACK = {
 
 The shell's CSS has a small set of building blocks: `card` (with `.top`), `pill` (`.on`), `meter` (`<i class="meter"><b style="width:40%">`), `wrow`, `ticks`, `list`, `row`, `dim`, `warn`, and `h3` headings. The mmx pack shows each in use.
 
+## The same pack in the one app (Retro Companions)
+
+The one app (docs/PLAN_ONE_APP.md) runs the same pack folder, with three fields added to `pack.json` (the per-series
+build ignores them, and the one app ignores `appId`, `keystore` and the rest):
+
+```jsonc
+  "id": "mm",              // a-z 0-9 -, at most 32 characters: the pack's name for its folder, settings and write permission
+  "tickHz": 7,             // how often update() runs, 1-30 (default 6)
+  "writesMemory": false    // true only if the pack writes to the game (the player is asked once)
+```
+
+Games are matched the same way (`games`; NES by `crc32`). Built-in packs are listed in `app/pack.json` `"packs"`.
+
+A pack there is treated as untrusted, so it runs differently:
+
+- **Its scripts run in a Web Worker** (`app/packworker.js`), not in the page. `window.PACK` and `window.SHELL` look the
+  same, so a pack written as above runs unchanged, but there is no `document`, no `SHELL.N`, `$`, `each` or `setHtml`,
+  and no `fetch`, `XMLHttpRequest`, `WebSocket`, `importScripts` or storage.
+- **Memory:** `update(mem, rom)` gets read-only views of one copy of memory taken for that tick: `mem.u8(a)`, `mem.u16(a)`,
+  `mem.u32(a)` (little-endian), `mem.bytes(a, n)`; `SHELL.mem(off, len)` reads the same copy. `rom` and `SHELL.rom` read
+  the ROM (first 4 MB).
+- **Pages:** `html()` returns HTML as before, but the app cleans it before showing it: plain elements only (no `script`,
+  `style`, `iframe`, `a`, `form`, `svg`, `input`), no event attributes and no links. Element ids get a `pi-` prefix.
+  `<img src>` must be a file in the pack (`res/icon.png`) or a `data:image/...` URL. Use `style.css` in the pack for styles.
+- **Clicks:** `click(page, e)` gets a stand-in for the tapped element: `e.target.id`, `.dataset`, `.getAttribute()`,
+  `.classList.contains()` and `.closest()` with simple selectors (`tag`, `#id`, `.class`, `[data-x]`, `[data-x="1"]`).
+- **Settings:** `SHELL.store` saves to the pack's own storage. Ticks (`tickBtn`) are kept the same way, per game.
+- **Switching page:** `update()` may return `{ stage: 'Wood Man', page: 'map' }` to show a page, and `open: true` to
+  slide the page in on one screen (at most once in 10 seconds).
+- **Writing:** `SHELL.write(off, [bytes])`, at most 256 bytes and only inside the system's RAM; done only if
+  `writesMemory` is set and the player allowed it. A write counts as a cheat for achievements.
+- A pack that doesn't answer for 5 seconds is stopped.
+
+`node tests/pack_preview.js packs/NAME GAMEID RAMDUMP OUTDIR` runs a pack this way in a desktop browser, served exactly as
+the app serves it, and screenshots each page (`tests/hostile_pack` is a test pack that tries to break out).
+
 ## Finding the game's memory
 
 Offsets are the same ones RetroAchievements uses for that system, so an address found for a pack also works in an

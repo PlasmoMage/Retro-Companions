@@ -35,7 +35,7 @@ function tickBtn(k, label) { return '<button data-t="' + esc(k) + '"' + (ticked(
 function count(prefix, n) { var c = 0; for (var i = 1; i <= n; i++) if (ticked(prefix + i)) c++; return c; }
 document.addEventListener('click', function (e) {
   var b = e.target.closest('[data-t]');
-  if (!b) return;
+  if (!b || (P && P.ownTicks)) return;                                // the one app's packs keep their own ticks (packworker.js)
   var k = b.getAttribute('data-t');
   if (ticks[k]) delete ticks[k]; else ticks[k] = 1;
   saveTicks(); render(true);
@@ -43,7 +43,13 @@ document.addEventListener('click', function (e) {
 
 // What a pack may use. Set before the pack's scripts run (index.html loads this file first).
 window.SHELL = { N: N, $: $, each: each, store: store, esc: esc, setHtml: setHtml, mem: mem, hex: hex, hexToBytes: hexToBytes,
-  diffBytes: diffBytes, ticked: ticked, tickBtn: tickBtn, count: count, render: function (f) { render(f); }, start: start };
+  diffBytes: diffBytes, ticked: ticked, tickBtn: tickBtn, count: count, render: function (f) { render(f); }, start: start,
+  show: function (p) { if ($('p-' + p)) show(p); }, page: function () { return page; } };
+/** RetroAchievements pictures: the one app's page may load nothing from outside, so the app fetches them (LinkActivity.serve). */
+function raImg(u) {
+  var m = /^https:\/\/media\.retroachievements\.org\/(.*)$/.exec(u || '');
+  return m && location.host === 'appassets.androidplatform.net' ? '/ra/' + m[1] : u;
+}
 
 // ---------------------------------------------------------------- the pack's pages and the title bar
 var title = null, lastTitle = null;
@@ -86,7 +92,7 @@ function raHtml() {
   (raList || []).forEach(function (b) {
     h += '<h3>' + esc(b.b) + '</h3>';
     b.a.forEach(function (a) {
-      h += '<div class="ra' + (a.u ? '' : ' lk') + '"><img src="' + esc(a.img) + '" alt=""><div><b>' + esc(a.t) + '</b>' + esc(a.d) + (a.pr ? ' &middot; ' + esc(a.pr) : '') + '</div><span>' + (+a.p) + '</span></div>';
+      h += '<div class="ra' + (a.u ? '' : ' lk') + '"><img src="' + esc(raImg(a.img)) + '" alt=""><div><b>' + esc(a.t) + '</b>' + esc(a.d) + (a.pr ? ' &middot; ' + esc(a.pr) : '') + '</div><span>' + (+a.p) + '</span></div>';
     });
   });
   return h;
@@ -132,7 +138,7 @@ function toastNext() {
   if (!toasts.length) { toasting = false; return; }
   toasting = true;
   var e = toasts.shift();
-  t.innerHTML = (e.img ? '<img src="' + esc(e.img) + '" alt="">' : '') + '<div><b>' + esc(e.title) + '</b><br>' + esc(e.sub) + '</div>';
+  t.innerHTML = (e.img ? '<img src="' + esc(raImg(e.img)) + '" alt="">' : '') + '<div><b>' + esc(e.title) + '</b><br>' + esc(e.sub) + '</div>';
   t.className = 'show';
   setTimeout(function () { t.className = ''; setTimeout(toastNext, 400); }, 5000);
 }
@@ -173,7 +179,8 @@ function gear() {
   each('#fontset button', function (b) { var f = b.getAttribute('data-f'); b.classList.toggle('on', f === (store('font') || '')); b.onclick = function () { store('font', f); applyFont(); gear(); }; });
   if (N.systemLabel) $('map-pos').textContent = 'MATCH ' + N.systemLabel() + ' POSITIONS';
   $('map-label').classList.toggle('on', N.labelButtons()); $('map-pos').classList.toggle('on', !N.labelButtons());
-  $('about').textContent = N.romName() + '\n' + P.name + ' ' + N.version();
+  $('about').textContent = N.romName() + '\n' + (library() ? 'Retro Companions' : P.name) + ' ' + N.version() + (P.about ? '\n' + P.about : '');
+  if (P.gear) P.gear($('packset'));
   if (library()) {
     $('cheat-btn').style.display = '';
     var on = 0; try { JSON.parse(N.cheatList()).forEach(function (c) { if (c.on) on++; }); } catch (e) { }
@@ -192,7 +199,7 @@ var resetArmed = false;
 $('reset').onclick = function () {
   if (!resetArmed) { resetArmed = true; this.textContent = 'TAP AGAIN TO CLEAR'; this.classList.add('on'); return; }
   resetArmed = false; this.textContent = "CLEAR THIS GAME'S TICKS"; this.classList.remove('on');
-  ticks = {}; saveTicks();
+  if (P.clearTicks) P.clearTicks(); else { ticks = {}; saveTicks(); }
 };
 $('change').onclick = $('pick').onclick = function () { N.pickRom(); };
 $('go').onclick = function () { N.begin(); };

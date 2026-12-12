@@ -16,10 +16,11 @@ window.PACK = {
   },
   update: function () { return ''; },
   html: function () {
-    return '<h3>' + esc(info.label || '') + '</h3><div class="card"><div class="top"><b>' + esc(stem(info.file || '')) + '</b></div>' +
+    var err = window.PACK_ERROR ? '<p class="warn">The companion pack for this game could not start: ' + esc(window.PACK_ERROR) + '</p>' : '';
+    return err + '<h3>' + esc(info.label || '') + '</h3><div class="card"><div class="top"><b>' + esc(stem(info.file || '')) + '</b></div>' +
       '<div class="dim">' + esc(info.file || '') + '<br>CRC32 ' + esc(info.crc || '?') + (info.system === 'nes' ? ' (without the iNES header, as No-Intro lists it)' : '') + '</div></div>' +
-      '<h3>Companion</h3><p class="dim">There is no companion pack for this game yet. Packs come in the next version: the matching one ' +
-      'will open here by itself. How to make one: github.com/PlasmoMage/Retro-Companions, docs/TEMPLATE.md.</p>' +
+      (err ? '' : '<h3>Companion</h3><p class="dim">There is no companion pack for this game yet. When there is one, it opens here by ' +
+      'itself. How to make one: github.com/PlasmoMage/Retro-Companions, docs/TEMPLATE.md.</p>') +
       '<h3>Here now</h3><ul class="dim"><li>STATES (top right): 8 save-state slots.</li><li>&#9881; ACHIEVEMENTS: RetroAchievements.</li>' +
       '<li>&#9881; CHEATS: type codes.</li><li>&#9881; BACK TO LIBRARY: pick another game.</li></ul>';
   }

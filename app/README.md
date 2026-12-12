@@ -73,7 +73,7 @@ Test build: checked on a computer, not yet on a handheld.
 
 ## Credits
 
-Written with AI assistance (Claude), like the companions. Its icon (0.6 on) is an AI-generated image supplied by the
+Written with AI assistance (Claude), like the companions. Its icon (0.6 on; the current one from 0.8 on) is an AI-generated image, made with ChatGPT (OpenAI) and supplied by the
 project owner; earlier test builds used the shell's plain icon. The library borrows ideas (a ROM-folder library, a
 syncable save folder) from [GBADuo](https://github.com/khumam/gba-duo); no code is taken from it. Licences:
 [licenses/](../licenses/README.md).

@@ -155,8 +155,8 @@ The one app installs and updates packs from [`catalog.json`](../catalog.json):
    there, since apps may still be downloading it.
 4. Commit `catalog.json` to `main`, after the zip is on the release. Apps see it the next time they read the catalog.
 
-Pack updates need no app release. Zips from before the `packs` release (0.4 to 0.8) stay on the app release they came
-with, and the catalog keeps pointing there until the pack's next version.
+Pack updates need no app release. The zips released with the app up to 0.7 were moved to `packs` unchanged (same
+bytes and sha256); Spyro 0.1 stays on the 0.8 release until its next version.
 
 A zip that doesn't match the catalog's size and sha256 is not installed. A pack in the catalog with the same `id` as a
 built-in one replaces it once installed, unless the app's built-in copy is newer. `version` is also the per-series APK's

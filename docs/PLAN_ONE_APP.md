@@ -67,7 +67,8 @@ The existing per-series APKs stay up and keep working. Nothing is taken down.
     sha256, and the oldest app version that may install it. `tools/catalog.sh TAG ID...` builds the zips
     (`out/packs/pack-ID-VERSION.zip`, the same bytes every time) and writes their entries.
   - After 0.8, new pack versions go to one standing release, `packs`, so a pack update needs no app release; zips are
-    only added to it, never replaced. Earlier zips stay on the app releases they came with.
+    only added to it, never replaced. The zips from the 0.6 and 0.7 releases moved there unchanged; Spyro 0.1 stays on
+    the 0.8 release until its next version.
   - `Catalog` reads the catalog over HTTPS (at most 256 KB) and drops any entry whose zip isn't under this repo's
     releases. A zip (at most 8 MB) must have the catalog's size and sha256 before it is opened. It is unpacked into a
     new folder: every name must be a plain path inside the pack (no `..`, no absolute paths, no backslashes, no

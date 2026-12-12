@@ -96,6 +96,60 @@ window.PACK = {
 
 The shell's CSS has a small set of building blocks: `card` (with `.top`), `pill` (`.on`), `meter` (`<i class="meter"><b style="width:40%">`), `wrow`, `ticks`, `list`, `row`, `dim`, `warn`, and `h3` headings. The mmx pack shows each in use.
 
+## The same pack in the one app (Retro Companions)
+
+The one app (docs/PLAN_ONE_APP.md) runs the same pack folder, with three fields added to `pack.json` (the per-series
+build ignores them, and the one app ignores `appId`, `keystore` and the rest):
+
+```jsonc
+  "id": "mm",              // a-z 0-9 -, at most 32 characters: the pack's name for its folder, settings and write permission
+  "tickHz": 7,             // how often update() runs, 1-30 (default 6)
+  "writesMemory": false    // true only if the pack writes to the game (the player is asked once)
+```
+
+Games are matched the same way (`games`; NES by `crc32`). Built-in packs are listed in `app/pack.json` `"packs"`.
+
+A pack there is treated as untrusted, so it runs differently:
+
+- **Its scripts run in a Web Worker** (`app/packworker.js`), not in the page. `window.PACK` and `window.SHELL` look the
+  same, so a pack written as above runs unchanged, but there is no `document`, no `SHELL.N`, `$`, `each` or `setHtml`,
+  and no `fetch`, `XMLHttpRequest`, `WebSocket`, `importScripts` or storage.
+- **Memory:** `update(mem, rom)` gets read-only views of one copy of memory taken for that tick: `mem.u8(a)`, `mem.u16(a)`,
+  `mem.u32(a)` (little-endian; big-endian on the Genesis), `mem.bytes(a, n)`; `SHELL.mem(off, len)` reads the same copy. `rom` and `SHELL.rom` read
+  the ROM (first 4 MB).
+- **Pages:** `html()` returns HTML as before, but the app cleans it before showing it: plain elements only (no `script`,
+  `style`, `iframe`, `a`, `form`, `svg`, `input`), no event attributes and no links. Element ids get a `pi-` prefix.
+  `<img src>` must be a file in the pack (`res/icon.png`) or a `data:image/...` URL. Use `style.css` in the pack for styles.
+- **Clicks:** `click(page, e)` gets a stand-in for the tapped element: `e.target.id`, `.dataset`, `.getAttribute()`,
+  `.classList.contains()` and `.closest()` with simple selectors (`tag`, `#id`, `.class`, `[data-x]`, `[data-x="1"]`).
+- **Settings:** `SHELL.store` saves to the pack's own storage. Ticks (`tickBtn`) are kept the same way, per game.
+- **Switching page:** `update()` may return `{ stage: 'Wood Man', page: 'map' }` to show a page, and `open: true` to
+  slide the page in on one screen (at most once in 10 seconds).
+- **Writing:** `SHELL.write(off, [bytes])`, at most 256 bytes and only inside the system's RAM; done only if
+  `writesMemory` is set and the player allowed it. A write counts as a cheat for achievements.
+- A pack that doesn't answer for 5 seconds is stopped.
+
+`node tests/pack_preview.js packs/NAME GAMEID RAMDUMP OUTDIR` runs a pack this way in a desktop browser, served exactly as
+the app serves it, and screenshots each page (`tests/hostile_pack` is a test pack that tries to break out).
+`--rom=FILE` gives the pack a ROM to read, and `--tap=PAGE:SELECTOR` taps something on a page and screenshots it again
+(pages are `pk-ID` there, and ids in the pack's HTML get a `pi-` prefix). `tests/sf_fixture.py` shows how to make test
+memory and a stand-in ROM for a pack when no game is at hand.
+
+### Putting a pack in the catalog
+
+The one app installs and updates packs from [`catalog.json`](../catalog.json):
+
+1. Give the pack an `id` (a-z, 0-9 and `-`, matching its folder), a `version` that goes up with each change, and an
+   `about` line for the PACKS screen. File names may use letters, digits, `- _ .` and `/` only.
+2. `tools/catalog.sh TAG ID` builds `out/packs/pack-ID-VERSION.zip` and writes the pack's entry in `catalog.json`
+   (URL under the release `TAG`, size, sha256, games by CRC32).
+3. Attach the zip, with that exact name, to the GitHub release `TAG`, and publish the release.
+4. Commit `catalog.json` to `main`. Apps see it the next time they read the catalog.
+
+A zip that doesn't match the catalog's size and sha256 is not installed. A pack in the catalog with the same `id` as a
+built-in one replaces it once installed, unless the app's built-in copy is newer. `version` is also the per-series APK's
+version for packs that have one, so bump it for either.
+
 ## Finding the game's memory
 
 Offsets are the same ones RetroAchievements uses for that system, so an address found for a pack also works in an
@@ -107,6 +161,13 @@ achievement and the other way round:
 | NES | the CPU's address space: 0x0000-0x07FF RAM, 0x6000-0x7FFF cartridge RAM; the rest reads 0 | 64 KB |
 | GBA | 0x00000-0x07FFF IWRAM, 0x08000-0x47FFF EWRAM | 288 KB |
 | NDS | 0x000000-0x3FFFFF main RAM (02000000-023FFFFF) | 4 MB |
+| Genesis | 0x0000-0xFFFF the 68000's work RAM (FF0000-FFFFFF), in the 68000's own byte order | 64 KB |
+
+**Genesis byte order.** Offset `a` is the 68000's byte `FF0000 + a`, and `mem.u16`/`mem.u32` read big-endian, as the
+68000 does. RetroAchievements lays Genesis RAM out the way the emulators keep it, in 16-bit words with their bytes
+swapped, so an address from an achievement set or RA's memory inspector is `a ^ 1` here (RA's `0xC01` is `0xC00` here),
+and its 16-bit values read the other way round. A Genesis game is matched by the serial in its header (0x180, e.g.
+`"serial": "GM 00001009-00"`, shown on the GAME page when there is no pack) or by the CRC32 of the whole file.
 
 1. Open ⚙ → DEBUG while the game runs.
 2. Tap SNAPSHOT (it takes the whole table above), then do one thing in the game (pick up an item, lose a life), then tap SHOW CHANGES.
@@ -114,7 +175,7 @@ achievement and the other way round:
 
 SAVE DUMP TO DOWNLOADS writes all of it to a file for a closer look. `docs/RAM_X1.md` shows how the Mega Man X addresses were found and written down.
 
-On a computer, `tools/build_native.sh host` builds `out/host/probe`. It runs the same cores from a script (the system follows the ROM's extension: .sfc/.smc, .nes, .gba, .nds; `touch` and `drag` work the DS lower screen): press buttons, peek and poke memory, read cartridge save RAM (`speek`), and take screenshots.
+On a computer, `tools/build_native.sh host` builds `out/host/probe`. It runs the same cores from a script (the system follows the ROM's extension: .sfc/.smc, .nes, .gba, .nds, .md/.gen/.bin; `touch` and `drag` work the DS lower screen): press buttons, peek and poke memory, read cartridge save RAM (`speek`), and take screenshots.
 
 ## Building
 
@@ -125,6 +186,8 @@ PACK=example tools/build_apk.sh             # every build after that
 ```
 
 - The APK is written to `out/<name> <version>.apk`.
+- The one app (docs/PLAN_ONE_APP.md) is built the same way from `app/` with `tools/build_app.sh`: its `app/pack.json` has
+  `"library": true` and `"systems"` instead of games, and `"manifest"` names its own `AndroidManifest.xml`.
 - `tools/stage_pack.sh` puts the shell and the pack together in `out/stage/NAME/`. Open `out/stage/NAME/assets/index.html` in a desktop browser with a fake `window.Native` to work on the pages without a phone: `node tests/page_preview.js PACK GAME RAMDUMP out.png [page]` does this with a memory dump from `probe` (`ram FILE`).
 
 Keep the keystore safe and out of git. Every later version of that app must be signed with the same key, or Android will refuse to install it over the old one.

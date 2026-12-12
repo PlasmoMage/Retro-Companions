@@ -27,6 +27,106 @@ It takes the best of both projects:
 
 The existing per-series APKs stay up and keep working. Nothing is taken down.
 
+## Status
+
+- **Step 1 (app shell, NES only): built, version 0.1 test build, not yet tested on a handheld.** The app lives in
+  `app/` and builds with `tools/build_app.sh`:
+  - `LibraryActivity` (the launcher) lists the ROM folder through the Storage Access Framework, fetches box art, and
+    starts `LinkActivity` with the picked game copied into the app's storage. `Pack.library` (`"library": true` in
+    `app/pack.json`) is how the shared Java code tells the one app from a per-series one.
+  - `Folders` copies battery saves and states between the app's storage and the save folder (newer copy wins at game start).
+  - `Cheats` keeps typed codes per game; the companion page's ⚙ → CHEATS shows them (only in the one app).
+  - `tests/library_preview.js` shows the library and the CHEATS screen in a desktop browser; `tests/probe.c` has a `cheat`
+    command for checking codes against a core.
+
+- **Step 2 (pack loader): built, version 0.2 test build, not yet tested on a handheld.**
+  - `Packs` finds the pack for the game (downloaded ones in `files/packs/ID` first, then built-in `assets/packs/ID`).
+  - `LinkActivity.serve` serves the page from `https://appassets.androidplatform.net`: `/app/` the page, `/pack/` the
+    pack's files, and `/ra/` RetroAchievements badges, which the app fetches itself. Every other request gets a 403, no
+    link navigates, and each answer carries a CSP allowing only this origin. The file access settings are off.
+  - `app/packworker.js` runs the pack in a Web Worker without network or storage functions.
+  - `app/packhost.js` hands the worker a copy of memory each tick, cleans the HTML it returns, and passes on clicks,
+    settings and allowed writes. It stops a pack that hangs.
+  - Writes are checked again in Java: `writesMemory`, the player's yes (asked once), 256 bytes, inside RAM.
+  - packs/mm (Mega Man 1-6) and the NES game of packs/ff (Final Fantasy) are built in, unchanged apart from `id` and `tickHz`.
+  - The CSP can't stop WebRTC, but WebRTC isn't available in workers, and no pack code runs in the page. "Pages don't get
+    the app's internet permission" can't be done per WebView on Android, so it is met by the layers above.
+
+- **Step 3 (cheat files): built, version 0.3 test build, not yet tested on a handheld.**
+  - `Cheats.parseCht` reads RetroArch `.cht` files (up to 2000 cheats, files up to 1 MB). Game Genie codes may be
+    written with a hyphen (`AAEA-ULPA`). Cheats in RetroArch's own format (`handler = 1`) become raw codes when they
+    simply set an 8- or 16-bit value in RAM or cart RAM. Other kinds are listed as not supported, with the reason.
+  - When a game starts, `cheats/<ROM name>.cht` in the ROM folder is found by itself (the name is matched without
+    regard to case). ⚙ → CHEATS → LOAD A CHEAT FILE picks one from anywhere; that choice then sticks for the game.
+  - Each cheat has an on/off switch, kept per game. The file's own `cheatN_enable` sets the switches when a file is first
+    loaded for the game (or a file with another name replaces it). REMOVE FILE forgets it, and the ROM-folder file is then not loaded again by itself.
+  - The file is copied into the app's settings, so it keeps working if the ROM folder goes away.
+
+- **Step 4 (catalog): built, version 0.4 test build, not yet tested on a handheld; the release is drafted, not published.**
+  - `catalog.json` (repo root, read from `main`) lists each pack with its version, games (by CRC32), zip URL, size and
+    sha256, and the oldest app version that may install it. `tools/catalog.sh TAG ID...` builds the zips
+    (`out/packs/pack-ID-VERSION.zip`, the same bytes every time) and writes their entries.
+  - `Catalog` reads the catalog over HTTPS (at most 256 KB) and drops any entry whose zip isn't under this repo's
+    releases. A zip (at most 8 MB) must have the catalog's size and sha256 before it is opened. It is unpacked into a
+    new folder: every name must be a plain path inside the pack (no `..`, no absolute paths, no backslashes, no
+    duplicates), with at most 400 files, 8 MB a file and 24 MB in all; its `pack.json` must give the catalog's id and
+    version. Only then does it replace `files/packs/ID`.
+  - Library → SETTINGS → PACKS lists built-in, downloaded and catalog packs with INSTALL, UPDATE and REMOVE, and each
+    pack's write permission. The catalog is read once a day when the library opens (can be switched off) or with LOOK
+    FOR PACKS NOW. The library says when an update is waiting.
+  - A downloaded pack plays instead of the built-in one with the same id, unless the app has a newer one built in.
+  - A game with no pack whose game is in the catalog offers INSTALL on its GAME page; once installed the pack opens
+    there by itself. Packs still open by themselves when a game starts.
+  - The first catalog has mm and ff at the versions built in. 0.4 was not released in the end: the first release is
+    0.6 (below), and the catalog now points at `retro-companions-v0.6`.
+
+- **Step 5 (Genesis core): clownmdemu chosen and added, version 0.5 test build, not yet tested on a handheld.**
+  - The test (on this build machine, a 4-core 2.1 GHz x86-64; the RP5 run is still to be done):
+    - clownmdemu (Clownacy/clownmdemu-libretro at `a4e557c`, unmodified) builds from one `unity.c` in about 16 s.
+      The arm64 core is 820 KB. On a hand-made test ROM it ran at 670–1070 frames a second on one core, 11–18 times
+      full speed. Work RAM, the picture, pokes, cheats and save states all checked out.
+    - BlastEm's libretro build has no arm64 code generator, so on the RP5 it would use its generated interpreter: a
+      56 MB C file for the 68000 alone. With link-time optimisation the build did not finish in 25 minutes; without it,
+      it took 11 minutes on 4 cores, and the library is 34 MB and also carries BlastEm's networking code. Built that
+      way it passed the same tests but ran the test ROM at 561 frames a second against clownmdemu's 978 on the same
+      run (9.4 and 16.3 times full speed).
+    - Both keep work RAM in `retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM)` as 64 KB of 16-bit words in the host's byte
+      order, so on the RP5 (little-endian) each pair of bytes is swapped.
+  - The app turns this round: in a pack, offset `a` of Genesis memory is the byte at `0xFF0000 + a`, as the 68000 sees
+    it, and `mem.u16`/`mem.u32` read big-endian. Typed pokes and RAM cheats use the same order. RetroAchievements reads
+    the core's raw layout (as Genesis Plus GX does in RetroArch), so its address for the same byte is `a ^ 1`; `ra.c`
+    does this, and maps cart RAM to `0x10000`.
+  - Fixes in the frontend that clownmdemu needed: `retro_get_system_av_info` is called after `retro_load_game` (the
+    core sets up its video there), and the core gets a 0RGB1555 frame buffer of ours
+    (`GET_CURRENT_SOFTWARE_FRAMEBUFFER`) because it draws its first lines in that format.
+  - The core mixes sound at about 224 kHz, which Android's `AudioTrack` refuses. `AudioOut` now averages groups of 4
+    samples and plays at 48 kHz.
+  - Games are `.md`, `.gen` and `.bin` (a `.bin` with a `.cue` beside it is a CD image and is skipped). A ROM must have
+    `SEGA` at 0x100; interleaved `.smd` dumps must be converted first. Packs match Genesis games by the serial in the
+    header (0x180) or by CRC32 of the whole file.
+  - Cheats: Game Genie (`ABCD-EFGH`) and Action Replay (`FF0010:09` writes a byte, `FF0010:0009` a word). `.cht`
+    files are still NES-only.
+  - Buttons: RetroPad Y/B/A are Genesis A/B/C, X is Y, L1 is X, R1 is Z, SELECT is MODE. The "label" button swap is
+    off on Genesis.
+  - No Genesis pack yet: that is step 6.
+
+- **Step 6 (first Genesis pack): Shining Force I and II, built into version 0.6 (test build, not yet tested on a
+  handheld or against the real games).**
+  - `packs/sf` (id `sf`, version 0.1) plays Shining Force (serial `GM MK-1312 -00`) and Shining Force II
+    (`GM MK-1315 -00`), USA. It reads memory only (`writesMemory` false), twice a second.
+  - FORCE: everyone who has joined, with class, level, HP, MP and status effects; tap for ATT/DEF/AGI/MOV, EXP, items
+    (equipped, broken) and magic with levels. A filter shows only the battle party. The top card has the chapter
+    (SF1) or play time (SF2) and gold. ITEMS: gold, what each member holds, SF2's caravan, and the Deals stock.
+  - Addresses come from the Shining Force Central disassemblies, as facts only (SF2DISASM is CC BY-NC 4.0, SF1DISASM
+    has no licence). Names of items, classes and spells are read from the player's ROM, from the USA ROM's tables;
+    another revision gets numbers and a note instead of wrong names. Details: `packs/sf/RAM.md`.
+  - There was no ROM to test with: `tests/sf_fixture.py` writes RAM and a stand-in ROM from the documented layout, and
+    `tests/pack_preview.js` (now with `--rom` and `--tap`) shows both games' pages from them. The check on real games is
+    listed in `packs/sf/RAM.md`.
+  - Released with the app as `retro-companions-v0.6`, the first Retro Companions release: the APK and the ff, mm and
+    sf pack zips are on it, and `catalog.json` lists all three there (`tools/catalog.sh retro-companions-v0.6 ff mm sf`).
+  - The app's own icon (0.6 on) is an AI-generated image supplied by the project owner (`app/res/`).
+
 ## What a pack is
 
 A pack is a zip, with `pack.json` at its root:
@@ -127,6 +227,9 @@ one-app version adds **cheat files**:
 
 Before Genesis is added, test clownmdemu and BlastEm on the RP5: which one builds, keeps full speed and lets us read work
 RAM (0xFF0000–0xFFFFFF) through `retro_get_memory_data`. Pick the winner and write it into `licenses/README.md`.
+
+**Result (step 5): clownmdemu.** It builds in seconds, is small, is fast without a code generator and exposes work RAM.
+See the step 5 status above.
 
 ## Order
 

@@ -28,7 +28,9 @@ final class Sys {
     /** Both screens come as one 256x384 picture, top above bottom; the app splits it (GameView). Fast-forward is capped
      *  lower: a DS frame costs far more. */
     static final Sys NDS = new Sys("nds", ".nds", "DS", 0x400000, 512 << 20, 3);
-    static final Sys[] ALL = { SNES, NES, GBA, NDS };
+    /** Sega Genesis / Mega Drive. Native.read sees the 68000's work RAM (FF0000-FFFFFF) in the 68000's own byte order. */
+    static final Sys MD = new Sys("md", ".md", "Genesis", 0x10000, 10 << 20, 8);
+    static final Sys[] ALL = { SNES, NES, GBA, NDS, MD };
     static final int MAX_ROM = 512 << 20;
     boolean dual() { return this == NDS; }
 

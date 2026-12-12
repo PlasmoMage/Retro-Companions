@@ -1,0 +1,5 @@
+/* Shining Force pack: member cards. GPL-3.0-or-later. */
+.sf-m { cursor: pointer; }
+.sf-bars { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: center; font-size: 0.9em; }
+.sf-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0 2px; font-size: 0.9em; }
+.sf-m ul { margin: 2px 0 4px; }

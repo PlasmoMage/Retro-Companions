@@ -1,9 +1,11 @@
 /* For the desktop test programs: pick the system from the ROM's file extension and the core library from next to this
  * program (out/host/libcore_<system>.so). L2_CORE overrides the library. */
+#include <string.h>
 #include <strings.h>
 #include <unistd.h>
 static const char *use_core(const char *rom) {
-  const char *x = strrchr(rom, '.'), *s = x && !strcasecmp(x, ".nes") ? "nes" : x && !strcasecmp(x, ".gba") ? "gba" : x && !strcasecmp(x, ".nds") ? "nds" : "snes";
+  const char *x = strrchr(rom, '.'), *s = x && !strcasecmp(x, ".nes") ? "nes" : x && !strcasecmp(x, ".gba") ? "gba" : x && !strcasecmp(x, ".nds") ? "nds" :
+                  x && (!strcasecmp(x, ".md") || !strcasecmp(x, ".gen") || !strcasecmp(x, ".bin")) ? "md" : "snes";
   l2_use_system(s);
   const char *e = getenv("L2_CORE"); char p[1024]; ssize_t n;
   if (e) { l2_use_core(e); return s; }

@@ -35,7 +35,7 @@ function tickBtn(k, label) { return '<button data-t="' + esc(k) + '"' + (ticked(
 function count(prefix, n) { var c = 0; for (var i = 1; i <= n; i++) if (ticked(prefix + i)) c++; return c; }
 document.addEventListener('click', function (e) {
   var b = e.target.closest('[data-t]');
-  if (!b) return;
+  if (!b || (P && P.ownTicks)) return;                                // the one app's packs keep their own ticks (packworker.js)
   var k = b.getAttribute('data-t');
   if (ticks[k]) delete ticks[k]; else ticks[k] = 1;
   saveTicks(); render(true);
@@ -43,7 +43,13 @@ document.addEventListener('click', function (e) {
 
 // What a pack may use. Set before the pack's scripts run (index.html loads this file first).
 window.SHELL = { N: N, $: $, each: each, store: store, esc: esc, setHtml: setHtml, mem: mem, hex: hex, hexToBytes: hexToBytes,
-  diffBytes: diffBytes, ticked: ticked, tickBtn: tickBtn, count: count, render: function (f) { render(f); }, start: start };
+  diffBytes: diffBytes, ticked: ticked, tickBtn: tickBtn, count: count, render: function (f) { render(f); }, start: start,
+  show: function (p) { if ($('p-' + p)) show(p); }, page: function () { return page; } };
+/** RetroAchievements pictures: the one app's page may load nothing from outside, so the app fetches them (LinkActivity.serve). */
+function raImg(u) {
+  var m = /^https:\/\/media\.retroachievements\.org\/(.*)$/.exec(u || '');
+  return m && location.host === 'appassets.androidplatform.net' ? '/ra/' + m[1] : u;
+}
 
 // ---------------------------------------------------------------- the pack's pages and the title bar
 var title = null, lastTitle = null;
@@ -86,11 +92,71 @@ function raHtml() {
   (raList || []).forEach(function (b) {
     h += '<h3>' + esc(b.b) + '</h3>';
     b.a.forEach(function (a) {
-      h += '<div class="ra' + (a.u ? '' : ' lk') + '"><img src="' + esc(a.img) + '" alt=""><div><b>' + esc(a.t) + '</b>' + esc(a.d) + (a.pr ? ' &middot; ' + esc(a.pr) : '') + '</div><span>' + (+a.p) + '</span></div>';
+      h += '<div class="ra' + (a.u ? '' : ' lk') + '"><img src="' + esc(raImg(a.img)) + '" alt=""><div><b>' + esc(a.t) + '</b>' + esc(a.d) + (a.pr ? ' &middot; ' + esc(a.pr) : '') + '</div><span>' + (+a.p) + '</span></div>';
     });
   });
   return h;
 }
+// ---------------------------------------------------------------- cheats (the one app: typed codes, kept per game by the app)
+function library() { return !!(N.library && N.library()); }
+var cheatArmed = -1;
+/** The cheat file part of CHEATS: a RetroArch .cht found in the ROM folder or picked, one switch per cheat. */
+function cheatFileHtml() {
+  var f = null;
+  try { f = N.cheatFile ? JSON.parse(N.cheatFile()) : null; } catch (e) { }
+  var h = '<h3>Cheat file</h3>';
+  if (!f || !f.list) {
+    h += f && f.src === 'off' ? '<p class="dim">The cheat file was removed for this game, so the one in the ROM folder is no longer loaded by itself. Load a file to use one again.</p>' :
+      '<p class="dim">No cheat file for this game. A RetroArch cheat file (.cht) in your ROM folder as <b>' + esc(N.cheatFileHint()) +
+      '</b> is found when the game starts; or load one from anywhere.</p>';
+    return h + '<div class="row"><button data-c="fpick">LOAD A CHEAT FILE</button></div>';
+  }
+  var on = 0, ok = 0;
+  f.list.forEach(function (c) { if (c.on) on++; if (c.ok) ok++; });
+  h += '<div class="dim">' + esc(f.label) + (f.src === 'auto' ? ' (from the ROM folder)' : '') + ' &middot; ' + f.list.length + ' cheats, ' + on + ' on' +
+    (ok < f.list.length ? ', ' + (f.list.length - ok) + ' not supported' : '') + '</div>' +
+    '<div class="row"><button data-c="fpick">LOAD ANOTHER FILE</button><button data-c="foff">ALL OFF</button>' +
+    '<button data-c="fdel"' + (cheatArmed === 'fdel' ? ' class="on">TAP AGAIN TO REMOVE' : '>REMOVE FILE') + '</button></div>';
+  f.list.forEach(function (c, i) {
+    h += '<div class="cht">' + (c.ok ? '<button data-c="fon" data-i="' + i + '"' + (c.on ? ' class="on">ON' : '>OFF') + '</button>' : '<button disabled>&ndash;</button>') +
+      '<span>' + esc(c.d) + '<small>' + esc(c.ok ? (c.c !== c.d ? c.c : '') : c.why) + '</small></span></div>';
+  });
+  return h;
+}
+function cheatsHtml() {
+  var l = [];
+  try { l = JSON.parse(N.cheatList()); } catch (e) { }
+  var h = N.cheated() ? '<p class="warn">A cheat was used this session: achievements are off until the game is started again from the library.</p>' : '';
+  h += cheatFileHtml() + '<h3>Typed codes</h3><div class="row"><button data-c="add">ADD A CODE</button></div>' +
+    '<p class="dim">' + (N.system && N.system() === 'md' ?
+      'Game Genie codes (ABCD-EFGH) and Pro Action Replay codes (FF0010:09 sets one byte of work RAM, FF0010:0009 two; a ROM address patches the ROM). ' :
+      'Game Genie codes (SXIOPO, 8 letters too) and raw codes (0075:09, or 0075?05:09 to change 05 only). ') +
+    'Join codes with + to make one cheat. Once a cheat is used, achievements stay off until the game is started again from the library. ' +
+    'A cheat can also change what the companion page shows (lives stuck at 9, say).</p>';
+  if (!l.length) return h + '<p class="dim">No typed codes for this game.</p>';
+  l.forEach(function (c, i) {
+    h += '<div class="card"><div class="top"><b>' + esc(c.d || c.c) + '</b><span>' + (c.d ? esc(c.c) : '') + '</span></div><div class="row" style="margin:6px 0 0">' +
+      '<button data-c="on" data-i="' + i + '"' + (c.on ? ' class="on"' : '') + '>' + (c.on ? 'ON' : 'OFF') + '</button>' +
+      '<button data-c="del" data-i="' + i + '"' + (cheatArmed === i ? ' class="on"' : '') + '>' + (cheatArmed === i ? 'TAP AGAIN TO REMOVE' : 'REMOVE') + '</button></div></div>';
+  });
+  return h;
+}
+$('cheats').onclick = function (e) {
+  var b = e.target.closest('[data-c]');
+  if (!b) return;
+  var c = b.getAttribute('data-c'), i = +b.getAttribute('data-i');
+  if (c === 'add') N.cheatPrompt();
+  else if (c === 'on') N.cheatSwitch(i, !b.classList.contains('on'));
+  else if (c === 'del') { if (cheatArmed !== i) { cheatArmed = i; } else { cheatArmed = -1; N.cheatRemove(i); } }
+  else if (c === 'fon') N.cheatFileSwitch(i, !b.classList.contains('on'));
+  else if (c === 'fpick') N.cheatFilePick();
+  else if (c === 'foff') N.cheatFileAllOff();
+  else if (c === 'fdel') { if (cheatArmed !== 'fdel') { cheatArmed = 'fdel'; } else { cheatArmed = -1; N.cheatFileRemove(); } }
+  if (c !== 'del' && c !== 'fdel') cheatArmed = -1;
+  setHtml($('cheats'), cheatsHtml());
+};
+window.onCheats = function () { if (sub === 'cheats') setHtml($('cheats'), cheatsHtml()); };
+
 $('ra').onclick = function (e) {
   var b = e.target.closest('[data-ra]');
   if (!b) return;
@@ -102,7 +168,7 @@ function toastNext() {
   if (!toasts.length) { toasting = false; return; }
   toasting = true;
   var e = toasts.shift();
-  t.innerHTML = (e.img ? '<img src="' + esc(e.img) + '" alt="">' : '') + '<div><b>' + esc(e.title) + '</b><br>' + esc(e.sub) + '</div>';
+  t.innerHTML = (e.img ? '<img src="' + esc(raImg(e.img)) + '" alt="">' : '') + '<div><b>' + esc(e.title) + '</b><br>' + esc(e.sub) + '</div>';
   t.className = 'show';
   setTimeout(function () { t.className = ''; setTimeout(toastNext, 400); }, 5000);
 }
@@ -127,6 +193,7 @@ applyFont();
 function gear() {
   each('#p-gear > div', function (d) { d.hidden = d.id !== 'g-' + sub; });
   if (sub === 'ra') { raPull(true); setHtml($('ra'), raHtml()); return; }
+  if (sub === 'cheats') { cheatArmed = -1; setHtml($('cheats'), cheatsHtml()); return; }
   if (sub !== 'main') return;
   var f = N.filter();
   each('#filters button', function (b, i) { b.classList.toggle('on', i === f); b.onclick = function () { N.setFilter(i); gear(); }; });
@@ -141,8 +208,18 @@ function gear() {
   if (ds) each('#dslayout button', function (b) { var v = +b.getAttribute('data-v'); b.classList.toggle('on', v === N.dsLayout()); b.onclick = function () { N.setDsLayout(v); gear(); }; });
   each('#fontset button', function (b) { var f = b.getAttribute('data-f'); b.classList.toggle('on', f === (store('font') || '')); b.onclick = function () { store('font', f); applyFont(); gear(); }; });
   if (N.systemLabel) $('map-pos').textContent = 'MATCH ' + N.systemLabel() + ' POSITIONS';
+  var md = !!(N.system && N.system() === 'md');                         // the Genesis is always mapped by position
+  $('map-row').style.display = md ? 'none' : ''; $('map-md').style.display = md ? '' : 'none';
   $('map-label').classList.toggle('on', N.labelButtons()); $('map-pos').classList.toggle('on', !N.labelButtons());
-  $('about').textContent = N.romName() + '\n' + P.name + ' ' + N.version();
+  $('about').textContent = N.romName() + '\n' + (library() ? 'Retro Companions' : P.name) + ' ' + N.version() + (P.about ? '\n' + P.about : '');
+  if (P.gear) P.gear($('packset'));
+  if (library()) {
+    $('cheat-btn').style.display = '';
+    var on = 0; try { JSON.parse(N.cheatList()).forEach(function (c) { if (c.on) on++; }); } catch (e) { }
+    try { var cf = JSON.parse(N.cheatFile()); if (cf && cf.list) cf.list.forEach(function (c) { if (c.on) on++; }); } catch (e) { }
+    $('cheat-line').textContent = on ? on + ' switched on' + (N.cheated() ? ' · achievements off' : '') : 'Cheat files and typed codes';
+    $('change').textContent = 'BACK TO LIBRARY';
+  }
   raPull(true);
   $('ra-line').textContent = raSt && raSt.login === 2 ? 'RetroAchievements: ' + (raSt.name || raSt.user) + (raSt.game === 2 ? ' · ' + raSt.unlocked + '/' + raSt.count : '') : 'RetroAchievements: signed out';
 }
@@ -155,7 +232,7 @@ var resetArmed = false;
 $('reset').onclick = function () {
   if (!resetArmed) { resetArmed = true; this.textContent = 'TAP AGAIN TO CLEAR'; this.classList.add('on'); return; }
   resetArmed = false; this.textContent = "CLEAR THIS GAME'S TICKS"; this.classList.remove('on');
-  ticks = {}; saveTicks();
+  if (P.clearTicks) P.clearTicks(); else { ticks = {}; saveTicks(); }
 };
 $('change').onclick = $('pick').onclick = function () { N.pickRom(); };
 $('go').onclick = function () { N.begin(); };
@@ -237,7 +314,7 @@ function tick() {
     $('msg').textContent = (COVER[p] || p) + (p === 'importing' && N.importProgress() > 0 ? ' ' + N.importProgress() + '%' : '');
     $('go').style.display = p === 'start' ? '' : 'none';
     $('pick').style.display = p === 'loading' || p === 'importing' ? 'none' : '';
-    $('pick').textContent = p === 'start' ? 'CHANGE GAME' : 'CHOOSE ROM';
+    $('pick').textContent = library() ? 'LIBRARY' : p === 'start' ? 'CHANGE GAME' : 'CHOOSE ROM';
     $('ver').textContent = 'version ' + N.version();
     return;
   }

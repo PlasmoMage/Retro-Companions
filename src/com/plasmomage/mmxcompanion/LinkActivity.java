@@ -59,7 +59,23 @@ public class LinkActivity extends Activity {
     static { CORES.put("snes", "bsnes"); CORES.put("nes", "FCEUmm"); CORES.put("gba", "mGBA"); CORES.put("nds", "melonDS"); }
     /** From the manifest, which tools/build_apk.sh fills in from the pack's pack.json. */
     static String VERSION = "?";
-    static final int PICK_ROM = 1;
+    static final int PICK_ROM = 1, PICK_CHT = 2;
+    /** The one app (Pack.library): LibraryActivity starts this activity with the game to play, already copied into the app's
+     *  storage (EXTRA_ROM), its name for save files (EXTRA_NAME: NAME.srm, states/NAME), its file name in the ROM folder,
+     *  its system and the CRC32 of the ROM without its iNES header. */
+    static final String EXTRA_ROM = "com.plasmomage.mmxcompanion.ROM", EXTRA_NAME = "com.plasmomage.mmxcompanion.NAME",
+        EXTRA_FILE = "com.plasmomage.mmxcompanion.FILE", EXTRA_SYSTEM = "com.plasmomage.mmxcompanion.SYSTEM",
+        EXTRA_CRC = "com.plasmomage.mmxcompanion.CRC",
+        EXTRA_SERIAL = "com.plasmomage.mmxcompanion.SERIAL";
+    /** The one app: the game's name for its save files, and the CRC32 shown on the GAME page. */
+    /** The one app's game: its save name, its CRC32 (NES: without the iNES header) and its header serial (Genesis). */
+    String libName = "", libCrc = "", libSerial = "";
+    /** The one app: the companion pack for the loaded game, or null (then the app's own GAME page shows). */
+    volatile Packs.Info pack;
+    volatile boolean packGetting;
+    volatile String packGetError = "";
+    /** Where the one app serves its page from (PageServer); nothing is ever fetched from this host. */
+    static final String ORIGIN = "https://appassets.androidplatform.net";
     /** Which of the pack's games is loaded (1, 2 ...; e.g. Mega Man X, X2, X3), 0 for none. Picked from the cartridge header (Rom.identify). */
     volatile int gameId;
 
@@ -106,9 +122,9 @@ public class LinkActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (reopenOnMainDisplay()) { moving = true; return; }
         Pack.load(this);
-        try { VERSION = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) { }
+        if (!Pack.library && reopenOnMainDisplay(this, LinkActivity.class)) { moving = true; return; }
+        VERSION = appVersion(this);
         prefs = getSharedPreferences("mmxcompanion", MODE_PRIVATE);
         labelButtons = prefs.getBoolean("labelButtons", true);
         filter = prefs.getInt("filter", 0);
@@ -119,6 +135,18 @@ public class LinkActivity extends Activity {
         ffMusic = prefs.getBoolean("ffMusic", true);
         gameId = prefs.getInt("game", 0);
         romFile = romFileFor(gameId);                         // e.g. x1.sfc, f4.nes (Pack.filePrefix); each game keeps its own states
+        if (Pack.library) {                                   // the one app: the game LibraryActivity picked
+            Intent in = getIntent();
+            String rom = in == null ? null : in.getStringExtra(EXTRA_ROM);
+            if (rom == null || in.getStringExtra(EXTRA_NAME) == null) { moving = true; finish(); return; }
+            Pack.libSys = Sys.of(in.getStringExtra(EXTRA_SYSTEM));
+            libName = in.getStringExtra(EXTRA_NAME);
+            libCrc = in.getStringExtra(EXTRA_CRC) == null ? "" : in.getStringExtra(EXTRA_CRC);
+            libSerial = in.getStringExtra(EXTRA_SERIAL) == null ? "" : in.getStringExtra(EXTRA_SERIAL);
+            romName = in.getStringExtra(EXTRA_FILE) == null ? libName : in.getStringExtra(EXTRA_FILE);
+            romFile = new File(rom);
+            gameId = 1; go = true;                            // just picked in the library: no START screen
+        }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         web = new WebView(this);
@@ -132,7 +160,18 @@ public class LinkActivity extends Activity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
-        web.setWebViewClient(new WebViewClient());
+        if (Pack.library) {                                   // the one app: the page holds untrusted pack content (PageServer)
+            s.setAllowFileAccess(false);
+            s.setAllowContentAccess(false);
+            s.setAllowFileAccessFromFileURLs(false);
+            s.setAllowUniversalAccessFromFileURLs(false);
+            s.setGeolocationEnabled(false);
+            s.setJavaScriptCanOpenWindowsAutomatically(false);
+            s.setSupportMultipleWindows(false);
+            s.setMediaPlaybackRequiresUserGesture(true);
+            s.setSaveFormData(false);
+            web.setWebViewClient(new PageServer());
+        } else web.setWebViewClient(new WebViewClient());
         web.addJavascriptInterface(new Bridge(), "Native");
 
         root = new LinearLayout(this);
@@ -169,8 +208,176 @@ public class LinkActivity extends Activity {
         new Thread(new Runnable() { public void run() {
             checkRom();
             raStart();
-            ui.post(new Runnable() { public void run() { web.loadUrl("file:///android_asset/index.html"); startEmu(); } });
+            if (Pack.library) {
+                pack = Packs.find(LinkActivity.this, Pack.libSys, libCrc, libSerial);
+                if (pack != null) gameId = pack.game;
+                findCheatFile();
+            }
+            ui.post(new Runnable() { public void run() {
+                web.loadUrl(Pack.library ? ORIGIN + "/app/index.html" : "file:///android_asset/index.html");
+                startEmu();
+                if (pack != null && pack.writes && Packs.writeAllowed(LinkActivity.this, pack.id) == null) askWrites();
+            } });
         } }, "rom").start();
+    }
+
+    /**
+     * The one app's page server (docs/PLAN_ONE_APP.md, "Downloaded packs are untrusted"). The page is served from ORIGIN:
+     *   /app/NAME        the app's own page files (assets/, top level only)
+     *   /pack/PATH       the loaded game's pack's files, nothing else
+     *   /ra/PATH         RetroAchievements badges, fetched by the app from media.retroachievements.org
+     * Every other request, to any host, gets an empty 403, and no link can navigate the page anywhere. Each answer carries a
+     * Content-Security-Policy that allows nothing but this origin (and data: images and fonts). The pack's scripts run in a
+     * Web Worker without network functions (assets/packworker.js), and its HTML is cleaned before it is shown (packhost.js).
+     */
+    static final String CSP = "default-src 'none'; script-src 'self'; worker-src 'self'; child-src 'self'; style-src 'self' 'unsafe-inline'; "
+        + "img-src 'self' data:; font-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; media-src 'none'; "
+        + "manifest-src 'none'; base-uri 'none'; form-action 'none'";
+    static final String[] APP_FILES = { "index.html", "shell.js", "fonts.css", "game.js", "packhost.js", "packworker.js" };
+    final class PageServer extends WebViewClient {
+        @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return true; }
+        @Override public boolean shouldOverrideUrlLoading(WebView v, android.webkit.WebResourceRequest r) { return true; }
+        @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v, android.webkit.WebResourceRequest r) {
+            return serve(r.getUrl(), r.getMethod());
+        }
+        @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v, String url) { return serve(Uri.parse(url), "GET"); }
+    }
+    android.webkit.WebResourceResponse serve(Uri u, String method) {
+        InputStream in = null; String path = null;
+        try {
+            String p = u.getPath();
+            if ("GET".equals(method) && "https".equals(u.getScheme()) && "appassets.androidplatform.net".equals(u.getHost()) && p != null) {
+                if (p.startsWith("/app/")) {
+                    String f = p.substring(5);
+                    for (String a : APP_FILES) if (a.equals(f)) { path = f; in = getAssets().open(f); }
+                } else if (p.startsWith("/pack/") && pack != null) {
+                    path = p.substring(6);
+                    in = Packs.open(this, pack, path);
+                } else if (p.startsWith("/ra/")) {
+                    path = p.substring(4);
+                    in = raImage(path);
+                }
+            }
+        } catch (Exception e) { in = null; }
+        java.util.Map<String, String> h = new java.util.HashMap<String, String>();
+        h.put("Content-Security-Policy", CSP);
+        h.put("X-Content-Type-Options", "nosniff");
+        h.put("Cache-Control", "no-store");
+        if (in == null) return new android.webkit.WebResourceResponse("text/plain", "utf-8", 403, "Refused", h, new java.io.ByteArrayInputStream(new byte[0]));
+        String mime = Packs.mime(path);
+        return new android.webkit.WebResourceResponse(mime, mime.startsWith("text/") || mime.endsWith("json") ? "utf-8" : null, 200, "OK", h, in);
+    }
+    /** A RetroAchievements picture (badge, game icon, user picture), kept in the cache folder. Only those paths are fetched. */
+    InputStream raImage(String path) throws java.io.IOException {
+        if (path == null || !path.matches("(Badge|Images|UserPic)/[A-Za-z0-9_\\-]{1,64}\\.png")) return null;
+        File f = new File(new File(getCacheDir(), "ra"), path.replace('/', '_'));
+        if (!f.isFile()) {
+            f.getParentFile().mkdirs();
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL("https://media.retroachievements.org/" + path).openConnection();
+            try {
+                c.setConnectTimeout(10000); c.setReadTimeout(15000);
+                c.setRequestProperty("User-Agent", Native.agent);
+                if (c.getResponseCode() != 200) return null;
+                byte[] b = Packs.readAll(c.getInputStream(), 1 << 20);
+                File t = new File(f.getPath() + ".part");
+                FileOutputStream o = new FileOutputStream(t); o.write(b); o.close();
+                if (!t.renameTo(f)) return null;
+            } finally { c.disconnect(); }
+        }
+        return new java.io.FileInputStream(f);
+    }
+    /** A pack that says it writes to the game's memory: asked once per pack; ⚙ → COMPANION PACK changes it later. */
+    void askWrites() {
+        final Packs.Info p = pack;
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("Let \"" + p.name + "\" change the game?")
+            .setMessage("This companion pack asks to write to the game's memory (for example to refill or give items). "
+                + "Writes count as cheats: achievements stay off until the game is started again. You can change this later in ⚙ → COMPANION PACK.")
+            .setPositiveButton("ALLOW", new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, int w) { Packs.setWriteAllowed(LinkActivity.this, p.id, true); } })
+            .setNegativeButton("DON'T ALLOW", new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, int w) { Packs.setWriteAllowed(LinkActivity.this, p.id, false); } })
+            .setOnDismissListener(new android.content.DialogInterface.OnDismissListener() { public void onDismiss(android.content.DialogInterface d) { immersive(); } })
+            .show();
+    }
+
+    // ---- cheat files (docs/PLAN_ONE_APP.md, "Cheats"): RetroArch .cht, found in the ROM folder or picked
+    /** The ROM's file name without its extension: the cheat file is looked for as cheats/THAT.cht in the ROM folder. */
+    String romTitle() { int d = romName.lastIndexOf('.'); return d > 0 ? romName.substring(0, d) : romName; }
+    /** At game start (not on the UI thread): <ROM folder>/cheats/<ROM name>.cht, read again each time, unless the player
+     *  picked a file for this game themselves. Names are matched without regard to case. */
+    void findCheatFile() {
+        try {
+            org.json.JSONObject f = Cheats.file(prefs, libName);
+            if (f != null && ("picked".equals(f.optString("src")) || "off".equals(f.optString("src")))) return;
+            Uri tree = Folders.tree(this, Folders.ROM_TREE);
+            if (tree == null) return;
+            Folders.Doc dir = null, cht = null;
+            for (Folders.Doc d : Folders.list(this, tree, Folders.rootId(tree))) if (d.dir() && d.name.equalsIgnoreCase("cheats")) dir = d;
+            if (dir == null) return;
+            String want = romTitle() + ".cht";
+            for (Folders.Doc d : Folders.list(this, tree, dir.id)) if (!d.dir() && d.name.equalsIgnoreCase(want)) cht = d;
+            if (cht == null) return;
+            String text = new String(Packs.readAll(getContentResolver().openInputStream(cht.uri), 1 << 20), "UTF-8");
+            Cheats.setFile(prefs, libName, "cheats/" + cht.name, "auto", Cheats.parseCht(text, Pack.libSys));
+        } catch (Exception e) { android.util.Log.w("Companion", "cheat file: " + e); }
+    }
+    void pickCheatFile() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+        try { startActivityForResult(i, PICK_CHT); } catch (Exception e) { game.showOsd("NO FILE PICKER"); }
+    }
+    /** A file the player picked: kept for this game (it is read now; the app doesn't keep access to it). */
+    void loadCheatFile(final Uri u) {
+        new Thread(new Runnable() { public void run() {
+            String name = "cheat file", err = null;
+            Cursor c = null;
+            try {
+                c = getContentResolver().query(u, new String[] { OpenableColumns.DISPLAY_NAME }, null, null, null);
+                if (c != null && c.moveToFirst() && c.getString(0) != null) name = c.getString(0);
+            } catch (Exception ignored) { } finally { if (c != null) c.close(); }
+            try {
+                String text = new String(Packs.readAll(getContentResolver().openInputStream(u), 1 << 20), "UTF-8");
+                java.util.List<Cheats.Entry> l = Cheats.parseCht(text, Pack.libSys);
+                if (l.isEmpty()) err = "NO CHEATS IN " + name.toUpperCase(java.util.Locale.ROOT);
+                else Cheats.setFile(prefs, libName, name, "picked", l);
+            } catch (Exception e) { err = "COULD NOT READ THE FILE (1 MB AT MOST)"; }
+            final String msg = err;
+            ui.post(new Runnable() { public void run() { if (msg != null) game.showOsd(msg); applyCheats(); } });
+        } }, "cht").start();
+    }
+
+    /** The one app: hands this game's switched-on cheats to the core. */
+    void applyCheats() {
+        Emu e = emu;
+        if (e != null) e.setCheats(Cheats.active(prefs, libName));
+        js("window.onCheats&&onCheats()");
+    }
+    void cheatPrompt() {
+        final android.widget.EditText d = new android.widget.EditText(this), c = new android.widget.EditText(this);
+        d.setHint("what it does (optional)"); d.setSingleLine(true);
+        c.setHint(Cheats.hint(Pack.system(gameId))); c.setSingleLine(true);
+        c.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+            | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL);
+        int pad = dp(16); box.setPadding(pad, pad / 2, pad, 0);
+        box.addView(c, new LinearLayout.LayoutParams(-1, -2)); box.addView(d, new LinearLayout.LayoutParams(-1, -2));
+        final android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("Add a cheat code").setView(box)
+            .setPositiveButton("ADD", new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface di, int w) {
+                String code = Cheats.normalize(Pack.system(gameId), c.getText().toString());
+                if (code.isEmpty()) return;
+                String bad = Cheats.unsupported(Pack.system(gameId), code);
+                if (bad != null) { android.widget.Toast.makeText(LinkActivity.this, "Not a code the " + Pack.system(gameId).label + " core reads: " + bad, android.widget.Toast.LENGTH_LONG).show(); return; }
+                Cheats.add(prefs, libName, d.getText().toString().trim(), code);
+                applyCheats();
+            } })
+            .setNegativeButton("CANCEL", null).create();
+        dlg.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
+        dlg.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() { public void onDismiss(android.content.DialogInterface di) { immersive(); } });
+        dlg.show();
+        c.requestFocus();
+        c.postDelayed(new Runnable() { public void run() {
+            android.view.inputmethod.InputMethodManager im = (android.view.inputmethod.InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (im != null) im.showSoftInput(c, android.view.inputmethod.InputMethodManager.SHOW_FORCED);
+        } }, 250);
     }
 
     void raPrompt() {
@@ -207,7 +414,8 @@ public class LinkActivity extends Activity {
             Native.raInit(Pack.agent);
             Native.agent = Pack.agent + "/" + VERSION + " " + Native.raAgentClause();
             String u = prefs.getString("raUser", ""), t = prefs.getString("raToken", "");
-            if (!u.isEmpty() && !t.isEmpty()) Native.raLogin(u, t, true);
+            boolean in = Native.raStatus().contains("\"login\":2");   // still signed in from the last game (the one app)
+            if (!in && !u.isEmpty() && !t.isEmpty()) Native.raLogin(u, t, true);
         } catch (Throwable ignored) { }
     }
 
@@ -392,20 +600,28 @@ public class LinkActivity extends Activity {
      * Opened on the second screen (its icon tapped on the lower screen's launcher): start again on the main display, so the
      * game gets the main screen and the page the other one. Not again within a few seconds, in case Android keeps it there.
      */
-    boolean reopenOnMainDisplay() {
+    static boolean reopenOnMainDisplay(Activity a, Class<?> cls) {
         if (Build.VERSION.SDK_INT < 26) return false;
-        int mine = getWindowManager().getDefaultDisplay().getDisplayId();
+        int mine = a.getWindowManager().getDefaultDisplay().getDisplayId();
         if (mine == Display.DEFAULT_DISPLAY) return false;
-        long since = System.currentTimeMillis() - (getIntent() == null ? 0 : getIntent().getLongExtra(EXTRA_MOVED_AT, 0));
+        Intent it = a.getIntent();
+        long since = System.currentTimeMillis() - (it == null ? 0 : it.getLongExtra(EXTRA_MOVED_AT, 0));
         if (since >= 0 && since < 5000) return false;
         try {
-            Intent next = new Intent(getIntent() == null ? new Intent() : getIntent()).setClass(this, LinkActivity.class)
+            Intent next = new Intent(it == null ? new Intent() : it).setClass(a, cls)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
                 .putExtra(EXTRA_MOVED_AT, System.currentTimeMillis());
-            startActivity(next, ActivityOptions.makeBasic().setLaunchDisplayId(Display.DEFAULT_DISPLAY).toBundle());
-            finishAndRemoveTask();
+            a.startActivity(next, ActivityOptions.makeBasic().setLaunchDisplayId(Display.DEFAULT_DISPLAY).toBundle());
+            a.finishAndRemoveTask();
             return true;
         } catch (Exception e) { return false; }
+    }
+    static String appVersion(Context c) {
+        try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName; } catch (Exception e) { return "?"; }
+    }
+    @SuppressWarnings("deprecation")
+    static int appCode(Context c) {
+        try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode; } catch (Exception e) { return 0; }
     }
 
     /** Every screen Android reports, for the DEBUG page: id, size, name, and whether it is a presentation display. */
@@ -491,9 +707,15 @@ public class LinkActivity extends Activity {
         updatePresentation();                                 // a DS game takes the second screen, any other gives it to the page
         File saves = new File(getFilesDir(), "saves"), states = statesDir();
         saves.mkdirs(); states.mkdirs();
-        emu = new Emu(game, new Emu.Host() { public void osd(String s) { game.showOsd(s); } }, Pack.system(gameId),
-            romFile.getAbsolutePath(), getFilesDir().getAbsolutePath(), saves.getAbsolutePath(), states.getAbsolutePath());
-        emu.cheats = prefs.getString("cheats", "");
+        final android.content.Context app = getApplicationContext();
+        final String name = libName;
+        emu = new Emu(game, new Emu.Host() {
+            public void osd(String s) { game.showOsd(s); }
+            // the one app: each new battery save and state is copied to the save folder, if one is chosen
+            public void saved() { if (Pack.library) Folders.pushSave(app, name); }
+            public void stateSaved(int slot) { if (Pack.library) Folders.pushState(app, name, slot); }
+        }, Pack.system(gameId), romFile.getAbsolutePath(), getFilesDir().getAbsolutePath(), saves.getAbsolutePath(), states.getAbsolutePath());
+        emu.cheats = Pack.library ? Cheats.active(prefs, libName) : prefs.getString("cheats", "");
         emu.ffMusic = ffMusic;
         emu.fastRuns = ffSpeed;
         emu.view2 = presDs ? gameLow : null;
@@ -502,7 +724,7 @@ public class LinkActivity extends Activity {
     }
     void unpause() { Emu e = emu; if (e != null && !menuOpen) e.setPaused(false); }
     File romFileFor(int g) { return new File(getFilesDir(), Pack.filePrefix + g + Pack.system(g).ext); }
-    File statesDir() { return new File(new File(getFilesDir(), "states"), Pack.filePrefix + gameId); }
+    File statesDir() { return Pack.library ? Folders.statesDir(this, libName) : new File(new File(getFilesDir(), "states"), Pack.filePrefix + gameId); }
     File stateFile(int slot) { return new File(statesDir(), "slot" + slot + ".state"); }
     /** CONTINUE on the start screen, or START / A on the controller. */
     void begin() {
@@ -525,7 +747,9 @@ public class LinkActivity extends Activity {
             return true;
         }
         int bit = 0;
-        boolean lab = labelButtons;                        // by position: Android's A is the lower face button, the SNES's B
+        // by position: Android's A is the lower face button, the SNES's B. The Genesis is always by position: its A, B and C
+        // are the left, lower and right buttons (RetroPad Y, B and A in clownmdemu), whatever the pad's labels say.
+        boolean lab = labelButtons && Pack.system(gameId) != Sys.MD;
         switch (code) {
             case KeyEvent.KEYCODE_BUTTON_A: bit = lab ? A : B; break;
             case KeyEvent.KEYCODE_BUTTON_B: bit = lab ? B : A; break;
@@ -576,6 +800,7 @@ public class LinkActivity extends Activity {
 
     // ------------------------------------------------------------------ the player's ROM
     void checkRom() {
+        if (Pack.library) { romState = romFile.isFile() ? 2 : 0; return; }
         try {
             if (gameId == 0 || !romFile.exists()) { romState = 0; return; }
             romState = Rom.identify(romFile) == gameId ? 2 : 1;
@@ -583,6 +808,7 @@ public class LinkActivity extends Activity {
         } catch (Exception e) { romState = 0; }
     }
     void pickRom() {
+        if (Pack.library) { finish(); return; }              // the one app: back to the library
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
         i.setType("*/*");
@@ -590,6 +816,7 @@ public class LinkActivity extends Activity {
     }
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == PICK_CHT && res == RESULT_OK && data != null && data.getData() != null && Pack.library) { loadCheatFile(data.getData()); return; }
         if (req != PICK_ROM || res != RESULT_OK || data == null || data.getData() == null) return;
         final Uri uri = data.getData();
         new Thread(new Runnable() { public void run() {
@@ -846,6 +1073,136 @@ public class LinkActivity extends Activity {
                     int len = kv[1].length() / 2;
                     if (len < 1 || len > 256 || offs[i] < 0 || offs[i] + len > e.ram.length) return false;
                     data[i] = new byte[len];
+                    for (int k = 0; k < len; k++) data[i][k] = (byte) Integer.parseInt(kv[1].substring(2 * k, 2 * k + 2), 16);
+                }
+            } catch (NumberFormatException x) { return false; }
+            e.poke(offs, data);
+            return true;
+        }
+        // ---- the one app ----
+        /** This is the one app: games come from the library, and the settings have CHEATS and LIBRARY. */
+        @JavascriptInterface public boolean library() { return Pack.library; }
+        /** The loaded game for the GAME page: {"file", "name", "crc", "system", "label"}. */
+        @JavascriptInterface public String gameInfo() {
+            try {
+                return new org.json.JSONObject().put("file", romName).put("name", libName).put("crc", libCrc).put("serial", libSerial)
+                    .put("system", Pack.system(gameId).name).put("label", Pack.system(gameId).label).toString();
+            } catch (Exception e) { return "{}"; }
+        }
+        /** With no pack for the game: a pack in the (kept copy of the) catalog that plays it, {"id", "name", "version",
+         *  "size", "writes", "about"}, or "". */
+        @JavascriptInterface public String packOffer() {
+            if (!Pack.library || pack != null) return "";
+            Catalog.Entry e = Catalog.offer(LinkActivity.this, Pack.libSys, libCrc, libSerial);
+            if (e == null) return "";
+            try {
+                return new org.json.JSONObject().put("id", e.id).put("name", e.name).put("version", e.version).put("size", e.size)
+                    .put("writes", e.writes).put("about", e.about).toString();
+            } catch (Exception x) { return ""; }
+        }
+        /** Downloads the offered pack; once it is in place, the page starts again with it. */
+        @JavascriptInterface public void packInstall() {
+            if (!Pack.library || pack != null || packGetting) return;
+            final Catalog.Entry e = Catalog.offer(LinkActivity.this, Pack.libSys, libCrc, libSerial);
+            if (e == null) return;
+            packGetting = true; packGetError = "";
+            new Thread(new Runnable() { public void run() {
+                String err = Catalog.download(LinkActivity.this, e);
+                final Packs.Info p = err == null ? Packs.find(LinkActivity.this, Pack.libSys, libCrc, libSerial) : null;
+                if (err == null && p == null) err = "the pack doesn't list this game";
+                packGetError = err == null ? "" : err;
+                packGetting = false;
+                if (p != null) ui.post(new Runnable() { public void run() {
+                    pack = p; gameId = p.game;
+                    web.loadUrl(ORIGIN + "/app/index.html");
+                    if (p.writes && Packs.writeAllowed(LinkActivity.this, p.id) == null) askWrites();
+                } });
+            } }, "pack").start();
+        }
+        /** "working", "" (idle or done), or why the download failed. */
+        @JavascriptInterface public String packInstallState() { return packGetting ? "working" : packGetError; }
+        /** This game's cheats: [{"d": description, "c": code, "on": true}]. */
+        @JavascriptInterface public String cheatList() { return Pack.library ? Cheats.list(prefs, libName).toString() : "[]"; }
+        @JavascriptInterface public void cheatSwitch(int i, boolean on) { if (Pack.library) { Cheats.setOn(prefs, libName, i, on); applyCheats(); } }
+        /** The game's cheat file: {"label", "src", "list": [{"d", "c", "ok", "why", "on"}]}, or "null". */
+        @JavascriptInterface public String cheatFile() { return Pack.library ? Cheats.fileJson(prefs, libName) : "null"; }
+        /** Where a cheat file is found by itself: "cheats/NAME.cht in the ROM folder". */
+        @JavascriptInterface public String cheatFileHint() { return "cheats/" + romTitle() + ".cht"; }
+        @JavascriptInterface public void cheatFileSwitch(int i, boolean on) { if (Pack.library) { Cheats.fileSwitch(prefs, libName, i, on); applyCheats(); } }
+        @JavascriptInterface public void cheatFileAllOff() { if (Pack.library) { Cheats.fileAllOff(prefs, libName); applyCheats(); } }
+        @JavascriptInterface public void cheatFileRemove() { if (Pack.library) { Cheats.removeFile(prefs, libName); applyCheats(); } }
+        @JavascriptInterface public void cheatFilePick() { if (Pack.library) ui.post(new Runnable() { public void run() { pickCheatFile(); } }); }
+        @JavascriptInterface public void cheatRemove(int i) { if (Pack.library) { Cheats.remove(prefs, libName, i); applyCheats(); } }
+        /** A dialog to type a code (the page's own text fields don't raise the keyboard on the handhelds). */
+        @JavascriptInterface public void cheatPrompt() { ui.post(new Runnable() { public void run() { LinkActivity.this.cheatPrompt(); } }); }
+        // ---- the one app's companion pack: what the page's pack host (packhost.js) hands the pack, and nothing more ----
+        /** The pack for this game: {"id", "name", "version", "game", "tickHz", "writes", "writeOk", "scripts": [...], "style", "system"}, or "" for none. */
+        @JavascriptInterface public String packInfo() {
+            Packs.Info p = pack;
+            if (p == null) return "";
+            try {
+                Boolean ok = Packs.writeAllowed(LinkActivity.this, p.id);
+                return new org.json.JSONObject().put("id", p.id).put("name", p.name).put("version", p.version).put("game", p.game)
+                    .put("tickHz", p.tickHz).put("writes", p.writes).put("writeOk", ok != null && ok).put("builtIn", p.builtIn)
+                    .put("scripts", new org.json.JSONArray(p.scripts)).put("style", p.style).put("system", Pack.libSys.name).toString();
+            } catch (Exception e) { return ""; }
+        }
+        /** The pack's own saved settings, as a JSON object of strings. */
+        @JavascriptInterface public String packStore() {
+            Packs.Info p = pack;
+            if (p == null) return "{}";
+            org.json.JSONObject o = new org.json.JSONObject();
+            try { for (java.util.Map.Entry<String, ?> e : Packs.store(LinkActivity.this, p.id).getAll().entrySet()) o.put(e.getKey(), String.valueOf(e.getValue())); }
+            catch (Exception ignored) { }
+            return o.toString();
+        }
+        @JavascriptInterface public void packStorePut(String k, String v) {
+            Packs.Info p = pack;
+            if (p == null || k == null || k.isEmpty() || k.length() > Packs.STORE_KEY || (v != null && v.length() > Packs.STORE_VALUE)) return;
+            SharedPreferences sp = Packs.store(LinkActivity.this, p.id);
+            if (v == null) { sp.edit().remove(k).apply(); return; }
+            if (!sp.contains(k) && sp.getAll().size() >= Packs.STORE_KEYS) return;
+            sp.edit().putString(k, v).apply();
+        }
+        /** The pack's update() asked for its page: in swipe mode the page slides in (packhost.js allows it once in 10 s). */
+        @JavascriptInterface public void openPage() { ui.post(new Runnable() { public void run() { if (drawerOn && pack != null) slideDrawer(true); } }); }
+        @JavascriptInterface public void packSetWrites(boolean on) { Packs.Info p = pack; if (p != null && p.writes) Packs.setWriteAllowed(LinkActivity.this, p.id, on); }
+        /** One handover per tick: a copy of the system's address space as base64, "" while no game runs. */
+        @JavascriptInterface public String memB64() {
+            Emu e = emu;
+            if (e == null || !e.started) return "";
+            byte[] b; synchronized (e.ram) { b = e.ram.clone(); }
+            return Base64.encodeToString(b, Base64.NO_WRAP);
+        }
+        /** The ROM as base64 (the first 4 MB at most), for the pack's rom reads. */
+        @JavascriptInterface public String romB64() {
+            if (romState != 2) return "";
+            try {
+                RandomAccessFile f = new RandomAccessFile(romFile, "r");
+                try { byte[] b = new byte[(int) Math.min(f.length(), 4 << 20)]; f.readFully(b); return Base64.encodeToString(b, Base64.NO_WRAP); }
+                finally { f.close(); }
+            } catch (Exception e) { return ""; }
+        }
+        /** "off:hex;off:hex" from the pack: written only if pack.json says writesMemory and the player allowed it, each
+         *  part at most 256 bytes and wholly inside the system's RAM. */
+        @JavascriptInterface public boolean packWrite(String spec) {
+            Packs.Info p = pack; Emu e = emu;
+            Boolean ok = p == null ? null : Packs.writeAllowed(LinkActivity.this, p.id);
+            if (p == null || !p.writes || ok == null || !ok || e == null || !e.started || spec == null || spec.length() > 2200
+                || !spec.matches("[0-9a-f:;]+")) return false;
+            String[] parts = spec.split(";");
+            if (parts.length > 8) return false;
+            int[] regions = Native.regions(), offs = new int[parts.length];
+            byte[][] data = new byte[parts.length][];
+            try {
+                for (int i = 0; i < parts.length; i++) {
+                    String[] kv = parts[i].split(":");
+                    if (kv.length != 2 || (kv[1].length() & 1) != 0 || kv[0].length() > 8) return false;
+                    int off = Integer.parseInt(kv[0], 16), len = kv[1].length() / 2;
+                    boolean in = false;
+                    for (int r = 0; r + 1 < regions.length; r += 2) in |= off >= regions[r] && off + len <= regions[r] + regions[r + 1];
+                    if (len < 1 || len > 256 || !in) return false;
+                    offs[i] = off; data[i] = new byte[len];
                     for (int k = 0; k < len; k++) data[i][k] = (byte) Integer.parseInt(kv[1].substring(2 * k, 2 * k + 2), 16);
                 }
             } catch (NumberFormatException x) { return false; }

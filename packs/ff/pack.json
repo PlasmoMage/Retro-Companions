@@ -1,11 +1,14 @@
 {
+  "id": "ff",
   "name": "FF Companion",
+  "about": "Final Fantasy (NES, USA): party, story path place by place, boss tips. Ticked by hand; nothing is read from memory yet.",
   "appId": "com.plasmomage.ffcompanion",
   "version": "0.3",
   "keystore": "ffcompanion",
   "agent": "FFCompanion",
   "filePrefix": "f",
   "scripts": ["data.js", "game.js"],
+  "tickHz": 2,
   "games": [
     { "id": 1, "header": "FINAL FANTASY 2", "region": 1, "name": "Final Fantasy II (SNES, USA)" },
     { "id": 2, "header": "FINAL FANTASY 3", "region": 1, "name": "Final Fantasy III (SNES, USA)" },

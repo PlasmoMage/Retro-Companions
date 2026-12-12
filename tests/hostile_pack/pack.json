@@ -1,0 +1,8 @@
+{
+  "id": "hostile",
+  "name": "Hostile test pack",
+  "version": "1",
+  "games": [{ "id": 1, "system": "nes", "crc32": "00000000" }],
+  "scripts": ["game.js"],
+  "tickHz": 10
+}

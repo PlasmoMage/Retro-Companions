@@ -6,7 +6,7 @@ set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SRC=${SRC:-$HOME/src/l2}
 ANDROID_JAR=${ANDROID_JAR:-$SRC/android-33/android.jar}
-eval "$("$ROOT/tools/stage_pack.sh")"                  # PACK_NAME APP_ID VER CODE KEY STAGE SYSTEMS
+eval "$("$ROOT/tools/stage_pack.sh")"                  # PACK_NAME APP_ID VER CODE KEY STAGE SYSTEMS MANIFEST
 B=$ROOT/out/apk; rm -rf "$B"; mkdir -p "$B/gen" "$B/classes" "$B/lib/arm64-v8a"
 "$ROOT/tools/build_native.sh" android
 # the frontend, and the cores of the systems the pack's games run on (an SNES-only pack gets bsnes alone)
@@ -14,7 +14,7 @@ LIBS=lib/arm64-v8a/libmmxdual.so
 cp "$ROOT/out/android/libmmxdual.so" "$B/lib/arm64-v8a/"
 for s in $SYSTEMS; do cp "$ROOT/out/android/libcore_$s.so" "$B/lib/arm64-v8a/"; LIBS="$LIBS lib/arm64-v8a/libcore_$s.so"; done
 # The Java package stays com.plasmomage.mmxcompanion (the JNI names depend on it); only the installed application id changes.
-aapt package -f -m -J "$B/gen" -M "$ROOT/AndroidManifest.xml" -S "$STAGE/res" -A "$STAGE/assets" -I "$ANDROID_JAR" -F "$B/res.apk" \
+aapt package -f -m -J "$B/gen" -M "$MANIFEST" -S "$STAGE/res" -A "$STAGE/assets" -I "$ANDROID_JAR" -F "$B/res.apk" \
   --rename-manifest-package "$APP_ID" --version-code "$CODE" --version-name "$VER"
 find "$B/gen" "$ROOT/src" -name '*.java' -printf '"%p"\n' > "$B/sources.txt"
 javac -nowarn --release 8 -encoding UTF-8 -cp "$ANDROID_JAR" -d "$B/classes" @"$B/sources.txt"

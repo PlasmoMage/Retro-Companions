@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img alt="release" src="https://img.shields.io/badge/release-MMX%201.4%20%7C%20Zelda%200.2%20%7C%20MMBN%200.2%20%7C%20FF%200.3%20%7C%20MM%200.3%20%7C%20CV%200.3-brightgreen">
+  <img alt="release" src="https://img.shields.io/badge/release-Retro%20Companions%200.4%20%7C%20MMX%201.4%20%7C%20Zelda%200.2%20%7C%20MMBN%200.2%20%7C%20FF%200.3%20%7C%20MM%200.3%20%7C%20CV%200.3-brightgreen">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-Android%207.0%2B%20%28arm64%29-green">
 </p>
@@ -16,7 +16,7 @@
 
 ## Contents
 
-[What it is](#what-it-is) | [How it was made](#how-it-was-made) | [Companions](#companions) | [Build](#build) | [Credits and licence](#credits-and-licence)
+[What it is](#what-it-is) | [How it was made](#how-it-was-made) | [One app: Retro Companions](#one-app-retro-companions-in-development) | [Companions](#companions) | [Build](#build) | [Credits and licence](#credits-and-licence)
 
 ## What it is
 
@@ -34,6 +34,57 @@ made this way name Claude as a co-author. The app icons are AI-generated images,
 Game facts and memory addresses are checked against the games where the notes say so (for example `docs/RAM_X1.md` and
 each pack's `RAM.md`); anything not yet checked is marked as such, and each release says whether it has been tested on
 a handheld. If you find something wrong, please open an issue.
+
+## One app: Retro Companions (in development)
+
+One app for every system instead of one APK per series: **NES**, and from version 0.5 **Sega Genesis / Mega Drive**. The plan: [docs/PLAN_ONE_APP.md](docs/PLAN_ONE_APP.md). The app folder is [`app/`](app) (`app/pack.json`, its own
+`AndroidManifest.xml`, the library page); it shares the emulators, the game screen and the companion page with the apps
+below. It installs as `com.plasmomage.retrocompanions`, next to the per-series apps, which stay as they are.
+
+**Version 0.6 (step 6 of the plan): the first Genesis pack.** A Shining Force pack is
+built in, for **Shining Force** and **Shining Force II** (Genesis, USA), read live from the game: FORCE lists who has
+joined, with class, level, HP and MP, and (tap someone) stats, items and magic, plus status effects; ITEMS shows gold,
+what everyone holds, Shining Force II's caravan, and the rare items waiting in shops' Deals. A "battle party" filter
+shows only the members going into battle. Item, class and spell names are read from your own ROM. Not yet checked
+against the real games: [packs/sf/RAM.md](packs/sf/RAM.md) says where each address comes from and how to check it.
+
+**Version 0.5 (step 5 of the plan, not released on its own): Genesis.** Genesis / Mega Drive games (`.md`, `.gen`
+and `.bin` files; a `.bin` next to a `.cue` is a CD image and is left out) play with the clownmdemu emulator
+(AGPL-3.0), with saves, save states, RetroAchievements and cheats (Game Genie `ABCD-EFGH` and Pro Action Replay
+`FF0010:09`). The left, lower and right face buttons are A, B and C. Packs match a Genesis game by the serial in its
+header. Why clownmdemu and not BlastEm: [docs/PLAN_ONE_APP.md](docs/PLAN_ONE_APP.md).
+
+**Version 0.6 is the first release (a test build)**, with everything from steps 1-6:
+[download Retro-Companions-0.6.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.6.apk)
+(also in `downloads/retro-companions/`, and on the release `retro-companions-v0.6`). Android 7.0 or newer, arm64.
+Checked on a computer, not yet on a handheld. What it does:
+- **Library:** choose your ROM folder once (Android's folder picker); your NES and Genesis games (`.nes`, `.md`, `.gen` and `.bin` files, up to four folders
+  down) are listed with recently played first. Box art comes from libretro-thumbnails (thumbnails.libretro.com) by the
+  ROM's file name, and can be switched off. Touch, or the D-pad and A; START for settings.
+- **Playing:** the same game screen as the companions: the companion page slides in from the left edge or with R3 on one
+  screen (Retroid Pocket 5), and has the second screen on the Retroid Pocket Duo. Fast-forward, screen filters, button mapping.
+- **Saves in a folder you choose:** battery saves (`NAME.srm`, the file RetroArch uses too) and save states
+  (`states/NAME/`) are copied there as they are made, and the newer copy is used when a game starts, so Syncthing or
+  similar can sync them between devices. Without a save folder they stay inside the app.
+- **Save states** (8 slots), **RetroAchievements** (softcore), and **typed cheat codes** per game (⚙ → CHEATS: Game Genie
+  and raw `AAAA:VV` codes, each with an on/off switch). Achievements stay off once a cheat is used, until the game is
+  started again.
+- **Cheat files:** RetroArch `.cht` files. Put one in your ROM folder as `cheats/<ROM name>.cht` and it is found when
+  the game starts, or load one from anywhere (⚙ → CHEATS). Each cheat gets its own on/off switch, remembered per game.
+  Cheats the core can't read are listed as not supported (cheat files are NES-only for now).
+- **Companion packs:** when a game starts, its pack opens by itself. Three are built in: Mega Man 1-6 (live, as in the
+  Mega Man Companion), Final Fantasy (NES) and Shining Force I and II (Genesis, live). Packs are treated as untrusted: their code runs walled off from the app
+  with no network, reads a copy of the game's memory, and may only write to the game if it says so and you agree.
+  How a pack works there: [docs/TEMPLATE.md](docs/TEMPLATE.md#the-same-pack-in-the-one-app-retro-companions).
+- **Pack catalog:** SETTINGS → PACKS lists the packs in [`catalog.json`](catalog.json) and installs, updates and removes
+  them. Pack zips come from this repo's releases and are checked against the catalog's sha256 before they are installed.
+  The catalog is read once a day (can be switched off); nothing about you or your games is sent. A game whose pack is
+  in the catalog but not installed offers it on its GAME page.
+- No game files or cheat files come with the app.
+
+Build: `tools/build_app.sh` (see [Build](#build)). Like the companions, it is written with AI assistance (Claude); its
+icon is an AI-generated image supplied by the project owner (0.6 on; earlier test builds used the shell's plain icon). The library borrows ideas (a ROM-folder library, a syncable save folder) from
+[GBADuo](https://github.com/khumam/gba-duo); no code is taken from it.
 
 ## Companions
 
@@ -54,7 +105,7 @@ a handheld. If you find something wrong, please open an issue.
 Finished apps are in `downloads/`, one folder per companion. To install: download the `.apk` on the device and open it (allow installs from that
 app if Android asks). A new version installs over the old one and keeps your ROM, saves and save states.
 
-The shared base here runs SNES (bsnes), NES (FCEUmm), GBA (mGBA) and DS (melonDS) games; each app carries only the emulators its games need.
+The shared base here runs SNES (bsnes), NES (FCEUmm), GBA (mGBA), DS (melonDS) and Genesis (clownmdemu, the one app only) games; each app carries only the emulators its games need.
 The Legend of Zelda (GBC) is its own app built on SameBoy, in [`apps/zelda-gbc`](apps/zelda-gbc). The GB and PS1 companions
 each need their system's emulator added first; the PS1 plan (and how the DS one was done) is in [docs/PLAN_PS1_DS.md](docs/PLAN_PS1_DS.md).
 
@@ -253,8 +304,10 @@ Test build: checked in the emulator on a computer, not yet on a handheld.
 
 ## Build
 ```
-tools/setup_toolchain.sh                     # once: sysroot, C++ runtime, patched bsnes, FCEUmm, mGBA, patched melonDS (no NDK needed)
+tools/setup_toolchain.sh                     # once: sysroot, C++ runtime, patched bsnes, FCEUmm, mGBA, patched melonDS, clownmdemu (no NDK needed)
 tools/build_apk.sh                           # builds packs/mmx; PACK=name for another pack (NEW_KEY=1 for a new pack's first build)
+tools/build_app.sh                           # builds the one app, Retro Companions (app/); signed with tools/retrocompanions.keystore
+tools/catalog.sh TAG ID...                    # the one app's pack zips (out/packs/) and their catalog.json entries
 ```
 Needs clang, lld, llvm, cmake, ninja, python3, a JDK, and `aapt zipalign apksigner dalvik-exchange` (Debian/Ubuntu packages).
 The signing key `tools/mmxcompanion.keystore` (+ `.pass`) is git-ignored. Keep it safe: later versions only install over
@@ -272,6 +325,9 @@ of Konami; The Legend of Zelda of Nintendo; Final Fantasy of Square Enix. They a
 companion works with. No game code, graphics, music or text is included: every app needs the player's own ROM, and the
 companion pages are written by hand. The app icons are AI-generated fan art, made with ChatGPT and supplied by the project owner.
 
+**Box art** in the one app is downloaded at run time from libretro-thumbnails (thumbnails.libretro.com) when the
+player leaves it switched on; none is included in the app or this repository.
+
 **Source for each download.** Every APK is built from this repository with `tools/build_apk.sh` at the commit that adds
 it (its release tag, once releases are used). The emulators are fetched at the commits `tools/setup_toolchain.sh` pins,
 with the patches in `native/`. The Zelda GBC Companion is built from
@@ -288,14 +344,19 @@ permission. **Playtester: Jack.**
 Emulation is **bsnes** (GPLv3, github.com/libretro/bsnes), **FCEUmm** (GPL-2.0-or-later, github.com/libretro/libretro-fceumm;
 licence in `licenses/FCEUmm-GPL-2.0.txt`) and **mGBA** (Copyright © 2013 – 2026 Jeffrey Pfau, MPL-2.0, github.com/libretro/mgba;
 licence in `licenses/mGBA-MPL-2.0.txt`) and **melonDS** (GPL-3.0, github.com/libretro/melonDS, with Gilead Kutnick's FreeBIOS,
-BSD-2-Clause, `licenses/FreeBIOS-BSD-2-Clause.txt`), each at the commit `tools/setup_toolchain.sh` pins; FCEUmm and mGBA unmodified, bsnes with the small additions in
+BSD-2-Clause, `licenses/FreeBIOS-BSD-2-Clause.txt`) and, in the one app, **clownmdemu** (Clownacy, AGPL-3.0,
+github.com/Clownacy/clownmdemu-libretro; `licenses/clownmdemu-AGPL-3.0.txt`, and the libraries built into it in
+`licenses/clownmdemu-libraries.txt`), each at the commit `tools/setup_toolchain.sh` pins; FCEUmm, mGBA and clownmdemu unmodified, bsnes with the small additions in
 `native/bsnes_patch.py`, melonDS with those in `native/melonds_patch.py`. Also LLVM libc++, libc++abi, libunwind and compiler-rt builtins
 (Apache-2.0 with LLVM exception; `licenses/LLVM-Apache-2.0-with-LLVM-exception.txt`). **rcheevos** (MIT, RetroAchievements; licence in `native/rcheevos/LICENSE`).
 Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1; `licenses/Fonts-OFL-1.1.txt`), and a digits-only subset of Roboto
 (Apache-2.0; `licenses/Roboto-Apache-2.0.txt`).
 Mega Man X Companion's launcher icon (1.4 on), Zelda GBC Companion's (0.2 on), MMBN Companion's, Castlevania Companion's (0.3 on), Mega Man Companion's (0.3 on), FF Companion's (0.3 on) and GS Companion's were generated with ChatGPT (OpenAI) and supplied by the project owner.
+Retro Companions' launcher icon (0.6 on) is AI-generated and was supplied by the project owner.
 The BN3 mystery data and job flags in `packs/mmbn/bn3quests.js` come from the Archipelago MMBN3 world (MIT; `licenses/Archipelago-MIT.txt`).
 The Golden Sun Djinn and summon facts follow the Golden Sun Universe wiki (goldensunwiki.net); the pages are written by hand.
+The Shining Force addresses come from the Shining Force Central disassemblies (**SF1DISASM** and **SF2DISASM**), used as
+facts only: no code or text is copied from them, and the names the pack shows are read from the player's ROM.
 The Castlevania addresses come from LagoLunatic's **DSVEdit** RAM maps (MIT; `licenses/DSVEdit-MIT.txt`), Jack's
 **Castlevania-PoR-Dual** RAM map, the Archipelago Circle of the Moon client (MIT) and the Harmony of Dissonance save editor,
 each checked against the game where `packs/castlevania/RAM.md` says so.

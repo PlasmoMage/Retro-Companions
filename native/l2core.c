@@ -170,6 +170,9 @@ static uint8_t *rom_data;                                    /* the ROM, for cor
 static uint8_t last_save[0x20000]; static size_t last_save_n;
 #define NPOKE 192
 static struct { uint32_t off; uint8_t v; } poke[NPOKE]; static int npoke;
+static void run_ds_cheats(void);
+#define NDSCHEAT 32
+static char ds_cheat[NDSCHEAT][1200]; static int nds_cheats;
 
 static void fe_log(enum retro_log_level l, const char *f, ...) {
   char b[512]; va_list ap; va_start(ap, f); vsnprintf(b, sizeof b, f, ap); va_end(ap);
@@ -348,7 +351,7 @@ int l2_save_flush(void) {
   remember_save();
   return 1;
 }
-void l2_unload(void) { if (loaded) retro_unload_game(); loaded = 0; free(rom_data); rom_data = NULL; }
+void l2_unload(void) { if (loaded) retro_unload_game(); loaded = 0; npoke = 0; nds_cheats = 0; free(rom_data); rom_data = NULL; }
 void l2_set_pad(unsigned bits) { pad = bits; }
 void l2_set_pointer(int x, int y, int down) { ptr_x = x; ptr_y = y; ptr_down = !!down; }
 static void apply_pokes(void) {
@@ -358,7 +361,7 @@ static void apply_pokes(void) {
 static unsigned music_div = 1;
 void l2_set_music_divider(unsigned n) { music_div = n >= 1 && n <= 8 ? n : 1; }
 /* set before every frame: a loaded save state brings back whatever clock it was saved with */
-void l2_run(void) { if (loaded) { l2_apu_divider(music_div); retro_run(); l2_audio_flush(); apply_pokes(); } }
+void l2_run(void) { if (loaded) { l2_apu_divider(music_div); retro_run(); l2_audio_flush(); apply_pokes(); run_ds_cheats(); } }
 /* Copies between buf and the system's address space [off, off + n): out-of-region bytes read as 0 and are not written. */
 static void mem_io(uint32_t off, uint8_t *buf, size_t n, int write) {
   if (!write) memset(buf, 0, n);
@@ -383,17 +386,26 @@ static void mem_io(uint32_t off, uint8_t *buf, size_t n, int write) {
 }
 void l2_read(uint32_t off, uint8_t *out, size_t n) { mem_io(off, out, n, 0); }
 void l2_write(uint32_t off, const uint8_t *in, size_t n) { mem_io(off, (uint8_t *)in, n, 1); }
+/* Cheats, space or newline separated; the parts of one cheat are joined with +. SNES, NES and Genesis cores take one part
+ * at a time. mGBA and melonDS read a whole cheat (code lines of two words), so it goes to them in one piece; melonDS's
+ * libretro port only runs a code when it is set, so the DS ones are set again after every frame (l2_run), as its own
+ * frontend does. melonDS copies 128 bytes of the text and keeps at most 128 words: Cheats.java keeps codes inside that. */
+static int whole_cheats(void) { return !strcmp(sys->name, "gba") || !strcmp(sys->name, "nds"); }
 void l2_set_cheats(const char *codes) {
-  npoke = 0;
+  npoke = 0; nds_cheats = 0;
   if (!loaded) return;
   retro_cheat_reset();
   unsigned rom = 0;
+  int whole = whole_cheats(), ds = !strcmp(sys->name, "nds");
   const char *p = codes ? codes : "";
   while (*p) {
-    char c[16]; int n = 0;
-    while (*p == ' ' || *p == '\n' || *p == '+') p++;
-    while (*p && *p != ' ' && *p != '\n' && *p != '+') { if (n < 15) c[n++] = (char)tolower((unsigned char)*p); p++; }
-    c[n] = 0;
+    char c[1200]; int n = 0, max = whole ? (int)sizeof c - 1 : 15;
+    while (*p == ' ' || *p == '\n' || (!whole && *p == '+')) p++;
+    while (*p && *p != ' ' && *p != '\n' && (whole || *p != '+')) {
+      if (n < max) c[n++] = whole ? *p : (char)tolower((unsigned char)*p);
+      p++;
+    }
+    memset(c + n, 0, sizeof c - n);
     if (!n) continue;
     if (is_snes() && n == 8 && strspn(c, "0123456789abcdef") == 8) {          /* SNES work-RAM codes become pokes */
       uint32_t v = (uint32_t)strtoul(c, NULL, 16), addr = v >> 8;
@@ -402,9 +414,11 @@ void l2_set_cheats(const char *codes) {
         continue;
       }
     }
+    if (ds) { if (nds_cheats < NDSCHEAT) memcpy(ds_cheat[nds_cheats++], c, sizeof c); continue; }
     retro_cheat_set(rom++, true, c);
   }
 }
+static void run_ds_cheats(void) { for (int i = 0; i < nds_cheats; i++) retro_cheat_set((unsigned)i, true, ds_cheat[i]); }
 uint32_t l2_read_sram(uint32_t off, uint8_t *out, uint32_t n) {
   if (!loaded) return 0;
   size_t size; uint8_t *s = sram(&size);

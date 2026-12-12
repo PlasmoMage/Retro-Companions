@@ -2,6 +2,55 @@
   "format": 1,
   "packs": [
     {
+      "id": "castlevania",
+      "name": "Castlevania Companion",
+      "version": "0.3",
+      "about": "Six Castlevania games (USA): Harmony of Dissonance, Circle of the Moon and Aria of Sorrow (GBA); Dawn of Sorrow, Portrait of Ruin and Order of Ecclesia (DS). Status, souls and other collections, bosses and quests read live.",
+      "url": "https://github.com/PlasmoMage/Retro-Companions/releases/download/retro-companions-v0.7/pack-castlevania-0.3.zip",
+      "size": 12571,
+      "sha256": "c61f20f607aa73661db7346922a3de7ea443df14b9d7bd0ee6decffcb226cb24",
+      "minApp": 7,
+      "writesMemory": false,
+      "games": [
+        {
+          "system": "gba",
+          "code": "ACHE",
+          "header": "CASTLEVANIA1",
+          "name": "Castlevania: Harmony of Dissonance (GBA, USA)"
+        },
+        {
+          "system": "gba",
+          "code": "AAME",
+          "header": "DRACULA AGB1",
+          "name": "Castlevania: Circle of the Moon (GBA, USA)"
+        },
+        {
+          "system": "gba",
+          "code": "A2CE",
+          "header": "CASTLEVANIA2",
+          "name": "Castlevania: Aria of Sorrow (GBA, USA)"
+        },
+        {
+          "system": "nds",
+          "code": "ACVE",
+          "header": "CASTLEVANIA1",
+          "name": "Castlevania: Dawn of Sorrow (DS, USA)"
+        },
+        {
+          "system": "nds",
+          "code": "ACBE",
+          "header": "CASTLEVANIA2",
+          "name": "Castlevania: Portrait of Ruin (DS, USA)"
+        },
+        {
+          "system": "nds",
+          "code": "YR9E",
+          "header": "CASTLEVANIA3",
+          "name": "Castlevania: Order of Ecclesia (DS, USA)"
+        }
+      ]
+    },
+    {
       "id": "ff",
       "name": "FF Companion",
       "version": "0.3",
@@ -16,6 +65,37 @@
           "system": "nes",
           "crc32": "CEBD2A31",
           "name": "Final Fantasy (NES, USA)"
+        }
+      ]
+    },
+    {
+      "id": "gs",
+      "name": "GS Companion",
+      "version": "0.1",
+      "about": "Golden Sun and The Lost Age (GBA, USA/Europe) and Dark Dawn (DS, USA): Djinn, summons, story path place by place, boss tips. Ticked by hand.",
+      "url": "https://github.com/PlasmoMage/Retro-Companions/releases/download/retro-companions-v0.7/pack-gs-0.1.zip",
+      "size": 13885,
+      "sha256": "85abe978f24c8e3a5c5ff70021f17fdd70500b5d39ede296f256932e5e7c00ee",
+      "minApp": 7,
+      "writesMemory": false,
+      "games": [
+        {
+          "system": "gba",
+          "code": "AGSE",
+          "header": "Golden_Sun_A",
+          "name": "Golden Sun (GBA, USA, Europe)"
+        },
+        {
+          "system": "gba",
+          "code": "AGFE",
+          "header": "GOLDEN_SUN_B",
+          "name": "Golden Sun: The Lost Age (GBA, USA, Europe)"
+        },
+        {
+          "system": "nds",
+          "code": "BO5E",
+          "header": "GOLDENSUN_DD",
+          "name": "Golden Sun: Dark Dawn (DS, USA, Australia)"
         }
       ]
     },
@@ -59,6 +139,110 @@
           "system": "nes",
           "crc32": "988798A8",
           "name": "Mega Man 6 (NES, USA)"
+        }
+      ]
+    },
+    {
+      "id": "mmbn",
+      "name": "MMBN Companion",
+      "version": "0.2",
+      "about": "Every Mega Man Battle Network game on the GBA (USA): folder, chip library, Navis and guide, with chip names and Program Advances read from your ROM.",
+      "url": "https://github.com/PlasmoMage/Retro-Companions/releases/download/retro-companions-v0.7/pack-mmbn-0.2.zip",
+      "size": 13311,
+      "sha256": "3c5de7e3a7fd3e1b3b7146978c8a5903b71e60bd150eec5297426e4ab4ff0eac",
+      "minApp": 7,
+      "writesMemory": false,
+      "games": [
+        {
+          "system": "gba",
+          "code": "AREE",
+          "header": "MEGAMAN_BN",
+          "name": "Mega Man Battle Network (GBA, USA)"
+        },
+        {
+          "system": "gba",
+          "code": "AE2E",
+          "header": "MEGAMAN_EXE2",
+          "name": "Mega Man Battle Network 2 (GBA, USA)"
+        },
+        {
+          "system": "gba",
+          "code": "A6BE",
+          "header": "MEGA_EXE3_WH",
+          "name": "Mega Man Battle Network 3 White (GBA, USA)"
+        },
+        {
+          "system": "gba",
+          "code": "A3XE",
+          "header": "MEGA_EXE3_BL",
+          "name": "Mega Man Battle Network 3 Blue (GBA, USA)"
+        },
+        {
+          "system": "gba",
+          "code": "B4WE",
+          "header": "MEGAMANBN4RS",
+          "name": "Mega Man Battle Network 4 Red Sun (GBA, USA)"
+        },
+        {
+          "system": "gba",
+          "code": "B4BE",
+          "header": "MEGAMANBN4BM",
+          "name": "Mega Man Battle Network 4 Blue Moon (GBA, USA)"
+        },
+        {
+          "system": "gba",
+          "code": "BRBE",
+          "header": "MEGAMAN5_TP_",
+          "name": "Mega Man Battle Network 5 Team ProtoMan (GBA, USA)"
+        },
+        {
+          "system": "gba",
+          "code": "BRKE",
+          "header": "MEGAMAN5_TC_",
+          "name": "Mega Man Battle Network 5 Team Colonel (GBA, USA)"
+        },
+        {
+          "system": "gba",
+          "code": "BR5E",
+          "header": "MEGAMAN6_GXX",
+          "name": "Mega Man Battle Network 6 Cybeast Gregar (GBA, USA)"
+        },
+        {
+          "system": "gba",
+          "code": "BR6E",
+          "header": "MEGAMAN6_FXX",
+          "name": "Mega Man Battle Network 6 Cybeast Falzar (GBA, USA)"
+        }
+      ]
+    },
+    {
+      "id": "mmx",
+      "name": "MMX Companion",
+      "version": "1.4",
+      "about": "Mega Man X, X2 and X3 (SNES, USA), read live from the game: life, lives, Heart Tanks, Sub Tanks, armor, weapons and energy, boss life; MAP and HELP.",
+      "url": "https://github.com/PlasmoMage/Retro-Companions/releases/download/retro-companions-v0.7/pack-mmx-1.4.zip",
+      "size": 8391,
+      "sha256": "ca67a84cb91df73fe366e4c4c50807098c68db4b558df4102d5db402991c98ee",
+      "minApp": 7,
+      "writesMemory": false,
+      "games": [
+        {
+          "system": "snes",
+          "header": "MEGAMAN X",
+          "region": 1,
+          "name": "Mega Man X"
+        },
+        {
+          "system": "snes",
+          "header": "MEGAMAN X2",
+          "region": 1,
+          "name": "Mega Man X2"
+        },
+        {
+          "system": "snes",
+          "header": "MEGAMAN X3",
+          "region": 1,
+          "name": "Mega Man X3"
         }
       ]
     },

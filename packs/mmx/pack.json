@@ -1,11 +1,15 @@
 {
+  "id": "mmx",
   "name": "MMX Companion",
+  "about": "Mega Man X, X2 and X3 (SNES, USA), read live from the game: life, lives, Heart Tanks, Sub Tanks, armor, weapons and energy, boss life; MAP and HELP.",
   "appId": "com.plasmomage.mmxcompanion",
   "version": "1.4",
   "keystore": "mmxcompanion",
   "agent": "MMXCompanion",
   "filePrefix": "x",
   "scripts": ["data.js", "game.js"],
+  "tickHz": 6,
+  "writesMemory": false,
   "games": [
     { "id": 1, "header": "MEGAMAN X", "region": 1, "name": "Mega Man X" },
     { "id": 2, "header": "MEGAMAN X2", "region": 1, "name": "Mega Man X2" },

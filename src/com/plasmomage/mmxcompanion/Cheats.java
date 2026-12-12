@@ -72,7 +72,7 @@ final class Cheats {
         String c = code.trim().toUpperCase(java.util.Locale.ROOT).replaceAll("[\\s,;]+", "+").replaceAll("\\++", "+");
         if (c.startsWith("+")) c = c.substring(1);
         if (c.endsWith("+")) c = c.substring(0, c.length() - 1);
-        return c.length() > 400 ? "" : c;
+        return c.length() > 1200 ? "" : c;
     }
 
     /** What the NES core (FCEUmm) reads: Game Genie (6 or 8 letters), raw AAAA:VV and AAAA?CC:VV, and Pro Action Replay (8 hex digits). */
@@ -80,6 +80,12 @@ final class Cheats {
     /** What the Genesis core (clownmdemu) reads: Game Genie (ABCD-EFGH, with the hyphen) and Pro Action Replay
      *  (AAAAAA:VV or AAAAAA:VVVV, 68000 addresses: FF0010:09 writes work RAM, a ROM address patches the ROM). */
     static final String MD = "[A-HJ-NPR-TV-Z0-9]{4}-[A-HJ-NPR-TV-Z0-9]{4}|[0-9A-F]{6}:[0-9A-F]{2}|[0-9A-F]{6}:[0-9A-F]{4}";
+    /** What the SNES core (bsnes) reads: Game Genie (ABCD-EFGH, with the hyphen) and Pro Action Replay (AAAAAAVV; work RAM,
+     *  7E0000 - 7FFFFF, is written every frame by the frontend, the rest patches the ROM). AAAAAA:VV is made AAAAAAVV. */
+    static final String SNES = "[0-9A-F]{4}-[0-9A-F]{4}|[0-9A-F]{8}";
+    /** GBA (mGBA) and DS (melonDS) codes are lines of two words: GameShark / Action Replay "XXXXXXXX YYYYYYYY" and, on
+     *  the GBA, CodeBreaker "XXXXXXXX YYYY". A cheat goes to those cores whole, so it must be all such lines. */
+    static final int MAX_DS_WORDS = 128, MAX_WHOLE = 1160;
     /** A code as the file or the player wrote it, made ready for the core: cleaned; for the NES, Game Genie codes
      *  written with a hyphen (AAEA-ULPA) joined up; for the Genesis, ones written without it (ABCDEFGH) given one. */
     static String normalize(Sys s, String code) {
@@ -89,6 +95,14 @@ final class Cheats {
             for (String part : c.split("\\+")) {
                 if (b.length() > 0) b.append('+');
                 b.append(part.matches("[A-HJ-NPR-TV-Z0-9]{8}") ? part.substring(0, 4) + "-" + part.substring(4) : part);
+            }
+            return b.toString();
+        }
+        if (s == Sys.SNES && !c.isEmpty()) {
+            StringBuilder b = new StringBuilder();
+            for (String part : c.split("\\+")) {
+                if (b.length() > 0) b.append('+');
+                b.append(part.matches("[0-9A-F]{6}:[0-9A-F]{2}") ? part.replace(":", "") : part);
             }
             return b.toString();
         }
@@ -231,12 +245,29 @@ final class Cheats {
         return f.toString();
     }
 
-    static String hint(Sys s) { return s == Sys.NES ? "code: SXIOPO or 0075:09" : s == Sys.MD ? "code: ABCD-EFGH or FF0010:09" : "code"; }
+    static String hint(Sys s) {
+        return s == Sys.NES ? "code: SXIOPO or 0075:09" : s == Sys.MD ? "code: ABCD-EFGH or FF0010:09" : s == Sys.SNES ? "code: DD32-6DAD or 7E0DCF:0F"
+            : s == Sys.GBA ? "code: lines of XXXXXXXX YYYYYYYY (or YYYY)" : s == Sys.NDS ? "code: lines of XXXXXXXX YYYYYYYY" : "code";
+    }
     /** The first part of a cleaned code the system's core can't read, or null if it reads them all. */
     static String unsupported(Sys s, String code) {
+        if (s == Sys.GBA || s == Sys.NDS) return wholeBad(s, code);
         for (String part : code.split("\\+")) {
             if (part.isEmpty()) continue;
-            if (s == Sys.NES ? !part.matches(NES) : s == Sys.MD ? !part.matches(MD) : !part.matches("[0-9A-F:?\\-]{1,15}")) return part;
+            String re = s == Sys.NES ? NES : s == Sys.MD ? MD : s == Sys.SNES ? SNES : "[0-9A-F:?\\-]{1,15}";
+            if (!part.matches(re)) return part;
+        }
+        return null;
+    }
+    /** For the GBA and DS: the code must be whole lines of an 8-digit word and a second word (8 digits; on the GBA also 4). */
+    private static String wholeBad(Sys s, String code) {
+        if (code.length() > MAX_WHOLE) return "too long";
+        String[] p = code.split("\\+");
+        if (s == Sys.NDS && p.length > MAX_DS_WORDS) return "more than 64 lines";
+        for (int i = 0; i < p.length; i += 2) {
+            if (!p[i].matches("[0-9A-F]{8}")) return p[i];
+            if (i + 1 >= p.length) return p[i] + " (half a line)";
+            if (!p[i + 1].matches(s == Sys.GBA ? "[0-9A-F]{8}|[0-9A-F]{4}" : "[0-9A-F]{8}")) return p[i + 1];
         }
         return null;
     }

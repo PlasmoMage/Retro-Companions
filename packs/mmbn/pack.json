@@ -1,11 +1,16 @@
 {
+  "id": "mmbn",
   "name": "MMBN Companion",
+  "about": "Every Mega Man Battle Network game on the GBA (USA): folder, chip library, Navis and guide, with chip names and Program Advances read from your ROM.",
   "appId": "com.plasmomage.mmbncompanion",
   "version": "0.2",
   "keystore": "mmbncompanion",
   "agent": "MMBNCompanion",
   "filePrefix": "n",
   "scripts": ["data.js", "bn3quests.js", "game.js"],
+  "tickHz": 4,
+  "writesMemory": false,
+  "rom": "all",
   "games": [
     { "id": 1, "system": "gba", "code": "AREE", "header": "MEGAMAN_BN", "name": "Mega Man Battle Network (GBA, USA)" },
     { "id": 2, "system": "gba", "code": "AE2E", "header": "MEGAMAN_EXE2", "name": "Mega Man Battle Network 2 (GBA, USA)" },

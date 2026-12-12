@@ -1,7 +1,7 @@
 {
   "id": "ff",
   "name": "FF Companion",
-  "about": "Final Fantasy (NES, USA): party, story path place by place, boss tips. Ticked by hand; nothing is read from memory yet.",
+  "about": "Nine Final Fantasy games (USA): NES Final Fantasy; SNES II, III and Mystic Quest; GBA Dawn of Souls, IV, V and VI Advance and Tactics Advance. Party, story path place by place, boss tips; ticked by hand.",
   "appId": "com.plasmomage.ffcompanion",
   "version": "0.3",
   "keystore": "ffcompanion",
@@ -9,6 +9,7 @@
   "filePrefix": "f",
   "scripts": ["data.js", "game.js"],
   "tickHz": 2,
+  "writesMemory": false,
   "games": [
     { "id": 1, "header": "FINAL FANTASY 2", "region": 1, "name": "Final Fantasy II (SNES, USA)" },
     { "id": 2, "header": "FINAL FANTASY 3", "region": 1, "name": "Final Fantasy III (SNES, USA)" },

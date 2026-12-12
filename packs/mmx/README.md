@@ -1,0 +1,42 @@
+# Mega Man X Companion
+
+Part of [Retro Companions](../../README.md). Game pack: this folder; build with `PACK=mmx tools/build_apk.sh`.
+
+A companion for **Mega Man X, X2 and X3** (SNES, USA).
+
+**Version 1.4**: [download MMX-Companion-1.4.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.4.apk) (also in `downloads/mega-man-x/`). Android 7.0 or newer;
+installs over 1.2 and 1.3 and keeps your ROM, saves and save states. 1.4 has the new app icon. Since 1.3 it runs on the new shared
+base (the one that also plays NES and GBA); for Android 6.0, [1.2](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.2.apk) stays available.
+
+## What works now
+- One app for all three games. The game is recognised from the cartridge header (USA releases; X1 revision 0 or 1).
+  Each game keeps its own save states.
+- X2 and X3's Cx4 chip runs on bsnes's built-in substitute (HLE), so no firmware file is needed.
+- Bottom bar: **INVENTORY** (Heart Tanks, Sub Tanks, armor, weapons, extras), **MAP** (stage select with what each stage holds),
+  **HELP** (boss weaknesses, hidden until you ask, plus tips), and settings.
+- **Mega Man X reads the game live**: life and max life, lives, Heart Tanks, Sub Tanks, armor, each weapon with its energy,
+  the Hadouken, and the boss's life during boss fights. MAP ticks off each Heart Tank, Sub Tank and capsule in its stage
+  as you collect it (locations read from the game's own stage data).
+  The current stage shows in the top bar and on MAP. Stages count as beaten once you have their weapon (the game itself
+  keeps no other record). Memory map: `docs/RAM_X1.md`.
+- **Mega Man X2 reads the game live** the same way, plus Giga Crush, the Shoryuken, and the X-Hunters: how many are
+  beaten (Zero's parts) and which stage each one is waiting in (also marked on MAP). Memory map: `docs/RAM_X2.md`.
+- **Mega Man X3 reads the game live** too, plus Hyper Charge, the four ride armor modules, the enhancement chips and
+  the gold armor. MAP lists each stage's Heart Tank, Sub Tank, capsule and ride armor module. Memory map: `docs/RAM_X3.md`.
+- X3's story is read too: Bit and Byte (met, got away or destroyed, and in which stage), Vile, whether Zero can still
+  be called in, and the beam saber.
+- On one screen (Retroid Pocket 5) the game fills the screen and the companion page slides in over it: swipe right from
+  the left edge (a faint tab marks the spot) or press R3. Swipe it back, tap the game or press R3 again to hide it.
+  The start screen opens it by itself. Settings also offer GAME BIGGER, EVEN or PAGE BIGGER to keep the page always in
+  view beside the game instead; the page switches to a compact style when its pane is small.
+- From the base app: 8 save-state slots, fast-forward with music at normal speed, screen filters, RetroAchievements (softcore),
+  button mapping, a memory viewer and RAM snapshot/diff under DEBUG.
+
+## Shared base and template
+The app is a shared shell (emulator, screens, states, settings, achievements) plus a game pack. Mega Man X is `packs/mmx`;
+`packs/example` is a small pack to copy. `docs/TEMPLATE.md` explains how to make a companion for another SNES, NES or GBA game and
+build it as its own app (`PACK=name tools/build_apk.sh`).
+
+## Planned
+- Drawn stage maps with your position and item locations.
+- Password tool, missable tracker (X-Hunters, Zero's parts, Vile, Bit and Byte), tap-to-switch weapons, practice/speedrun mode.

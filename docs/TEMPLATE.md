@@ -98,16 +98,19 @@ The shell's CSS has a small set of building blocks: `card` (with `.top`), `pill`
 
 ## The same pack in the one app (Retro Companions)
 
-The one app (docs/PLAN_ONE_APP.md) runs the same pack folder, with three fields added to `pack.json` (the per-series
+The one app (docs/PLAN_ONE_APP.md) runs the same pack folder, with a few fields added to `pack.json` (the per-series
 build ignores them, and the one app ignores `appId`, `keystore` and the rest):
 
 ```jsonc
   "id": "mm",              // a-z 0-9 -, at most 32 characters: the pack's name for its folder, settings and write permission
+  "about": "...",          // one line for the PACKS screen
   "tickHz": 7,             // how often update() runs, 1-30 (default 6)
-  "writesMemory": false    // true only if the pack writes to the game (the player is asked once)
+  "writesMemory": false,   // true only if the pack writes to the game (the player is asked once)
+  "rom": "all"             // optional: the pack reads the whole ROM (up to 32 MB), not just its first 4 MB
 ```
 
-Games are matched the same way (`games`; NES by `crc32`). Built-in packs are listed in `app/pack.json` `"packs"`.
+Games are matched the same way (`games`: SNES by `header` and `region`, GBA and DS by `code` and `header`, NES by
+`crc32`, Genesis by `serial`; `crc32` also works on any system). Built-in packs are listed in `app/pack.json` `"packs"`.
 
 A pack there is treated as untrusted, so it runs differently:
 
@@ -116,7 +119,8 @@ A pack there is treated as untrusted, so it runs differently:
   and no `fetch`, `XMLHttpRequest`, `WebSocket`, `importScripts` or storage.
 - **Memory:** `update(mem, rom)` gets read-only views of one copy of memory taken for that tick: `mem.u8(a)`, `mem.u16(a)`,
   `mem.u32(a)` (little-endian; big-endian on the Genesis), `mem.bytes(a, n)`; `SHELL.mem(off, len)` reads the same copy. `rom` and `SHELL.rom` read
-  the ROM (first 4 MB).
+  the ROM (first 4 MB, or all of it with `"rom": "all"`). On the DS (4 MB of RAM) only the 4 KB pages the pack read in
+  the last tick are copied again, so memory read for the first time (a pointer just followed) is filled in a tick later.
 - **Pages:** `html()` returns HTML as before, but the app cleans it before showing it: plain elements only (no `script`,
   `style`, `iframe`, `a`, `form`, `svg`, `input`), no event attributes and no links. Element ids get a `pi-` prefix.
   `<img src>` must be a file in the pack (`res/icon.png`) or a `data:image/...` URL. Use `style.css` in the pack for styles.
@@ -142,7 +146,7 @@ The one app installs and updates packs from [`catalog.json`](../catalog.json):
 1. Give the pack an `id` (a-z, 0-9 and `-`, matching its folder), a `version` that goes up with each change, and an
    `about` line for the PACKS screen. File names may use letters, digits, `- _ .` and `/` only.
 2. `tools/catalog.sh TAG ID` builds `out/packs/pack-ID-VERSION.zip` and writes the pack's entry in `catalog.json`
-   (URL under the release `TAG`, size, sha256, games by CRC32).
+   (URL under the release `TAG`, size, sha256, and the games with what they are matched by).
 3. Attach the zip, with that exact name, to the GitHub release `TAG`, and publish the release.
 4. Commit `catalog.json` to `main`. Apps see it the next time they read the catalog.
 

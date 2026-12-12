@@ -40,10 +40,10 @@ a handheld. If you find something wrong, please open an issue.
 
 ### Retro Companions, the one app (new)
 
-NES, SNES, GBA, DS and Genesis games from your ROM folder, each with its companion pack: Mega Man 1-6, Mega Man X,
-Battle Network, Final Fantasy, Castlevania, Golden Sun and Shining Force are built in, and more install from the pack
+NES, SNES, GBA, DS, Genesis and PS1 games from your ROM folder, each with its companion pack: Mega Man 1-6, Mega Man X,
+Battle Network, Final Fantasy, Castlevania, Golden Sun, Shining Force and Spyro are built in, and more install from the pack
 catalog. Saves sync through a folder you choose.
-**Version 0.7: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.7.apk)** · [details](app/README.md)
+**Version 0.8: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.8.apk)** · [details](app/README.md)
 
 ### Per-series companions
 

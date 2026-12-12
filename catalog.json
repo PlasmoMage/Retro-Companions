@@ -268,6 +268,34 @@
           "name": "Shining Force II (Genesis, USA)"
         }
       ]
+    },
+    {
+      "id": "spyro",
+      "name": "Spyro Companion",
+      "version": "0.1",
+      "about": "Spyro the Dragon, Spyro 2: Ripto's Rage! and Spyro: Year of the Dragon (PS1, USA), read live from the game: gems, dragons, orbs, talismans, eggs and skill points, level by level, and what is left where you are.",
+      "url": "https://github.com/PlasmoMage/Retro-Companions/releases/download/retro-companions-v0.8/pack-spyro-0.1.zip",
+      "size": 10298,
+      "sha256": "d12f6dab2874913cd1cb6bdc75cbeb1bd63796f4cdacafbd2a379a95dfed3e35",
+      "minApp": 8,
+      "writesMemory": false,
+      "games": [
+        {
+          "system": "psx",
+          "serial": "SCUS-94228",
+          "name": "Spyro the Dragon (PS1, USA)"
+        },
+        {
+          "system": "psx",
+          "serial": "SCUS-94425",
+          "name": "Spyro 2: Ripto's Rage! (PS1, USA)"
+        },
+        {
+          "system": "psx",
+          "serial": "SCUS-94467",
+          "name": "Spyro: Year of the Dragon (PS1, USA, Greatest Hits)"
+        }
+      ]
     }
   ]
 }

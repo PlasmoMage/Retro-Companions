@@ -83,7 +83,8 @@ final class Cheats {
     /** What the SNES core (bsnes) reads: Game Genie (ABCD-EFGH, with the hyphen) and Pro Action Replay (AAAAAAVV; work RAM,
      *  7E0000 - 7FFFFF, is written every frame by the frontend, the rest patches the ROM). AAAAAA:VV is made AAAAAAVV. */
     static final String SNES = "[0-9A-F]{4}-[0-9A-F]{4}|[0-9A-F]{8}";
-    /** GBA (mGBA) and DS (melonDS) codes are lines of two words: GameShark / Action Replay "XXXXXXXX YYYYYYYY" and, on
+    /** PS1 (PCSX ReARMed) GameShark codes are lines of an address and a 16-bit value, "800F0010 1234", and go to the core
+     *  whole too. GBA (mGBA) and DS (melonDS) codes are lines of two words: GameShark / Action Replay "XXXXXXXX YYYYYYYY" and, on
      *  the GBA, CodeBreaker "XXXXXXXX YYYY". A cheat goes to those cores whole, so it must be all such lines. */
     static final int MAX_DS_WORDS = 128, MAX_WHOLE = 1160;
     /** A code as the file or the player wrote it, made ready for the core: cleaned; for the NES, Game Genie codes
@@ -247,11 +248,12 @@ final class Cheats {
 
     static String hint(Sys s) {
         return s == Sys.NES ? "code: SXIOPO or 0075:09" : s == Sys.MD ? "code: ABCD-EFGH or FF0010:09" : s == Sys.SNES ? "code: DD32-6DAD or 7E0DCF:0F"
-            : s == Sys.GBA ? "code: lines of XXXXXXXX YYYYYYYY (or YYYY)" : s == Sys.NDS ? "code: lines of XXXXXXXX YYYYYYYY" : "code";
+            : s == Sys.GBA ? "code: lines of XXXXXXXX YYYYYYYY (or YYYY)" : s == Sys.NDS ? "code: lines of XXXXXXXX YYYYYYYY"
+            : s == Sys.PSX ? "code: lines of XXXXXXXX YYYY" : "code";
     }
     /** The first part of a cleaned code the system's core can't read, or null if it reads them all. */
     static String unsupported(Sys s, String code) {
-        if (s == Sys.GBA || s == Sys.NDS) return wholeBad(s, code);
+        if (s == Sys.GBA || s == Sys.NDS || s == Sys.PSX) return wholeBad(s, code);
         for (String part : code.split("\\+")) {
             if (part.isEmpty()) continue;
             String re = s == Sys.NES ? NES : s == Sys.MD ? MD : s == Sys.SNES ? SNES : "[0-9A-F:?\\-]{1,15}";
@@ -259,7 +261,8 @@ final class Cheats {
         }
         return null;
     }
-    /** For the GBA and DS: the code must be whole lines of an 8-digit word and a second word (8 digits; on the GBA also 4). */
+    /** For the GBA, DS and PS1: the code must be whole lines of an 8-digit word and a second word (8 digits; on the GBA
+     *  also 4; on the PS1 always 4). */
     private static String wholeBad(Sys s, String code) {
         if (code.length() > MAX_WHOLE) return "too long";
         String[] p = code.split("\\+");
@@ -267,7 +270,7 @@ final class Cheats {
         for (int i = 0; i < p.length; i += 2) {
             if (!p[i].matches("[0-9A-F]{8}")) return p[i];
             if (i + 1 >= p.length) return p[i] + " (half a line)";
-            if (!p[i + 1].matches(s == Sys.GBA ? "[0-9A-F]{8}|[0-9A-F]{4}" : "[0-9A-F]{8}")) return p[i + 1];
+            if (!p[i + 1].matches(s == Sys.GBA ? "[0-9A-F]{8}|[0-9A-F]{4}" : s == Sys.PSX ? "[0-9A-F]{4}" : "[0-9A-F]{8}")) return p[i + 1];
         }
         return null;
     }

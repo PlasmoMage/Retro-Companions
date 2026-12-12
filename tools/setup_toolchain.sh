@@ -53,3 +53,6 @@ fi
 [ -f "$SRC/android-33/android.jar" ] || { git clone -q --depth 1 --filter=blob:none --sparse https://github.com/Sable/android-platforms "$SRC/android-platforms"
   (cd "$SRC/android-platforms" && git sparse-checkout set android-33); mkdir -p "$SRC/android-33"; cp "$SRC/android-platforms/android-33/android.jar" "$SRC/android-33/"; }
 echo "toolchain ready in $SRC"
+# PS1 core: PCSX ReARMed (GPL-2.0-or-later; its lightrec and GNU lightning LGPL, libchdr BSD-3, zstd and miniz BSD/MIT).
+# Its own BIOS substitute (HLE) boots games; a player's BIOS file in the system folder is used if there is one.
+[ -d "$SRC/pcsx_rearmed" ] || { git clone -q https://github.com/libretro/pcsx_rearmed "$SRC/pcsx_rearmed" && git -C "$SRC/pcsx_rearmed" checkout -q 739260736b4d6ab22921ffd2391762476199c434; }

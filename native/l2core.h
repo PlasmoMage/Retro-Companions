@@ -3,7 +3,7 @@
 #include <stddef.h>
 /* l2core.c - minimal libretro frontend. Each system's core is its own library (libcore_snes.so is bsnes, libcore_nes.so
  * FCEUmm), opened with dlopen. Shared by the Android JNI layer (l2jni.c) and the desktop tests (tests/). */
-#define L2_MAX_W 512
+#define L2_MAX_W 640
 #define L2_MAX_H 480
 void l2_log(const char *msg);                     /* provided by the frontend */
 int l2_use_system(const char *name);              /* "snes" (default), "nes", "gba", "nds"; before l2_init. Another system closes the open core */
@@ -23,6 +23,7 @@ void l2_write(uint32_t off, const uint8_t *in, size_t n);   /* the system's addr
 const uint16_t *l2_frame(int *w, int *h, int *fresh);   /* RGB565 */
 int l2_audio(int16_t *out, int max);              /* interleaved stereo samples */
 double l2_fps(void);
+const char *l2_disc_id(void);           /* PS1: the disc's serial ("SCUS94228"); "" otherwise */
 double l2_rate(void);
 /* The system's address space, laid out as RetroAchievements does it; bytes outside its RAM read as 0.
  * SNES: work RAM 0 - 1FFFF (7E0000 - 7FFFFF). NES: the CPU's 0000 - 07FF RAM and 6000 - 7FFF cartridge RAM.

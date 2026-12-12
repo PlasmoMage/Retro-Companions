@@ -40,13 +40,14 @@ import java.util.List;
 public class LibraryActivity extends Activity {
     static final int PICK_ROMS = 11, PICK_SAVES = 12;
     /** File extensions per system the app has a core for. */
-    static final String[][] EXTS = { { "nes", ".nes" }, { "md", ".md", ".gen", ".bin" }, { "snes", ".sfc", ".smc" }, { "gba", ".gba" }, { "nds", ".nds" } };
+    static final String[][] EXTS = { { "nes", ".nes" }, { "md", ".md", ".gen", ".bin" }, { "snes", ".sfc", ".smc" }, { "gba", ".gba" }, { "nds", ".nds" },
+        { "psx", ".chd", ".cue", ".pbp" } };
     static final String ART_HOST = "https://thumbnails.libretro.com/";
     static final java.util.Map<String, String> ART_DIRS = new java.util.HashMap<String, String>();
     static {
         ART_DIRS.put("nes", "Nintendo - Nintendo Entertainment System"); ART_DIRS.put("md", "Sega - Mega Drive - Genesis");
         ART_DIRS.put("snes", "Nintendo - Super Nintendo Entertainment System"); ART_DIRS.put("gba", "Nintendo - Game Boy Advance");
-        ART_DIRS.put("nds", "Nintendo - Nintendo DS");
+        ART_DIRS.put("nds", "Nintendo - Nintendo DS"); ART_DIRS.put("psx", "Sony - PlayStation");
     }
 
     WebView web;
@@ -56,7 +57,7 @@ public class LibraryActivity extends Activity {
 
     /** One ROM in the folder. */
     static final class Game {
-        String file, sys, uri; long size, mod;
+        String file, sys, uri, dir = ""; long size, mod;
         String title() { int d = file.lastIndexOf('.'); return d > 0 ? file.substring(0, d) : file; }
     }
     final List<Game> games = new ArrayList<Game>();
@@ -137,7 +138,7 @@ public class LibraryActivity extends Activity {
                 games.clear();
                 for (int i = 0; i < a.length(); i++) {
                     JSONObject j = a.getJSONObject(i); Game g = new Game();
-                    g.file = j.getString("f"); g.sys = j.getString("s"); g.uri = j.getString("u"); g.size = j.optLong("z"); g.mod = j.optLong("m");
+                    g.file = j.getString("f"); g.sys = j.getString("s"); g.uri = j.getString("u"); g.size = j.optLong("z"); g.mod = j.optLong("m"); g.dir = j.optString("d");
                     games.add(g);
                 }
             }
@@ -147,7 +148,7 @@ public class LibraryActivity extends Activity {
         try {
             JSONArray a = new JSONArray();
             synchronized (games) {
-                for (Game g : games) a.put(new JSONObject().put("f", g.file).put("s", g.sys).put("u", g.uri).put("z", g.size).put("m", g.mod));
+                for (Game g : games) a.put(new JSONObject().put("f", g.file).put("s", g.sys).put("u", g.uri).put("z", g.size).put("m", g.mod).put("d", g.dir));
             }
             OutputStream o = new FileOutputStream(cacheFile());
             o.write(a.toString().getBytes("UTF-8")); o.close();
@@ -187,7 +188,8 @@ public class LibraryActivity extends Activity {
             catch (Exception e) { return false; }
         }
         java.util.Set<String> names = new java.util.HashSet<String>();
-        for (Folders.Doc d : l) names.add(d.name.toLowerCase(java.util.Locale.ROOT));
+        boolean cues = false;
+        for (Folders.Doc d : l) { String n = d.name.toLowerCase(java.util.Locale.ROOT); names.add(n); cues |= n.endsWith(".cue"); }
         for (Folders.Doc d : l) {
             if (out.size() >= 5000) break;
             if (d.dir()) {
@@ -196,11 +198,12 @@ public class LibraryActivity extends Activity {
             }
             String sys = sysOf(d.name);
             if (sys == null || !hasCore(sys)) continue;
-            if (d.name.toLowerCase(java.util.Locale.ROOT).endsWith(".bin")) {    // .bin is also a CD image's track: leave those out
+            if (d.name.toLowerCase(java.util.Locale.ROOT).endsWith(".bin")) {    // .bin is also a CD image's track: leave out Game.bin
+                // next to Game.cue, and Game (Track 2).bin in a folder that has a .cue
                 String base = d.name.substring(0, d.name.length() - 4).toLowerCase(java.util.Locale.ROOT);
-                if (d.size > Sys.of(sys).maxRom || names.contains(base + ".cue")) continue;
+                if (d.size > Sys.of(sys).maxRom || names.contains(base + ".cue") || cues && base.matches(".*\\(track \\d+\\)")) continue;
             }
-            Game g = new Game(); g.file = d.name; g.sys = sys; g.uri = d.uri.toString(); g.size = d.size; g.mod = d.modified;
+            Game g = new Game(); g.file = d.name; g.sys = sys; g.uri = d.uri.toString(); g.size = d.size; g.mod = d.modified; g.dir = dir;
             out.add(g);
         }
         return true;
@@ -275,9 +278,13 @@ public class LibraryActivity extends Activity {
             Sys sys = Sys.of(g.sys);
             String name = Folders.gameName(g.file);
             File dir = new File(getFilesDir(), "play"); dir.mkdirs();
-            File rom = new File(dir, name + sys.ext), tmp = new File(dir, "rom.part"), meta = new File(dir, "rom.json");
+            File rom = new File(dir, name + (sys == Sys.PSX ? extOf(g.file) : sys.ext)), tmp = new File(dir, "rom.part"), meta = new File(dir, "rom.json");
             Rom.Facts facts = kept(meta, rom, g);
-            if (facts == null) try {
+            if (facts == null && sys == Sys.PSX) {
+                String[] got = copyDisc(g, dir, rom);
+                err = got[0];
+                if (err == null) { facts = new Rom.Facts(); keep(meta, rom, g, facts); }
+            } else if (facts == null) try {
                 byte[] head = new byte[Rom.HEAD];
                 long drop = sys == Sys.SNES && g.size % 1024 == 512 ? 512 : 0;     // a SNES copier header is dropped
                 long[] got = copy(getContentResolver().openInputStream(Uri.parse(g.uri)), tmp, drop, sys == Sys.NES ? 16 : 0, head, sys.maxRom, g);
@@ -294,7 +301,7 @@ public class LibraryActivity extends Activity {
                 if (sys == Sys.NDS && !Rom.isNds(head, hn)) err = g.file + " is not a DS ROM (no cartridge header).";
                 facts = Rom.facts(sys, head, hn, got[0]);
             } catch (Exception e) { err = "Could not read " + g.file + (e.getMessage() != null && e.getMessage().equals("too big") ? ": it is too big for a " + sys.label + " ROM." : ". Is the ROM folder still there?"); }
-            if (err == null && tmp.exists()) {
+            if (err == null && tmp.exists() && sys != Sys.PSX) {
                 File[] old = dir.listFiles();
                 if (old != null) for (File f : old) if (!f.equals(tmp)) f.delete();
                 if (!tmp.renameTo(rom)) err = "Could not copy " + g.file + ".";
@@ -312,6 +319,76 @@ public class LibraryActivity extends Activity {
             ui.post(new Runnable() { public void run() { startActivity(i); } });
         } }, "play").start();
     }
+    static String extOf(String file) { int d = file.lastIndexOf('.'); return d > 0 ? file.substring(d).toLowerCase(java.util.Locale.ROOT) : ""; }
+
+    /** A PS1 disc: a .chd or .pbp is one file; a .cue names its track files (FILE "Game (Track 1).bin" BINARY), which must
+     *  be in the same folder. All are copied into files/play/new, checked, and only then replace what was in files/play.
+     *  The .cue keeps the track names it gives, so the core finds them. Returns { error or null }. */
+    String[] copyDisc(Game g, File dir, File rom) {
+        File stage = new File(dir, "new");
+        Catalog.delete(stage); stage.mkdirs();
+        try {
+            String ext = extOf(g.file);
+            java.util.List<String[]> files = new java.util.ArrayList<String[]>();     // { name in play/, uri, size }
+            files.add(new String[] { rom.getName(), g.uri, Long.toString(g.size) });
+            if (ext.equals(".cue")) {
+                byte[] cue = Packs.readAll(getContentResolver().openInputStream(Uri.parse(g.uri)), 64 << 10);
+                java.util.List<String> tracks = cueFiles(new String(cue, "ISO-8859-1"));
+                if (tracks.isEmpty()) return new String[] { g.file + " names no track files." };
+                if (tracks.size() > 99) return new String[] { g.file + " names too many track files." };
+                Uri tree = Folders.tree(this, Folders.ROM_TREE);
+                java.util.List<Folders.Doc> here = tree == null ? new java.util.ArrayList<Folders.Doc>() : Folders.list(this, tree, g.dir);
+                for (String t : tracks) {
+                    Folders.Doc d = null;
+                    for (Folders.Doc x : here) if (!x.dir() && x.name.equalsIgnoreCase(t)) d = x;
+                    if (d == null) return new String[] { t + " (a track of " + g.file + ") is not in the same folder." };
+                    files.add(new String[] { t, d.uri.toString(), Long.toString(d.size) });
+                }
+            }
+            long total = 0, all = 0;
+            for (String[] f : files) all += Long.parseLong(f[2]);
+            if (all > Sys.PSX.maxRom) return new String[] { g.file + " is too big for a PS1 disc." };
+            byte[] buf = new byte[1 << 16]; int shown = -1;
+            for (String[] f : files) {
+                InputStream in = getContentResolver().openInputStream(Uri.parse(f[1]));
+                OutputStream out = new FileOutputStream(new File(stage, f[0]));
+                try {
+                    for (int r; (r = in.read(buf)) > 0; ) {
+                        out.write(buf, 0, r); total += r;
+                        if (total > Sys.PSX.maxRom) return new String[] { g.file + " is too big for a PS1 disc." };
+                        int pct = all > 0 ? (int) (total * 100 / all) : 0;
+                        if (pct != shown && pct < 100 && all > (16 << 20)) { shown = pct; busy = "Loading " + g.title() + "... " + pct + "%"; changed(); }
+                    }
+                } finally { in.close(); out.close(); }
+            }
+            byte[] h = new byte[8];
+            InputStream in = new java.io.FileInputStream(new File(stage, rom.getName()));
+            try { int n = 0, r; while (n < 8 && (r = in.read(h, n, 8 - n)) > 0) n += r; } finally { in.close(); }
+            if (ext.equals(".chd") && !new String(h, "ISO-8859-1").equals("MComprHD")) return new String[] { g.file + " is not a CHD disc image." };
+            if (ext.equals(".pbp") && !(h[0] == 0 && h[1] == 'P' && h[2] == 'B' && h[3] == 'P')) return new String[] { g.file + " is not a PBP disc image." };
+            File[] old = dir.listFiles();
+            if (old != null) for (File f : old) if (!f.equals(stage)) Catalog.delete(f);
+            for (String[] f : files) if (!new File(stage, f[0]).renameTo(new File(dir, f[0]))) return new String[] { "Could not copy " + g.file + "." };
+            return new String[] { null };
+        } catch (Exception e) {
+            return new String[] { "Could not read " + g.file + ". Is the ROM folder still there?" };
+        } finally { Catalog.delete(stage); }
+    }
+    /** The track files a .cue sheet names: FILE "name" TYPE, or FILE name TYPE. Only plain names in the same folder. */
+    static java.util.List<String> cueFiles(String cue) {
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        for (String line : cue.split("\r?\n|\r")) {
+            String t = line.trim();
+            if (!t.regionMatches(true, 0, "FILE ", 0, 5)) continue;
+            String rest = t.substring(5).trim(), name;
+            if (rest.startsWith("\"")) { int e = rest.indexOf('"', 1); if (e < 0) continue; name = rest.substring(1, e); }
+            else { int sp = rest.lastIndexOf(' '); name = sp > 0 ? rest.substring(0, sp) : rest; }
+            if (name.isEmpty() || name.contains("/") || name.contains("\\") || name.startsWith(".") || name.length() > 200) continue;
+            if (!out.contains(name)) out.add(name);
+        }
+        return out;
+    }
+
     /** Copies in to out, leaving out its first drop bytes. Returns { the CRC32 of what was written past its first crcSkip
      *  bytes, the bytes read, the bytes written }; head gets the start of what was written. g (if not null) gets the percent
      *  shown while a big ROM copies. */

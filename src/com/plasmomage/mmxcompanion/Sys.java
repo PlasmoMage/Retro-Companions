@@ -30,7 +30,10 @@ final class Sys {
     static final Sys NDS = new Sys("nds", ".nds", "DS", 0x400000, 512 << 20, 3);
     /** Sega Genesis / Mega Drive. Native.read sees the 68000's work RAM (FF0000-FFFFFF) in the 68000's own byte order. */
     static final Sys MD = new Sys("md", ".md", "Genesis", 0x10000, 10 << 20, 8);
-    static final Sys[] ALL = { SNES, NES, GBA, NDS, MD };
+    /** PlayStation. Native.read sees the 2 MB of main RAM (80000000-801FFFFF). A disc is a .chd, .pbp, or a .cue with its
+     *  .bin tracks (up to 1 GB in all); it keeps its own extension when copied, so ext is only a default. */
+    static final Sys PSX = new Sys("psx", ".chd", "PS1", 0x200000, 1 << 30, 3);
+    static final Sys[] ALL = { SNES, NES, GBA, NDS, MD, PSX };
     static final int MAX_ROM = 512 << 20;
     boolean dual() { return this == NDS; }
 

@@ -41,7 +41,8 @@ function settingsHtml() {
     '<h3>ROM folder</h3><div class="card"><p>' + (st.romFolder ? esc(st.romFolder) : 'None chosen yet.') + '</p>' +
     '<div class="row">' + btn('roms', st.romFolder ? 'CHANGE' : 'CHOOSE') + (st.romFolder ? btn('rescan', 'LOOK FOR NEW GAMES') : '') + '</div>' +
     '<p class="dim">Games: ' + kinds(true) + ' files, in the folder and up to four folders down. A folder named cheats is left out. ' +
-    'A .bin file next to a .cue of the same name is a CD image, not a Genesis game, and is left out too.</p></div>' +
+    'A .bin file that is a disc track (Game.bin next to Game.cue, or Game (Track 2).bin beside a .cue) is not listed as a Genesis game: the .cue is listed (as a PS1 disc) and its tracks come with it. ' +
+    'PS1 discs: .chd (best: one file, compressed), .cue with its .bin tracks in the same folder, or .pbp. No BIOS file is needed.</p></div>' +
     '<h3>Save folder</h3><div class="card"><p>' + (st.saveFolder ? esc(st.saveFolder) : 'None: saves stay inside the app.') + '</p>' +
     '<div class="row">' + btn('saves', st.saveFolder ? 'CHANGE' : 'CHOOSE SAVE FOLDER') + (st.saveFolder ? btn('appsaves', 'KEEP SAVES IN THE APP ONLY') : '') + '</div>' +
     '<p class="dim">Each game\'s battery save (NAME.srm, the same file RetroArch uses) and its save states (states/NAME/) are copied to this ' +
@@ -56,7 +57,7 @@ function settingsHtml() {
     '<h3>Controls</h3><div class="card dim">D-pad or stick: move. A: play the game. START or Y: settings. B: back. L1 and R1: jump between lists.<br>' +
     'In a game, swipe from the left edge or press R3 for the companion page (on the Retroid Pocket Duo it has the second screen).</div>' +
     '<h3>About</h3><div class="card dim">' + esc(st.name) + ' ' + esc(st.version) + '. Free software under the GNU GPL, version 3 or later, with no warranty. ' +
-    'Source code, full credits and every licence: github.com/PlasmoMage/Retro-Companions. Emulators: FCEUmm for NES (GPL-2.0-or-later), bsnes for SNES (GPL-3.0), mGBA for GBA (MPL-2.0, &copy; Jeffrey Pfau), melonDS for DS (GPL-3.0, with FreeBIOS) and clownmdemu for Genesis (AGPL-3.0). ' +
+    'Source code, full credits and every licence: github.com/PlasmoMage/Retro-Companions. Emulators: FCEUmm for NES (GPL-2.0-or-later), bsnes for SNES (GPL-3.0), mGBA for GBA (MPL-2.0, &copy; Jeffrey Pfau), melonDS for DS (GPL-3.0, with FreeBIOS), clownmdemu for Genesis (AGPL-3.0) and PCSX ReARMed for PS1 (GPL-2.0-or-later). ' +
     'RetroAchievements through rcheevos (MIT). Written with AI assistance (Claude). Game names are trademarks of their owners.</div>';
 }
 

@@ -72,13 +72,13 @@ version installs over the old one and keeps your ROMs, saves and save states. An
 Pocket 5, Retroid Pocket Duo and similar).
 
 **How they are built:** a shared base (emulator, screens, save states, settings, achievements) plus a game pack in
-`packs/`. It runs SNES (bsnes), NES (FCEUmm), GBA (mGBA), DS (melonDS) and Genesis (clownmdemu, the one app only); each
+`packs/`. It runs SNES (bsnes), NES (FCEUmm), GBA (mGBA), DS (melonDS), and in the one app only Genesis (clownmdemu) and PS1 (PCSX ReARMed); each
 app carries only the emulators its games need. Making a pack: [docs/TEMPLATE.md](docs/TEMPLATE.md). The Zelda
 companion is its own app on SameBoy, in [`apps/zelda-gbc`](apps/zelda-gbc).
 
 ## Build
 ```
-tools/setup_toolchain.sh                     # once: sysroot, C++ runtime, patched bsnes, FCEUmm, mGBA, patched melonDS, clownmdemu (no NDK needed)
+tools/setup_toolchain.sh                     # once: sysroot, C++ runtime, patched bsnes, FCEUmm, mGBA, patched melonDS, clownmdemu, PCSX ReARMed (no NDK needed)
 tools/build_apk.sh                           # builds packs/mmx; PACK=name for another pack (NEW_KEY=1 for a new pack's first build)
 tools/build_app.sh                           # builds the one app, Retro Companions (app/); signed with tools/retrocompanions.keystore
 tools/catalog.sh TAG ID...                    # the one app's pack zips (out/packs/) and their catalog.json entries
@@ -120,7 +120,8 @@ licence in `licenses/FCEUmm-GPL-2.0.txt`) and **mGBA** (Copyright © 2013 – 20
 licence in `licenses/mGBA-MPL-2.0.txt`) and **melonDS** (GPL-3.0, github.com/libretro/melonDS, with Gilead Kutnick's FreeBIOS,
 BSD-2-Clause, `licenses/FreeBIOS-BSD-2-Clause.txt`) and, in the one app, **clownmdemu** (Clownacy, AGPL-3.0,
 github.com/Clownacy/clownmdemu-libretro; `licenses/clownmdemu-AGPL-3.0.txt`, and the libraries built into it in
-`licenses/clownmdemu-libraries.txt`), each at the commit `tools/setup_toolchain.sh` pins; FCEUmm, mGBA and clownmdemu unmodified, bsnes with the small additions in
+`licenses/clownmdemu-libraries.txt`) and **PCSX ReARMed** (GPL-2.0-or-later, github.com/libretro/pcsx_rearmed, with its
+HLE BIOS; `licenses/PCSX-ReARMed-GPL-2.0.txt`, and the libraries built into it in `licenses/PCSX-ReARMed-libraries.txt`), each at the commit `tools/setup_toolchain.sh` pins; FCEUmm, mGBA, clownmdemu and PCSX ReARMed unmodified, bsnes with the small additions in
 `native/bsnes_patch.py`, melonDS with those in `native/melonds_patch.py`. Also LLVM libc++, libc++abi, libunwind and compiler-rt builtins
 (Apache-2.0 with LLVM exception; `licenses/LLVM-Apache-2.0-with-LLVM-exception.txt`). **rcheevos** (MIT, RetroAchievements; licence in `native/rcheevos/LICENSE`).
 Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1; `licenses/Fonts-OFL-1.1.txt`), and a digits-only subset of Roboto

@@ -118,7 +118,7 @@ public class LinkActivity extends Activity {
 
     // RETRO_DEVICE_ID_JOYPAD_* bits
     static final int B = 1, Y = 1 << 1, SELECT = 1 << 2, START = 1 << 3, UP = 1 << 4, DOWN = 1 << 5, LEFT = 1 << 6, RIGHT = 1 << 7,
-            A = 1 << 8, X = 1 << 9, L = 1 << 10, R = 1 << 11;
+            A = 1 << 8, X = 1 << 9, L = 1 << 10, R = 1 << 11, L2 = 1 << 12, R2 = 1 << 13;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -207,6 +207,7 @@ public class LinkActivity extends Activity {
         new Thread(new Runnable() { public void run() {
             checkRom();
             raStart();
+            if (Pack.library && Pack.libSys == Sys.PSX) discFirst();         // a PS1 disc says what it is once it is loaded
             if (Pack.library) {
                 pack = Packs.find(LinkActivity.this, Pack.libSys, libFacts);
                 if (pack != null) gameId = pack.game;
@@ -218,6 +219,20 @@ public class LinkActivity extends Activity {
                 if (pack != null && pack.writes && Packs.writeAllowed(LinkActivity.this, pack.id) == null) askWrites();
             } });
         } }, "rom").start();
+    }
+
+    /** PS1: starts the game, then waits (up to 30 s) for the core to have the disc's serial from SYSTEM.CNF, which is what
+     *  packs match it by (Rom.psxSerial). The page loads after that. */
+    void discFirst() {
+        final Object done = new Object();
+        ui.post(new Runnable() { public void run() { startEmu(); synchronized (done) { done.notifyAll(); } } });
+        synchronized (done) { try { done.wait(5000); } catch (InterruptedException ignored) { } }
+        for (int i = 0; i < 300; i++) {
+            Emu e = emu;
+            if (e != null && !e.error.isEmpty()) return;
+            if (e != null && e.started) { libFacts.serial = Rom.psxSerial(Native.discId()); return; }
+            try { Thread.sleep(100); } catch (InterruptedException x) { return; }
+        }
     }
 
     /**
@@ -748,7 +763,8 @@ public class LinkActivity extends Activity {
         int bit = 0;
         // by position: Android's A is the lower face button, the SNES's B. The Genesis is always by position: its A, B and C
         // are the left, lower and right buttons (RetroPad Y, B and A in clownmdemu), whatever the pad's labels say.
-        boolean lab = labelButtons && Pack.system(gameId) != Sys.MD;
+        boolean lab = labelButtons && Pack.system(gameId) != Sys.MD && Pack.system(gameId) != Sys.PSX;   // PS1 shapes: by position too
+        boolean psx = Pack.system(gameId) == Sys.PSX;
         switch (code) {
             case KeyEvent.KEYCODE_BUTTON_A: bit = lab ? A : B; break;
             case KeyEvent.KEYCODE_BUTTON_B: bit = lab ? B : A; break;
@@ -760,6 +776,8 @@ public class LinkActivity extends Activity {
             case KeyEvent.KEYCODE_DPAD_RIGHT: bit = RIGHT; break;
             case KeyEvent.KEYCODE_BUTTON_L1: bit = L; break;
             case KeyEvent.KEYCODE_BUTTON_R1: bit = R; break;
+            case KeyEvent.KEYCODE_BUTTON_L2: if (!psx) return super.dispatchKeyEvent(e); bit = L2; break;   // only the PS1 has them
+            case KeyEvent.KEYCODE_BUTTON_R2: if (!psx) return super.dispatchKeyEvent(e); bit = R2; break;
             case KeyEvent.KEYCODE_BUTTON_SELECT: case KeyEvent.KEYCODE_SHIFT_RIGHT: bit = SELECT; break;
             case KeyEvent.KEYCODE_BUTTON_START: case KeyEvent.KEYCODE_ENTER: bit = START; break;
             case KeyEvent.KEYCODE_BUTTON_THUMBL: case KeyEvent.KEYCODE_TAB: if (down && first) toggleFast(); return true;
@@ -784,6 +802,10 @@ public class LinkActivity extends Activity {
         int b = 0;
         if (x < -0.5f) b |= LEFT; else if (x > 0.5f) b |= RIGHT;
         if (y < -0.5f) b |= UP; else if (y > 0.5f) b |= DOWN;
+        if (Pack.system(gameId) == Sys.PSX) {                 // analog triggers as L2 / R2
+            if (Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE)) > 0.5f) b |= L2;
+            if (Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS)) > 0.5f) b |= R2;
+        }
         if (emu != null) emu.axisBits = b;
         return true;
     }

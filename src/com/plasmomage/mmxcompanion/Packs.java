@@ -21,7 +21,8 @@ import java.util.Locale;
  *   games         [{ "id": 1, "system": "nes", "crc32": "6EE4BB0A" }, ...]: NES by the CRC32 of the ROM without its iNES header;
  *                 Genesis by the serial in its header ({ "system": "md", "serial": "GM 00001009-00" }); SNES by the header
  *                 title and region ({ "header": "MEGAMAN X", "region": 1 }; "system" defaults to "snes"); GBA and DS by the
- *                 game code and header title ({ "system": "gba", "code": "AREE", "header": "MEGAMAN_BN" }); any by "crc32"
+ *                 game code and header title ({ "system": "gba", "code": "AREE", "header": "MEGAMAN_BN" }); PS1 by the disc's
+ *                 serial ({ "system": "psx", "serial": "SCUS-94228" }, punctuation ignored); any by "crc32"
  *   scripts       its scripts, in load order (they run in a Web Worker: assets/packworker.js)
  *   tickHz        how often update() runs, 1-30 (default 6)
  *   writesMemory  true if it may write to the game's memory (only after the player agrees)
@@ -112,6 +113,7 @@ final class Packs {
         if (!f.crc.isEmpty() && crc.length() == 8 && f.crc.equalsIgnoreCase(crc)) return true;
         String serial = e.optString("serial").trim(), header = e.optString("header"), code = e.optString("code");
         if (sys == Sys.MD) return !f.serial.isEmpty() && f.serial.equals(serial);
+        if (sys == Sys.PSX) return !f.serial.isEmpty() && Rom.bareSerial(f.serial).equals(Rom.bareSerial(serial));
         if (sys == Sys.SNES) {
             if (header.isEmpty()) return false;
             int region = e.optInt("region", -1);

@@ -12,6 +12,7 @@
 #include "rcheevos/include/rc_client.h"
 #include "rcheevos/include/rc_consoles.h"
 #include "rcheevos/include/rc_api_request.h"
+#include "rcheevos/include/rc_hash.h"
 
 #define J(name) Java_com_plasmomage_mmxcompanion_Native_##name
 #define EXPORT __attribute__((visibility("default")))
@@ -52,6 +53,7 @@ static size_t jesc(char *o, size_t cap, const char *s) {       /* JSON string bo
  *   NES   0x0000 - 0x07FF RAM, mirrored up to 0x1FFF; 0x6000 - 0x7FFF cartridge RAM (the CPU's address space)
  *   GBA   0x00000 IWRAM, 0x08000 EWRAM, 0x48000 - 0x57FFF cartridge save RAM
  *   NDS   0x000000 - 0x3FFFFF main RAM (02000000 - 023FFFFF); the 16K data TCM after it is not read (reads 0)
+ *   PS1   0x000000 - 0x1FFFFF main RAM (80000000 - 801FFFFF); the 1K scratchpad after it is not read (reads 0)
  *   MD    0x00000 - 0x0FFFF 68000 work RAM (FF0000 - FFFFFF), 0x10000 - 0x1FFFF cartridge RAM. RA's Genesis addresses are
  *         the cores' own layout, 16-bit words in little-endian order (as Genesis Plus GX, BlastEm and clownmdemu keep it),
  *         so RA's byte a is the 68000's byte a ^ 1; l2_read gives the 68000's order, and this swaps it back. */
@@ -82,6 +84,11 @@ static uint32_t ra_read(uint32_t a, uint8_t *buf, uint32_t n, rc_client_t *c) {
     if (a >= 0x20000) return 0;
     if (n > 0x20000 - a) n = 0x20000 - a;
     return l2_read_sram(a - 0x10000, buf, n);
+  case RC_CONSOLE_PLAYSTATION:
+    if (a >= 0x200000) { memset(buf, 0, n); return n; }
+    if (n > 0x200000 - a) n = 0x200000 - a;
+    l2_read(a, buf, n);
+    return n;
   case RC_CONSOLE_NINTENDO_DS:
     if (a >= 0x400000) { memset(buf, 0, n); return n; }
     if (n > 0x400000 - a) n = 0x400000 - a;
@@ -98,7 +105,8 @@ static uint32_t ra_read(uint32_t a, uint8_t *buf, uint32_t n, rc_client_t *c) {
 }
 static int console_of(const char *sys) {
   return !strcmp(sys, "nes") ? RC_CONSOLE_NINTENDO : !strcmp(sys, "gba") ? RC_CONSOLE_GAMEBOY_ADVANCE
-       : !strcmp(sys, "nds") ? RC_CONSOLE_NINTENDO_DS : !strcmp(sys, "md") ? RC_CONSOLE_MEGA_DRIVE : RC_CONSOLE_SUPER_NINTENDO;
+       : !strcmp(sys, "nds") ? RC_CONSOLE_NINTENDO_DS : !strcmp(sys, "md") ? RC_CONSOLE_MEGA_DRIVE
+       : !strcmp(sys, "psx") ? RC_CONSOLE_PLAYSTATION : RC_CONSOLE_SUPER_NINTENDO;
 }
 
 static void server_call(const rc_api_request_t *r, rc_client_server_callback_t cb, void *ud, rc_client_t *c) {
@@ -154,7 +162,7 @@ static void try_load(void) {
   if (!want_load || login_st != 2 || game_st == 1) return;
   want_load = 0; game_st = 1; game_err[0] = 0;
   /* hashed from the file by rcheevos (stdio, in pieces for GBA), the way RA hashes this console: NES without its iNES
-   * header, SNES without a copier header */
+   * header, SNES without a copier header; PS1 from the disc (rcheevos's own reader: .cue/.bin and .iso, not .chd or .pbp) */
   rc_client_begin_identify_and_load_game(cl, (uint32_t)want_console, want_path, NULL, 0, on_game, NULL);
 }
 
@@ -167,6 +175,7 @@ EXPORT jint J(raInit)(JNIEnv *e, jclass c, jstring agent) {
   (*e)->GetJavaVM(e, &jvm); ncls = (*e)->NewGlobalRef(e, c);
   m_http = (*e)->GetStaticMethodID(e, c, "httpRequest", "(ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V");
   if (!m_http) return -1;
+  rc_hash_init_default_cdreader();                     /* PS1 discs */
   cl = rc_client_create(ra_read, server_call);
   rc_client_set_event_handler(cl, on_event);
   rc_client_set_hardcore_enabled(cl, 0);

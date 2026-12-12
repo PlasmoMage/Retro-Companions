@@ -287,6 +287,10 @@ See the step 5 status above.
 7. **Bring the other systems back:** SNES (bsnes: MMX, FF SNES), GBA (mGBA: MMBN, Castlevania, FF Advance, Golden Sun),
    DS (melonDS), then PS1 when that core is built. Each comes back with its packs ported.
    - At that point the old per-series APKs can stop getting new versions. (Done in 0.7, apart from PS1.)
+   - PS1 (0.8): PCSX ReARMed with its HLE BIOS; .chd, .cue/.bin and .pbp discs, copied into the app before play; games
+     matched by the serial the core reads from SYSTEM.CNF; 2 MB of main RAM for packs; GameShark cheats. Not yet: a
+     user-picked BIOS file, multi-disc games (.m3u and disc swap), and RetroAchievements for .chd/.pbp (rcheevos
+     hashes .cue/.bin here). The first PS1 pack comes next.
 
 ## Not in the first version
 

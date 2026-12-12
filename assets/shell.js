@@ -100,14 +100,38 @@ function raHtml() {
 // ---------------------------------------------------------------- cheats (the one app: typed codes, kept per game by the app)
 function library() { return !!(N.library && N.library()); }
 var cheatArmed = -1;
+/** The cheat file part of CHEATS: a RetroArch .cht found in the ROM folder or picked, one switch per cheat. */
+function cheatFileHtml() {
+  var f = null;
+  try { f = N.cheatFile ? JSON.parse(N.cheatFile()) : null; } catch (e) { }
+  var h = '<h3>Cheat file</h3>';
+  if (!f || !f.list) {
+    h += f && f.src === 'off' ? '<p class="dim">The cheat file was removed for this game, so the one in the ROM folder is no longer loaded by itself. Load a file to use one again.</p>' :
+      '<p class="dim">No cheat file for this game. A RetroArch cheat file (.cht) in your ROM folder as <b>' + esc(N.cheatFileHint()) +
+      '</b> is found when the game starts; or load one from anywhere.</p>';
+    return h + '<div class="row"><button data-c="fpick">LOAD A CHEAT FILE</button></div>';
+  }
+  var on = 0, ok = 0;
+  f.list.forEach(function (c) { if (c.on) on++; if (c.ok) ok++; });
+  h += '<div class="dim">' + esc(f.label) + (f.src === 'auto' ? ' (from the ROM folder)' : '') + ' &middot; ' + f.list.length + ' cheats, ' + on + ' on' +
+    (ok < f.list.length ? ', ' + (f.list.length - ok) + ' not supported' : '') + '</div>' +
+    '<div class="row"><button data-c="fpick">LOAD ANOTHER FILE</button><button data-c="foff">ALL OFF</button>' +
+    '<button data-c="fdel"' + (cheatArmed === 'fdel' ? ' class="on">TAP AGAIN TO REMOVE' : '>REMOVE FILE') + '</button></div>';
+  f.list.forEach(function (c, i) {
+    h += '<div class="cht">' + (c.ok ? '<button data-c="fon" data-i="' + i + '"' + (c.on ? ' class="on">ON' : '>OFF') + '</button>' : '<button disabled>&ndash;</button>') +
+      '<span>' + esc(c.d) + '<small>' + esc(c.ok ? (c.c !== c.d ? c.c : '') : c.why) + '</small></span></div>';
+  });
+  return h;
+}
 function cheatsHtml() {
   var l = [];
   try { l = JSON.parse(N.cheatList()); } catch (e) { }
-  var h = '<div class="row"><button data-c="add">ADD A CODE</button></div>' +
+  var h = N.cheated() ? '<p class="warn">A cheat was used this session: achievements are off until the game is started again from the library.</p>' : '';
+  h += cheatFileHtml() + '<h3>Typed codes</h3><div class="row"><button data-c="add">ADD A CODE</button></div>' +
     '<p class="dim">Game Genie codes (SXIOPO, 8 letters too) and raw codes (0075:09, or 0075?05:09 to change 05 only). ' +
-    'Join codes with + to make one cheat. Once a cheat is used, achievements stay off until the game is started again from the library.</p>';
-  if (N.cheated()) h += '<p class="warn">A cheat was used this session: achievements are off.</p>';
-  if (!l.length) return h + '<p class="dim">No cheats for this game yet.</p>';
+    'Join codes with + to make one cheat. Once a cheat is used, achievements stay off until the game is started again from the library. ' +
+    'A cheat can also change what the companion page shows (lives stuck at 9, say).</p>';
+  if (!l.length) return h + '<p class="dim">No typed codes for this game.</p>';
   l.forEach(function (c, i) {
     h += '<div class="card"><div class="top"><b>' + esc(c.d || c.c) + '</b><span>' + (c.d ? esc(c.c) : '') + '</span></div><div class="row" style="margin:6px 0 0">' +
       '<button data-c="on" data-i="' + i + '"' + (c.on ? ' class="on"' : '') + '>' + (c.on ? 'ON' : 'OFF') + '</button>' +
@@ -122,7 +146,11 @@ $('cheats').onclick = function (e) {
   if (c === 'add') N.cheatPrompt();
   else if (c === 'on') N.cheatSwitch(i, !b.classList.contains('on'));
   else if (c === 'del') { if (cheatArmed !== i) { cheatArmed = i; } else { cheatArmed = -1; N.cheatRemove(i); } }
-  if (c !== 'del') cheatArmed = -1;
+  else if (c === 'fon') N.cheatFileSwitch(i, !b.classList.contains('on'));
+  else if (c === 'fpick') N.cheatFilePick();
+  else if (c === 'foff') N.cheatFileAllOff();
+  else if (c === 'fdel') { if (cheatArmed !== 'fdel') { cheatArmed = 'fdel'; } else { cheatArmed = -1; N.cheatFileRemove(); } }
+  if (c !== 'del' && c !== 'fdel') cheatArmed = -1;
   setHtml($('cheats'), cheatsHtml());
 };
 window.onCheats = function () { if (sub === 'cheats') setHtml($('cheats'), cheatsHtml()); };
@@ -184,7 +212,8 @@ function gear() {
   if (library()) {
     $('cheat-btn').style.display = '';
     var on = 0; try { JSON.parse(N.cheatList()).forEach(function (c) { if (c.on) on++; }); } catch (e) { }
-    $('cheat-line').textContent = on ? on + ' switched on' + (N.cheated() ? ' · achievements off' : '') : 'Type cheat codes';
+    try { var cf = JSON.parse(N.cheatFile()); if (cf && cf.list) cf.list.forEach(function (c) { if (c.on) on++; }); } catch (e) { }
+    $('cheat-line').textContent = on ? on + ' switched on' + (N.cheated() ? ' · achievements off' : '') : 'Cheat files and typed codes';
     $('change').textContent = 'BACK TO LIBRARY';
   }
   raPull(true);

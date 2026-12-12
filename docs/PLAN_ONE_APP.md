@@ -52,6 +52,16 @@ The existing per-series APKs stay up and keep working. Nothing is taken down.
   - The CSP can't stop WebRTC, but WebRTC isn't available in workers, and no pack code runs in the page. "Pages don't get
     the app's internet permission" can't be done per WebView on Android, so it is met by the layers above.
 
+- **Step 3 (cheat files): built, version 0.3 test build, not yet tested on a handheld.**
+  - `Cheats.parseCht` reads RetroArch `.cht` files (up to 2000 cheats, files up to 1 MB). Game Genie codes may be
+    written with a hyphen (`AAEA-ULPA`). Cheats in RetroArch's own format (`handler = 1`) become raw codes when they
+    simply set an 8- or 16-bit value in RAM or cart RAM. Other kinds are listed as not supported, with the reason.
+  - When a game starts, `cheats/<ROM name>.cht` in the ROM folder is found by itself (the name is matched without
+    regard to case). ⚙ → CHEATS → LOAD A CHEAT FILE picks one from anywhere; that choice then sticks for the game.
+  - Each cheat has an on/off switch, kept per game. The file's own `cheatN_enable` sets the switches when a file is first
+    loaded for the game (or a file with another name replaces it). REMOVE FILE forgets it, and the ROM-folder file is then not loaded again by itself.
+  - The file is copied into the app's settings, so it keeps working if the ROM folder goes away.
+
 ## What a pack is
 
 A pack is a zip, with `pack.json` at its root:

@@ -61,11 +61,18 @@ const path = require('path');
   const gameInit = () => {
     const f = () => false, z = () => 0, nop = () => {};
     let cheats = [{ d: 'Infinite lives', c: 'SZKZGZ', on: true }, { d: '', c: '0075:09', on: false }];
+    let cfile = { src: 'auto', label: 'Mega Man 2 (USA).cht', list: [
+      { d: 'Infinite energy', c: 'AVVXLPSZ', ok: true, on: false },
+      { d: 'Infinite weapon energy', c: '009A:1C', ok: true, on: true },
+      { d: 'Faster Mega Man', c: '', ok: false, why: 'not supported (RetroArch\'s own cheat type)', on: false }] };
     window.Native = {
       problem: () => '', game: () => 1, system: () => 'nes', systemLabel: () => 'NES', memSize: () => 0x10000, library: () => true,
       gameInfo: () => JSON.stringify({ file: 'Mega Man 2 (USA).nes', name: 'Mega Man 2 (USA)', crc: '0FCFC04D', system: 'nes', label: 'NES' }),
       cheatList: () => JSON.stringify(cheats), cheatSwitch: (i, on) => { cheats[i].on = on; }, cheatRemove: i => { cheats.splice(i, 1); },
       cheatPrompt: nop, cheated: () => true,
+      cheatFile: () => JSON.stringify(cfile), cheatFileHint: () => 'cheats/Mega Man 2 (USA).cht',
+      cheatFileSwitch: (i, on) => { cfile.list[i].on = on; }, cheatFileAllOff: () => { cfile.list.forEach(c => { c.on = false; }); },
+      cheatFileRemove: () => { cfile = { src: 'off' }; }, cheatFilePick: nop,
       version: () => '0.1', romName: () => 'Mega Man 2 (USA).nes', diag: () => 'preview', importProgress: z, mem: () => '',
       fastForward: f, toggleFastForward: f, ffSpeed: () => 4, ffMusic: f, ambient: f, split: () => 3, filter: z, labelButtons: f,
       raStatus: () => '{"login":0,"game":0}', raPoll: () => '', raList: () => '[]', slots: () => '0,0,0,0,0,0,0,0', cover: nop,
@@ -82,6 +89,14 @@ const path = require('path');
   await p.pg.click('[data-c="on"][data-i="1"]');
   await p.pg.waitForTimeout(300);
   await shot(p, 'game-cheats');
+  await p.pg.click('[data-c="fon"][data-i="0"]');
+  await p.pg.waitForTimeout(300);
+  await shot(p, 'game-cheats-file-on');
+  await p.pg.click('[data-c="fdel"]');
+  await p.pg.waitForTimeout(200);
+  await p.pg.click('[data-c="fdel"]');
+  await p.pg.waitForTimeout(300);
+  await shot(p, 'game-cheats-file-removed');
   await p.pg.close();
   await b.close();
   process.exit(bad ? 1 : 0);

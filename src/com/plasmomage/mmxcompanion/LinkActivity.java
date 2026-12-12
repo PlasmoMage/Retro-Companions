@@ -59,7 +59,7 @@ public class LinkActivity extends Activity {
     static { CORES.put("snes", "bsnes"); CORES.put("nes", "FCEUmm"); CORES.put("gba", "mGBA"); CORES.put("nds", "melonDS"); }
     /** From the manifest, which tools/build_apk.sh fills in from the pack's pack.json. */
     static String VERSION = "?";
-    static final int PICK_ROM = 1;
+    static final int PICK_ROM = 1, PICK_CHT = 2;
     /** The one app (Pack.library): LibraryActivity starts this activity with the game to play, already copied into the app's
      *  storage (EXTRA_ROM), its name for save files (EXTRA_NAME: NAME.srm, states/NAME), its file name in the ROM folder,
      *  its system and the CRC32 of the ROM without its iNES header. */
@@ -206,6 +206,7 @@ public class LinkActivity extends Activity {
             if (Pack.library) {
                 pack = Packs.find(LinkActivity.this, Pack.libSys, libCrc);
                 if (pack != null) gameId = pack.game;
+                findCheatFile();
             }
             ui.post(new Runnable() { public void run() {
                 web.loadUrl(Pack.library ? ORIGIN + "/app/index.html" : "file:///android_asset/index.html");
@@ -291,6 +292,51 @@ public class LinkActivity extends Activity {
             .setNegativeButton("DON'T ALLOW", new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, int w) { Packs.setWriteAllowed(LinkActivity.this, p.id, false); } })
             .setOnDismissListener(new android.content.DialogInterface.OnDismissListener() { public void onDismiss(android.content.DialogInterface d) { immersive(); } })
             .show();
+    }
+
+    // ---- cheat files (docs/PLAN_ONE_APP.md, "Cheats"): RetroArch .cht, found in the ROM folder or picked
+    /** The ROM's file name without its extension: the cheat file is looked for as cheats/THAT.cht in the ROM folder. */
+    String romTitle() { int d = romName.lastIndexOf('.'); return d > 0 ? romName.substring(0, d) : romName; }
+    /** At game start (not on the UI thread): <ROM folder>/cheats/<ROM name>.cht, read again each time, unless the player
+     *  picked a file for this game themselves. Names are matched without regard to case. */
+    void findCheatFile() {
+        try {
+            org.json.JSONObject f = Cheats.file(prefs, libName);
+            if (f != null && ("picked".equals(f.optString("src")) || "off".equals(f.optString("src")))) return;
+            Uri tree = Folders.tree(this, Folders.ROM_TREE);
+            if (tree == null) return;
+            Folders.Doc dir = null, cht = null;
+            for (Folders.Doc d : Folders.list(this, tree, Folders.rootId(tree))) if (d.dir() && d.name.equalsIgnoreCase("cheats")) dir = d;
+            if (dir == null) return;
+            String want = romTitle() + ".cht";
+            for (Folders.Doc d : Folders.list(this, tree, dir.id)) if (!d.dir() && d.name.equalsIgnoreCase(want)) cht = d;
+            if (cht == null) return;
+            String text = new String(Packs.readAll(getContentResolver().openInputStream(cht.uri), 1 << 20), "UTF-8");
+            Cheats.setFile(prefs, libName, "cheats/" + cht.name, "auto", Cheats.parseCht(text, Pack.libSys));
+        } catch (Exception e) { android.util.Log.w("Companion", "cheat file: " + e); }
+    }
+    void pickCheatFile() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+        try { startActivityForResult(i, PICK_CHT); } catch (Exception e) { game.showOsd("NO FILE PICKER"); }
+    }
+    /** A file the player picked: kept for this game (it is read now; the app doesn't keep access to it). */
+    void loadCheatFile(final Uri u) {
+        new Thread(new Runnable() { public void run() {
+            String name = "cheat file", err = null;
+            Cursor c = null;
+            try {
+                c = getContentResolver().query(u, new String[] { OpenableColumns.DISPLAY_NAME }, null, null, null);
+                if (c != null && c.moveToFirst() && c.getString(0) != null) name = c.getString(0);
+            } catch (Exception ignored) { } finally { if (c != null) c.close(); }
+            try {
+                String text = new String(Packs.readAll(getContentResolver().openInputStream(u), 1 << 20), "UTF-8");
+                java.util.List<Cheats.Entry> l = Cheats.parseCht(text, Pack.libSys);
+                if (l.isEmpty()) err = "NO CHEATS IN " + name.toUpperCase(java.util.Locale.ROOT);
+                else Cheats.setFile(prefs, libName, name, "picked", l);
+            } catch (Exception e) { err = "COULD NOT READ THE FILE (1 MB AT MOST)"; }
+            final String msg = err;
+            ui.post(new Runnable() { public void run() { if (msg != null) game.showOsd(msg); applyCheats(); } });
+        } }, "cht").start();
     }
 
     /** The one app: hands this game's switched-on cheats to the core. */
@@ -759,6 +805,7 @@ public class LinkActivity extends Activity {
     }
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == PICK_CHT && res == RESULT_OK && data != null && data.getData() != null && Pack.library) { loadCheatFile(data.getData()); return; }
         if (req != PICK_ROM || res != RESULT_OK || data == null || data.getData() == null) return;
         final Uri uri = data.getData();
         new Thread(new Runnable() { public void run() {
@@ -1034,6 +1081,14 @@ public class LinkActivity extends Activity {
         /** This game's cheats: [{"d": description, "c": code, "on": true}]. */
         @JavascriptInterface public String cheatList() { return Pack.library ? Cheats.list(prefs, libName).toString() : "[]"; }
         @JavascriptInterface public void cheatSwitch(int i, boolean on) { if (Pack.library) { Cheats.setOn(prefs, libName, i, on); applyCheats(); } }
+        /** The game's cheat file: {"label", "src", "list": [{"d", "c", "ok", "why", "on"}]}, or "null". */
+        @JavascriptInterface public String cheatFile() { return Pack.library ? Cheats.fileJson(prefs, libName) : "null"; }
+        /** Where a cheat file is found by itself: "cheats/NAME.cht in the ROM folder". */
+        @JavascriptInterface public String cheatFileHint() { return "cheats/" + romTitle() + ".cht"; }
+        @JavascriptInterface public void cheatFileSwitch(int i, boolean on) { if (Pack.library) { Cheats.fileSwitch(prefs, libName, i, on); applyCheats(); } }
+        @JavascriptInterface public void cheatFileAllOff() { if (Pack.library) { Cheats.fileAllOff(prefs, libName); applyCheats(); } }
+        @JavascriptInterface public void cheatFileRemove() { if (Pack.library) { Cheats.removeFile(prefs, libName); applyCheats(); } }
+        @JavascriptInterface public void cheatFilePick() { if (Pack.library) ui.post(new Runnable() { public void run() { pickCheatFile(); } }); }
         @JavascriptInterface public void cheatRemove(int i) { if (Pack.library) { Cheats.remove(prefs, libName, i); applyCheats(); } }
         /** A dialog to type a code (the page's own text fields don't raise the keyboard on the handhelds). */
         @JavascriptInterface public void cheatPrompt() { ui.post(new Runnable() { public void run() { LinkActivity.this.cheatPrompt(); } }); }

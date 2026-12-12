@@ -1,7 +1,7 @@
 {
   "name": "Retro Companions",
   "appId": "com.plasmomage.retrocompanions",
-  "version": "0.2",
+  "version": "0.3",
   "keystore": "retrocompanions",
   "agent": "RetroCompanions",
   "library": true,

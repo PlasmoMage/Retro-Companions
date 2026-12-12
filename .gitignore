@@ -9,3 +9,7 @@ __pycache__/
 out/
 *.keystore
 *.pass
+*.nes
+*.gba
+*.nds
+*.cht

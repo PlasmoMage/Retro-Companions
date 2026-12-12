@@ -91,6 +91,36 @@ function raHtml() {
   });
   return h;
 }
+// ---------------------------------------------------------------- cheats (the one app: typed codes, kept per game by the app)
+function library() { return !!(N.library && N.library()); }
+var cheatArmed = -1;
+function cheatsHtml() {
+  var l = [];
+  try { l = JSON.parse(N.cheatList()); } catch (e) { }
+  var h = '<div class="row"><button data-c="add">ADD A CODE</button></div>' +
+    '<p class="dim">Game Genie codes (SXIOPO, 8 letters too) and raw codes (0075:09, or 0075?05:09 to change 05 only). ' +
+    'Join codes with + to make one cheat. Once a cheat is used, achievements stay off until the game is started again from the library.</p>';
+  if (N.cheated()) h += '<p class="warn">A cheat was used this session: achievements are off.</p>';
+  if (!l.length) return h + '<p class="dim">No cheats for this game yet.</p>';
+  l.forEach(function (c, i) {
+    h += '<div class="card"><div class="top"><b>' + esc(c.d || c.c) + '</b><span>' + (c.d ? esc(c.c) : '') + '</span></div><div class="row" style="margin:6px 0 0">' +
+      '<button data-c="on" data-i="' + i + '"' + (c.on ? ' class="on"' : '') + '>' + (c.on ? 'ON' : 'OFF') + '</button>' +
+      '<button data-c="del" data-i="' + i + '"' + (cheatArmed === i ? ' class="on"' : '') + '>' + (cheatArmed === i ? 'TAP AGAIN TO REMOVE' : 'REMOVE') + '</button></div></div>';
+  });
+  return h;
+}
+$('cheats').onclick = function (e) {
+  var b = e.target.closest('[data-c]');
+  if (!b) return;
+  var c = b.getAttribute('data-c'), i = +b.getAttribute('data-i');
+  if (c === 'add') N.cheatPrompt();
+  else if (c === 'on') N.cheatSwitch(i, !b.classList.contains('on'));
+  else if (c === 'del') { if (cheatArmed !== i) { cheatArmed = i; } else { cheatArmed = -1; N.cheatRemove(i); } }
+  if (c !== 'del') cheatArmed = -1;
+  setHtml($('cheats'), cheatsHtml());
+};
+window.onCheats = function () { if (sub === 'cheats') setHtml($('cheats'), cheatsHtml()); };
+
 $('ra').onclick = function (e) {
   var b = e.target.closest('[data-ra]');
   if (!b) return;
@@ -127,6 +157,7 @@ applyFont();
 function gear() {
   each('#p-gear > div', function (d) { d.hidden = d.id !== 'g-' + sub; });
   if (sub === 'ra') { raPull(true); setHtml($('ra'), raHtml()); return; }
+  if (sub === 'cheats') { cheatArmed = -1; setHtml($('cheats'), cheatsHtml()); return; }
   if (sub !== 'main') return;
   var f = N.filter();
   each('#filters button', function (b, i) { b.classList.toggle('on', i === f); b.onclick = function () { N.setFilter(i); gear(); }; });
@@ -143,6 +174,12 @@ function gear() {
   if (N.systemLabel) $('map-pos').textContent = 'MATCH ' + N.systemLabel() + ' POSITIONS';
   $('map-label').classList.toggle('on', N.labelButtons()); $('map-pos').classList.toggle('on', !N.labelButtons());
   $('about').textContent = N.romName() + '\n' + P.name + ' ' + N.version();
+  if (library()) {
+    $('cheat-btn').style.display = '';
+    var on = 0; try { JSON.parse(N.cheatList()).forEach(function (c) { if (c.on) on++; }); } catch (e) { }
+    $('cheat-line').textContent = on ? on + ' switched on' + (N.cheated() ? ' · achievements off' : '') : 'Type cheat codes';
+    $('change').textContent = 'BACK TO LIBRARY';
+  }
   raPull(true);
   $('ra-line').textContent = raSt && raSt.login === 2 ? 'RetroAchievements: ' + (raSt.name || raSt.user) + (raSt.game === 2 ? ' · ' + raSt.unlocked + '/' + raSt.count : '') : 'RetroAchievements: signed out';
 }
@@ -237,7 +274,7 @@ function tick() {
     $('msg').textContent = (COVER[p] || p) + (p === 'importing' && N.importProgress() > 0 ? ' ' + N.importProgress() + '%' : '');
     $('go').style.display = p === 'start' ? '' : 'none';
     $('pick').style.display = p === 'loading' || p === 'importing' ? 'none' : '';
-    $('pick').textContent = p === 'start' ? 'CHANGE GAME' : 'CHOOSE ROM';
+    $('pick').textContent = library() ? 'LIBRARY' : p === 'start' ? 'CHANGE GAME' : 'CHOOSE ROM';
     $('ver').textContent = 'version ' + N.version();
     return;
   }

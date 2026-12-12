@@ -21,6 +21,12 @@ final class Pack {
     static Sys[] systems = new Sys[0];
     static String[] titles = new String[0], codes = new String[0];
     static long[] crcs = new long[0];
+    /** The one app (app/pack.json, docs/PLAN_ONE_APP.md): no fixed games; LibraryActivity lists the player's ROM folder and
+     *  starts LinkActivity with one of them. Its system is libSys. */
+    static boolean library;
+    static Sys libSys = Sys.NES;
+    /** The systems the one app has cores for, by name. */
+    static String[] librarySystems = new String[0];
 
     static void load(Context c) {
         try {
@@ -33,7 +39,11 @@ final class Pack {
             name = j.optString("name", name);
             agent = j.optString("agent", name.replace(" ", ""));
             filePrefix = j.optString("filePrefix", filePrefix);
-            JSONArray g = j.getJSONArray("games");
+            library = j.optBoolean("library", false);
+            JSONArray ls = j.optJSONArray("systems");
+            if (ls != null) { librarySystems = new String[ls.length()]; for (int i = 0; i < ls.length(); i++) librarySystems[i] = ls.getString(i); }
+            JSONArray g = j.optJSONArray("games");
+            if (g == null) g = new JSONArray();
             int n = g.length();
             ids = new int[n]; regions = new int[n]; systems = new Sys[n]; titles = new String[n]; codes = new String[n]; crcs = new long[n];
             for (int i = 0; i < n; i++) {
@@ -53,6 +63,7 @@ final class Pack {
 
     /** The system of the pack's game number id (SNES if there is no such game). */
     static Sys system(int id) {
+        if (library) return libSys;
         for (int i = 0; i < ids.length; i++) if (ids[i] == id) return systems[i];
         return Sys.SNES;
     }

@@ -27,6 +27,18 @@ It takes the best of both projects:
 
 The existing per-series APKs stay up and keep working. Nothing is taken down.
 
+## Status
+
+- **Step 1 (app shell, NES only): built, version 0.1 test build, not yet tested on a handheld.** The app lives in
+  `app/` and builds with `tools/build_app.sh`:
+  - `LibraryActivity` (the launcher) lists the ROM folder through the Storage Access Framework, fetches box art, and
+    starts `LinkActivity` with the picked game copied into the app's storage. `Pack.library` (`"library": true` in
+    `app/pack.json`) is how the shared Java code tells the one app from a per-series one.
+  - `Folders` copies battery saves and states between the app's storage and the save folder (newer copy wins at game start).
+  - `Cheats` keeps typed codes per game; the companion page's ⚙ → CHEATS shows them (only in the one app).
+  - `tests/library_preview.js` shows the library and the CHEATS screen in a desktop browser; `tests/probe.c` has a `cheat`
+    command for checking codes against a core.
+
 ## What a pack is
 
 A pack is a zip, with `pack.json` at its root:

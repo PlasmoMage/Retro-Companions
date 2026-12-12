@@ -12,7 +12,13 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  * github.com/Nihilspire/SMBA-Dual-Screen-Mods, GPL-2.0-or-later; credit: "playtester").
  */
 final class Emu extends Thread {
-    interface Host { void osd(String s); }
+    interface Host {
+        void osd(String s);
+        /** The game's battery save was written to disk. */
+        void saved();
+        /** A save state was written in slot. */
+        void stateSaved(int slot);
+    }
     volatile int fastRuns = 4;                       // frames per refresh while fast-forwarding (a setting)
 
     volatile String cheats = "";                      // switched-on codes, applied once the game is loaded
@@ -63,7 +69,7 @@ final class Emu extends Thread {
         post(new Runnable() { public void run() {
             new java.io.File(stateDir).mkdirs();
             boolean ok = Native.stateSave(stateDir + "/slot" + slot + ".state") == 0;
-            if (ok) { savePicture(slot); mark(slot, cheated); }
+            if (ok) { savePicture(slot); mark(slot, cheated); host.stateSaved(slot); }
             host.osd(ok ? "STATE " + slot + " SAVED" : "SAVE FAILED");
         } });
     }
@@ -112,7 +118,9 @@ final class Emu extends Thread {
         cheats = codes;
         post(new Runnable() { public void run() { if (!codes.isEmpty()) taint(); Native.setCheats(codes); } });
     }
-    void flush() { post(new Runnable() { public void run() { Native.saveFlush(); } }); }
+    void flush() { post(new Runnable() { public void run() { flushSave(); } }); }
+    /** Writes the battery save if it changed, and tells the host. */
+    private void flushSave() { if (Native.saveFlush() == 1) host.saved(); }
 
     @Override public void run() {
         try {
@@ -134,7 +142,7 @@ final class Emu extends Thread {
             error = String.valueOf(t);
         } finally {
             started = false;
-            try { Native.raUnload(); Native.saveFlush(); Native.setCheats(""); Native.unload(); } catch (Throwable ignored) { }
+            try { Native.raUnload(); flushSave(); Native.setCheats(""); Native.unload(); } catch (Throwable ignored) { }
             if (audio != null) audio.release();
             vsync.stop();
         }
@@ -194,7 +202,7 @@ final class Emu extends Thread {
                 frames++;
                 int n = Native.audio(samples);
                 if ((!ff || music) && audioOn && audio != null) audio.write(samples, n, coreFps / effFps);
-                if (frames % 600 == 0) Native.saveFlush();   // the game's battery save, when it changed
+                if (frames % 600 == 0) flushSave();          // the game's battery save, when it changed
             }
             if (frames - snapAt >= 8) { synchronized (ram) { Native.readRegions(ram); Native.readVideo(video); } snapAt = frames; }
             if (pic != 0) publish(pic >> 16, pic & 0xFFFF);

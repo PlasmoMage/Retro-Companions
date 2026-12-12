@@ -9,6 +9,7 @@
  *   speek ADDR LEN     print bytes of the cartridge save RAM (hex)
  *   poke ADDR VALUE    write one byte (hex)
  *   save FILE / load FILE    save state
+ *   cheat CODES        switch on cheat codes as the app does (Native.setCheats; codes joined with +), "cheat -" for none
  *   # ...              comment
  * usage: probe <rom> <workdir> < script */
 #include <stdio.h>
@@ -73,6 +74,7 @@ int main(int argc, char **argv) {
       uint8_t r[4096]; l2_read(at, r, n);
       printf("%05X:", at); for (int i = 0; i < n; i++) printf(" %02X", r[i]); printf("\n");
     }
+    else if (!strcmp(cmd, "cheat")) l2_set_cheats(strcmp(a, "-") ? a : "");
     else if (!strcmp(cmd, "poke")) { uint8_t v = (uint8_t)strtoul(b, NULL, 16); l2_write((uint32_t)strtoul(a, NULL, 16), &v, 1); }
     else if (!strcmp(cmd, "save")) {
       size_t n = l2_state_size(); void *s = malloc(n);

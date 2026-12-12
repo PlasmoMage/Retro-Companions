@@ -1,0 +1,12 @@
+{
+  "name": "Retro Companions",
+  "appId": "com.plasmomage.retrocompanions",
+  "version": "0.1",
+  "keystore": "retrocompanions",
+  "agent": "RetroCompanions",
+  "library": true,
+  "systems": ["nes"],
+  "manifest": "AndroidManifest.xml",
+  "scripts": ["game.js"],
+  "games": []
+}

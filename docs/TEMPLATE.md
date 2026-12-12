@@ -125,6 +125,8 @@ PACK=example tools/build_apk.sh             # every build after that
 ```
 
 - The APK is written to `out/<name> <version>.apk`.
+- The one app (docs/PLAN_ONE_APP.md) is built the same way from `app/` with `tools/build_app.sh`: its `app/pack.json` has
+  `"library": true` and `"systems"` instead of games, and `"manifest"` names its own `AndroidManifest.xml`.
 - `tools/stage_pack.sh` puts the shell and the pack together in `out/stage/NAME/`. Open `out/stage/NAME/assets/index.html` in a desktop browser with a fake `window.Native` to work on the pages without a phone: `node tests/page_preview.js PACK GAME RAMDUMP out.png [page]` does this with a memory dump from `probe` (`ram FILE`).
 
 Keep the keystore safe and out of git. Every later version of that app must be signed with the same key, or Android will refuse to install it over the old one.

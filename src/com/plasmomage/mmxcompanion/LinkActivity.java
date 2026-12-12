@@ -60,6 +60,14 @@ public class LinkActivity extends Activity {
     /** From the manifest, which tools/build_apk.sh fills in from the pack's pack.json. */
     static String VERSION = "?";
     static final int PICK_ROM = 1;
+    /** The one app (Pack.library): LibraryActivity starts this activity with the game to play, already copied into the app's
+     *  storage (EXTRA_ROM), its name for save files (EXTRA_NAME: NAME.srm, states/NAME), its file name in the ROM folder,
+     *  its system and the CRC32 of the ROM without its iNES header. */
+    static final String EXTRA_ROM = "com.plasmomage.mmxcompanion.ROM", EXTRA_NAME = "com.plasmomage.mmxcompanion.NAME",
+        EXTRA_FILE = "com.plasmomage.mmxcompanion.FILE", EXTRA_SYSTEM = "com.plasmomage.mmxcompanion.SYSTEM",
+        EXTRA_CRC = "com.plasmomage.mmxcompanion.CRC";
+    /** The one app: the game's name for its save files, and the CRC32 shown on the GAME page. */
+    String libName = "", libCrc = "";
     /** Which of the pack's games is loaded (1, 2 ...; e.g. Mega Man X, X2, X3), 0 for none. Picked from the cartridge header (Rom.identify). */
     volatile int gameId;
 
@@ -106,9 +114,9 @@ public class LinkActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (reopenOnMainDisplay()) { moving = true; return; }
         Pack.load(this);
-        try { VERSION = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) { }
+        if (!Pack.library && reopenOnMainDisplay(this, LinkActivity.class)) { moving = true; return; }
+        VERSION = appVersion(this);
         prefs = getSharedPreferences("mmxcompanion", MODE_PRIVATE);
         labelButtons = prefs.getBoolean("labelButtons", true);
         filter = prefs.getInt("filter", 0);
@@ -119,6 +127,17 @@ public class LinkActivity extends Activity {
         ffMusic = prefs.getBoolean("ffMusic", true);
         gameId = prefs.getInt("game", 0);
         romFile = romFileFor(gameId);                         // e.g. x1.sfc, f4.nes (Pack.filePrefix); each game keeps its own states
+        if (Pack.library) {                                   // the one app: the game LibraryActivity picked
+            Intent in = getIntent();
+            String rom = in == null ? null : in.getStringExtra(EXTRA_ROM);
+            if (rom == null || in.getStringExtra(EXTRA_NAME) == null) { moving = true; finish(); return; }
+            Pack.libSys = Sys.of(in.getStringExtra(EXTRA_SYSTEM));
+            libName = in.getStringExtra(EXTRA_NAME);
+            libCrc = in.getStringExtra(EXTRA_CRC) == null ? "" : in.getStringExtra(EXTRA_CRC);
+            romName = in.getStringExtra(EXTRA_FILE) == null ? libName : in.getStringExtra(EXTRA_FILE);
+            romFile = new File(rom);
+            gameId = 1; go = true;                            // just picked in the library: no START screen
+        }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         web = new WebView(this);
@@ -173,6 +192,42 @@ public class LinkActivity extends Activity {
         } }, "rom").start();
     }
 
+    /** The one app: hands this game's switched-on cheats to the core. */
+    void applyCheats() {
+        Emu e = emu;
+        if (e != null) e.setCheats(Cheats.active(prefs, libName));
+        js("window.onCheats&&onCheats()");
+    }
+    void cheatPrompt() {
+        final android.widget.EditText d = new android.widget.EditText(this), c = new android.widget.EditText(this);
+        d.setHint("what it does (optional)"); d.setSingleLine(true);
+        c.setHint(Cheats.hint(Pack.system(gameId))); c.setSingleLine(true);
+        c.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+            | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL);
+        int pad = dp(16); box.setPadding(pad, pad / 2, pad, 0);
+        box.addView(c, new LinearLayout.LayoutParams(-1, -2)); box.addView(d, new LinearLayout.LayoutParams(-1, -2));
+        final android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("Add a cheat code").setView(box)
+            .setPositiveButton("ADD", new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface di, int w) {
+                String code = Cheats.clean(c.getText().toString());
+                if (code.isEmpty()) return;
+                String bad = Cheats.unsupported(Pack.system(gameId), code);
+                if (bad != null) { android.widget.Toast.makeText(LinkActivity.this, "Not a code the " + Pack.system(gameId).label + " core reads: " + bad, android.widget.Toast.LENGTH_LONG).show(); return; }
+                Cheats.add(prefs, libName, d.getText().toString().trim(), code);
+                applyCheats();
+            } })
+            .setNegativeButton("CANCEL", null).create();
+        dlg.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
+        dlg.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() { public void onDismiss(android.content.DialogInterface di) { immersive(); } });
+        dlg.show();
+        c.requestFocus();
+        c.postDelayed(new Runnable() { public void run() {
+            android.view.inputmethod.InputMethodManager im = (android.view.inputmethod.InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (im != null) im.showSoftInput(c, android.view.inputmethod.InputMethodManager.SHOW_FORCED);
+        } }, 250);
+    }
+
     void raPrompt() {
         final android.widget.EditText u = new android.widget.EditText(this), p = new android.widget.EditText(this);
         u.setHint("username"); u.setSingleLine(true); u.setText(prefs.getString("raUser", ""));
@@ -207,7 +262,8 @@ public class LinkActivity extends Activity {
             Native.raInit(Pack.agent);
             Native.agent = Pack.agent + "/" + VERSION + " " + Native.raAgentClause();
             String u = prefs.getString("raUser", ""), t = prefs.getString("raToken", "");
-            if (!u.isEmpty() && !t.isEmpty()) Native.raLogin(u, t, true);
+            boolean in = Native.raStatus().contains("\"login\":2");   // still signed in from the last game (the one app)
+            if (!in && !u.isEmpty() && !t.isEmpty()) Native.raLogin(u, t, true);
         } catch (Throwable ignored) { }
     }
 
@@ -392,20 +448,24 @@ public class LinkActivity extends Activity {
      * Opened on the second screen (its icon tapped on the lower screen's launcher): start again on the main display, so the
      * game gets the main screen and the page the other one. Not again within a few seconds, in case Android keeps it there.
      */
-    boolean reopenOnMainDisplay() {
+    static boolean reopenOnMainDisplay(Activity a, Class<?> cls) {
         if (Build.VERSION.SDK_INT < 26) return false;
-        int mine = getWindowManager().getDefaultDisplay().getDisplayId();
+        int mine = a.getWindowManager().getDefaultDisplay().getDisplayId();
         if (mine == Display.DEFAULT_DISPLAY) return false;
-        long since = System.currentTimeMillis() - (getIntent() == null ? 0 : getIntent().getLongExtra(EXTRA_MOVED_AT, 0));
+        Intent it = a.getIntent();
+        long since = System.currentTimeMillis() - (it == null ? 0 : it.getLongExtra(EXTRA_MOVED_AT, 0));
         if (since >= 0 && since < 5000) return false;
         try {
-            Intent next = new Intent(getIntent() == null ? new Intent() : getIntent()).setClass(this, LinkActivity.class)
+            Intent next = new Intent(it == null ? new Intent() : it).setClass(a, cls)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
                 .putExtra(EXTRA_MOVED_AT, System.currentTimeMillis());
-            startActivity(next, ActivityOptions.makeBasic().setLaunchDisplayId(Display.DEFAULT_DISPLAY).toBundle());
-            finishAndRemoveTask();
+            a.startActivity(next, ActivityOptions.makeBasic().setLaunchDisplayId(Display.DEFAULT_DISPLAY).toBundle());
+            a.finishAndRemoveTask();
             return true;
         } catch (Exception e) { return false; }
+    }
+    static String appVersion(Context c) {
+        try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName; } catch (Exception e) { return "?"; }
     }
 
     /** Every screen Android reports, for the DEBUG page: id, size, name, and whether it is a presentation display. */
@@ -491,9 +551,15 @@ public class LinkActivity extends Activity {
         updatePresentation();                                 // a DS game takes the second screen, any other gives it to the page
         File saves = new File(getFilesDir(), "saves"), states = statesDir();
         saves.mkdirs(); states.mkdirs();
-        emu = new Emu(game, new Emu.Host() { public void osd(String s) { game.showOsd(s); } }, Pack.system(gameId),
-            romFile.getAbsolutePath(), getFilesDir().getAbsolutePath(), saves.getAbsolutePath(), states.getAbsolutePath());
-        emu.cheats = prefs.getString("cheats", "");
+        final android.content.Context app = getApplicationContext();
+        final String name = libName;
+        emu = new Emu(game, new Emu.Host() {
+            public void osd(String s) { game.showOsd(s); }
+            // the one app: each new battery save and state is copied to the save folder, if one is chosen
+            public void saved() { if (Pack.library) Folders.pushSave(app, name); }
+            public void stateSaved(int slot) { if (Pack.library) Folders.pushState(app, name, slot); }
+        }, Pack.system(gameId), romFile.getAbsolutePath(), getFilesDir().getAbsolutePath(), saves.getAbsolutePath(), states.getAbsolutePath());
+        emu.cheats = Pack.library ? Cheats.active(prefs, libName) : prefs.getString("cheats", "");
         emu.ffMusic = ffMusic;
         emu.fastRuns = ffSpeed;
         emu.view2 = presDs ? gameLow : null;
@@ -502,7 +568,7 @@ public class LinkActivity extends Activity {
     }
     void unpause() { Emu e = emu; if (e != null && !menuOpen) e.setPaused(false); }
     File romFileFor(int g) { return new File(getFilesDir(), Pack.filePrefix + g + Pack.system(g).ext); }
-    File statesDir() { return new File(new File(getFilesDir(), "states"), Pack.filePrefix + gameId); }
+    File statesDir() { return Pack.library ? Folders.statesDir(this, libName) : new File(new File(getFilesDir(), "states"), Pack.filePrefix + gameId); }
     File stateFile(int slot) { return new File(statesDir(), "slot" + slot + ".state"); }
     /** CONTINUE on the start screen, or START / A on the controller. */
     void begin() {
@@ -576,6 +642,7 @@ public class LinkActivity extends Activity {
 
     // ------------------------------------------------------------------ the player's ROM
     void checkRom() {
+        if (Pack.library) { romState = romFile.isFile() ? 2 : 0; return; }
         try {
             if (gameId == 0 || !romFile.exists()) { romState = 0; return; }
             romState = Rom.identify(romFile) == gameId ? 2 : 1;
@@ -583,6 +650,7 @@ public class LinkActivity extends Activity {
         } catch (Exception e) { romState = 0; }
     }
     void pickRom() {
+        if (Pack.library) { finish(); return; }              // the one app: back to the library
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
         i.setType("*/*");
@@ -852,6 +920,22 @@ public class LinkActivity extends Activity {
             e.poke(offs, data);
             return true;
         }
+        // ---- the one app ----
+        /** This is the one app: games come from the library, and the settings have CHEATS and LIBRARY. */
+        @JavascriptInterface public boolean library() { return Pack.library; }
+        /** The loaded game for the GAME page: {"file", "name", "crc", "system", "label"}. */
+        @JavascriptInterface public String gameInfo() {
+            try {
+                return new org.json.JSONObject().put("file", romName).put("name", libName).put("crc", libCrc)
+                    .put("system", Pack.system(gameId).name).put("label", Pack.system(gameId).label).toString();
+            } catch (Exception e) { return "{}"; }
+        }
+        /** This game's cheats: [{"d": description, "c": code, "on": true}]. */
+        @JavascriptInterface public String cheatList() { return Pack.library ? Cheats.list(prefs, libName).toString() : "[]"; }
+        @JavascriptInterface public void cheatSwitch(int i, boolean on) { if (Pack.library) { Cheats.setOn(prefs, libName, i, on); applyCheats(); } }
+        @JavascriptInterface public void cheatRemove(int i) { if (Pack.library) { Cheats.remove(prefs, libName, i); applyCheats(); } }
+        /** A dialog to type a code (the page's own text fields don't raise the keyboard on the handhelds). */
+        @JavascriptInterface public void cheatPrompt() { ui.post(new Runnable() { public void run() { LinkActivity.this.cheatPrompt(); } }); }
         /** True once a cheat has been used since the game was started (achievements are off until then). */
         @JavascriptInterface public boolean cheated() { Emu e = emu; return e != null && e.cheated; }
         @JavascriptInterface public boolean toggleFastForward() { return LinkActivity.this.toggleFast(); }

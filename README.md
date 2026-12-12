@@ -16,7 +16,7 @@
 
 ## Contents
 
-[What it is](#what-it-is) | [How it was made](#how-it-was-made) | [Companions](#companions) | [Build](#build) | [Credits and licence](#credits-and-licence)
+[What it is](#what-it-is) | [How it was made](#how-it-was-made) | [One app: Retro Companions](#one-app-retro-companions-in-development) | [Companions](#companions) | [Build](#build) | [Credits and licence](#credits-and-licence)
 
 ## What it is
 
@@ -34,6 +34,32 @@ made this way name Claude as a co-author. The app icons are AI-generated images,
 Game facts and memory addresses are checked against the games where the notes say so (for example `docs/RAM_X1.md` and
 each pack's `RAM.md`); anything not yet checked is marked as such, and each release says whether it has been tested on
 a handheld. If you find something wrong, please open an issue.
+
+## One app: Retro Companions (in development)
+
+One app for every system instead of one APK per series, starting with **NES only**; Sega Genesis comes next, in the same
+app. The plan: [docs/PLAN_ONE_APP.md](docs/PLAN_ONE_APP.md). The app folder is [`app/`](app) (`app/pack.json`, its own
+`AndroidManifest.xml`, the library page); it shares the emulators, the game screen and the companion page with the apps
+below. It installs as `com.plasmomage.retrocompanions`, next to the per-series apps, which stay as they are.
+
+**Version 0.1 (step 1 of the plan, a test build; not released).** What it does:
+- **Library:** choose your ROM folder once (Android's folder picker); your NES games (`.nes` files, up to four folders
+  down) are listed with recently played first. Box art comes from libretro-thumbnails (thumbnails.libretro.com) by the
+  ROM's file name, and can be switched off. Touch, or the D-pad and A; START for settings.
+- **Playing:** the same game screen as the companions: the companion page slides in from the left edge or with R3 on one
+  screen (Retroid Pocket 5), and has the second screen on the Retroid Pocket Duo. Fast-forward, screen filters, button mapping.
+- **Saves in a folder you choose:** battery saves (`NAME.srm`, the file RetroArch uses too) and save states
+  (`states/NAME/`) are copied there as they are made, and the newer copy is used when a game starts, so Syncthing or
+  similar can sync them between devices. Without a save folder they stay inside the app.
+- **Save states** (8 slots), **RetroAchievements** (softcore), and **typed cheat codes** per game (⚙ → CHEATS: Game Genie
+  and raw `AAAA:VV` codes, each with an on/off switch). Achievements stay off once a cheat is used, until the game is
+  started again.
+- Not yet: game packs (the GAME page only names the game for now), `.cht` cheat files, the pack catalog. No game files
+  or cheat files come with the app.
+
+Build: `tools/build_app.sh` (see [Build](#build)). Like the companions, it is written with AI assistance (Claude); its
+icon is the shell's plain one, not an AI image. The library borrows ideas (a ROM-folder library, a syncable save folder) from
+[GBADuo](https://github.com/khumam/gba-duo); no code is taken from it.
 
 ## Companions
 
@@ -255,6 +281,7 @@ Test build: checked in the emulator on a computer, not yet on a handheld.
 ```
 tools/setup_toolchain.sh                     # once: sysroot, C++ runtime, patched bsnes, FCEUmm, mGBA, patched melonDS (no NDK needed)
 tools/build_apk.sh                           # builds packs/mmx; PACK=name for another pack (NEW_KEY=1 for a new pack's first build)
+tools/build_app.sh                           # builds the one app, Retro Companions (app/); signed with tools/retrocompanions.keystore
 ```
 Needs clang, lld, llvm, cmake, ninja, python3, a JDK, and `aapt zipalign apksigner dalvik-exchange` (Debian/Ubuntu packages).
 The signing key `tools/mmxcompanion.keystore` (+ `.pass`) is git-ignored. Keep it safe: later versions only install over
@@ -271,6 +298,9 @@ it under the terms of the GNU General Public License, version 3 or (at your opti
 of Konami; The Legend of Zelda of Nintendo; Final Fantasy of Square Enix. They are used only to say which games each
 companion works with. No game code, graphics, music or text is included: every app needs the player's own ROM, and the
 companion pages are written by hand. The app icons are AI-generated fan art, made with ChatGPT and supplied by the project owner.
+
+**Box art** in the one app is downloaded at run time from libretro-thumbnails (thumbnails.libretro.com) when the
+player leaves it switched on; none is included in the app or this repository.
 
 **Source for each download.** Every APK is built from this repository with `tools/build_apk.sh` at the commit that adds
 it (its release tag, once releases are used). The emulators are fetched at the commits `tools/setup_toolchain.sh` pins,

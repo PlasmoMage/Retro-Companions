@@ -1,0 +1,35 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Retro Companions</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* The one app's library (docs/PLAN_ONE_APP.md). Same look as the companion page (assets/index.html). GPL-3.0-or-later. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;background:#111827;color:#f3f6fa;font:16px/1.45 Roboto,"Noto Sans","Segoe UI",system-ui,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column}
+button{font:500 14px Roboto,"Noto Sans","Segoe UI",system-ui,sans-serif;letter-spacing:.02em;color:#f3f6fa;background:#283548;border:1px solid #3d4b63;border-radius:6px;padding:7px 10px;min-height:36px;outline:none}
+button.on{background:#38c8f0;border-color:#38c8f0;color:#04121f}
+.sel{box-shadow:0 0 0 3px #ffd36a;border-color:#ffd36a!important}
+#top{display:flex;gap:8px;align-items:center;padding:6px 10px;background:#1c2536;border-bottom:2px solid #3d4b63;flex:none}
+#top b{color:#38c8f0;font-size:17px;white-space:nowrap}
+#status{flex:1;color:#c3cfdd;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{flex:1;min-height:0;overflow:auto;padding:8px 10px 20px}
+h3{font-size:13px;letter-spacing:.08em;color:#c3cfdd;margin:14px 0 8px;text-transform:uppercase}
+.dim{color:#c3cfdd;font-size:13px}.warn{color:#ffd36a;font-size:14px}
+.card{background:#1c2536;border:1px solid #334155;border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.tile{display:block;padding:6px;text-align:center;min-height:0}
+.art{position:relative;padding-top:100%;background:#0b111c;border-radius:4px;overflow:hidden}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.art i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px;font-style:normal;font-weight:700;font-size:15px;color:#38c8f0;line-height:1.25;overflow:hidden}
+.tile span{display:block;font-size:12px;font-weight:400;margin-top:5px;height:2.6em;line-height:1.3em;overflow:hidden}
+#busy{position:fixed;inset:0;background:rgba(10,14,22,.88);display:none;align-items:center;justify-content:center;font-size:18px;color:#38c8f0;z-index:5;text-align:center;padding:20px}
+@media (max-height:520px){#top{padding:3px 8px}#top b{font-size:15px}.grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}h3{margin:8px 0 5px}}
+</style></head><body>
+<div id="top"><b id="name">Retro Companions</b><span id="status"></span><button id="set" class="nav" data-k="set">SETTINGS</button></div>
+<main id="main"></main>
+<div id="busy"></div>
+<script src="library.js"></script>
+</body></html>

@@ -69,6 +69,7 @@ html.f-pixel body,html.f-pixel button,html.f-pixel input{font-family:"Num","Pixe
   <section class="page" id="p-gear">
     <div id="g-main">
       <button class="wide" data-g="ra">ACHIEVEMENTS<small id="ra-line">RetroAchievements</small></button>
+      <button class="wide" data-g="cheats" id="cheat-btn" style="display:none">CHEATS<small id="cheat-line">Type cheat codes</small></button>
       <h3>Screen filter</h3><div class="row" id="filters"><button>OFF</button><button>LCD3x</button><button>LCD GRID</button><button>CRT</button></div>
       <h3>Fast-forward speed</h3><div class="row" id="speeds"><button>2x</button><button>3x</button><button>4x</button><button>6x</button></div>
       <div class="row"><button id="ffmusic">MUSIC AT NORMAL SPEED</button></div>
@@ -85,6 +86,7 @@ html.f-pixel body,html.f-pixel button,html.f-pixel input{font-family:"Num","Pixe
       <div class="dim" id="disclaimer"></div>
       <div class="dim" id="credits">This app is free software under the GNU GPL, version 3 or later, and comes with no warranty. Source code, full credits and every licence: github.com/PlasmoMage/Retro-Companions. Emulators, as its games need them: bsnes (GPL-3.0), FCEUmm (GPL-2.0-or-later), mGBA (MPL-2.0) and melonDS (GPL-3.0, with FreeBIOS, BSD-2-Clause). RetroAchievements through rcheevos (MIT). Game names are trademarks of their owners and are used only to say which games the app works with.</div>
     </div>
+    <div id="g-cheats" hidden><div class="row"><button data-g="main">&lsaquo; BACK</button><b>CHEATS</b></div><div id="cheats"></div></div>
     <div id="g-ra" hidden><div class="row"><button data-g="main">&lsaquo; BACK</button><b>ACHIEVEMENTS</b></div><div id="ra"></div></div>
     <div id="g-debug" hidden><div class="row"><button data-g="main">&lsaquo; BACK</button><b>DEBUG</b></div>
       <pre id="diag"></pre>

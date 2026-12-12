@@ -1,0 +1,396 @@
+package com.plasmomage.mmxcompanion;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.DocumentsContract;
+import android.view.InputDevice;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+
+/**
+ * The one app's start screen (docs/PLAN_ONE_APP.md): the games in the player's ROM folder, by system, with box art from
+ * libretro-thumbnails when that is switched on, and the ROM and save folders. Picking a game copies it into the app's
+ * storage, brings in its saves from the save folder (Folders.pull) and starts LinkActivity, which plays it as the
+ * per-series apps do. The page is assets/library.html; a controller drives it through key() calls.
+ */
+public class LibraryActivity extends Activity {
+    static final int PICK_ROMS = 11, PICK_SAVES = 12;
+    /** File extensions per system the app has a core for. */
+    static final String[][] EXTS = { { "nes", ".nes" } };
+    static final String ART_HOST = "https://thumbnails.libretro.com/";
+    static final java.util.Map<String, String> ART_DIRS = new java.util.HashMap<String, String>();
+    static { ART_DIRS.put("nes", "Nintendo - Nintendo Entertainment System"); }
+
+    WebView web;
+    SharedPreferences prefs;
+    final Handler ui = new Handler(Looper.getMainLooper());
+    boolean moving;
+
+    /** One ROM in the folder. */
+    static final class Game {
+        String file, sys, uri; long size;
+        String title() { int d = file.lastIndexOf('.'); return d > 0 ? file.substring(0, d) : file; }
+    }
+    final List<Game> games = new ArrayList<Game>();
+    volatile boolean scanning;
+    volatile String busy = "", msg = "";
+    volatile int version = 1;
+    void changed() { version++; }
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        if (LinkActivity.reopenOnMainDisplay(this, LibraryActivity.class)) { moving = true; return; }
+        Pack.load(this);
+        prefs = Folders.prefs(this);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        web = new WebView(this);
+        web.setBackgroundColor(0xFF111827);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(true);          // box art from the app's cache folder
+        s.setTextZoom(100);
+        s.setSupportZoom(false);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.setWebViewClient(new WebViewClient());
+        web.addJavascriptInterface(new Bridge(), "Lib");
+        setContentView(web);
+        LinkActivity.immersive(getWindow().getDecorView());
+        loadCache();
+        web.loadUrl("file:///android_asset/library.html");
+        rescan();
+    }
+    @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f && !moving) LinkActivity.immersive(getWindow().getDecorView()); }
+    @Override protected void onResume() { super.onResume(); if (!moving) { busy = ""; changed(); } }
+
+    // ---------------------------------------------------------------- the ROM folder
+    File cacheFile() { return new File(getFilesDir(), "library.json"); }
+    void loadCache() {
+        try {
+            InputStream in = new FileInputStream(cacheFile());
+            java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+            Folders.copy(in, o);
+            JSONArray a = new JSONArray(o.toString("UTF-8"));
+            synchronized (games) {
+                games.clear();
+                for (int i = 0; i < a.length(); i++) {
+                    JSONObject j = a.getJSONObject(i); Game g = new Game();
+                    g.file = j.getString("f"); g.sys = j.getString("s"); g.uri = j.getString("u"); g.size = j.optLong("z");
+                    games.add(g);
+                }
+            }
+        } catch (Exception ignored) { }
+    }
+    void saveCache() {
+        try {
+            JSONArray a = new JSONArray();
+            synchronized (games) {
+                for (Game g : games) a.put(new JSONObject().put("f", g.file).put("s", g.sys).put("u", g.uri).put("z", g.size));
+            }
+            OutputStream o = new FileOutputStream(cacheFile());
+            o.write(a.toString().getBytes("UTF-8")); o.close();
+        } catch (Exception ignored) { }
+    }
+
+    static String sysOf(String file) {
+        String f = file.toLowerCase(java.util.Locale.ROOT);
+        for (String[] e : EXTS) for (int i = 1; i < e.length; i++) if (f.endsWith(e[i])) return e[0];
+        return null;
+    }
+    boolean hasCore(String sys) { for (String s : Pack.librarySystems) if (s.equals(sys)) return true; return false; }
+
+    /** Lists the ROM folder again, in the background: every file with a known extension, up to four folders deep
+     *  (cheats/ and hidden folders left out). */
+    void rescan() {
+        final Uri tree = Folders.tree(this, Folders.ROM_TREE);
+        if (tree == null || scanning) return;
+        scanning = true; changed();
+        new Thread(new Runnable() { public void run() {
+            List<Game> found = new ArrayList<Game>();
+            boolean ok = walk(tree, Folders.rootId(tree), 0, found);
+            Collections.sort(found, new Comparator<Game>() { public int compare(Game a, Game b) { return a.file.compareToIgnoreCase(b.file); } });
+            if (ok) {
+                synchronized (games) { games.clear(); games.addAll(found); }
+                saveCache();
+                msg = "";
+            } else msg = "The ROM folder can't be read. Choose it again in SETTINGS.";
+            scanning = false; changed();
+            fetchArt();
+        } }, "scan").start();
+    }
+    boolean walk(Uri tree, String dir, int depth, List<Game> out) {
+        List<Folders.Doc> l = Folders.list(this, tree, dir);
+        if (depth == 0 && l.isEmpty()) {          // empty, or unreadable: tell them apart by asking for the folder itself
+            try { getContentResolver().query(DocumentsContract.buildDocumentUriUsingTree(tree, dir), null, null, null, null).close(); }
+            catch (Exception e) { return false; }
+        }
+        for (Folders.Doc d : l) {
+            if (out.size() >= 5000) break;
+            if (d.dir()) {
+                if (depth < 4 && !d.name.startsWith(".") && !d.name.equalsIgnoreCase("cheats")) walk(tree, d.id, depth + 1, out);
+                continue;
+            }
+            String sys = sysOf(d.name);
+            if (sys == null || !hasCore(sys)) continue;
+            Game g = new Game(); g.file = d.name; g.sys = sys; g.uri = d.uri.toString(); g.size = d.size;
+            out.add(g);
+        }
+        return true;
+    }
+
+    // ---------------------------------------------------------------- box art (libretro-thumbnails, no account or key)
+    boolean boxArt() { return prefs.getBoolean("boxArt", true); }
+    File artFile(Game g) { return new File(new File(new File(getCacheDir(), "art"), g.sys), Folders.gameName(g.file) + ".png"); }
+    /** libretro-thumbnails names a picture after the game's No-Intro name, with &*&#47;:`<>?\|" made _. */
+    static String artName(String title) { return title.replaceAll("[&*/:`<>?\\\\|\"]", "_"); }
+    volatile boolean fetching;
+    void fetchArt() {
+        if (!boxArt() || fetching) return;
+        fetching = true;
+        new Thread(new Runnable() { public void run() {
+            try {
+                List<Game> l; synchronized (games) { l = new ArrayList<Game>(games); }
+                for (Game g : l) {
+                    if (!boxArt()) break;
+                    File f = artFile(g), miss = new File(f.getPath() + ".miss");
+                    if (f.exists() || miss.exists() || ART_DIRS.get(g.sys) == null) continue;
+                    f.getParentFile().mkdirs();
+                    String url = ART_HOST + Uri.encode(ART_DIRS.get(g.sys)) + "/Named_Boxarts/" + Uri.encode(artName(g.title())) + ".png";
+                    int st = download(url, f);
+                    if (st == 404) miss.createNewFile();
+                    else if (st < 0) break;              // offline: try again next time
+                    if (st == 200) changed();
+                }
+            } catch (Exception ignored) { }
+            fetching = false;
+        } }, "art").start();
+    }
+    /** The HTTP status (200 when saved), or -1 if the server can't be reached. */
+    int download(String url, File to) {
+        java.net.HttpURLConnection c = null;
+        try {
+            c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+            c.setConnectTimeout(10000); c.setReadTimeout(15000);
+            c.setRequestProperty("User-Agent", Pack.agent);
+            int st = c.getResponseCode();
+            if (st != 200) return st;
+            File tmp = new File(to.getPath() + ".part");
+            InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(tmp);
+            byte[] b = new byte[1 << 15]; long n = 0;
+            try { for (int r; (r = in.read(b)) > 0; ) { out.write(b, 0, r); if ((n += r) > (4 << 20)) throw new java.io.IOException("too big"); } }
+            finally { in.close(); out.close(); }
+            return tmp.renameTo(to) ? 200 : -1;
+        } catch (Exception e) { return -1; }
+        finally { if (c != null) c.disconnect(); }
+    }
+
+    // ---------------------------------------------------------------- playing a game
+    List<String> recent() {
+        List<String> r = new ArrayList<String>();
+        try { JSONArray a = new JSONArray(prefs.getString("recent", "[]")); for (int i = 0; i < a.length(); i++) r.add(a.getString(i)); }
+        catch (Exception ignored) { }
+        return r;
+    }
+    void addRecent(String uri) {
+        List<String> r = recent(); r.remove(uri); r.add(0, uri);
+        while (r.size() > 8) r.remove(r.size() - 1);
+        prefs.edit().putString("recent", new JSONArray(r).toString()).apply();
+    }
+
+    /** Copies the ROM into files/play (the only one kept there), brings in its saves, then starts the game. */
+    void play(final Game g) {
+        if (!busy.isEmpty()) return;
+        busy = "Loading " + g.title() + "..."; msg = ""; changed();
+        new Thread(new Runnable() { public void run() {
+            String err = null;
+            Sys sys = Sys.of(g.sys);
+            String name = Folders.gameName(g.file);
+            File dir = new File(getFilesDir(), "play"); dir.mkdirs();
+            File rom = new File(dir, name + sys.ext), tmp = new File(dir, "rom.part");
+            long crc = 0;
+            try {
+                InputStream in = getContentResolver().openInputStream(Uri.parse(g.uri));
+                OutputStream out = new FileOutputStream(tmp);
+                byte[] head = new byte[16], buf = new byte[1 << 16];
+                java.util.zip.CRC32 c = new java.util.zip.CRC32();
+                long total = 0; int hn = 0;
+                try {
+                    for (int r; (r = in.read(buf)) > 0; ) {
+                        if (hn < 16) { int k = Math.min(r, 16 - hn); System.arraycopy(buf, 0, head, hn, k); hn += k; }
+                        int from = (int) Math.max(0, Math.min(r, 16 - total));
+                        c.update(buf, from, r - from);
+                        out.write(buf, 0, r);
+                        if ((total += r) > sys.maxRom) throw new java.io.IOException("too big");
+                    }
+                } finally { in.close(); out.close(); }
+                crc = c.getValue();
+                if (sys == Sys.NES && !Rom.isNes(head, hn)) err = g.file + " is not an NES ROM (no iNES header).";
+            } catch (Exception e) { err = "Could not read " + g.file + ". Is the ROM folder still there?"; }
+            if (err == null) {
+                File[] old = dir.listFiles();
+                if (old != null) for (File f : old) if (!f.equals(tmp)) f.delete();
+                if (!tmp.renameTo(rom)) err = "Could not copy " + g.file + ".";
+            }
+            tmp.delete();
+            if (err != null) { busy = ""; msg = err; changed(); return; }
+            busy = "Getting saves..."; changed();
+            Folders.pull(LibraryActivity.this, name);
+            addRecent(g.uri);
+            final Intent i = new Intent(LibraryActivity.this, LinkActivity.class)
+                .putExtra(LinkActivity.EXTRA_ROM, rom.getAbsolutePath()).putExtra(LinkActivity.EXTRA_NAME, name)
+                .putExtra(LinkActivity.EXTRA_FILE, g.file).putExtra(LinkActivity.EXTRA_SYSTEM, g.sys)
+                .putExtra(LinkActivity.EXTRA_CRC, String.format(java.util.Locale.ROOT, "%08X", crc));
+            ui.post(new Runnable() { public void run() { startActivity(i); } });
+        } }, "play").start();
+    }
+
+    // ---------------------------------------------------------------- folders
+    void pickTree(int req) {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
+        try { startActivityForResult(i, req); } catch (Exception e) { msg = "This device has no folder picker."; changed(); }
+    }
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (res != RESULT_OK || data == null || data.getData() == null || (req != PICK_ROMS && req != PICK_SAVES)) return;
+        Uri u = data.getData();
+        int flags = Intent.FLAG_GRANT_READ_URI_PERMISSION | (req == PICK_SAVES ? Intent.FLAG_GRANT_WRITE_URI_PERMISSION : 0);
+        try { getContentResolver().takePersistableUriPermission(u, flags); }
+        catch (Exception e) { msg = "Android did not let the app keep that folder. Try another one."; changed(); return; }
+        String key = req == PICK_ROMS ? Folders.ROM_TREE : Folders.SAVE_TREE;
+        Uri old = Folders.tree(this, key);
+        prefs.edit().putString(key, u.toString()).apply();
+        release(old);
+        if (req == PICK_ROMS) { synchronized (games) { games.clear(); } saveCache(); rescan(); }
+        changed();
+    }
+    /** Gives back the permission for a folder no longer used (Android keeps a limited number). */
+    void release(Uri old) {
+        if (old == null) return;
+        String o = old.toString();
+        if (o.equals(prefs.getString(Folders.ROM_TREE, "")) || o.equals(prefs.getString(Folders.SAVE_TREE, ""))) return;
+        try { getContentResolver().releasePersistableUriPermission(old, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION); }
+        catch (Exception e) { try { getContentResolver().releasePersistableUriPermission(old, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception ignored) { } }
+    }
+    /** "primary:Games/NES" as people say it: "Games/NES", or "SD card 1234-ABCD: Games/NES". */
+    static String folderLabel(Uri tree) {
+        if (tree == null) return "";
+        String id = Folders.rootId(tree);
+        int c = id.indexOf(':');
+        if (c < 0) return id;
+        String vol = id.substring(0, c), path = id.substring(c + 1);
+        if (path.isEmpty()) path = "(top folder)";
+        return vol.equals("primary") ? path : "SD card " + vol + ": " + path;
+    }
+
+    // ---------------------------------------------------------------- controller: the page moves its own highlight
+    void js(final String code) { ui.post(new Runnable() { public void run() { if (web != null) web.evaluateJavascript(code, null); } }); }
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (moving) return super.dispatchKeyEvent(e);
+        String k = null;
+        switch (e.getKeyCode()) {
+            case KeyEvent.KEYCODE_DPAD_UP: k = "up"; break;
+            case KeyEvent.KEYCODE_DPAD_DOWN: k = "down"; break;
+            case KeyEvent.KEYCODE_DPAD_LEFT: k = "left"; break;
+            case KeyEvent.KEYCODE_DPAD_RIGHT: k = "right"; break;
+            case KeyEvent.KEYCODE_BUTTON_A: case KeyEvent.KEYCODE_ENTER: case KeyEvent.KEYCODE_DPAD_CENTER: k = "a"; break;
+            case KeyEvent.KEYCODE_BUTTON_B: k = "b"; break;
+            case KeyEvent.KEYCODE_BUTTON_START: case KeyEvent.KEYCODE_BUTTON_Y: k = "menu"; break;
+            case KeyEvent.KEYCODE_BUTTON_L1: k = "pageup"; break;
+            case KeyEvent.KEYCODE_BUTTON_R1: k = "pagedown"; break;
+            case KeyEvent.KEYCODE_BACK:
+                if (e.getAction() == KeyEvent.ACTION_UP) js("LIB.key('back')");
+                return true;
+            default: return super.dispatchKeyEvent(e);
+        }
+        if (e.getAction() == KeyEvent.ACTION_DOWN) js("LIB.key('" + k + "')");
+        return true;
+    }
+    /** Back on the library itself: closes the settings, or leaves the app. */
+    void back() { moveTaskToBack(true); }
+    int stickDir;
+    @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
+        if (moving || (e.getSource() & InputDevice.SOURCE_JOYSTICK) != InputDevice.SOURCE_JOYSTICK || e.getAction() != MotionEvent.ACTION_MOVE)
+            return super.dispatchGenericMotionEvent(e);
+        float x = e.getAxisValue(MotionEvent.AXIS_HAT_X), y = e.getAxisValue(MotionEvent.AXIS_HAT_Y);
+        float sx = e.getAxisValue(MotionEvent.AXIS_X), sy = e.getAxisValue(MotionEvent.AXIS_Y);
+        if (Math.abs(sx) > Math.abs(x)) x = sx;
+        if (Math.abs(sy) > Math.abs(y)) y = sy;
+        int d = x < -0.5f ? 1 : x > 0.5f ? 2 : y < -0.5f ? 3 : y > 0.5f ? 4 : 0;
+        if (d != stickDir && d != 0) js("LIB.key('" + new String[] { "", "left", "right", "up", "down" }[d] + "')");
+        stickDir = d;
+        return true;
+    }
+
+    /** window.Lib for library.html. */
+    final class Bridge {
+        /** The whole screen as JSON, or "" if nothing changed since version v. */
+        @JavascriptInterface public String state(int v) {
+            if (v == version) return "";
+            try {
+                JSONObject o = new JSONObject();
+                o.put("v", version).put("name", Pack.name).put("version", LinkActivity.appVersion(LibraryActivity.this));
+                Uri rt = Folders.tree(LibraryActivity.this, Folders.ROM_TREE), st = Folders.tree(LibraryActivity.this, Folders.SAVE_TREE);
+                o.put("romFolder", folderLabel(rt)).put("saveFolder", folderLabel(st)).put("boxArt", boxArt())
+                 .put("scanning", scanning).put("busy", busy).put("msg", msg);
+                JSONArray l = new JSONArray();
+                List<String> rec = recent();
+                synchronized (games) {
+                    for (int i = 0; i < games.size(); i++) {
+                        Game g = games.get(i); File art = artFile(g);
+                        l.put(new JSONObject().put("i", i).put("t", g.title()).put("s", g.sys).put("label", Sys.of(g.sys).label)
+                            .put("art", art.exists() ? "file://" + art.getAbsolutePath() : "").put("r", rec.indexOf(g.uri)));
+                    }
+                }
+                o.put("games", l);
+                return o.toString();
+            } catch (Exception e) { return ""; }
+        }
+        @JavascriptInterface public void play(final int i) {
+            ui.post(new Runnable() { public void run() {
+                Game g; synchronized (games) { g = i >= 0 && i < games.size() ? games.get(i) : null; }
+                if (g != null) LibraryActivity.this.play(g);
+            } });
+        }
+        @JavascriptInterface public void pickRoms() { ui.post(new Runnable() { public void run() { pickTree(PICK_ROMS); } }); }
+        @JavascriptInterface public void pickSaves() { ui.post(new Runnable() { public void run() { pickTree(PICK_SAVES); } }); }
+        /** No save folder: saves stay in the app's own storage. */
+        @JavascriptInterface public void appSaves() {
+            Uri old = Folders.tree(LibraryActivity.this, Folders.SAVE_TREE);
+            prefs.edit().remove(Folders.SAVE_TREE).apply(); release(old); changed();
+        }
+        @JavascriptInterface public void rescan() {
+            File[] sub = new File(getCacheDir(), "art").listFiles();      // pictures that were missing may have been added since
+            if (sub != null) for (File d : sub) { File[] fs = d.listFiles(); if (fs != null) for (File f : fs) if (f.getName().endsWith(".miss")) f.delete(); }
+            ui.post(new Runnable() { public void run() { LibraryActivity.this.rescan(); } });
+        }
+        @JavascriptInterface public void setBoxArt(boolean on) { prefs.edit().putBoolean("boxArt", on).apply(); changed(); if (on) fetchArt(); }
+        @JavascriptInterface public void back() { ui.post(new Runnable() { public void run() { LibraryActivity.this.back(); } }); }
+        @JavascriptInterface public void clearMsg() { msg = ""; changed(); }
+    }
+}

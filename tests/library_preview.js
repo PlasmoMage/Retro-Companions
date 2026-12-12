@@ -1,0 +1,88 @@
+// Shows the one app's pages in a desktop browser with stand-ins for its bridges: the library (window.Lib) and the game
+// page in library mode (window.Native), including the CHEATS screen. Stage the app first (PACK_DIR=app PACK=app
+// tools/stage_pack.sh). Needs Playwright. Writes PNGs into OUTDIR and prints any page errors.
+// usage: node tests/library_preview.js OUTDIR [width] [height]
+const { chromium } = require('playwright');
+const path = require('path');
+(async () => {
+  const [out, w = '1280', h = '720'] = process.argv.slice(2);
+  const A = path.resolve(__dirname, '../out/stage/app/assets');
+  const b = await chromium.launch();
+  let bad = 0;
+  async function page(init, arg, file) {
+    const pg = await b.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1 });
+    const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+    await pg.addInitScript(init, arg);
+    await pg.goto('file://' + path.join(A, file));
+    await pg.waitForTimeout(600);
+    return { pg, errs };
+  }
+  async function shot(p, name) {
+    await p.pg.screenshot({ path: path.join(out, name + '.png') });
+    console.log(name, p.errs.length ? p.errs : 'no errors');
+    if (p.errs.length) bad++;
+  }
+
+  // ---- the library
+  const libInit = ({ games, romFolder }) => {
+    const st = { v: 2, name: 'Retro Companions', version: '0.1', romFolder, saveFolder: '', boxArt: true, scanning: false, busy: '', msg: '', games };
+    window.calls = [];
+    window.Lib = {
+      state: v => v === st.v ? '' : JSON.stringify(st),
+      play: i => { calls.push('play ' + i); st.busy = 'Loading ' + st.games[i].t + '...'; st.v++; },
+      pickRoms: () => calls.push('roms'), pickSaves: () => calls.push('saves'), appSaves: () => calls.push('appsaves'),
+      rescan: () => calls.push('rescan'), setBoxArt: on => { st.boxArt = on; st.v++; }, back: () => calls.push('back'), clearMsg: () => {}
+    };
+  };
+  const names = ['Mega Man (USA)', 'Mega Man 2 (USA)', 'Mega Man 3 (USA)', 'Final Fantasy (USA)', 'Castlevania (USA) (Rev 1)',
+    'Super Mario Bros. 3 (USA) (Rev 1)', 'The Legend of Zelda (USA)', 'Kirby\'s Adventure (USA)', 'Metroid (USA)', 'Duck Tales (USA)'];
+  const games = names.map((t, i) => ({ i, t, s: 'nes', label: 'NES', art: '', r: i === 1 ? 0 : i === 3 ? 1 : -1 }));
+
+  let p = await page(libInit, { games: [], romFolder: '' }, 'library.html');
+  await shot(p, 'library-welcome');
+  await p.pg.close();
+
+  p = await page(libInit, { games, romFolder: 'Roms/NES' }, 'library.html');
+  await shot(p, 'library-games');
+  // controller: right twice, down once, then A starts that game
+  for (const k of ['right', 'right', 'right', 'down', 'a']) await p.pg.evaluate(k => LIB.key(k), k);
+  await p.pg.waitForTimeout(500);
+  await shot(p, 'library-loading');
+  console.log('calls', JSON.stringify(await p.pg.evaluate(() => calls)));
+  await p.pg.close();
+
+  p = await page(libInit, { games, romFolder: 'Roms/NES' }, 'library.html');
+  await p.pg.evaluate(() => LIB.key('menu'));
+  await p.pg.waitForTimeout(500);
+  await shot(p, 'library-settings');
+  await p.pg.close();
+
+  // ---- the game page, library mode, on the CHEATS screen
+  const gameInit = () => {
+    const f = () => false, z = () => 0, nop = () => {};
+    let cheats = [{ d: 'Infinite lives', c: 'SZKZGZ', on: true }, { d: '', c: '0075:09', on: false }];
+    window.Native = {
+      problem: () => '', game: () => 1, system: () => 'nes', systemLabel: () => 'NES', memSize: () => 0x10000, library: () => true,
+      gameInfo: () => JSON.stringify({ file: 'Mega Man 2 (USA).nes', name: 'Mega Man 2 (USA)', crc: '0FCFC04D', system: 'nes', label: 'NES' }),
+      cheatList: () => JSON.stringify(cheats), cheatSwitch: (i, on) => { cheats[i].on = on; }, cheatRemove: i => { cheats.splice(i, 1); },
+      cheatPrompt: nop, cheated: () => true,
+      version: () => '0.1', romName: () => 'Mega Man 2 (USA).nes', diag: () => 'preview', importProgress: z, mem: () => '',
+      fastForward: f, toggleFastForward: f, ffSpeed: () => 4, ffMusic: f, ambient: f, split: () => 3, filter: z, labelButtons: f,
+      raStatus: () => '{"login":0,"game":0}', raPoll: () => '', raList: () => '[]', slots: () => '0,0,0,0,0,0,0,0', cover: nop,
+      setFilter: nop, setFfSpeed: nop, setFfMusic: nop, setAmbient: nop, setSplit: nop, setLabelButtons: nop, begin: nop, pickRom: nop
+    };
+  };
+  p = await page(gameInit, {}, 'index.html');
+  await shot(p, 'game-page');
+  await p.pg.click('nav [data-p="gear"]');
+  await p.pg.waitForTimeout(300);
+  await shot(p, 'game-settings');
+  await p.pg.click('#cheat-btn');
+  await p.pg.waitForTimeout(300);
+  await p.pg.click('[data-c="on"][data-i="1"]');
+  await p.pg.waitForTimeout(300);
+  await shot(p, 'game-cheats');
+  await p.pg.close();
+  await b.close();
+  process.exit(bad ? 1 : 0);
+})();

@@ -12,15 +12,20 @@ function tile(g) {
     '</div><span>' + esc(g.t) + '</span></button>';
 }
 
+/** "NES (.nes) and Genesis (.md, .gen, .bin)": what the app plays, from the app. */
+function kinds(withExts) {
+  var l = (st.systems || []).map(function (x) { return esc(x.label) + (withExts ? ' (' + esc(x.exts) + ')' : ''); });
+  return l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l.join('');
+}
 function gamesHtml() {
   var h = st.msg ? '<div class="card warn">' + esc(st.msg) + '</div>' : '';
   if (st.packUpdates) h += '<div class="card row"><span>' + st.packUpdates + (st.packUpdates === 1 ? ' companion pack has an update.' : ' companion packs have updates.') +
     '</span>' + btn('packs', 'PACKS') + '</div>';
-  if (!st.romFolder) return h + '<h3>Welcome</h3><div class="card"><p>Pick the folder that holds your ROMs. The app lists the NES games in it ' +
-    '(files ending in .nes, in it and up to four folders down) and remembers the folder.</p>' + btn('roms', 'CHOOSE ROM FOLDER') +
+  if (!st.romFolder) return h + '<h3>Welcome</h3><div class="card"><p>Pick the folder that holds your ROMs. The app lists the ' + kinds(false) + ' games in it ' +
+    '(' + kinds(true) + ' files, in it and up to four folders down) and remembers the folder.</p>' + btn('roms', 'CHOOSE ROM FOLDER') +
     '<p class="dim">No games come with the app: you play your own. Saves stay inside the app until you choose a save folder in SETTINGS.</p></div>';
   if (!st.games.length) return h + '<div class="card"><p>' + (st.scanning ? 'Looking for games in ' + esc(st.romFolder) + '...' :
-    'No NES ROMs (.nes files) in ' + esc(st.romFolder) + '.') + '</p>' + (st.scanning ? '' : btn('roms', 'CHOOSE ANOTHER FOLDER') + ' ' + btn('rescan', 'LOOK AGAIN')) + '</div>';
+    'No ' + kinds(true) + ' ROMs in ' + esc(st.romFolder) + '.') + '</p>' + (st.scanning ? '' : btn('roms', 'CHOOSE ANOTHER FOLDER') + ' ' + btn('rescan', 'LOOK AGAIN')) + '</div>';
   var recent = st.games.filter(function (g) { return g.r >= 0; }).sort(function (a, b) { return a.r - b.r; });
   if (recent.length) h += '<h3 data-sec>Recently played</h3><div class="grid">' + recent.map(tile).join('') + '</div>';
   var by = {};
@@ -35,7 +40,8 @@ function settingsHtml() {
   return '<div class="row">' + btn('close', '&lsaquo; BACK') + '<b>SETTINGS</b></div>' +
     '<h3>ROM folder</h3><div class="card"><p>' + (st.romFolder ? esc(st.romFolder) : 'None chosen yet.') + '</p>' +
     '<div class="row">' + btn('roms', st.romFolder ? 'CHANGE' : 'CHOOSE') + (st.romFolder ? btn('rescan', 'LOOK FOR NEW GAMES') : '') + '</div>' +
-    '<p class="dim">NES games: files ending in .nes, in the folder and up to four folders down. A folder named cheats is left out.</p></div>' +
+    '<p class="dim">Games: ' + kinds(true) + ' files, in the folder and up to four folders down. A folder named cheats is left out. ' +
+    'A .bin file next to a .cue of the same name is a CD image, not a Genesis game, and is left out too.</p></div>' +
     '<h3>Save folder</h3><div class="card"><p>' + (st.saveFolder ? esc(st.saveFolder) : 'None: saves stay inside the app.') + '</p>' +
     '<div class="row">' + btn('saves', st.saveFolder ? 'CHANGE' : 'CHOOSE SAVE FOLDER') + (st.saveFolder ? btn('appsaves', 'KEEP SAVES IN THE APP ONLY') : '') + '</div>' +
     '<p class="dim">Each game\'s battery save (NAME.srm, the same file RetroArch uses) and its save states (states/NAME/) are copied to this ' +
@@ -50,7 +56,7 @@ function settingsHtml() {
     '<h3>Controls</h3><div class="card dim">D-pad or stick: move. A: play the game. START or Y: settings. B: back. L1 and R1: jump between lists.<br>' +
     'In a game, swipe from the left edge or press R3 for the companion page (on the Retroid Pocket Duo it has the second screen).</div>' +
     '<h3>About</h3><div class="card dim">' + esc(st.name) + ' ' + esc(st.version) + '. Free software under the GNU GPL, version 3 or later, with no warranty. ' +
-    'Source code, full credits and every licence: github.com/PlasmoMage/Retro-Companions. NES emulator: FCEUmm (GPL-2.0-or-later). ' +
+    'Source code, full credits and every licence: github.com/PlasmoMage/Retro-Companions. NES emulator: FCEUmm (GPL-2.0-or-later). Genesis emulator: clownmdemu (AGPL-3.0). ' +
     'RetroAchievements through rcheevos (MIT). Written with AI assistance (Claude). Game names are trademarks of their owners.</div>';
 }
 

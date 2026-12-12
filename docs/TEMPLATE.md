@@ -115,7 +115,7 @@ A pack there is treated as untrusted, so it runs differently:
   same, so a pack written as above runs unchanged, but there is no `document`, no `SHELL.N`, `$`, `each` or `setHtml`,
   and no `fetch`, `XMLHttpRequest`, `WebSocket`, `importScripts` or storage.
 - **Memory:** `update(mem, rom)` gets read-only views of one copy of memory taken for that tick: `mem.u8(a)`, `mem.u16(a)`,
-  `mem.u32(a)` (little-endian), `mem.bytes(a, n)`; `SHELL.mem(off, len)` reads the same copy. `rom` and `SHELL.rom` read
+  `mem.u32(a)` (little-endian; big-endian on the Genesis), `mem.bytes(a, n)`; `SHELL.mem(off, len)` reads the same copy. `rom` and `SHELL.rom` read
   the ROM (first 4 MB).
 - **Pages:** `html()` returns HTML as before, but the app cleans it before showing it: plain elements only (no `script`,
   `style`, `iframe`, `a`, `form`, `svg`, `input`), no event attributes and no links. Element ids get a `pi-` prefix.
@@ -158,6 +158,13 @@ achievement and the other way round:
 | NES | the CPU's address space: 0x0000-0x07FF RAM, 0x6000-0x7FFF cartridge RAM; the rest reads 0 | 64 KB |
 | GBA | 0x00000-0x07FFF IWRAM, 0x08000-0x47FFF EWRAM | 288 KB |
 | NDS | 0x000000-0x3FFFFF main RAM (02000000-023FFFFF) | 4 MB |
+| Genesis | 0x0000-0xFFFF the 68000's work RAM (FF0000-FFFFFF), in the 68000's own byte order | 64 KB |
+
+**Genesis byte order.** Offset `a` is the 68000's byte `FF0000 + a`, and `mem.u16`/`mem.u32` read big-endian, as the
+68000 does. RetroAchievements lays Genesis RAM out the way the emulators keep it, in 16-bit words with their bytes
+swapped, so an address from an achievement set or RA's memory inspector is `a ^ 1` here (RA's `0xC01` is `0xC00` here),
+and its 16-bit values read the other way round. A Genesis game is matched by the serial in its header (0x180, e.g.
+`"serial": "GM 00001009-00"`, shown on the GAME page when there is no pack) or by the CRC32 of the whole file.
 
 1. Open ⚙ → DEBUG while the game runs.
 2. Tap SNAPSHOT (it takes the whole table above), then do one thing in the game (pick up an item, lose a life), then tap SHOW CHANGES.
@@ -165,7 +172,7 @@ achievement and the other way round:
 
 SAVE DUMP TO DOWNLOADS writes all of it to a file for a closer look. `docs/RAM_X1.md` shows how the Mega Man X addresses were found and written down.
 
-On a computer, `tools/build_native.sh host` builds `out/host/probe`. It runs the same cores from a script (the system follows the ROM's extension: .sfc/.smc, .nes, .gba, .nds; `touch` and `drag` work the DS lower screen): press buttons, peek and poke memory, read cartridge save RAM (`speek`), and take screenshots.
+On a computer, `tools/build_native.sh host` builds `out/host/probe`. It runs the same cores from a script (the system follows the ROM's extension: .sfc/.smc, .nes, .gba, .nds, .md/.gen/.bin; `touch` and `drag` work the DS lower screen): press buttons, peek and poke memory, read cartridge save RAM (`speek`), and take screenshots.
 
 ## Building
 

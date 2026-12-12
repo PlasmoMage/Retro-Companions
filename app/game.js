@@ -38,7 +38,8 @@ window.PACK = {
   html: function () {
     var err = window.PACK_ERROR ? '<p class="warn">The companion pack for this game could not start: ' + esc(window.PACK_ERROR) + '</p>' : '';
     return err + '<h3>' + esc(info.label || '') + '</h3><div class="card"><div class="top"><b>' + esc(stem(info.file || '')) + '</b></div>' +
-      '<div class="dim">' + esc(info.file || '') + '<br>CRC32 ' + esc(info.crc || '?') + (info.system === 'nes' ? ' (without the iNES header, as No-Intro lists it)' : '') + '</div></div>' +
+      '<div class="dim">' + esc(info.file || '') + '<br>CRC32 ' + esc(info.crc || '?') + (info.system === 'nes' ? ' (without the iNES header, as No-Intro lists it)' : '') +
+      (info.serial ? '<br>Serial ' + esc(info.serial) + ' (from the ROM\'s header; packs can match on it)' : '') + '</div></div>' +
       (err ? '' : offerHtml()) +
       '<h3>Here now</h3><ul class="dim"><li>STATES (top right): 8 save-state slots.</li><li>&#9881; ACHIEVEMENTS: RetroAchievements.</li>' +
       '<li>&#9881; CHEATS: type codes or load a cheat file.</li><li>&#9881; BACK TO LIBRARY: pick another game.</li></ul>';

@@ -37,10 +37,15 @@ a handheld. If you find something wrong, please open an issue.
 
 ## One app: Retro Companions (in development)
 
-One app for every system instead of one APK per series, starting with **NES only**; Sega Genesis comes next, in the same
-app. The plan: [docs/PLAN_ONE_APP.md](docs/PLAN_ONE_APP.md). The app folder is [`app/`](app) (`app/pack.json`, its own
+One app for every system instead of one APK per series: **NES**, and from version 0.5 **Sega Genesis / Mega Drive**. The plan: [docs/PLAN_ONE_APP.md](docs/PLAN_ONE_APP.md). The app folder is [`app/`](app) (`app/pack.json`, its own
 `AndroidManifest.xml`, the library page); it shares the emulators, the game screen and the companion page with the apps
 below. It installs as `com.plasmomage.retrocompanions`, next to the per-series apps, which stay as they are.
+
+**Version 0.5 (step 5 of the plan, a test build; not released): Genesis.** Genesis / Mega Drive games (`.md`, `.gen`
+and `.bin` files; a `.bin` next to a `.cue` is a CD image and is left out) play with the clownmdemu emulator
+(AGPL-3.0), with saves, save states, RetroAchievements and cheats (Game Genie `ABCD-EFGH` and Pro Action Replay
+`FF0010:09`). The left, lower and right face buttons are A, B and C. Packs match a Genesis game by the serial in its
+header. No Genesis pack yet: the first one is step 6. Why clownmdemu and not BlastEm: [docs/PLAN_ONE_APP.md](docs/PLAN_ONE_APP.md).
 
 **Version 0.4 (steps 1-4 of the plan; the first release, a test build)**:
 [download Retro-Companions-0.4.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.4.apk)
@@ -92,7 +97,7 @@ icon is the shell's plain one, not an AI image. The library borrows ideas (a ROM
 Finished apps are in `downloads/`, one folder per companion. To install: download the `.apk` on the device and open it (allow installs from that
 app if Android asks). A new version installs over the old one and keeps your ROM, saves and save states.
 
-The shared base here runs SNES (bsnes), NES (FCEUmm), GBA (mGBA) and DS (melonDS) games; each app carries only the emulators its games need.
+The shared base here runs SNES (bsnes), NES (FCEUmm), GBA (mGBA), DS (melonDS) and Genesis (clownmdemu, the one app only) games; each app carries only the emulators its games need.
 The Legend of Zelda (GBC) is its own app built on SameBoy, in [`apps/zelda-gbc`](apps/zelda-gbc). The GB and PS1 companions
 each need their system's emulator added first; the PS1 plan (and how the DS one was done) is in [docs/PLAN_PS1_DS.md](docs/PLAN_PS1_DS.md).
 
@@ -291,7 +296,7 @@ Test build: checked in the emulator on a computer, not yet on a handheld.
 
 ## Build
 ```
-tools/setup_toolchain.sh                     # once: sysroot, C++ runtime, patched bsnes, FCEUmm, mGBA, patched melonDS (no NDK needed)
+tools/setup_toolchain.sh                     # once: sysroot, C++ runtime, patched bsnes, FCEUmm, mGBA, patched melonDS, clownmdemu (no NDK needed)
 tools/build_apk.sh                           # builds packs/mmx; PACK=name for another pack (NEW_KEY=1 for a new pack's first build)
 tools/build_app.sh                           # builds the one app, Retro Companions (app/); signed with tools/retrocompanions.keystore
 tools/catalog.sh TAG ID...                    # the one app's pack zips (out/packs/) and their catalog.json entries
@@ -331,7 +336,9 @@ permission. **Playtester: Jack.**
 Emulation is **bsnes** (GPLv3, github.com/libretro/bsnes), **FCEUmm** (GPL-2.0-or-later, github.com/libretro/libretro-fceumm;
 licence in `licenses/FCEUmm-GPL-2.0.txt`) and **mGBA** (Copyright © 2013 – 2026 Jeffrey Pfau, MPL-2.0, github.com/libretro/mgba;
 licence in `licenses/mGBA-MPL-2.0.txt`) and **melonDS** (GPL-3.0, github.com/libretro/melonDS, with Gilead Kutnick's FreeBIOS,
-BSD-2-Clause, `licenses/FreeBIOS-BSD-2-Clause.txt`), each at the commit `tools/setup_toolchain.sh` pins; FCEUmm and mGBA unmodified, bsnes with the small additions in
+BSD-2-Clause, `licenses/FreeBIOS-BSD-2-Clause.txt`) and, in the one app, **clownmdemu** (Clownacy, AGPL-3.0,
+github.com/Clownacy/clownmdemu-libretro; `licenses/clownmdemu-AGPL-3.0.txt`, and the libraries built into it in
+`licenses/clownmdemu-libraries.txt`), each at the commit `tools/setup_toolchain.sh` pins; FCEUmm, mGBA and clownmdemu unmodified, bsnes with the small additions in
 `native/bsnes_patch.py`, melonDS with those in `native/melonds_patch.py`. Also LLVM libc++, libc++abi, libunwind and compiler-rt builtins
 (Apache-2.0 with LLVM exception; `licenses/LLVM-Apache-2.0-with-LLVM-exception.txt`). **rcheevos** (MIT, RetroAchievements; licence in `native/rcheevos/LICENSE`).
 Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1; `licenses/Fonts-OFL-1.1.txt`), and a digits-only subset of Roboto

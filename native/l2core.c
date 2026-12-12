@@ -95,7 +95,9 @@ static int open_core(void) {
  * A region comes from a libretro memory id, or, when id is MAPPED, from the memory map the core reported at addr. */
 #define MAPPED 0xFFFFu
 struct region { uint32_t off, size; unsigned id; uint64_t addr; };
-struct sysdesc { const char *name; uint32_t space; struct region r[4]; };
+/* swap16: the core keeps RAM as 16-bit words in the host's byte order (the 68000 is big-endian), so l2_read and l2_write
+ * swap each pair of bytes: offset a is the 68000's byte FF0000 + a. RetroAchievements reads the core's own order (ra.c). */
+struct sysdesc { const char *name; uint32_t space; struct region r[4]; int swap16; };
 static const struct sysdesc SYSTEMS[] = {
   { "snes", 0x20000, { { 0x00000, 0x20000, RETRO_MEMORY_SYSTEM_RAM, 0 } } },           /* work RAM, 7E0000 - 7FFFFF */
   { "nes",  0x10000, { { 0x0000, 0x0800, RETRO_MEMORY_SYSTEM_RAM, 0 },                  /* the CPU's address space */
@@ -103,6 +105,7 @@ static const struct sysdesc SYSTEMS[] = {
   { "gba",  0x48000, { { 0x00000, 0x08000, MAPPED, 0x03000000 },                         /* IWRAM */
                        { 0x08000, 0x40000, MAPPED, 0x02000000 } } },                     /* EWRAM */
   { "nds",  0x400000, { { 0x000000, 0x400000, RETRO_MEMORY_SYSTEM_RAM, 0 } } },          /* main RAM, 02000000 - 023FFFFF */
+  { "md",   0x10000, { { 0x0000, 0x10000, RETRO_MEMORY_SYSTEM_RAM, 0 } }, 1 },           /* 68000 work RAM, FF0000 - FFFFFF */
 };
 static const struct sysdesc *sys = &SYSTEMS[0];
 static int is_snes(void) { return sys == &SYSTEMS[0]; }
@@ -156,7 +159,7 @@ int l2_regions(uint32_t *out, int max) {
 
 /* ---------------------------------------------------------------- the frontend */
 static char fe_sysdir[512] = ".", fe_savedir[512] = ".", fe_rom[1024], fe_srm[1200];
-static uint16_t fb[L2_MAX_W * L2_MAX_H];
+static uint16_t fb[L2_MAX_W * L2_MAX_H], swfb[L2_MAX_W * L2_MAX_H];
 static int fb_w = 256, fb_h = 224, fb_new, fmt = RETRO_PIXEL_FORMAT_0RGB1555;
 static int16_t abuf[32768];
 static int alen;
@@ -209,6 +212,14 @@ static bool fe_env(unsigned cmd, void *d) {
     return v->value != NULL;
   }
   case RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE: *(bool *)d = false; return true;
+  case RETRO_ENVIRONMENT_GET_CURRENT_SOFTWARE_FRAMEBUFFER: {
+    /* Genesis only (clownmdemu): it draws straight into this 0RGB1555 buffer. Otherwise it would turn the colours it was
+     * given before its first frame in one format and draw them in another (a wrong palette until the game changes it). */
+    struct retro_framebuffer *f = d;
+    if (!sys->swap16 || f->width > L2_MAX_W || f->height > L2_MAX_H) return false;
+    f->data = swfb; f->pitch = f->width * 2; f->format = RETRO_PIXEL_FORMAT_0RGB1555; f->memory_flags = 0;
+    return true;
+  }
   case RETRO_ENVIRONMENT_SET_MEMORY_MAPS: {
     const struct retro_memory_map *m = d;
     nmaps = m->num_descriptors < NMAP ? m->num_descriptors : NMAP;
@@ -226,8 +237,9 @@ static void fe_video(const void *d, unsigned w, unsigned h, size_t pitch) {
   for (unsigned y = 0; y < h; y++) {
     const uint8_t *row = (const uint8_t *)d + y * pitch;
     uint16_t *o = fb + y * w;
-    if (fmt == RETRO_PIXEL_FORMAT_RGB565) memcpy(o, row, w * 2);
-    else if (fmt == RETRO_PIXEL_FORMAT_XRGB8888) {
+    int f = d == (const void *)swfb ? RETRO_PIXEL_FORMAT_0RGB1555 : fmt;    /* a frame drawn in our own buffer */
+    if (f == RETRO_PIXEL_FORMAT_RGB565) memcpy(o, row, w * 2);
+    else if (f == RETRO_PIXEL_FORMAT_XRGB8888) {
       const uint32_t *s = (const uint32_t *)row;
       for (unsigned x = 0; x < w; x++) { uint32_t v = s[x]; o[x] = (uint16_t)(((v >> 8) & 0xF800) | ((v >> 5) & 0x07E0) | ((v >> 3) & 0x1F)); }
     } else {
@@ -320,6 +332,7 @@ int l2_load(const char *path) {
   else { size_t n; if (!(rom_data = read_file(path, &n))) return -1; gi.data = rom_data; gi.size = n; }
   loaded = retro_load_game(&gi);
   if (!loaded) { free(rom_data); rom_data = NULL; return -3; }
+  { struct retro_system_av_info av; retro_get_system_av_info(&av); }   /* as RetroArch does: some cores pick their pixel format here */
   srm_path(path);
   if (!C.write_save) read_srm();
   remember_save();
@@ -356,6 +369,14 @@ static void mem_io(uint32_t off, uint8_t *buf, size_t n, int write) {
     if (!p) continue;
     uint64_t a = off > r->off ? off : r->off, b = (uint64_t)off + n < (uint64_t)r->off + len ? (uint64_t)off + n : (uint64_t)r->off + len;
     if (a >= b) continue;
+    if (sys->swap16) {                                        /* the 68000's byte x is at x ^ 1 in a little-endian core */
+      for (uint64_t x = a; x < b; x++) {
+        uint32_t i = (uint32_t)((x - r->off) ^ 1);
+        if (i >= len) continue;
+        if (write) p[i] = buf[x - off]; else buf[x - off] = p[i];
+      }
+      continue;
+    }
     if (write) memcpy(p + (a - r->off), buf + (a - off), (size_t)(b - a));
     else memcpy(buf + (a - off), p + (a - r->off), (size_t)(b - a));
   }

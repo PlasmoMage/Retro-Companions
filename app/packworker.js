@@ -26,12 +26,17 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
 function hex(v, n) { var s = (v >>> 0).toString(16).toUpperCase(); while (s.length < n) s = '0' + s; return s; }
 function hexToBytes(h) { var out = new Uint8Array((h || '').length >> 1); for (var i = 0; i < out.length; i++) out[i] = parseInt(h.substr(i * 2, 2), 16); return out; }
 function diffBytes(a, b, base) { var out = [], n = Math.min(a.length, b.length); for (var i = 0; i < n; i++) if (a[i] !== b[i]) out.push({ addr: base + i, from: a[i], to: b[i] }); return out; }
-/** Read-only views of one tick's copy of memory (or of the ROM): u8/u16/u32 little-endian, bytes(off, len). */
+/** Read-only views of one tick's copy of memory (or of the ROM): u8/u16/u32, bytes(off, len). u16 and u32 read the way
+ *  the system's CPU does: little-endian, except on the Genesis (the 68000 is big-endian; init's big). */
+var big = false;
 function view(get) {
   return {
     u8: function (a) { return get()[a] || 0; },
-    u16: function (a) { var m = get(); return (m[a] | m[a + 1] << 8) >>> 0; },
-    u32: function (a) { var m = get(); return (m[a] | m[a + 1] << 8 | m[a + 2] << 16 | m[a + 3] << 24) >>> 0; },
+    u16: function (a) { var m = get(); return (big ? m[a] << 8 | m[a + 1] : m[a] | m[a + 1] << 8) >>> 0; },
+    u32: function (a) {
+      var m = get();
+      return (big ? m[a] << 24 | m[a + 1] << 16 | m[a + 2] << 8 | m[a + 3] : m[a] | m[a + 1] << 8 | m[a + 2] << 16 | m[a + 3] << 24) >>> 0;
+    },
     bytes: function (a, n) { return get().slice(a, a + n); },
     get length() { return get().length; }
   };
@@ -108,7 +113,7 @@ var onMsg = function (ev) {
   var m = ev.data || {};
   try {
     if (m.t === 'init') {
-      store = m.store || {}; gameId = m.game | 0;
+      store = m.store || {}; gameId = m.game | 0; big = m.big === true;
       if (m.rom) rom8 = new Uint8Array(m.rom);
       load.apply(G, m.scripts);                    // the pack's own files only (/pack/...), then importScripts is gone
       load = null;

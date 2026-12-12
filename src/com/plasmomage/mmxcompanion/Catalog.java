@@ -32,7 +32,8 @@ import java.util.zip.ZipInputStream;
  *
  * catalog.json:
  *   { "format": 1, "packs": [ { "id", "name", "version", "about", "url", "size", "sha256", "minApp", "writesMemory",
- *                               "games": [ { "system": "nes", "crc32": "0FCFC04D", "name": "Mega Man 2 (NES, USA)" } ] } ] }
+ *                               "games": [ { "system": "nes", "crc32": "0FCFC04D", "name": "Mega Man 2 (NES, USA)" },
+ *                                          { "system": "md", "serial": "GM 00001009-00", "name": "..." } ] } ] }
  * tools/catalog.sh writes the entries from packs/ID.
  */
 final class Catalog {
@@ -78,9 +79,14 @@ final class Catalog {
             JSONArray g = o.optJSONArray("games");
             if (g != null) for (int k = 0; k < g.length() && k < 200; k++) {
                 JSONObject x = g.optJSONObject(k);
-                if (x == null || !has(systems, x.optString("system")) || !x.optString("crc32").matches("[0-9A-Fa-f]{8}")) continue;
-                e.games.put(new JSONObject().put("system", x.optString("system")).put("crc32", x.optString("crc32").toUpperCase(Locale.ROOT))
-                    .put("name", Packs.clip(x.optString("name", ""), 80)));
+                if (x == null || !has(systems, x.optString("system"))) continue;
+                String crc = x.optString("crc32"), serial = x.optString("serial").trim();
+                boolean byCrc = crc.matches("[0-9A-Fa-f]{8}"), bySerial = serial.matches("[\\x20-\\x7E]{1,16}");
+                if (!byCrc && !bySerial) continue;
+                JSONObject o2 = new JSONObject().put("system", x.optString("system")).put("name", Packs.clip(x.optString("name", ""), 80));
+                if (byCrc) o2.put("crc32", crc.toUpperCase(Locale.ROOT));
+                if (bySerial) o2.put("serial", serial);
+                e.games.put(o2);
             }
             if (e.games.length() > 0) out.add(e);
         }
@@ -262,14 +268,10 @@ final class Catalog {
     static synchronized void remove(Context c, String id) { if (id.matches("[a-z0-9\\-]{1,32}")) delete(new File(packsDir(c), id)); }
 
     /** A catalog pack that plays this game and can be installed, or null. */
-    static Entry offer(Context c, Sys sys, String crc) {
-        if (crc == null) return null;
+    static Entry offer(Context c, Sys sys, String crc, String serial) {
         for (Entry e : cached(c)) {
             if (appTooOld(c, e)) continue;
-            for (int i = 0; i < e.games.length(); i++) {
-                JSONObject g = e.games.optJSONObject(i);
-                if (g != null && sys.name.equals(g.optString("system")) && crc.equalsIgnoreCase(g.optString("crc32"))) return e;
-            }
+            for (int i = 0; i < e.games.length(); i++) if (Packs.plays(e.games.optJSONObject(i), sys, crc, serial)) return e;
         }
         return null;
     }

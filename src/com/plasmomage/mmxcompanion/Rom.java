@@ -20,6 +20,19 @@ final class Rom {
     static final int[] HEADERS = { 0x7FC0, 0xFFC0 };
 
     static boolean isNes(byte[] h, int n) { return n >= 16 && h[0] == 'N' && h[1] == 'E' && h[2] == 'S' && h[3] == 0x1A; }
+    /** A Genesis / Mega Drive ROM: "SEGA" at 0x100 (or 0x101). Interleaved .smd dumps don't have it there. */
+    static boolean isMd(byte[] h, int n) {
+        if (n < 0x190) return false;
+        for (int o = 0x100; o <= 0x101; o++) if (h[o] == 'S' && h[o + 1] == 'E' && h[o + 2] == 'G' && h[o + 3] == 'A') return true;
+        return false;
+    }
+    /** The Genesis header's serial ("GM 00001009-00" at 0x180), printable ASCII, trimmed; "" if there is none. */
+    static String mdSerial(byte[] h, int n) {
+        if (n < 0x18E) return "";
+        StringBuilder b = new StringBuilder();
+        for (int i = 0x180; i < 0x18E; i++) { int c = h[i] & 0xFF; b.append(c >= 0x20 && c < 0x7F ? (char) c : ' '); }
+        return b.toString().trim();
+    }
     /** The GBA header's fixed byte (0x96 at 0xB2) and the start of the ARM branch at 0. */
     static boolean isGba(byte[] h, int n) { return n >= 0xC0 && (h[0xB2] & 0xFF) == 0x96 && (h[3] & 0xFF) == 0xEA; }
     /** The NDS header: the unit code (0x12) is 0 (DS) or 2/3 (DSi), and the ARM9 entry address (0x24) is in main RAM. */

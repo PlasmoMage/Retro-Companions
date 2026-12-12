@@ -65,9 +65,11 @@ public class LinkActivity extends Activity {
      *  its system and the CRC32 of the ROM without its iNES header. */
     static final String EXTRA_ROM = "com.plasmomage.mmxcompanion.ROM", EXTRA_NAME = "com.plasmomage.mmxcompanion.NAME",
         EXTRA_FILE = "com.plasmomage.mmxcompanion.FILE", EXTRA_SYSTEM = "com.plasmomage.mmxcompanion.SYSTEM",
-        EXTRA_CRC = "com.plasmomage.mmxcompanion.CRC";
+        EXTRA_CRC = "com.plasmomage.mmxcompanion.CRC",
+        EXTRA_SERIAL = "com.plasmomage.mmxcompanion.SERIAL";
     /** The one app: the game's name for its save files, and the CRC32 shown on the GAME page. */
-    String libName = "", libCrc = "";
+    /** The one app's game: its save name, its CRC32 (NES: without the iNES header) and its header serial (Genesis). */
+    String libName = "", libCrc = "", libSerial = "";
     /** The one app: the companion pack for the loaded game, or null (then the app's own GAME page shows). */
     volatile Packs.Info pack;
     volatile boolean packGetting;
@@ -140,6 +142,7 @@ public class LinkActivity extends Activity {
             Pack.libSys = Sys.of(in.getStringExtra(EXTRA_SYSTEM));
             libName = in.getStringExtra(EXTRA_NAME);
             libCrc = in.getStringExtra(EXTRA_CRC) == null ? "" : in.getStringExtra(EXTRA_CRC);
+            libSerial = in.getStringExtra(EXTRA_SERIAL) == null ? "" : in.getStringExtra(EXTRA_SERIAL);
             romName = in.getStringExtra(EXTRA_FILE) == null ? libName : in.getStringExtra(EXTRA_FILE);
             romFile = new File(rom);
             gameId = 1; go = true;                            // just picked in the library: no START screen
@@ -206,7 +209,7 @@ public class LinkActivity extends Activity {
             checkRom();
             raStart();
             if (Pack.library) {
-                pack = Packs.find(LinkActivity.this, Pack.libSys, libCrc);
+                pack = Packs.find(LinkActivity.this, Pack.libSys, libCrc, libSerial);
                 if (pack != null) gameId = pack.game;
                 findCheatFile();
             }
@@ -359,7 +362,7 @@ public class LinkActivity extends Activity {
         final android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle("Add a cheat code").setView(box)
             .setPositiveButton("ADD", new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface di, int w) {
-                String code = Cheats.clean(c.getText().toString());
+                String code = Cheats.normalize(Pack.system(gameId), c.getText().toString());
                 if (code.isEmpty()) return;
                 String bad = Cheats.unsupported(Pack.system(gameId), code);
                 if (bad != null) { android.widget.Toast.makeText(LinkActivity.this, "Not a code the " + Pack.system(gameId).label + " core reads: " + bad, android.widget.Toast.LENGTH_LONG).show(); return; }
@@ -744,7 +747,9 @@ public class LinkActivity extends Activity {
             return true;
         }
         int bit = 0;
-        boolean lab = labelButtons;                        // by position: Android's A is the lower face button, the SNES's B
+        // by position: Android's A is the lower face button, the SNES's B. The Genesis is always by position: its A, B and C
+        // are the left, lower and right buttons (RetroPad Y, B and A in clownmdemu), whatever the pad's labels say.
+        boolean lab = labelButtons && Pack.system(gameId) != Sys.MD;
         switch (code) {
             case KeyEvent.KEYCODE_BUTTON_A: bit = lab ? A : B; break;
             case KeyEvent.KEYCODE_BUTTON_B: bit = lab ? B : A; break;
@@ -1080,7 +1085,7 @@ public class LinkActivity extends Activity {
         /** The loaded game for the GAME page: {"file", "name", "crc", "system", "label"}. */
         @JavascriptInterface public String gameInfo() {
             try {
-                return new org.json.JSONObject().put("file", romName).put("name", libName).put("crc", libCrc)
+                return new org.json.JSONObject().put("file", romName).put("name", libName).put("crc", libCrc).put("serial", libSerial)
                     .put("system", Pack.system(gameId).name).put("label", Pack.system(gameId).label).toString();
             } catch (Exception e) { return "{}"; }
         }
@@ -1088,7 +1093,7 @@ public class LinkActivity extends Activity {
          *  "size", "writes", "about"}, or "". */
         @JavascriptInterface public String packOffer() {
             if (!Pack.library || pack != null) return "";
-            Catalog.Entry e = Catalog.offer(LinkActivity.this, Pack.libSys, libCrc);
+            Catalog.Entry e = Catalog.offer(LinkActivity.this, Pack.libSys, libCrc, libSerial);
             if (e == null) return "";
             try {
                 return new org.json.JSONObject().put("id", e.id).put("name", e.name).put("version", e.version).put("size", e.size)
@@ -1098,12 +1103,12 @@ public class LinkActivity extends Activity {
         /** Downloads the offered pack; once it is in place, the page starts again with it. */
         @JavascriptInterface public void packInstall() {
             if (!Pack.library || pack != null || packGetting) return;
-            final Catalog.Entry e = Catalog.offer(LinkActivity.this, Pack.libSys, libCrc);
+            final Catalog.Entry e = Catalog.offer(LinkActivity.this, Pack.libSys, libCrc, libSerial);
             if (e == null) return;
             packGetting = true; packGetError = "";
             new Thread(new Runnable() { public void run() {
                 String err = Catalog.download(LinkActivity.this, e);
-                final Packs.Info p = err == null ? Packs.find(LinkActivity.this, Pack.libSys, libCrc) : null;
+                final Packs.Info p = err == null ? Packs.find(LinkActivity.this, Pack.libSys, libCrc, libSerial) : null;
                 if (err == null && p == null) err = "the pack doesn't list this game";
                 packGetError = err == null ? "" : err;
                 packGetting = false;
@@ -1131,7 +1136,7 @@ public class LinkActivity extends Activity {
         /** A dialog to type a code (the page's own text fields don't raise the keyboard on the handhelds). */
         @JavascriptInterface public void cheatPrompt() { ui.post(new Runnable() { public void run() { LinkActivity.this.cheatPrompt(); } }); }
         // ---- the one app's companion pack: what the page's pack host (packhost.js) hands the pack, and nothing more ----
-        /** The pack for this game: {"id", "name", "version", "game", "tickHz", "writes", "writeOk", "scripts": [...], "style"}, or "" for none. */
+        /** The pack for this game: {"id", "name", "version", "game", "tickHz", "writes", "writeOk", "scripts": [...], "style", "system"}, or "" for none. */
         @JavascriptInterface public String packInfo() {
             Packs.Info p = pack;
             if (p == null) return "";
@@ -1139,7 +1144,7 @@ public class LinkActivity extends Activity {
                 Boolean ok = Packs.writeAllowed(LinkActivity.this, p.id);
                 return new org.json.JSONObject().put("id", p.id).put("name", p.name).put("version", p.version).put("game", p.game)
                     .put("tickHz", p.tickHz).put("writes", p.writes).put("writeOk", ok != null && ok).put("builtIn", p.builtIn)
-                    .put("scripts", new org.json.JSONArray(p.scripts)).put("style", p.style).toString();
+                    .put("scripts", new org.json.JSONArray(p.scripts)).put("style", p.style).put("system", Pack.libSys.name).toString();
             } catch (Exception e) { return ""; }
         }
         /** The pack's own saved settings, as a JSON object of strings. */

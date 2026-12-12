@@ -46,7 +46,8 @@ for pid in ids:
             z.writestr(i, open(os.path.join(src, r), 'rb').read())
     data = open(zpath, 'rb').read()
     if len(data) > 8 << 20: sys.exit('%s is over 8 MB, the most the app downloads' % zname)
-    games = [{'system': g.get('system', 'snes'), 'crc32': g['crc32'], 'name': g.get('name', '')} for g in p['games'] if g.get('crc32')]
+    games = [dict([('system', g.get('system', 'snes'))] + [(k, g[k]) for k in ('crc32', 'serial') if g.get(k)] + [('name', g.get('name', ''))])
+             for g in p['games'] if g.get('crc32') or g.get('serial')]          # NES by CRC32; Genesis by header serial or CRC32
     old = next((e for e in cat['packs'] if e['id'] == pid), {})
     e = {'id': pid, 'name': p.get('catalogName', old.get('name', p['name'])), 'version': ver,
          'about': p.get('about', old.get('about', '')), 'url': files_url + tag + '/' + zname,

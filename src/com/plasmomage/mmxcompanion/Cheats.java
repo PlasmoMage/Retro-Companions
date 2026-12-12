@@ -77,10 +77,21 @@ final class Cheats {
 
     /** What the NES core (FCEUmm) reads: Game Genie (6 or 8 letters), raw AAAA:VV and AAAA?CC:VV, and Pro Action Replay (8 hex digits). */
     static final String NES = "[APZLGITYEOXUKSVN]{6}|[APZLGITYEOXUKSVN]{8}|[0-9A-F]{4}:[0-9A-F]{2}|[0-9A-F]{4}\\?[0-9A-F]{2}:[0-9A-F]{2}|[0-9A-F]{8}";
-    /** A code as the file or the player wrote it, made ready for the core: cleaned, and for the NES, Game Genie codes
-     *  written with a hyphen (AAEA-ULPA) joined up. */
+    /** What the Genesis core (clownmdemu) reads: Game Genie (ABCD-EFGH, with the hyphen) and Pro Action Replay
+     *  (AAAAAA:VV or AAAAAA:VVVV, 68000 addresses: FF0010:09 writes work RAM, a ROM address patches the ROM). */
+    static final String MD = "[A-HJ-NPR-TV-Z0-9]{4}-[A-HJ-NPR-TV-Z0-9]{4}|[0-9A-F]{6}:[0-9A-F]{2}|[0-9A-F]{6}:[0-9A-F]{4}";
+    /** A code as the file or the player wrote it, made ready for the core: cleaned; for the NES, Game Genie codes
+     *  written with a hyphen (AAEA-ULPA) joined up; for the Genesis, ones written without it (ABCDEFGH) given one. */
     static String normalize(Sys s, String code) {
         String c = clean(code);
+        if (s == Sys.MD && !c.isEmpty()) {
+            StringBuilder b = new StringBuilder();
+            for (String part : c.split("\\+")) {
+                if (b.length() > 0) b.append('+');
+                b.append(part.matches("[A-HJ-NPR-TV-Z0-9]{8}") ? part.substring(0, 4) + "-" + part.substring(4) : part);
+            }
+            return b.toString();
+        }
         if (s != Sys.NES || c.isEmpty()) return c;
         StringBuilder b = new StringBuilder();
         for (String part : c.split("\\+")) {
@@ -220,12 +231,12 @@ final class Cheats {
         return f.toString();
     }
 
-    static String hint(Sys s) { return s == Sys.NES ? "code: SXIOPO or 0075:09" : "code"; }
+    static String hint(Sys s) { return s == Sys.NES ? "code: SXIOPO or 0075:09" : s == Sys.MD ? "code: ABCD-EFGH or FF0010:09" : "code"; }
     /** The first part of a cleaned code the system's core can't read, or null if it reads them all. */
     static String unsupported(Sys s, String code) {
         for (String part : code.split("\\+")) {
             if (part.isEmpty()) continue;
-            if (s == Sys.NES ? !part.matches(NES) : !part.matches("[0-9A-F:?\\-]{1,15}")) return part;
+            if (s == Sys.NES ? !part.matches(NES) : s == Sys.MD ? !part.matches(MD) : !part.matches("[0-9A-F:?\\-]{1,15}")) return part;
         }
         return null;
     }

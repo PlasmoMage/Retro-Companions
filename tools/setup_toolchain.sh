@@ -47,6 +47,9 @@ fi
 # DS core: melonDS (GPL-3.0), libretro's copy
 [ -d "$SRC/melonds" ] || { git clone -q https://github.com/libretro/melonDS "$SRC/melonds" && git -C "$SRC/melonds" checkout -q 4081e8358e66f1ea11879560be6b813dfeaab75a
   python3 "$ROOT/native/melonds_patch.py" "$SRC/melonds"; }
+# Genesis core: clownmdemu (AGPL-3.0; its CD and helper libraries ISC, libchdr BSD-3), the libretro port with its submodules
+[ -d "$SRC/clownmdemu" ] || { git clone -q https://github.com/Clownacy/clownmdemu-libretro "$SRC/clownmdemu" && git -C "$SRC/clownmdemu" checkout -q a4e557c73258e890fd94542d88c6249d8d98ed75
+  git -C "$SRC/clownmdemu" submodule -q update --init --recursive; }
 [ -f "$SRC/android-33/android.jar" ] || { git clone -q --depth 1 --filter=blob:none --sparse https://github.com/Sable/android-platforms "$SRC/android-platforms"
   (cd "$SRC/android-platforms" && git sparse-checkout set android-33); mkdir -p "$SRC/android-33"; cp "$SRC/android-platforms/android-33/android.jar" "$SRC/android-33/"; }
 echo "toolchain ready in $SRC"

@@ -25,7 +25,8 @@ const path = require('path');
 
   // ---- the library
   const libInit = ({ games, romFolder }) => {
-    const st = { v: 2, name: 'Retro Companions', version: '0.1', romFolder, saveFolder: '', boxArt: true, scanning: false, busy: '', msg: '', games };
+    const st = { v: 2, name: 'Retro Companions', version: '0.5', romFolder, saveFolder: '', boxArt: true, scanning: false, busy: '', msg: '', games,
+      systems: [{ label: 'NES', exts: '.nes' }, { label: 'Genesis', exts: '.md, .gen, .bin' }] };
     window.calls = [];
     window.Lib = {
       state: v => v === st.v ? '' : JSON.stringify(st),
@@ -49,7 +50,9 @@ const path = require('path');
   };
   const names = ['Mega Man (USA)', 'Mega Man 2 (USA)', 'Mega Man 3 (USA)', 'Final Fantasy (USA)', 'Castlevania (USA) (Rev 1)',
     'Super Mario Bros. 3 (USA) (Rev 1)', 'The Legend of Zelda (USA)', 'Kirby\'s Adventure (USA)', 'Metroid (USA)', 'Duck Tales (USA)'];
-  const games = names.map((t, i) => ({ i, t, s: 'nes', label: 'NES', art: '', r: i === 1 ? 0 : i === 3 ? 1 : -1 }));
+  const games = names.map((t, i) => ({ i, t, s: 'nes', label: 'NES', art: '', r: i === 1 ? 0 : i === 3 ? 1 : -1 }))
+    .concat(['Sonic The Hedgehog (USA, Europe)', 'Phantasy Star IV (USA)', 'Streets of Rage 2 (USA)'].map((t, k) =>
+      ({ i: names.length + k, t, s: 'md', label: 'Genesis', art: '', r: k === 0 ? 2 : -1 })));
 
   let p = await page(libInit, { games: [], romFolder: '' }, 'library.html');
   await shot(p, 'library-welcome');
@@ -119,6 +122,17 @@ const path = require('path');
   await p.pg.click('[data-c="fdel"]');
   await p.pg.waitForTimeout(300);
   await shot(p, 'game-cheats-file-removed');
+  await p.pg.close();
+
+  // ---- a Genesis game: the buttons note instead of the label/position choice, and the Genesis cheat help
+  p = await page(gameInit, {}, 'index.html');
+  await p.pg.evaluate(() => { Native.system = () => 'md'; Native.systemLabel = () => 'Genesis'; });
+  await p.pg.click('nav [data-p="gear"]');
+  await p.pg.waitForTimeout(300);
+  await shot(p, 'genesis-settings');
+  await p.pg.click('#cheat-btn');
+  await p.pg.waitForTimeout(300);
+  await shot(p, 'genesis-cheats');
   await p.pg.close();
 
   // ---- the GAME page with no pack, when the catalog has one

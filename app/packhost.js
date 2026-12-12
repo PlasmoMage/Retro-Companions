@@ -149,7 +149,7 @@ function tick() {
 var store = {};
 try { store = JSON.parse(N.packStore()) || {}; } catch (e) { store = {}; }
 var rom = b64bytes(N.romB64());
-send({ t: 'init', game: info.game | 0, store: store, rom: rom.buffer,
+send({ t: 'init', game: info.game | 0, big: info.system === 'md', store: store, rom: rom.buffer,
   scripts: (info.scripts || []).map(function (s) { return '/pack/' + s; }) }, [rom.buffer]);
 setTimeout(function () { if (!ready) fail('it did not start within 10 seconds'); }, 10000);
 })();

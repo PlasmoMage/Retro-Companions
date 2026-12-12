@@ -50,11 +50,12 @@ function cleanPath(p) {
     const f = () => false, z = () => 0, nop = () => {};
     const store = {};
     let allow = true;
+    const sys = pj.games[0].system || 'nes', label = sys === 'md' ? 'Genesis' : sys.toUpperCase();   // the pack's first game's system
     window.Native = {
-      problem: () => '', game: () => game, system: () => 'nes', systemLabel: () => 'NES', memSize: () => ram.length, library: () => true,
-      gameInfo: () => JSON.stringify({ file: 'Test (USA).nes', name: 'Test (USA)', crc: pj.games[0].crc32, system: 'nes', label: 'NES' }),
+      problem: () => '', game: () => game, system: () => sys, systemLabel: () => label, memSize: () => ram.length, library: () => true,
+      gameInfo: () => JSON.stringify({ file: 'Test (USA).' + sys, name: 'Test (USA)', crc: pj.games[0].crc32 || '', serial: pj.games[0].serial || '', system: sys, label }),
       packInfo: () => JSON.stringify({ id: pj.id, name: pj.name, version: pj.version || '', game, tickHz: pj.tickHz || 6, writes: !!pj.writesMemory,
-        writeOk: allow, builtIn: true, scripts: pj.scripts || ['game.js'], style: !!pj.style }),
+        writeOk: allow, builtIn: true, scripts: pj.scripts || ['game.js'], style: !!pj.style, system: sys }),
       packStore: () => JSON.stringify(store), packStorePut: (k, v) => { if (v === null) delete store[k]; else store[k] = v; },
       packWrite: s => { window.__write(s); return pj.writesMemory && allow; }, packSetWrites: v => { allow = v; }, openPage: nop,
       memB64: () => btoa(String.fromCharCode.apply(null, ram.slice(0, 0x10000))), romB64: () => '',

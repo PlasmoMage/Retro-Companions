@@ -82,7 +82,8 @@ html.f-pixel body,html.f-pixel button,html.f-pixel input{font-family:"Num","Pixe
       <div id="dsset" hidden><h3>DS screens on one display</h3><div class="row" id="dslayout"><button data-v="0">AUTO</button><button data-v="1">ONE ABOVE THE OTHER</button><button data-v="2">SIDE BY SIDE</button></div>
         <p class="dim">With two displays the top screen is on the main one, the bottom screen (touch) on the second, and the page slides in from the left edge.</p></div>
       <h3>Side bars</h3><div class="row"><button id="amb">AMBIENT FILL</button></div>
-      <h3>Buttons</h3><div class="row"><button id="map-label">MATCH LABELS</button><button id="map-pos">MATCH SNES POSITIONS</button></div>
+      <h3>Buttons</h3><div class="row" id="map-row"><button id="map-label">MATCH LABELS</button><button id="map-pos">MATCH SNES POSITIONS</button></div>
+      <p class="dim" id="map-md" style="display:none">Genesis: the left, lower and right face buttons are A, B and C; the top one is Y, L1 is X and R1 is Z (six-button games); SELECT is MODE.</p>
       <h3>Checklists</h3><div class="row"><button id="reset">CLEAR THIS GAME'S TICKS</button></div>
       <h3>Game file</h3><div class="row"><button id="change">CHANGE GAME</button><button data-g="debug">DEBUG</button></div><pre id="about"></pre>
       <div class="dim" id="disclaimer"></div>

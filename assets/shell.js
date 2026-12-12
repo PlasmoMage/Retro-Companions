@@ -128,7 +128,9 @@ function cheatsHtml() {
   try { l = JSON.parse(N.cheatList()); } catch (e) { }
   var h = N.cheated() ? '<p class="warn">A cheat was used this session: achievements are off until the game is started again from the library.</p>' : '';
   h += cheatFileHtml() + '<h3>Typed codes</h3><div class="row"><button data-c="add">ADD A CODE</button></div>' +
-    '<p class="dim">Game Genie codes (SXIOPO, 8 letters too) and raw codes (0075:09, or 0075?05:09 to change 05 only). ' +
+    '<p class="dim">' + (N.system && N.system() === 'md' ?
+      'Game Genie codes (ABCD-EFGH) and Pro Action Replay codes (FF0010:09 sets one byte of work RAM, FF0010:0009 two; a ROM address patches the ROM). ' :
+      'Game Genie codes (SXIOPO, 8 letters too) and raw codes (0075:09, or 0075?05:09 to change 05 only). ') +
     'Join codes with + to make one cheat. Once a cheat is used, achievements stay off until the game is started again from the library. ' +
     'A cheat can also change what the companion page shows (lives stuck at 9, say).</p>';
   if (!l.length) return h + '<p class="dim">No typed codes for this game.</p>';
@@ -206,6 +208,8 @@ function gear() {
   if (ds) each('#dslayout button', function (b) { var v = +b.getAttribute('data-v'); b.classList.toggle('on', v === N.dsLayout()); b.onclick = function () { N.setDsLayout(v); gear(); }; });
   each('#fontset button', function (b) { var f = b.getAttribute('data-f'); b.classList.toggle('on', f === (store('font') || '')); b.onclick = function () { store('font', f); applyFont(); gear(); }; });
   if (N.systemLabel) $('map-pos').textContent = 'MATCH ' + N.systemLabel() + ' POSITIONS';
+  var md = !!(N.system && N.system() === 'md');                         // the Genesis is always mapped by position
+  $('map-row').style.display = md ? 'none' : ''; $('map-md').style.display = md ? '' : 'none';
   $('map-label').classList.toggle('on', N.labelButtons()); $('map-pos').classList.toggle('on', !N.labelButtons());
   $('about').textContent = N.romName() + '\n' + (library() ? 'Retro Companions' : P.name) + ' ' + N.version() + (P.about ? '\n' + P.about : '');
   if (P.gear) P.gear($('packset'));

@@ -12,14 +12,24 @@ import android.media.AudioTrack;
  */
 final class AudioOut {
     private final AudioTrack track;
-    final int rate, bufFrames;
+    final int rate, bufFrames;         // rate: what the track plays at
+    private final int dec;             // input frames averaged into one before resampling (1 = none)
+    private final double toTrack;      // track rate / averaged input rate
+    private short[] avg = new short[8192];
+    private int accL, accR, accN;      // a partly averaged frame carried to the next call
     private long written;              // frames written
     private final short[] out = new short[16384];
     private double phase;              // position between input frames
     private short lastL, lastR;
     volatile double fill;              // 0..1, for the stats overlay
 
-    AudioOut(int rate) {
+    /** coreRate: the core's sample rate. Over 48 kHz (the Genesis core mixes at about 224 kHz, which
+     *  AudioTrack refuses), groups of input frames are averaged and the track plays at 48 kHz. */
+    AudioOut(int coreRate) {
+        dec = coreRate > 48000 ? coreRate / 48000 : 1;
+        double in = coreRate / (double) dec;
+        int rate = (int) Math.min(48000, Math.round(in));
+        toTrack = rate / in;
         this.rate = rate;
         int min = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT);
         int bytes = Math.max(min * 2, rate * 4 * 80 / 1000);          // ~80 ms
@@ -47,6 +57,15 @@ final class AudioOut {
      * (core fps / actual emulated fps).
      */
     void write(short[] in, int n, double baseRatio) {
+        if (dec > 1) {
+            int m = 0, frames = n / 2;
+            if ((frames / dec + 1) * 2 > avg.length) avg = new short[(frames / dec + 1) * 2];
+            for (int i = 0; i < frames; i++) {
+                accL += in[i * 2]; accR += in[i * 2 + 1];
+                if (++accN == dec) { avg[m++] = (short) (accL / dec); avg[m++] = (short) (accR / dec); accL = accR = accN = 0; }
+            }
+            in = avg; n = m; baseRatio *= toTrack;
+        } else baseRatio *= toTrack;
         int frames = n / 2;
         if (frames <= 0) return;
         long pend = pending();

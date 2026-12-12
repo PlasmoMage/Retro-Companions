@@ -40,10 +40,10 @@ import java.util.List;
 public class LibraryActivity extends Activity {
     static final int PICK_ROMS = 11, PICK_SAVES = 12;
     /** File extensions per system the app has a core for. */
-    static final String[][] EXTS = { { "nes", ".nes" } };
+    static final String[][] EXTS = { { "nes", ".nes" }, { "md", ".md", ".gen", ".bin" } };
     static final String ART_HOST = "https://thumbnails.libretro.com/";
     static final java.util.Map<String, String> ART_DIRS = new java.util.HashMap<String, String>();
-    static { ART_DIRS.put("nes", "Nintendo - Nintendo Entertainment System"); }
+    static { ART_DIRS.put("nes", "Nintendo - Nintendo Entertainment System"); ART_DIRS.put("md", "Sega - Mega Drive - Genesis"); }
 
     WebView web;
     SharedPreferences prefs;
@@ -182,6 +182,8 @@ public class LibraryActivity extends Activity {
             try { getContentResolver().query(DocumentsContract.buildDocumentUriUsingTree(tree, dir), null, null, null, null).close(); }
             catch (Exception e) { return false; }
         }
+        java.util.Set<String> names = new java.util.HashSet<String>();
+        for (Folders.Doc d : l) names.add(d.name.toLowerCase(java.util.Locale.ROOT));
         for (Folders.Doc d : l) {
             if (out.size() >= 5000) break;
             if (d.dir()) {
@@ -190,6 +192,10 @@ public class LibraryActivity extends Activity {
             }
             String sys = sysOf(d.name);
             if (sys == null || !hasCore(sys)) continue;
+            if (d.name.toLowerCase(java.util.Locale.ROOT).endsWith(".bin")) {    // .bin is also a CD image's track: leave those out
+                String base = d.name.substring(0, d.name.length() - 4).toLowerCase(java.util.Locale.ROOT);
+                if (d.size > Sys.of(sys).maxRom || names.contains(base + ".cue")) continue;
+            }
             Game g = new Game(); g.file = d.name; g.sys = sys; g.uri = d.uri.toString(); g.size = d.size;
             out.add(g);
         }
@@ -265,17 +271,18 @@ public class LibraryActivity extends Activity {
             String name = Folders.gameName(g.file);
             File dir = new File(getFilesDir(), "play"); dir.mkdirs();
             File rom = new File(dir, name + sys.ext), tmp = new File(dir, "rom.part");
-            long crc = 0;
+            long crc = 0; String serial = "";
             try {
                 InputStream in = getContentResolver().openInputStream(Uri.parse(g.uri));
                 OutputStream out = new FileOutputStream(tmp);
-                byte[] head = new byte[16], buf = new byte[1 << 16];
+                byte[] head = new byte[0x200], buf = new byte[1 << 16];
+                int skip = sys == Sys.NES ? 16 : 0;                        // NES: the CRC No-Intro lists is without the iNES header
                 java.util.zip.CRC32 c = new java.util.zip.CRC32();
                 long total = 0; int hn = 0;
                 try {
                     for (int r; (r = in.read(buf)) > 0; ) {
-                        if (hn < 16) { int k = Math.min(r, 16 - hn); System.arraycopy(buf, 0, head, hn, k); hn += k; }
-                        int from = (int) Math.max(0, Math.min(r, 16 - total));
+                        if (hn < head.length) { int k = Math.min(r, head.length - hn); System.arraycopy(buf, 0, head, hn, k); hn += k; }
+                        int from = (int) Math.max(0, Math.min(r, skip - total));
                         c.update(buf, from, r - from);
                         out.write(buf, 0, r);
                         if ((total += r) > sys.maxRom) throw new java.io.IOException("too big");
@@ -283,6 +290,8 @@ public class LibraryActivity extends Activity {
                 } finally { in.close(); out.close(); }
                 crc = c.getValue();
                 if (sys == Sys.NES && !Rom.isNes(head, hn)) err = g.file + " is not an NES ROM (no iNES header).";
+                if (sys == Sys.MD && !Rom.isMd(head, hn)) err = g.file + " is not a Genesis ROM (no SEGA header; an interleaved .smd dump needs converting to .md first).";
+                serial = sys == Sys.MD ? Rom.mdSerial(head, hn) : "";
             } catch (Exception e) { err = "Could not read " + g.file + ". Is the ROM folder still there?"; }
             if (err == null) {
                 File[] old = dir.listFiles();
@@ -297,7 +306,7 @@ public class LibraryActivity extends Activity {
             final Intent i = new Intent(LibraryActivity.this, LinkActivity.class)
                 .putExtra(LinkActivity.EXTRA_ROM, rom.getAbsolutePath()).putExtra(LinkActivity.EXTRA_NAME, name)
                 .putExtra(LinkActivity.EXTRA_FILE, g.file).putExtra(LinkActivity.EXTRA_SYSTEM, g.sys)
-                .putExtra(LinkActivity.EXTRA_CRC, String.format(java.util.Locale.ROOT, "%08X", crc));
+                .putExtra(LinkActivity.EXTRA_CRC, String.format(java.util.Locale.ROOT, "%08X", crc)).putExtra(LinkActivity.EXTRA_SERIAL, serial);
             ui.post(new Runnable() { public void run() { startActivity(i); } });
         } }, "play").start();
     }
@@ -389,6 +398,13 @@ public class LibraryActivity extends Activity {
             try {
                 JSONObject o = new JSONObject();
                 o.put("v", version).put("name", Pack.name).put("version", LinkActivity.appVersion(LibraryActivity.this));
+                JSONArray sy = new JSONArray();                       // what the app plays: [{"label": "NES", "exts": ".nes"}]
+                for (String[] e : EXTS) if (hasCore(e[0])) {
+                    StringBuilder x = new StringBuilder();
+                    for (int k = 1; k < e.length; k++) x.append(k > 1 ? ", " : "").append(e[k]);
+                    sy.put(new JSONObject().put("label", Sys.of(e[0]).label).put("exts", x.toString()));
+                }
+                o.put("systems", sy);
                 Uri rt = Folders.tree(LibraryActivity.this, Folders.ROM_TREE), st = Folders.tree(LibraryActivity.this, Folders.SAVE_TREE);
                 o.put("romFolder", folderLabel(rt)).put("saveFolder", folderLabel(st)).put("boxArt", boxArt())
                  .put("scanning", scanning).put("busy", busy).put("msg", msg).put("packUpdates", packUpdates());

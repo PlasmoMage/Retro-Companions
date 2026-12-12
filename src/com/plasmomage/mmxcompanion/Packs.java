@@ -18,7 +18,8 @@ import java.util.Locale;
  * The one app's companion packs (docs/PLAN_ONE_APP.md, "What a pack is"). A pack is a folder with pack.json at its root:
  *   id            a-z 0-9 and -, at most 32 characters; names its folder, its settings and its write permission
  *   name, version shown to the player
- *   games         [{ "id": 1, "system": "nes", "crc32": "6EE4BB0A" }, ...]: NES by the CRC32 of the ROM without its iNES header
+ *   games         [{ "id": 1, "system": "nes", "crc32": "6EE4BB0A" }, ...]: NES by the CRC32 of the ROM without its iNES header;
+ *                 Genesis by the serial in its header ({ "system": "md", "serial": "GM 00001009-00" }) or the CRC32 of the file
  *   scripts       its scripts, in load order (they run in a Web Worker: assets/packworker.js)
  *   tickHz        how often update() runs, 1-30 (default 6)
  *   writesMemory  true if it may write to the game's memory (only after the player agrees)
@@ -77,27 +78,34 @@ final class Packs {
 
     /** The pack for a game of system sys whose ROM has the CRC32 crc (hex), or null. A downloaded pack wins over a built-in
      *  one, unless the app has a newer version of the same pack built in. */
-    static Info find(Context c, Sys sys, String crc) {
+    static Info find(Context c, Sys sys, String crc, String serial) {
         Info got = null;
         File root = new File(c.getFilesDir(), "packs");
         File[] dl = root.listFiles();
         if (dl != null) for (File d : dl) {
             if (!d.isDirectory()) continue;
-            Info p = read(c, d.getName(), d, sys, crc);
+            Info p = read(c, d.getName(), d, sys, crc, serial);
             if (p != null) { got = p; break; }
         }
         try {
             String[] ids = c.getAssets().list("packs");
             if (ids != null) for (String id : ids) {
                 if (got != null && !got.id.equals(id)) continue;
-                Info p = read(c, id, null, sys, crc);
+                Info p = read(c, id, null, sys, crc, serial);
                 if (p != null && (got == null || Catalog.cmp(p.version, got.version) > 0)) { p.builtIn = true; return p; }
             }
         } catch (Exception ignored) { }
         return got;
     }
 
-    private static Info read(Context c, String id, File dir, Sys sys, String crc) {
+    /** True if a pack.json games[] entry is this game: by system, then CRC32 or (Genesis) the header serial. */
+    static boolean plays(JSONObject e, Sys sys, String crc, String serial) {
+        if (e == null || !sys.name.equals(e.optString("system", "snes"))) return false;
+        if (sys != Sys.NES && sys != Sys.MD) return false;
+        if (crc != null && !crc.isEmpty() && crc.equalsIgnoreCase(e.optString("crc32"))) return true;
+        return sys == Sys.MD && serial != null && !serial.isEmpty() && serial.equals(e.optString("serial").trim());
+    }
+    private static Info read(Context c, String id, File dir, Sys sys, String crc, String serial) {
         if (!id.matches("[a-z0-9\\-]{1,32}")) return null;
         Info p = new Info(); p.id = id; p.dir = dir;
         try {
@@ -109,8 +117,7 @@ final class Packs {
             if (g == null) return null;
             for (int i = 0; i < g.length() && p.game == 0; i++) {
                 JSONObject e = g.optJSONObject(i);
-                if (e == null || !sys.name.equals(e.optString("system", "snes"))) continue;
-                if (sys == Sys.NES && crc != null && crc.equalsIgnoreCase(e.optString("crc32"))) p.game = Math.max(1, e.optInt("id", 1));
+                if (plays(e, sys, crc, serial)) p.game = Math.max(1, e.optInt("id", 1));
             }
             if (p.game == 0) return null;
             p.name = clip(j.optString("name", id), 60);

@@ -79,6 +79,36 @@ The existing per-series APKs stay up and keep working. Nothing is taken down.
     there by itself. Packs still open by themselves when a game starts.
   - The first catalog has mm and ff at the versions built in. Their zips belong on the release `retro-companions-v0.4`.
 
+- **Step 5 (Genesis core): clownmdemu chosen and added, version 0.5 test build, not yet tested on a handheld.**
+  - The test (on this build machine, a 4-core 2.1 GHz x86-64; the RP5 run is still to be done):
+    - clownmdemu (Clownacy/clownmdemu-libretro at `a4e557c`, unmodified) builds from one `unity.c` in about 16 s.
+      The arm64 core is 820 KB. On a hand-made test ROM it ran at 670–1070 frames a second on one core, 11–18 times
+      full speed. Work RAM, the picture, pokes, cheats and save states all checked out.
+    - BlastEm's libretro build has no arm64 code generator, so on the RP5 it would use its generated interpreter: a
+      56 MB C file for the 68000 alone. With link-time optimisation the build did not finish in 25 minutes; without it,
+      it took 11 minutes on 4 cores, and the library is 34 MB and also carries BlastEm's networking code. Built that
+      way it passed the same tests but ran the test ROM at 561 frames a second against clownmdemu's 978 on the same
+      run (9.4 and 16.3 times full speed).
+    - Both keep work RAM in `retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM)` as 64 KB of 16-bit words in the host's byte
+      order, so on the RP5 (little-endian) each pair of bytes is swapped.
+  - The app turns this round: in a pack, offset `a` of Genesis memory is the byte at `0xFF0000 + a`, as the 68000 sees
+    it, and `mem.u16`/`mem.u32` read big-endian. Typed pokes and RAM cheats use the same order. RetroAchievements reads
+    the core's raw layout (as Genesis Plus GX does in RetroArch), so its address for the same byte is `a ^ 1`; `ra.c`
+    does this, and maps cart RAM to `0x10000`.
+  - Fixes in the frontend that clownmdemu needed: `retro_get_system_av_info` is called after `retro_load_game` (the
+    core sets up its video there), and the core gets a 0RGB1555 frame buffer of ours
+    (`GET_CURRENT_SOFTWARE_FRAMEBUFFER`) because it draws its first lines in that format.
+  - The core mixes sound at about 224 kHz, which Android's `AudioTrack` refuses. `AudioOut` now averages groups of 4
+    samples and plays at 48 kHz.
+  - Games are `.md`, `.gen` and `.bin` (a `.bin` with a `.cue` beside it is a CD image and is skipped). A ROM must have
+    `SEGA` at 0x100; interleaved `.smd` dumps must be converted first. Packs match Genesis games by the serial in the
+    header (0x180) or by CRC32 of the whole file.
+  - Cheats: Game Genie (`ABCD-EFGH`) and Action Replay (`FF0010:09` writes a byte, `FF0010:0009` a word). `.cht`
+    files are still NES-only.
+  - Buttons: RetroPad Y/B/A are Genesis A/B/C, X is Y, L1 is X, R1 is Z, SELECT is MODE. The "label" button swap is
+    off on Genesis.
+  - No Genesis pack yet: that is step 6.
+
 ## What a pack is
 
 A pack is a zip, with `pack.json` at its root:
@@ -179,6 +209,9 @@ one-app version adds **cheat files**:
 
 Before Genesis is added, test clownmdemu and BlastEm on the RP5: which one builds, keeps full speed and lets us read work
 RAM (0xFF0000–0xFFFFFF) through `retro_get_memory_data`. Pick the winner and write it into `licenses/README.md`.
+
+**Result (step 5): clownmdemu.** It builds in seconds, is small, is fast without a code generator and exposes work RAM.
+See the step 5 status above.
 
 ## Order
 

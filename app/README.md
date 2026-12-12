@@ -1,0 +1,65 @@
+# Retro Companions, the one app
+
+Part of [Retro Companions](../README.md). One app for every system instead of one APK per series: **NES** and
+**Sega Genesis / Mega Drive** so far, with a companion pack for each game that has one. It installs as
+`com.plasmomage.retrocompanions`, next to the per-series apps, which stay as they are. The plan:
+[docs/PLAN_ONE_APP.md](../docs/PLAN_ONE_APP.md).
+
+This folder holds the app's own files (`pack.json`, `AndroidManifest.xml`, the library page, the pack host); it shares
+the emulators, the game screen and the companion page with the per-series apps. Build: `tools/build_app.sh`.
+
+## Download
+
+**[Download Retro-Companions-0.6.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.6.apk)**
+(also in `downloads/retro-companions/` and on the release `retro-companions-v0.6`). Android 7.0 or newer, arm64.
+Test build: checked on a computer, not yet on a handheld.
+
+## Features
+
+- **Library:** choose your ROM folder once (Android's folder picker); your NES and Genesis games (`.nes`, `.md`, `.gen`
+  and `.bin` files, up to four folders down) are listed with recently played first. A `.bin` next to a `.cue` is a CD
+  image and is left out. Box art comes from libretro-thumbnails (thumbnails.libretro.com) by the ROM's file name, and
+  can be switched off. Touch, or the D-pad and A; START for settings.
+- **Playing:** the same game screen as the companions: the companion page slides in from the left edge or with R3 on one
+  screen (Retroid Pocket 5), and has the second screen on the Retroid Pocket Duo. Fast-forward, screen filters, button
+  mapping. On the Genesis the left, lower and right face buttons are A, B and C.
+- **Saves in a folder you choose:** battery saves (`NAME.srm`, the file RetroArch uses too) and save states
+  (`states/NAME/`) are copied there as they are made, and the newer copy is used when a game starts, so Syncthing or
+  similar can sync them between devices. Without a save folder they stay inside the app.
+- **Save states** (8 slots), **RetroAchievements** (softcore), and **typed cheat codes** per game (⚙ → CHEATS), each
+  with an on/off switch: Game Genie and raw `AAAA:VV` on the NES, Game Genie `ABCD-EFGH` and Pro Action Replay
+  `FF0010:09` on the Genesis. Achievements stay off once a cheat is used, until the game is started again.
+- **Cheat files (NES):** RetroArch `.cht` files. Put one in your ROM folder as `cheats/<ROM name>.cht` and it is found
+  when the game starts, or load one from anywhere (⚙ → CHEATS). Cheats the core can't read are listed as not supported.
+- **Companion packs:** when a game starts, its pack opens by itself. Packs are treated as untrusted: their code runs
+  walled off from the app with no network, reads a copy of the game's memory, and may only write to the game if it says
+  so and you agree. How a pack works there:
+  [docs/TEMPLATE.md](../docs/TEMPLATE.md#the-same-pack-in-the-one-app-retro-companions).
+- **Pack catalog:** SETTINGS → PACKS lists the packs in [`catalog.json`](../catalog.json) and installs, updates and
+  removes them. Pack zips come from this repo's releases and are checked against the catalog's sha256 before they are
+  installed. The catalog is read once a day (can be switched off); nothing about you or your games is sent. A game
+  whose pack is in the catalog but not installed offers it on its GAME page.
+- No game files or cheat files come with the app.
+
+## Built-in packs
+
+| Pack | Games | |
+|---|---|---|
+| Mega Man | Mega Man 1-6 (NES, USA) | Live, as in the [Mega Man Companion](../packs/mm/README.md) |
+| Final Fantasy | Final Fantasy (NES, USA) | Ticked by hand, as in the [FF Companion](../packs/ff/README.md) |
+| Shining Force | Shining Force I and II (Genesis, USA) | Live: [packs/sf](../packs/sf/README.md) |
+
+## Versions
+
+- **0.6** (plan step 6; the first release): the Shining Force pack, and the new app icon.
+- **0.5** (step 5): Genesis games with the clownmdemu emulator (AGPL-3.0); packs match a Genesis game by the serial in
+  its header. Why clownmdemu and not BlastEm: [docs/PLAN_ONE_APP.md](../docs/PLAN_ONE_APP.md).
+- **0.4** (step 4): the pack catalog. **0.3**: cheat files. **0.2**: companion packs, untrusted. **0.1**: the app shell,
+  NES only. None of these was released on its own.
+
+## Credits
+
+Written with AI assistance (Claude), like the companions. Its icon (0.6 on) is an AI-generated image supplied by the
+project owner; earlier test builds used the shell's plain icon. The library borrows ideas (a ROM-folder library, a
+syncable save folder) from [GBADuo](https://github.com/khumam/gba-duo); no code is taken from it. Licences:
+[licenses/](../licenses/README.md).

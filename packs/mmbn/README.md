@@ -1,0 +1,30 @@
+# MMBN Companion (Mega Man Battle Network)
+
+Part of [Retro Companions](../../README.md). Game pack: this folder.
+
+A companion for **every Mega Man Battle Network game on the GBA** (USA): BN1, BN2, BN3 White and Blue, BN4 Red Sun and
+Blue Moon, BN5 Team ProtoMan and Team Colonel, BN6 Cybeast Gregar and Falzar.
+
+**Version 0.2**: [download MMBN-Companion-0.2.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/battle-network/MMBN-Companion-0.2.apk) (also in `downloads/battle-network/`). Android 7.0 or newer.
+It installs over 0.1 and keeps your saves. Test build: the pages were checked on a computer against each ROM and a new
+game's memory, not yet on a handheld.
+
+## What works now
+- One app for all ten games, recognised from the game code; each keeps its own saves and save states.
+- **Chip data comes from your ROM**: names, codes, damage, element, MB and library numbers are read from the cartridge you
+  load, so the lists match the game exactly and nothing of the game is copied into the app.
+- **FOLDER** (live): HP, Zenny (and BugFrags from BN3 on), library totals, every folder you have with each chip's code, damage,
+  element and MB, and which Program Advances that folder can make (BN1, BN2).
+- **LIBRARY** (live): every library chip in the game's order, ticked from the game's own library, with the codes you own
+  in bold and how many copies you have. BN3 to BN6 split Standard, Mega and Giga. MISSING ONLY shows what is left.
+- **NAVIS**: every Navi with its chips (V2, V3 ...; SP and DS in BN4/BN5, EX and SP in BN6), lit once in your library;
+  element and weakness hidden until you ask.
+- **GUIDE**: every Program Advance recipe read from the ROM (BN1, BN2); BN3's mystery data (blue and purple), jobs and
+  other one-time rewards, ticked live from your save; tips.
+- From the base app: 8 save-state slots, fast-forward, screen filters, RetroAchievements (softcore), button mapping.
+- Where it all is in the ROM and in memory: [packs/mmbn/RAM.md](RAM.md).
+- Build: `PACK=mmbn tools/build_apk.sh` (signed with `tools/mmbncompanion.keystore`, kept out of git).
+
+## Planned
+- Program Advance recipes for BN3 to BN6, Navi Customizer programs, styles and souls, the current area in the top bar,
+  and chip locations.

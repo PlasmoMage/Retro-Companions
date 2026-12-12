@@ -23,7 +23,7 @@ The one app: your NES and Genesis games from a ROM folder, with a companion pack
 Mega Man 1-6 (NES, live), Final Fantasy (NES) and, new, Shining Force I and II (Genesis, live); more come from the pack
 catalog. Android 7.0 or newer, arm64. Installs next to the per-series apps. Test build: checked on a computer, not yet on
 a handheld, and the Shining Force pack not yet against the real games. See the
-[README](../README.md#one-app-retro-companions-in-development).
+[app page](../app/README.md).
 
 SHA-256 of Retro-Companions-0.6.apk: `2fe2ffbd88e3382ef8baa9e078910b633fe49df977326438f4140034ce006449`
 

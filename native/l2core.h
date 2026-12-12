@@ -12,7 +12,8 @@ const char *l2_system(void);
 uint32_t l2_mem_space(void);                      /* size of the system's address space for l2_read (0x20000 for SNES) */
 int l2_regions(uint32_t *out, int max);           /* the RAM in that space: (offset, size) pairs into out; returns the count */
 double l2_aspect(void);                           /* the picture's display aspect, from the core */
-int l2_init(const char *sysdir, const char *savedir);
+int l2_init(const char *sysdir, const char *savedir);   /* sysdir: the PS1 core looks there for BIOS files */
+void l2_close_core(void);                          /* the next l2_init starts the core afresh (a BIOS file was added) */
 int l2_load(const char *path);                    /* the battery save is <savedir>/<rom name>.srm */
 void l2_unload(void);
 void l2_set_pad(unsigned bits);                   /* RETRO_DEVICE_ID_JOYPAD_* bits */

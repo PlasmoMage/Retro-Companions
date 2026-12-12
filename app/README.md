@@ -27,7 +27,8 @@ Test build: checked on a computer, not yet on a handheld.
   screen (Retroid Pocket 5), and has the second screen on the Retroid Pocket Duo. Fast-forward, screen filters, button
   mapping. On the Genesis the left, lower and right face buttons are A, B and C. DS games show both screens (on the
   Retroid Pocket Duo the touch screen is on the second display; on one display, one above the other or side by side) and
-  need no BIOS or firmware files.
+  need no BIOS or firmware files. PS1 games need none either; a BIOS dumped from your own PlayStation can be added in
+  the library's settings for the few games that need it (the app ships and downloads none).
 - **Saves in a folder you choose:** battery saves (`NAME.srm`, the file RetroArch uses too) and save states
   (`states/NAME/`) are copied there as they are made, and the newer copy is used when a game starts, so Syncthing or
   similar can sync them between devices. Without a save folder they stay inside the app.
@@ -65,7 +66,8 @@ Test build: checked on a computer, not yet on a handheld.
 
 - **Next** (step 8): PS1 games on several discs: listed as one game (from an `.m3u`, or from files named
   `(Disc 1)`, `(Disc 2)`), with a DISC choice in settings, one memory card for all discs, and the game starting on the
-  disc that was in last. Save states bring back their disc.
+  disc that was in last. Save states bring back their disc. An optional PS1 BIOS file of your own (library settings,
+  PS1 BIOS): checked (512 KB, a PlayStation BIOS), kept by region, and used for games of that region.
 - **0.8** (step 7, PS1): PS1 games with PCSX ReARMed (GPL-2.0-or-later) and its built-in BIOS, so no BIOS file is
   needed. Discs as .chd, .cue with its .bin tracks, or .pbp; packs match a PS1 game by the serial on its disc
   (`"serial": "SCUS-94228"`). L2 and R2 work on PS1; GameShark cheats. The Spyro pack, the first for PS1. The new character-free app icon.

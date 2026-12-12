@@ -27,12 +27,14 @@ const path = require('path');
   const libInit = ({ games, romFolder }) => {
     const st = { v: 2, name: 'Retro Companions', version: '0.8', romFolder, saveFolder: '', boxArt: true, scanning: false, busy: '', msg: '', games,
       systems: [{ label: 'NES', exts: '.nes' }, { label: 'Genesis', exts: '.md, .gen, .bin' }, { label: 'SNES', exts: '.sfc, .smc' },
-        { label: 'GBA', exts: '.gba' }, { label: 'DS', exts: '.nds' }, { label: 'PS1', exts: '.chd, .cue, .pbp' }] };
+        { label: 'GBA', exts: '.gba' }, { label: 'DS', exts: '.nds' }, { label: 'PS1', exts: '.chd, .cue, .pbp, .m3u' }],
+      bios: [{ code: 'us', region: 'USA', version: 'System ROM Version 4.1 12/16/97 A' }] };
     window.calls = [];
     window.Lib = {
       state: v => v === st.v ? '' : JSON.stringify(st),
       play: i => { calls.push('play ' + i); st.busy = 'Loading ' + st.games[i].t + '...'; st.v++; },
       pickRoms: () => calls.push('roms'), pickSaves: () => calls.push('saves'), appSaves: () => calls.push('appsaves'),
+      pickBios: () => calls.push('bios'), removeBios: c => { calls.push('removeBios ' + c); st.bios = st.bios.filter(b => b.code !== c); st.v++; },
       rescan: () => calls.push('rescan'), setBoxArt: on => { st.boxArt = on; st.v++; }, back: () => calls.push('back'), clearMsg: () => { st.msg = ''; st.v++; },
       packs: () => JSON.stringify(packs), checkPacks: () => { calls.push('checkPacks'); packs.checked = Date.now(); st.v++; },
       installPack: id => { calls.push('install ' + id); const k = packs.list.find(x => x.id === id); k.downloaded = k.playing = k.catalog; k.newer = false;
@@ -79,6 +81,13 @@ const path = require('path');
   await p.pg.evaluate(() => LIB.key('menu'));
   await p.pg.waitForTimeout(500);
   await shot(p, 'library-settings');
+  await p.pg.$eval('[data-k="biosrm:us"]', e => e.scrollIntoView());
+  await shot(p, 'library-bios');
+  await p.pg.click('[data-k="biosrm:us"]'); await p.pg.waitForTimeout(300);
+  await p.pg.click('[data-k="bios"]'); await p.pg.waitForTimeout(100);
+  await p.pg.$eval('[data-k="bios"]', e => e.scrollIntoView());
+  await shot(p, 'library-bios-none');
+  console.log('bios calls:', await p.pg.evaluate(() => calls.join(', ')));
   await p.pg.click('[data-k="packs"]');
   await p.pg.waitForTimeout(300);
   await shot(p, 'library-packs');

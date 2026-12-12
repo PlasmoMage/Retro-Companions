@@ -27,6 +27,8 @@ public final class Native {
     public static native int init(String sysDir, String saveDir);
     public static native int load(String romPath);
     public static native void unload();
+    /** Closes the core; the next init starts it afresh (the PS1 core reads its BIOS folder only then). */
+    public static native void closeCore();
     public static native double fps();
     /** PS1: the loaded disc's serial as the core read it ("SCUS94228"); "" for other systems. */
     public static native String discId();

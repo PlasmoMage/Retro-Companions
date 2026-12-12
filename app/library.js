@@ -36,19 +36,32 @@ function gamesHtml() {
   return h;
 }
 
+function biosHtml() {
+  if (!st.bios) return '';
+  var h = '<h3>PS1 BIOS (optional)</h3><div class="card">';
+  if (!st.bios.length) h += '<p>None: PS1 games use the emulator\'s built-in BIOS.</p>';
+  st.bios.forEach(function (b) {
+    h += '<p>' + esc(b.region) + ': ' + esc(b.version || 'BIOS') + '</p><div class="row">' + btn('biosrm:' + b.code, 'REMOVE ' + esc(b.region.toUpperCase())) + '</div>';
+  });
+  return h + '<div class="row">' + btn('bios', 'ADD A BIOS FILE') + '</div>' +
+    '<p class="dim">The built-in BIOS plays most games. A BIOS dumped from your own PlayStation (a 512 KB file such as SCPH-1001.BIN) ' +
+    'can help the few that need it. A game uses the BIOS of its own region if you added one, otherwise the built-in one. ' +
+    'The app comes with no BIOS and downloads none. Save states made with one BIOS may not load with another.</p></div>';
+}
 function settingsHtml() {
   return '<div class="row">' + btn('close', '&lsaquo; BACK') + '<b>SETTINGS</b></div>' +
     '<h3>ROM folder</h3><div class="card"><p>' + (st.romFolder ? esc(st.romFolder) : 'None chosen yet.') + '</p>' +
     '<div class="row">' + btn('roms', st.romFolder ? 'CHANGE' : 'CHOOSE') + (st.romFolder ? btn('rescan', 'LOOK FOR NEW GAMES') : '') + '</div>' +
     '<p class="dim">Games: ' + kinds(true) + ' files, in the folder and up to four folders down. A folder named cheats is left out. ' +
     'A .bin file that is a disc track (Game.bin next to Game.cue, or Game (Track 2).bin beside a .cue) is not listed as a Genesis game: the .cue is listed (as a PS1 disc) and its tracks come with it. ' +
-    'PS1 discs: .chd (best: one file, compressed), .cue with its .bin tracks in the same folder, or .pbp. No BIOS file is needed. ' +
+    'PS1 discs: .chd (best: one file, compressed), .cue with its .bin tracks in the same folder, or .pbp. No BIOS file is needed (see PS1 BIOS below). ' +
     'A game on several discs: name them "Game (Disc 1).chd", "Game (Disc 2).chd" in one folder, or list them in Game.m3u; it shows as one game, and you change discs in its settings.</p></div>' +
     '<h3>Save folder</h3><div class="card"><p>' + (st.saveFolder ? esc(st.saveFolder) : 'None: saves stay inside the app.') + '</p>' +
     '<div class="row">' + btn('saves', st.saveFolder ? 'CHANGE' : 'CHOOSE SAVE FOLDER') + (st.saveFolder ? btn('appsaves', 'KEEP SAVES IN THE APP ONLY') : '') + '</div>' +
     '<p class="dim">Each game\'s battery save (NAME.srm, the same file RetroArch uses) and its save states (states/NAME/) are copied to this ' +
     'folder as soon as they are made. When a game starts, whichever copy is newer, the folder\'s or the app\'s, is used. ' +
     'So a folder synced with Syncthing or the like carries your saves between devices. NAME is the ROM\'s file name.</p></div>' +
+    biosHtml() +
     '<h3>Box art</h3><div class="card"><div class="row">' + btn('art', st.boxArt ? 'ON' : 'OFF', st.boxArt ? ' on' : '') + '</div>' +
     '<p class="dim">Pictures come from thumbnails.libretro.com (the libretro-thumbnails project), found by the ROM\'s file name, so No-Intro names ' +
     'such as "Mega Man 2 (USA).nes" work best. Only the game names are sent, and only while this is on.</p></div>' +
@@ -164,6 +177,8 @@ function act(k, el) {
   else if (k === 'roms') L.pickRoms();
   else if (k === 'saves') L.pickSaves();
   else if (k === 'appsaves') L.appSaves();
+  else if (k === 'bios') L.pickBios();
+  else if (k.indexOf('biosrm:') === 0) L.removeBios(k.slice(7));
   else if (k === 'rescan') L.rescan();
   else if (k === 'art') L.setBoxArt(!st.boxArt);
   else if (k.charAt(0) === 'g') L.play(+el.getAttribute('data-i'));

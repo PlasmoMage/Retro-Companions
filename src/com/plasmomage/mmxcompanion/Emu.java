@@ -161,6 +161,7 @@ final class Emu extends Thread {
 
     @Override public void run() {
         try {
+            if (sys == Sys.PSX && Bios.changed) { Bios.changed = false; Native.closeCore(); }   // so the core finds the new BIOS
             if (Native.useSystem(sys.name) != 0) { error = "no " + sys.label + " core in this app"; return; }
             if (Native.init(sysDir, saveDir) != 0) { error = "core init failed"; return; }   // once per core; again after a switch
             startDisc();

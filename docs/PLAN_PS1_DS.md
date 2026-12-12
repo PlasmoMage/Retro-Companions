@@ -59,7 +59,16 @@ is remembered (`<states>/disc`) and the game starts on it next time (`set_initia
 its own disc. Tested on a computer with two hand-made discs in an `.m3u` (`tests/probe.c`, `disc` and `id`): the
 count, labels, swap both ways, and starting on disc 2 (its serial read).
 
-Still to do: a BIOS file picked in settings (HLE only for now), a `ptr` helper for packs, and
+BIOS (step 8): the library's settings take a BIOS file the user picks (`Bios.java`). It is checked as the core
+checks it (512 KB; the first instruction, or "PS compatible" at 0x12C) and kept as `files/bios/bios-us.bin`, `-eu` or
+`-jp` by the region letter that ends its version string (0x7FF52). `files/bios` is the PS1 core's system folder, and
+the core's own "auto" BIOS option uses the file of the game's region, or HLE if there is none. The core reads that
+folder only when it starts, so after a change the app closes it (`l2_close_core`) before the next PS1 game. Tested on
+a computer with a stand-in 512 KB BIOS that writes a mark into RAM: without it HLE runs; with it the mark appears;
+a file added while the core is open is used once the core is closed and opened again. `.gitignore` keeps BIOS files
+out of git.
+
+Still to do: a `ptr` helper for packs, and
 RetroAchievements for .chd and .pbp (rcheevos hashes .cue/.bin and .iso only here).
 
 ## DS core (done)

@@ -25,6 +25,7 @@ EXPORT jint J(load)(JNIEnv *e, jclass c, jstring path) {
   (*e)->ReleaseStringUTFChars(e, path, p); return r;
 }
 EXPORT void J(unload)(JNIEnv *e, jclass c) { l2_unload(); }
+EXPORT void J(closeCore)(JNIEnv *e, jclass c) { l2_close_core(); }
 /* Picks the system (and so its core) before init. -1 if the system is unknown. */
 EXPORT jint J(useSystemN)(JNIEnv *e, jclass c, jstring sys) {
   const char *p = (*e)->GetStringUTFChars(e, sys, 0); int r = l2_use_system(p);

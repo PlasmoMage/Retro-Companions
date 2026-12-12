@@ -38,7 +38,7 @@ import java.util.List;
  * per-series apps do. The page is assets/library.html; a controller drives it through key() calls.
  */
 public class LibraryActivity extends Activity {
-    static final int PICK_ROMS = 11, PICK_SAVES = 12;
+    static final int PICK_ROMS = 11, PICK_SAVES = 12, PICK_BIOS = 13;
     /** File extensions per system the app has a core for. */
     static final String[][] EXTS = { { "nes", ".nes" }, { "md", ".md", ".gen", ".bin" }, { "snes", ".sfc", ".smc" }, { "gba", ".gba" }, { "nds", ".nds" },
         { "psx", ".chd", ".cue", ".pbp", ".m3u" } };
@@ -541,6 +541,16 @@ public class LibraryActivity extends Activity {
     }
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == PICK_BIOS) {
+            if (res != RESULT_OK || data == null || data.getData() == null) return;
+            final Uri u = data.getData();
+            new Thread(new Runnable() { public void run() {
+                String err = Bios.add(LibraryActivity.this, u);
+                msg = err != null ? err : "BIOS added. PS1 games start with it from now on.";
+                changed();
+            } }, "bios").start();
+            return;
+        }
         if (res != RESULT_OK || data == null || data.getData() == null || (req != PICK_ROMS && req != PICK_SAVES)) return;
         Uri u = data.getData();
         int flags = Intent.FLAG_GRANT_READ_URI_PERMISSION | (req == PICK_SAVES ? Intent.FLAG_GRANT_WRITE_URI_PERMISSION : 0);
@@ -628,6 +638,7 @@ public class LibraryActivity extends Activity {
                 o.put("systems", sy);
                 Uri rt = Folders.tree(LibraryActivity.this, Folders.ROM_TREE), st = Folders.tree(LibraryActivity.this, Folders.SAVE_TREE);
                 o.put("romFolder", folderLabel(rt)).put("saveFolder", folderLabel(st)).put("boxArt", boxArt())
+                 .put("bios", hasCore("psx") ? Bios.list(LibraryActivity.this) : null)
                  .put("scanning", scanning).put("busy", busy).put("msg", msg).put("packUpdates", packUpdates());
                 JSONArray l = new JSONArray();
                 List<String> rec = recent();
@@ -649,6 +660,11 @@ public class LibraryActivity extends Activity {
             } });
         }
         @JavascriptInterface public void pickRoms() { ui.post(new Runnable() { public void run() { pickTree(PICK_ROMS); } }); }
+        @JavascriptInterface public void pickBios() { ui.post(new Runnable() { public void run() {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+            try { startActivityForResult(i, PICK_BIOS); } catch (Exception e) { msg = "No file picker on this device."; changed(); }
+        } }); }
+        @JavascriptInterface public void removeBios(String code) { Bios.remove(LibraryActivity.this, code); changed(); }
         @JavascriptInterface public void pickSaves() { ui.post(new Runnable() { public void run() { pickTree(PICK_SAVES); } }); }
         /** No save folder: saves stay in the app's own storage. */
         @JavascriptInterface public void appSaves() {

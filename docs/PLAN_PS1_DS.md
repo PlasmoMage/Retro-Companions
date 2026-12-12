@@ -50,7 +50,16 @@ starts before the pack is chosen, since the serial is only known once the core h
 (XXXXXXXX YYYY) go to the core whole. Tested on a computer with a hand-made disc (SYSTEM.CNF and a small program) as
 .iso, .cue/.bin and .chd: boot, serial, save states (4.4 MB), cheats and memory reads.
 
-Still to do: a BIOS file picked in settings (HLE only for now), .m3u and disc swap, a `ptr` helper for packs, and
+Multi-disc games (step 8): the frontend takes the core's disc control interface (`l2_disc_count`, `l2_disc_set`:
+open the lid, change the disc, close it). The library lists an `.m3u` (plain file names in the same folder) as one
+game and hides the discs it lists; loose `Game (Disc 1)`, `Game (Disc 2)` files become one game too, with an `.m3u`
+the app writes (`LibraryActivity.discSets`). All discs, and each `.cue`'s tracks, are copied before play, up to
+1 GB per disc. The memory card is named after the set, so every disc shares it. Settings shows a DISC row; the disc in
+is remembered (`<states>/disc`) and the game starts on it next time (`set_initial_image`); a save state brings back
+its own disc. Tested on a computer with two hand-made discs in an `.m3u` (`tests/probe.c`, `disc` and `id`): the
+count, labels, swap both ways, and starting on disc 2 (its serial read).
+
+Still to do: a BIOS file picked in settings (HLE only for now), a `ptr` helper for packs, and
 RetroAchievements for .chd and .pbp (rcheevos hashes .cue/.bin and .iso only here).
 
 ## DS core (done)

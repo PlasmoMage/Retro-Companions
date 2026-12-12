@@ -63,7 +63,8 @@ Elminage (PSP), whose games on those systems were Japan-only, and Romancing SaGa
 
 1. **Pokémon Stadium** 1 and 2 read Game Boy games through the Transfer Pak; that works in the emulator only if the core
    is given the Game Boy ROM and save, which is a separate piece of work.
-2. **Multi-disc games** (Arc the Lad, Tales of Destiny II, Resident Evil 2, D2 and others) need disc swapping first.
+2. **Multi-disc games** (Arc the Lad, Tales of Destiny II, Resident Evil 2, D2 and others) need disc swapping first
+   (done on PS1 in step 8; Dreamcast's Flycast takes the same .m3u lists).
 
 ## What each new system needs
 
@@ -87,7 +88,7 @@ Elminage (PSP), whose games on those systems were Japan-only, and Romancing SaGa
 
 ## Order (proposed)
 
-8. **PS1, the rest:** disc swapping (.m3u playlists and a swap button), a BIOS file you pick (optional), and
+8. **PS1, the rest:** disc swapping (.m3u playlists and a swap button; done), a BIOS file you pick (optional), and
    RetroAchievements for .chd. Then the Resident Evil and Crash Bandicoot packs, then the PS1 series above.
 9. **3D rendering in the app** (OpenGL ES for cores that need it), tested with one core.
 10. **Nintendo 64:** core test (licence, speed, memory), add the core, first pack.

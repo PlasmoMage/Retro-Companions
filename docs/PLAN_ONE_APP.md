@@ -292,7 +292,7 @@ See the step 5 status above.
    - At that point the old per-series APKs can stop getting new versions. (Done in 0.7, apart from PS1.)
    - PS1 (0.8): PCSX ReARMed with its HLE BIOS; .chd, .cue/.bin and .pbp discs, copied into the app before play; games
      matched by the serial the core reads from SYSTEM.CNF; 2 MB of main RAM for packs; GameShark cheats. Not yet: a
-     user-picked BIOS file, multi-disc games (.m3u and disc swap), and RetroAchievements for .chd/.pbp (rcheevos
+     user-picked BIOS file and RetroAchievements for .chd/.pbp (rcheevos
      hashes .cue/.bin here). The first PS1 pack is Spyro (all three games); Crash and Resident Evil follow.
 
 **After step 7:** more PS1 series, and PSP, Nintendo 64 and Dreamcast: [PLAN_MORE_SYSTEMS.md](PLAN_MORE_SYSTEMS.md)

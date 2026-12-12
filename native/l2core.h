@@ -24,6 +24,12 @@ const uint16_t *l2_frame(int *w, int *h, int *fresh);   /* RGB565 */
 int l2_audio(int16_t *out, int max);              /* interleaved stereo samples */
 double l2_fps(void);
 const char *l2_disc_id(void);           /* PS1: the disc's serial ("SCUS94228"); "" otherwise */
+int l2_disc_count(void);                 /* discs in the loaded set (PS1 .m3u or multi-disc .pbp); 0 for none */
+int l2_disc_index(void);                 /* the disc in now, from 0; -1 for none */
+int l2_disc_set(int i);                  /* swap to disc i: 0 done, below 0 refused */
+const char *l2_disc_label(int i);        /* the core's name for disc i, or "" */
+const char *l2_disc_path(int i);         /* disc i's file, or "" */
+int l2_disc_start(int i, const char *path);   /* before l2_load: start on disc i if the list's disc i is still path */
 double l2_rate(void);
 /* The system's address space, laid out as RetroAchievements does it; bytes outside its RAM read as 0.
  * SNES: work RAM 0 - 1FFFF (7E0000 - 7FFFFF). NES: the CPU's 0000 - 07FF RAM and 6000 - 7FFF cartridge RAM.

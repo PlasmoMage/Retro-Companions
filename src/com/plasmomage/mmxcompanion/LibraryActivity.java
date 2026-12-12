@@ -41,7 +41,10 @@ public class LibraryActivity extends Activity {
     static final int PICK_ROMS = 11, PICK_SAVES = 12;
     /** File extensions per system the app has a core for. */
     static final String[][] EXTS = { { "nes", ".nes" }, { "md", ".md", ".gen", ".bin" }, { "snes", ".sfc", ".smc" }, { "gba", ".gba" }, { "nds", ".nds" },
-        { "psx", ".chd", ".cue", ".pbp" } };
+        { "psx", ".chd", ".cue", ".pbp", ".m3u" } };
+    /** The disc files an .m3u may list (one per line, in the same folder), and the most discs in a set. */
+    static final String[] DISC_EXTS = { ".chd", ".cue", ".pbp", ".iso", ".img", ".bin" };
+    static final int MAX_DISCS = 8;
     static final String ART_HOST = "https://thumbnails.libretro.com/";
     static final java.util.Map<String, String> ART_DIRS = new java.util.HashMap<String, String>();
     static {
@@ -58,6 +61,9 @@ public class LibraryActivity extends Activity {
     /** One ROM in the folder. */
     static final class Game {
         String file, sys, uri, dir = ""; long size, mod;
+        /** A multi-disc set (PS1): the disc files in order, in the folder dir. null for one disc. file is then "Name.m3u":
+         *  the folder's own .m3u, or one made for loose "Name (Disc 1)", "Name (Disc 2)" files. */
+        List<String> discs;
         String title() { int d = file.lastIndexOf('.'); return d > 0 ? file.substring(0, d) : file; }
     }
     final List<Game> games = new ArrayList<Game>();
@@ -139,6 +145,8 @@ public class LibraryActivity extends Activity {
                 for (int i = 0; i < a.length(); i++) {
                     JSONObject j = a.getJSONObject(i); Game g = new Game();
                     g.file = j.getString("f"); g.sys = j.getString("s"); g.uri = j.getString("u"); g.size = j.optLong("z"); g.mod = j.optLong("m"); g.dir = j.optString("d");
+                    JSONArray ds = j.optJSONArray("ds");
+                    if (ds != null) { g.discs = new ArrayList<String>(); for (int k = 0; k < ds.length(); k++) g.discs.add(ds.getString(k)); }
                     games.add(g);
                 }
             }
@@ -148,7 +156,11 @@ public class LibraryActivity extends Activity {
         try {
             JSONArray a = new JSONArray();
             synchronized (games) {
-                for (Game g : games) a.put(new JSONObject().put("f", g.file).put("s", g.sys).put("u", g.uri).put("z", g.size).put("m", g.mod).put("d", g.dir));
+                for (Game g : games) {
+                    JSONObject j = new JSONObject().put("f", g.file).put("s", g.sys).put("u", g.uri).put("z", g.size).put("m", g.mod).put("d", g.dir);
+                    if (g.discs != null) j.put("ds", new JSONArray(g.discs));
+                    a.put(j);
+                }
             }
             OutputStream o = new FileOutputStream(cacheFile());
             o.write(a.toString().getBytes("UTF-8")); o.close();
@@ -190,8 +202,9 @@ public class LibraryActivity extends Activity {
         java.util.Set<String> names = new java.util.HashSet<String>();
         boolean cues = false;
         for (Folders.Doc d : l) { String n = d.name.toLowerCase(java.util.Locale.ROOT); names.add(n); cues |= n.endsWith(".cue"); }
+        List<Game> here = new ArrayList<Game>();
         for (Folders.Doc d : l) {
-            if (out.size() >= 5000) break;
+            if (out.size() + here.size() >= 5000) break;
             if (d.dir()) {
                 if (depth < 4 && !d.name.startsWith(".") && !d.name.equalsIgnoreCase("cheats")) walk(tree, d.id, depth + 1, out);
                 continue;
@@ -204,9 +217,69 @@ public class LibraryActivity extends Activity {
                 if (d.size > Sys.of(sys).maxRom || names.contains(base + ".cue") || cues && base.matches(".*\\(track \\d+\\)")) continue;
             }
             Game g = new Game(); g.file = d.name; g.sys = sys; g.uri = d.uri.toString(); g.size = d.size; g.mod = d.modified; g.dir = dir;
+            if (g.file.toLowerCase(java.util.Locale.ROOT).endsWith(".m3u")) {
+                try { g.discs = m3uFiles(new String(Packs.readAll(getContentResolver().openInputStream(d.uri), 16 << 10), "UTF-8")); }
+                catch (Exception e) { continue; }
+                if (g.discs.isEmpty()) continue;
+            }
+            here.add(g);
+        }
+        out.addAll(discSets(here, l));
+        return true;
+    }
+
+    /** The disc files an .m3u names, one per line (# lines are comments): plain names in the same folder, disc files only. */
+    static List<String> m3uFiles(String m3u) {
+        List<String> out = new ArrayList<String>();
+        for (String line : m3u.split("\r?\n|\r")) {
+            String t = line.trim();
+            if (t.startsWith("\uFEFF")) t = t.substring(1).trim();
+            if (t.isEmpty() || t.startsWith("#") || t.contains("/") || t.contains("\\") || t.startsWith(".") || t.length() > 200) continue;
+            boolean disc = false;
+            for (String x : DISC_EXTS) disc |= t.toLowerCase(java.util.Locale.ROOT).endsWith(x);
+            if (disc && !out.contains(t) && out.size() < MAX_DISCS) out.add(t);
+        }
+        return out;
+    }
+    static final java.util.regex.Pattern DISC_N = java.util.regex.Pattern.compile("(?i)^(.*?)\\s*\\(Disc (\\d)(?: of \\d)?\\)(.*)\\.(chd|cue|pbp)$");
+    /** One folder's games, with multi-disc sets put together: discs an .m3u lists are left out (the .m3u stands for them),
+     *  and loose "Name (Disc 1).chd", "Name (Disc 2).chd" files become one game, "Name.m3u", so they share a memory card. */
+    static List<Game> discSets(List<Game> here, List<Folders.Doc> folder) {
+        java.util.Set<String> listed = new java.util.HashSet<String>();
+        java.util.Map<String, Folders.Doc> docs = new java.util.HashMap<String, Folders.Doc>();
+        for (Folders.Doc d : folder) if (!d.dir()) docs.put(d.name.toLowerCase(java.util.Locale.ROOT), d);
+        for (Game g : here) if (g.discs != null) {
+            long size = 0, mod = g.mod;
+            for (String n : g.discs) {
+                listed.add(n.toLowerCase(java.util.Locale.ROOT));
+                Folders.Doc d = docs.get(n.toLowerCase(java.util.Locale.ROOT));
+                if (d != null) { size += d.size; mod = Math.max(mod, d.modified); }
+            }
+            g.size = size; g.mod = mod;                    // a disc that changes makes the set copy again
+        }
+        java.util.Map<String, java.util.TreeMap<Integer, Game>> sets = new java.util.LinkedHashMap<String, java.util.TreeMap<Integer, Game>>();
+        List<Game> out = new ArrayList<Game>();
+        for (Game g : here) {
+            if (listed.contains(g.file.toLowerCase(java.util.Locale.ROOT))) continue;
+            java.util.regex.Matcher m = "psx".equals(g.sys) && g.discs == null ? DISC_N.matcher(g.file) : null;
+            if (m != null && m.matches()) {
+                String key = (m.group(1) + m.group(3)).trim().toLowerCase(java.util.Locale.ROOT);
+                java.util.TreeMap<Integer, Game> set = sets.get(key);
+                if (set == null) sets.put(key, set = new java.util.TreeMap<Integer, Game>());
+                if (!set.containsKey(Integer.parseInt(m.group(2)))) { set.put(Integer.parseInt(m.group(2)), g); continue; }
+            }
             out.add(g);
         }
-        return true;
+        for (java.util.TreeMap<Integer, Game> set : sets.values()) {
+            Game first = set.firstEntry().getValue();
+            if (set.size() < 2 || set.size() > MAX_DISCS) { out.addAll(set.values()); continue; }
+            java.util.regex.Matcher m = DISC_N.matcher(first.file); m.matches();
+            Game g = new Game(); g.sys = first.sys; g.uri = first.uri; g.dir = first.dir; g.discs = new ArrayList<String>();
+            g.file = (m.group(1) + m.group(3)).trim() + ".m3u";
+            for (Game d : set.values()) { g.discs.add(d.file); g.size += d.size; g.mod = Math.max(g.mod, d.mod); }
+            out.add(g);
+        }
+        return out;
     }
 
     // ---------------------------------------------------------------- box art (libretro-thumbnails, no account or key)
@@ -328,26 +401,44 @@ public class LibraryActivity extends Activity {
         File stage = new File(dir, "new");
         Catalog.delete(stage); stage.mkdirs();
         try {
-            String ext = extOf(g.file);
             java.util.List<String[]> files = new java.util.ArrayList<String[]>();     // { name in play/, uri, size }
-            files.add(new String[] { rom.getName(), g.uri, Long.toString(g.size) });
-            if (ext.equals(".cue")) {
-                byte[] cue = Packs.readAll(getContentResolver().openInputStream(Uri.parse(g.uri)), 64 << 10);
+            Uri tree = Folders.tree(this, Folders.ROM_TREE);
+            java.util.List<Folders.Doc> here = tree == null ? new java.util.ArrayList<Folders.Doc>() : Folders.list(this, tree, g.dir);
+            java.util.List<String> discs = new java.util.ArrayList<String>();     // the files the core opens: one, or each disc of a set
+            if (g.discs != null) {
+                if (g.discs.isEmpty() || g.discs.size() > MAX_DISCS) return new String[] { g.file + " lists no discs, or too many." };
+                StringBuilder m3u = new StringBuilder();
+                for (String n : g.discs) {
+                    Folders.Doc d = find(here, n);
+                    if (d == null) return new String[] { n + " (a disc of " + g.title() + ") is not in the same folder." };
+                    files.add(new String[] { d.name, d.uri.toString(), Long.toString(d.size) });
+                    discs.add(d.name); m3u.append(d.name).append('\n');
+                }
+                OutputStream o = new FileOutputStream(new File(stage, rom.getName()));   // the app's own .m3u: plain names only
+                try { o.write(m3u.toString().getBytes("UTF-8")); } finally { o.close(); }
+            } else {
+                files.add(new String[] { rom.getName(), g.uri, Long.toString(g.size) });
+                discs.add(rom.getName());
+            }
+            int n0 = files.size();
+            for (int i = 0; i < n0; i++) {
+                String[] f = files.get(i);
+                if (!extOf(f[0]).equals(".cue")) continue;
+                byte[] cue = Packs.readAll(getContentResolver().openInputStream(Uri.parse(f[1])), 64 << 10);
                 java.util.List<String> tracks = cueFiles(new String(cue, "ISO-8859-1"));
-                if (tracks.isEmpty()) return new String[] { g.file + " names no track files." };
-                if (tracks.size() > 99) return new String[] { g.file + " names too many track files." };
-                Uri tree = Folders.tree(this, Folders.ROM_TREE);
-                java.util.List<Folders.Doc> here = tree == null ? new java.util.ArrayList<Folders.Doc>() : Folders.list(this, tree, g.dir);
+                if (tracks.isEmpty()) return new String[] { f[0] + " names no track files." };
+                if (tracks.size() > 99) return new String[] { f[0] + " names too many track files." };
                 for (String t : tracks) {
-                    Folders.Doc d = null;
-                    for (Folders.Doc x : here) if (!x.dir() && x.name.equalsIgnoreCase(t)) d = x;
-                    if (d == null) return new String[] { t + " (a track of " + g.file + ") is not in the same folder." };
-                    files.add(new String[] { t, d.uri.toString(), Long.toString(d.size) });
+                    Folders.Doc d = find(here, t);
+                    if (d == null) return new String[] { t + " (a track of " + f[0] + ") is not in the same folder." };
+                    boolean have = false; for (String[] x : files) have |= x[0].equalsIgnoreCase(d.name);
+                    if (!have) files.add(new String[] { t, d.uri.toString(), Long.toString(d.size) });
                 }
             }
-            long total = 0, all = 0;
+            for (String[] f : files) if (f[0].contains("/") || f[0].contains("\\") || f[0].startsWith(".") || f[0].equals("new")) return new String[] { f[0] + " has a name the app can't copy." };
+            long total = 0, all = 0, cap = (long) Sys.PSX.maxRom * discs.size();
             for (String[] f : files) all += Long.parseLong(f[2]);
-            if (all > Sys.PSX.maxRom) return new String[] { g.file + " is too big for a PS1 disc." };
+            if (all > cap) return new String[] { g.file + " is too big for a PS1 disc." };
             byte[] buf = new byte[1 << 16]; int shown = -1;
             for (String[] f : files) {
                 InputStream in = getContentResolver().openInputStream(Uri.parse(f[1]));
@@ -355,24 +446,31 @@ public class LibraryActivity extends Activity {
                 try {
                     for (int r; (r = in.read(buf)) > 0; ) {
                         out.write(buf, 0, r); total += r;
-                        if (total > Sys.PSX.maxRom) return new String[] { g.file + " is too big for a PS1 disc." };
+                        if (total > cap) return new String[] { g.file + " is too big for a PS1 disc." };
                         int pct = all > 0 ? (int) (total * 100 / all) : 0;
                         if (pct != shown && pct < 100 && all > (16 << 20)) { shown = pct; busy = "Loading " + g.title() + "... " + pct + "%"; changed(); }
                     }
                 } finally { in.close(); out.close(); }
             }
-            byte[] h = new byte[8];
-            InputStream in = new java.io.FileInputStream(new File(stage, rom.getName()));
-            try { int n = 0, r; while (n < 8 && (r = in.read(h, n, 8 - n)) > 0) n += r; } finally { in.close(); }
-            if (ext.equals(".chd") && !new String(h, "ISO-8859-1").equals("MComprHD")) return new String[] { g.file + " is not a CHD disc image." };
-            if (ext.equals(".pbp") && !(h[0] == 0 && h[1] == 'P' && h[2] == 'B' && h[3] == 'P')) return new String[] { g.file + " is not a PBP disc image." };
+            for (String disc : discs) {
+                byte[] h = new byte[8]; String x = extOf(disc);
+                InputStream in = new java.io.FileInputStream(new File(stage, disc));
+                try { int n = 0, r; while (n < 8 && (r = in.read(h, n, 8 - n)) > 0) n += r; } finally { in.close(); }
+                if (x.equals(".chd") && !new String(h, "ISO-8859-1").equals("MComprHD")) return new String[] { disc + " is not a CHD disc image." };
+                if (x.equals(".pbp") && !(h[0] == 0 && h[1] == 'P' && h[2] == 'B' && h[3] == 'P')) return new String[] { disc + " is not a PBP disc image." };
+            }
             File[] old = dir.listFiles();
             if (old != null) for (File f : old) if (!f.equals(stage)) Catalog.delete(f);
             for (String[] f : files) if (!new File(stage, f[0]).renameTo(new File(dir, f[0]))) return new String[] { "Could not copy " + g.file + "." };
+            if (g.discs != null && !new File(stage, rom.getName()).renameTo(rom)) return new String[] { "Could not copy " + g.file + "." };
             return new String[] { null };
         } catch (Exception e) {
             return new String[] { "Could not read " + g.file + ". Is the ROM folder still there?" };
         } finally { Catalog.delete(stage); }
+    }
+    static Folders.Doc find(java.util.List<Folders.Doc> here, String name) {
+        for (Folders.Doc x : here) if (!x.dir() && x.name.equalsIgnoreCase(name)) return x;
+        return null;
     }
     /** The track files a .cue sheet names: FILE "name" TYPE, or FILE name TYPE. Only plain names in the same folder. */
     static java.util.List<String> cueFiles(String cue) {

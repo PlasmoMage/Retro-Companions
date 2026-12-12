@@ -1048,6 +1048,9 @@ public class LinkActivity extends Activity {
         /** A DS game is loaded (both screens are the game's). */
         @JavascriptInterface public boolean ds() { return dsGame(); }
         @JavascriptInterface public int dsLayout() { return dsLayout; }
+        /** A multi-disc game's discs: {"in":index,"list":[names]}, or "" for one disc. */
+        @JavascriptInterface public String discs() { Emu e = emu; return e != null && e.started ? e.discs : ""; }
+        @JavascriptInterface public void setDisc(int i) { Emu e = emu; if (e != null && e.started && i >= 0 && i < 16) e.setDisc(i); }
         @JavascriptInterface public void setDsLayout(int v) {
             dsLayout = Math.max(0, Math.min(2, v)); prefs.edit().putInt("dsLayout", dsLayout).apply();
             ui.post(new Runnable() { public void run() { updatePresentation(); } });

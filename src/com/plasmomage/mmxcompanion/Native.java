@@ -30,6 +30,14 @@ public final class Native {
     public static native double fps();
     /** PS1: the loaded disc's serial as the core read it ("SCUS94228"); "" for other systems. */
     public static native String discId();
+    /** PS1 multi-disc sets (.m3u, .pbp): the count (0 or 1 for one disc), the disc in (from 0), a swap (0 done). */
+    public static native int discCount();
+    public static native int discIndex();
+    public static native int discSet(int i);
+    public static native String discLabel(int i);
+    public static native String discPath(int i);
+    /** Before load: start on disc i if the set's disc i is still that file. */
+    public static native int discStart(int i, String path);
     public static native double rate();
     /** Writes the cartridge save to disk if it changed. 1 written, 0 unchanged. */
     public static native int saveFlush();

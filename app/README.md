@@ -17,8 +17,9 @@ Test build: checked on a computer, not yet on a handheld.
 ## Features
 
 - **Library:** choose your ROM folder once (Android's folder picker); your games are listed by system with recently
-  played first: NES `.nes`, SNES `.sfc` and `.smc`, GBA `.gba`, DS `.nds`, Genesis `.md`, `.gen` and `.bin`, PS1 `.chd`, `.cue` and `.pbp`, up to four
-  folders down. A `.bin` next to a `.cue` is a CD image and is left out. A SNES copier header is dropped when the game
+  played first: NES `.nes`, SNES `.sfc` and `.smc`, GBA `.gba`, DS `.nds`, Genesis `.md`, `.gen` and `.bin`, PS1 `.chd`, `.cue`, `.pbp` and `.m3u`, up to four
+  folders down. A `.bin` next to a `.cue` is a CD image and is left out. A PS1 game on several discs (files named
+  `Game (Disc 1).chd`, `Game (Disc 2).chd` in one folder, or listed one per line in `Game.m3u`) shows as one game. A SNES copier header is dropped when the game
   starts. A big ROM (a DS game) is copied into the app once and kept until you play another game, so it starts at once
   the next time. Box art comes from libretro-thumbnails (thumbnails.libretro.com) by the ROM's file name, and
   can be switched off. Touch, or the D-pad and A; START for settings.
@@ -62,6 +63,9 @@ Test build: checked on a computer, not yet on a handheld.
 
 ## Versions
 
+- **Next** (step 8): PS1 games on several discs: listed as one game (from an `.m3u`, or from files named
+  `(Disc 1)`, `(Disc 2)`), with a DISC choice in settings, one memory card for all discs, and the game starting on the
+  disc that was in last. Save states bring back their disc.
 - **0.8** (step 7, PS1): PS1 games with PCSX ReARMed (GPL-2.0-or-later) and its built-in BIOS, so no BIOS file is
   needed. Discs as .chd, .cue with its .bin tracks, or .pbp; packs match a PS1 game by the serial on its disc
   (`"serial": "SCUS-94228"`). L2 and R2 work on PS1; GameShark cheats. The Spyro pack, the first for PS1. The new character-free app icon.

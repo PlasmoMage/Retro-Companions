@@ -42,7 +42,8 @@ function settingsHtml() {
     '<div class="row">' + btn('roms', st.romFolder ? 'CHANGE' : 'CHOOSE') + (st.romFolder ? btn('rescan', 'LOOK FOR NEW GAMES') : '') + '</div>' +
     '<p class="dim">Games: ' + kinds(true) + ' files, in the folder and up to four folders down. A folder named cheats is left out. ' +
     'A .bin file that is a disc track (Game.bin next to Game.cue, or Game (Track 2).bin beside a .cue) is not listed as a Genesis game: the .cue is listed (as a PS1 disc) and its tracks come with it. ' +
-    'PS1 discs: .chd (best: one file, compressed), .cue with its .bin tracks in the same folder, or .pbp. No BIOS file is needed.</p></div>' +
+    'PS1 discs: .chd (best: one file, compressed), .cue with its .bin tracks in the same folder, or .pbp. No BIOS file is needed. ' +
+    'A game on several discs: name them "Game (Disc 1).chd", "Game (Disc 2).chd" in one folder, or list them in Game.m3u; it shows as one game, and you change discs in its settings.</p></div>' +
     '<h3>Save folder</h3><div class="card"><p>' + (st.saveFolder ? esc(st.saveFolder) : 'None: saves stay inside the app.') + '</p>' +
     '<div class="row">' + btn('saves', st.saveFolder ? 'CHANGE' : 'CHOOSE SAVE FOLDER') + (st.saveFolder ? btn('appsaves', 'KEEP SAVES IN THE APP ONLY') : '') + '</div>' +
     '<p class="dim">Each game\'s battery save (NAME.srm, the same file RetroArch uses) and its save states (states/NAME/) are copied to this ' +

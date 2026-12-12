@@ -55,6 +55,14 @@ EXPORT void J(readRegions)(JNIEnv *e, jclass c, jbyteArray out) {
 EXPORT void J(setPointer)(JNIEnv *e, jclass c, jint x, jint y, jboolean down) { l2_set_pointer(x, y, down); }
 EXPORT jdouble J(fps)(JNIEnv *e, jclass c) { return l2_fps(); }
 EXPORT jstring J(discId)(JNIEnv *e, jclass c) { return (*e)->NewStringUTF(e, l2_disc_id()); }
+EXPORT jint J(discCount)(JNIEnv *e, jclass c) { return l2_disc_count(); }
+EXPORT jint J(discIndex)(JNIEnv *e, jclass c) { return l2_disc_index(); }
+EXPORT jint J(discSet)(JNIEnv *e, jclass c, jint i) { return l2_disc_set(i); }
+EXPORT jstring J(discLabel)(JNIEnv *e, jclass c, jint i) { return (*e)->NewStringUTF(e, l2_disc_label(i)); }
+EXPORT jstring J(discPath)(JNIEnv *e, jclass c, jint i) { return (*e)->NewStringUTF(e, l2_disc_path(i)); }
+EXPORT jint J(discStart)(JNIEnv *e, jclass c, jint i, jstring path) {
+  const char *p = (*e)->GetStringUTFChars(e, path, NULL); int r = l2_disc_start(i, p); (*e)->ReleaseStringUTFChars(e, path, p); return r;
+}
 EXPORT jdouble J(rate)(JNIEnv *e, jclass c) { return l2_rate(); }
 EXPORT jint J(saveFlush)(JNIEnv *e, jclass c) { return l2_save_flush(); }
 /* Runs one frame with the given pad bits. Returns (w << 16 | h) when a new RGB565 picture was copied into dst, else 0. */

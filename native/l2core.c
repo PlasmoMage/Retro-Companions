@@ -12,6 +12,20 @@
 #include <dlfcn.h>
 #include "libretro.h"
 #include "l2core.h"
+#ifndef RETRO_ENVIRONMENT_SET_DISK_CONTROL_EXT_INTERFACE     /* the build's libretro.h (bsnes's) predates these: as libretro.h has them */
+#define RETRO_ENVIRONMENT_GET_DISK_CONTROL_INTERFACE_VERSION 57
+#define RETRO_ENVIRONMENT_SET_DISK_CONTROL_EXT_INTERFACE 58
+typedef bool (RETRO_CALLCONV *retro_set_initial_image_t)(unsigned index, const char *path);
+typedef bool (RETRO_CALLCONV *retro_get_image_path_t)(unsigned index, char *path, size_t len);
+typedef bool (RETRO_CALLCONV *retro_get_image_label_t)(unsigned index, char *label, size_t len);
+struct retro_disk_control_ext_callback {
+  retro_set_eject_state_t set_eject_state; retro_get_eject_state_t get_eject_state;
+  retro_get_image_index_t get_image_index; retro_set_image_index_t set_image_index;
+  retro_get_num_images_t get_num_images; retro_replace_image_index_t replace_image_index;
+  retro_add_image_index_t add_image_index; retro_set_initial_image_t set_initial_image;
+  retro_get_image_path_t get_image_path; retro_get_image_label_t get_image_label;
+};
+#endif
 
 /* The open core's entry points. The macros below keep the rest of this file reading like a plain libretro frontend. */
 static struct {
@@ -174,6 +188,9 @@ static uint8_t last_save[0x20000]; static size_t last_save_n;
 #define NPOKE 192
 static struct { uint32_t off; uint8_t v; } poke[NPOKE]; static int npoke;
 static void run_ds_cheats(void);
+/* Disc control (PS1): the core's disc list. The EXT struct starts with the same seven calls; its labels are kept apart. */
+static struct retro_disk_control_callback dk; static int dk_on;
+static retro_get_image_label_t dk_label; static retro_get_image_path_t dk_path; static retro_set_initial_image_t dk_initial;
 #define NDSCHEAT 32
 static char ds_cheat[NDSCHEAT][1200]; static int nds_cheats;
 
@@ -232,6 +249,13 @@ static bool fe_env(unsigned cmd, void *d) {
     memcpy(maps, m->descriptors, nmaps * sizeof *maps);
     return true;
   }
+  case RETRO_ENVIRONMENT_GET_DISK_CONTROL_INTERFACE_VERSION: *(unsigned *)d = 1; return true;
+  case RETRO_ENVIRONMENT_SET_DISK_CONTROL_EXT_INTERFACE: {
+    const struct retro_disk_control_ext_callback *x = d;
+    memcpy(&dk, x, sizeof dk); dk_label = x->get_image_label; dk_path = x->get_image_path; dk_initial = x->set_initial_image; dk_on = 1;
+    return true;
+  }
+  case RETRO_ENVIRONMENT_SET_DISK_CONTROL_INTERFACE: memcpy(&dk, d, sizeof dk); dk_label = NULL; dk_path = NULL; dk_initial = NULL; dk_on = 1; return true;
   default: return false;
   }
 }
@@ -291,7 +315,7 @@ static void close_core(void) {
   if (inited) retro_deinit();
   if (C.lib) dlclose(C.lib);
   memset(&C, 0, sizeof C);
-  inited = 0; nmaps = 0;
+  inited = 0; nmaps = 0; dk_on = 0; dk_label = NULL; dk_path = NULL; dk_initial = NULL;
 }
 static uint8_t *sram(size_t *n) { *n = retro_get_memory_size(RETRO_MEMORY_SAVE_RAM); return retro_get_memory_data(RETRO_MEMORY_SAVE_RAM); }
 static void remember_save(void) {
@@ -441,6 +465,28 @@ const char *l2_disc_id(void) {
   if (loaded && C.disc_id) { memcpy(id, C.disc_id, 9); id[9] = 0; for (int i = 0; id[i]; i++) if (id[i] < 0x20 || id[i] > 0x7E) id[i] = 0; }
   return id;
 }
+/* Discs (PS1 .m3u lists and multi-disc .pbp files): how many, which is in, and a swap (open the lid, change, close). */
+int l2_disc_count(void) { return loaded && dk_on && dk.get_num_images ? (int)dk.get_num_images() : 0; }
+int l2_disc_index(void) { return loaded && dk_on && dk.get_image_index ? (int)dk.get_image_index() : -1; }
+int l2_disc_set(int i) {
+  if (i < 0 || i >= l2_disc_count() || !dk.set_eject_state || !dk.set_image_index) return -1;
+  if (i == l2_disc_index()) return 0;
+  if (!dk.set_eject_state(true)) return -2;
+  int ok = dk.set_image_index((unsigned)i);
+  dk.set_eject_state(false);
+  return ok ? 0 : -3;
+}
+const char *l2_disc_label(int i) {
+  static char b[128]; b[0] = 0;
+  if (i >= 0 && i < l2_disc_count() && dk_label && dk_label((unsigned)i, b, sizeof b)) b[sizeof b - 1] = 0; else b[0] = 0;
+  return b;
+}
+const char *l2_disc_path(int i) {
+  static char b[1024]; b[0] = 0;
+  if (!(i >= 0 && i < l2_disc_count() && dk_path && dk_path((unsigned)i, b, sizeof b))) b[0] = 0;
+  b[sizeof b - 1] = 0; return b;
+}
+int l2_disc_start(int i, const char *path) { return dk_on && dk_initial && path && *path && dk_initial((unsigned)i, path) ? 0 : -1; }
 double l2_fps(void) { struct retro_system_av_info av; if (!loaded) return 0; retro_get_system_av_info(&av); return av.timing.fps; }
 double l2_rate(void) { struct retro_system_av_info av; if (!loaded) return 48000; retro_get_system_av_info(&av); return av.timing.sample_rate; }
 double l2_aspect(void) {

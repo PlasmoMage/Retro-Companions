@@ -6,12 +6,13 @@
 #   libcore_gba.so   mGBA (its libretro target, without optional libraries; the GB core stays in, as its glue needs it)
 #   libcore_nds.so   melonDS (software renderer, ARM64 JIT on the device; no OpenGL)
 #   libcore_md.so    clownmdemu (Genesis / Mega Drive; all its C files come in through its unity.c)
+#   libcore_psx.so   PCSX ReARMed (PlayStation; the ARM64 recompiler and NEON renderer on the device, lightrec on the desktop)
 #   libmmxdual.so    the frontend: l2core, the JNI layer, RetroAchievements (android only)
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SRC=${SRC:-$HOME/src/l2}
 T=${1:-android}; O=$ROOT/out/$T; mkdir -p "$O"
-for c in bsnes fceumm melonds; do [ -d "$O/$c" ] || cp -r "$SRC/$c" "$O/$c"; done
+for c in bsnes fceumm melonds pcsx_rearmed; do [ -d "$O/$c" ] || cp -r "$SRC/$c" "$O/$c"; done
 J=$(nproc)
 if [ "$T" = android ]; then
   SYS=$SRC/sysroot; C=$SRC/cxx; X="--target=aarch64-linux-android24 --sysroot=$SYS"
@@ -57,6 +58,13 @@ if [ ! -f "$O/clownmdemu.o" ] || [ -n "$(find "$SRC/clownmdemu" -name '*.[ch]' -
   $CC -O2 -fPIC -w -I"$SRC/clownmdemu/libretro-common/include" -c "$SRC/clownmdemu/unity.c" -o "$O/clownmdemu.o"
 fi
 core_link md "$O/clownmdemu.o"
+# PCSX ReARMed: its own makefile picks the recompiler from the target (ari64 on arm64); no physical CD drives. Its own
+# link step fails for Android (it asks for -lpthread and -lgcc) and isn't used: the objects are linked as the others.
+PX=(platform=unix HAVE_PHYSICAL_CDROM=0 "CC=$CC" "CXX=$CXX")
+[ "$T" = android ] && PX+=(LIGHTREC_CUSTOM_MAP=0 "CC_NOWRAP=$CC")
+make -C "$O/pcsx_rearmed" -f Makefile.libretro -j"$J" "${PX[@]}" >"$O/pcsx.log" 2>&1 || true
+[ -n "$(find "$O/pcsx_rearmed/obj" -name libretro.o)" ] || { tail -30 "$O/pcsx.log"; exit 1; }
+core_link psx "-Wl,--gc-sections $(find "$O/pcsx_rearmed/obj" -name '*.o' | sort)"
 H=$(dirname "$(find "$O/bsnes/bsnes" -name libretro.h | head -1)")
 if [ "$T" = android ]; then
   for f in l2core l2jni; do $CC -O2 -fPIC -fvisibility=hidden -Wall -I"$H" -c "$ROOT/native/$f.c" -o "$O/$f.o"; done
@@ -69,7 +77,7 @@ if [ "$T" = android ]; then
            $RC/src/util/{md5,rc_compat,rc_util,rc_version}.c; do
     [ -f "$f" ] || continue
     o="$O/rc/$(basename "${f%.c}").o"; RCOBJS="$RCOBJS $o"
-    $CC -O2 -fPIC -fvisibility=hidden -w -DRC_CLIENT_SUPPORTS_HASH -DRC_NO_THREADS -DRC_HASH_NO_DISC -DRC_HASH_NO_ENCRYPTED \
+    $CC -O2 -fPIC -fvisibility=hidden -w -DRC_CLIENT_SUPPORTS_HASH -DRC_NO_THREADS -DRC_HASH_NO_ENCRYPTED \
       -I"$RC/include" -I"$RC/src" -I"$ROOT/native" -c "$f" -o "$o"
   done
   $CC -shared -nostdlib -fuse-ld=lld -Wl,--no-dependent-libraries -Wl,--no-undefined -Wl,--version-script="$ROOT/native/jni.map" \

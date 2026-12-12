@@ -44,7 +44,7 @@ final class Emu extends Thread {
     /** Video RAM and palette, taken at the same moment. */
     final byte[] video = new byte[0x10210];
     private long snapAt = -100;
-    private final ByteBuffer px = ByteBuffer.allocateDirect(512 * 480 * 2).order(ByteOrder.nativeOrder());
+    private final ByteBuffer px = ByteBuffer.allocateDirect(640 * 480 * 2).order(ByteOrder.nativeOrder());
     private final short[] samples = new short[16384];
     private AudioOut audio;
 

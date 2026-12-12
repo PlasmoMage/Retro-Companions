@@ -40,10 +40,10 @@ a handheld. If you find something wrong, please open an issue.
 
 ### Retro Companions, the one app (new)
 
-NES, SNES, GBA, DS and Genesis games from your ROM folder, each with its companion pack: Mega Man 1-6, Mega Man X,
-Battle Network, Final Fantasy, Castlevania, Golden Sun and Shining Force are built in, and more install from the pack
+NES, SNES, GBA, DS, Genesis and PS1 games from your ROM folder, each with its companion pack: Mega Man 1-6, Mega Man X,
+Battle Network, Final Fantasy, Castlevania, Golden Sun, Shining Force and Spyro are built in, and more install from the pack
 catalog. Saves sync through a folder you choose.
-**Version 0.7: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.7.apk)** · [details](app/README.md)
+**Version 0.8: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.8.apk)** · [details](app/README.md)
 
 ### Per-series companions
 
@@ -59,26 +59,26 @@ and keep working.
 | 5 | Kirby | NES / GB / GBC / GBA | | Planned |
 | 6 | [Final Fantasy](packs/ff/README.md) | NES / SNES / GBA | Nine games: party, collections, story path (ticked by hand) | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy/FF-Companion-0.3.apk) |
 | 7 | [Castlevania](packs/castlevania/README.md) | GBA / NDS | Six games, read live: status, souls, glyphs, relics, quests | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania/CV-Companion-0.3.apk) |
-| 8 | Spyro the Dragon | PS1 | Gems, dragons, orbs and eggs | Planned |
+| 8 | [Spyro](packs/spyro/README.md) | PS1 | All three games, read live: gems, dragons, orbs, talismans, eggs, level by level | In Retro Companions 0.8 |
 | 9 | Resident Evil | PS1 | Item box, files, keys, things you can miss | Planned |
 | 10 | Crash Bandicoot | PS1 | Crystals, gems and relics | Planned |
 | 11 | [Mega Man](packs/mm/README.md) | NES | Mega Man 1-6, read live: weapons, tanks, boss life, stage select | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-nes/MM-Companion-0.3.apk) |
 
 Each name links to its page, with everything it does and what is planned. Release notes and checksums:
-[`downloads/`](downloads/README.md). The PS1 games need their emulator first ([plan](docs/PLAN_PS1_DS.md)).
+[`downloads/`](downloads/README.md). PS1 games run only in the one app, Retro Companions, from 0.8 ([plan](docs/PLAN_PS1_DS.md)).
 
 **To install:** download the `.apk` on the device and open it (allow installs from that app if Android asks). A new
 version installs over the old one and keeps your ROMs, saves and save states. Android 7.0 or newer, arm64 (Retroid
 Pocket 5, Retroid Pocket Duo and similar).
 
 **How they are built:** a shared base (emulator, screens, save states, settings, achievements) plus a game pack in
-`packs/`. It runs SNES (bsnes), NES (FCEUmm), GBA (mGBA), DS (melonDS) and Genesis (clownmdemu, the one app only); each
+`packs/`. It runs SNES (bsnes), NES (FCEUmm), GBA (mGBA), DS (melonDS), and in the one app only Genesis (clownmdemu) and PS1 (PCSX ReARMed); each
 app carries only the emulators its games need. Making a pack: [docs/TEMPLATE.md](docs/TEMPLATE.md). The Zelda
 companion is its own app on SameBoy, in [`apps/zelda-gbc`](apps/zelda-gbc).
 
 ## Build
 ```
-tools/setup_toolchain.sh                     # once: sysroot, C++ runtime, patched bsnes, FCEUmm, mGBA, patched melonDS, clownmdemu (no NDK needed)
+tools/setup_toolchain.sh                     # once: sysroot, C++ runtime, patched bsnes, FCEUmm, mGBA, patched melonDS, clownmdemu, PCSX ReARMed (no NDK needed)
 tools/build_apk.sh                           # builds packs/mmx; PACK=name for another pack (NEW_KEY=1 for a new pack's first build)
 tools/build_app.sh                           # builds the one app, Retro Companions (app/); signed with tools/retrocompanions.keystore
 tools/catalog.sh TAG ID...                    # the one app's pack zips (out/packs/) and their catalog.json entries
@@ -95,7 +95,7 @@ it under the terms of the GNU General Public License, version 3 or (at your opti
 **no warranty**; see `LICENSE`.
 
 **Trademarks and game content.** Mega Man, Mega Man X and Mega Man Battle Network are trademarks of Capcom; Golden Sun of Nintendo; Shining Force of Sega; Castlevania
-of Konami; The Legend of Zelda of Nintendo; Final Fantasy of Square Enix. They are used only to say which games each
+of Konami; Spyro the Dragon of Activision; The Legend of Zelda of Nintendo; Final Fantasy of Square Enix. They are used only to say which games each
 companion works with. No game code, graphics, music or text is included: every app needs the player's own ROM, and the
 companion pages are written by hand. The app icons are AI-generated fan art, made with ChatGPT and supplied by the project owner.
 
@@ -108,7 +108,7 @@ with the patches in `native/`. The Zelda GBC Companion is built from
 [`apps/zelda-gbc`](apps/zelda-gbc), which has its own build scripts and licences (SameBoy, MIT, in `apps/zelda-gbc/docs/licenses/`).
 
 The companions are adapted from **Lufia II Dual** by Zu Reviews ([Lufia2Screens](https://github.com/ZuReviews/Lufia2Screens), GPL-3.0),
-whose credits follow. Fan-made, not affiliated with Capcom, Konami, Nintendo, Sega or Square Enix.
+whose credits follow. Fan-made, not affiliated with Activision, Capcom, Insomniac Games, Konami, Nintendo, Sega, Sony Interactive Entertainment or Square Enix.
 
 Licensed **GPL-3.0-or-later** (see `LICENSE`), because bsnes is GPLv3. Every licence text, and what it covers, is listed in
 [`licenses/`](licenses/README.md).
@@ -120,14 +120,17 @@ licence in `licenses/FCEUmm-GPL-2.0.txt`) and **mGBA** (Copyright © 2013 – 20
 licence in `licenses/mGBA-MPL-2.0.txt`) and **melonDS** (GPL-3.0, github.com/libretro/melonDS, with Gilead Kutnick's FreeBIOS,
 BSD-2-Clause, `licenses/FreeBIOS-BSD-2-Clause.txt`) and, in the one app, **clownmdemu** (Clownacy, AGPL-3.0,
 github.com/Clownacy/clownmdemu-libretro; `licenses/clownmdemu-AGPL-3.0.txt`, and the libraries built into it in
-`licenses/clownmdemu-libraries.txt`), each at the commit `tools/setup_toolchain.sh` pins; FCEUmm, mGBA and clownmdemu unmodified, bsnes with the small additions in
+`licenses/clownmdemu-libraries.txt`) and **PCSX ReARMed** (GPL-2.0-or-later, github.com/libretro/pcsx_rearmed, with its
+HLE BIOS; `licenses/PCSX-ReARMed-GPL-2.0.txt`, and the libraries built into it in `licenses/PCSX-ReARMed-libraries.txt`), each at the commit `tools/setup_toolchain.sh` pins; FCEUmm, mGBA, clownmdemu and PCSX ReARMed unmodified, bsnes with the small additions in
 `native/bsnes_patch.py`, melonDS with those in `native/melonds_patch.py`. Also LLVM libc++, libc++abi, libunwind and compiler-rt builtins
 (Apache-2.0 with LLVM exception; `licenses/LLVM-Apache-2.0-with-LLVM-exception.txt`). **rcheevos** (MIT, RetroAchievements; licence in `native/rcheevos/LICENSE`).
 Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1; `licenses/Fonts-OFL-1.1.txt`), and a digits-only subset of Roboto
 (Apache-2.0; `licenses/Roboto-Apache-2.0.txt`).
 Mega Man X Companion's launcher icon (1.4 on), Zelda GBC Companion's (0.2 on), MMBN Companion's, Castlevania Companion's (0.3 on), Mega Man Companion's (0.3 on), FF Companion's (0.3 on) and GS Companion's were generated with ChatGPT (OpenAI) and supplied by the project owner.
-Retro Companions' launcher icon (0.6 on) is AI-generated and was supplied by the project owner.
+Retro Companions' launcher icon (0.6 on; the current one from 0.8 on) was generated with ChatGPT (OpenAI) and supplied by the project owner.
 The BN3 mystery data and job flags in `packs/mmbn/bn3quests.js` come from the Archipelago MMBN3 world (MIT; `licenses/Archipelago-MIT.txt`).
+The Spyro addresses and level, orb, egg and skill point lists in `packs/spyro/data.js` come from the Archipelago worlds for the three
+games by Hecster4, ArsonAssassin and Uroogla (MIT; `licenses/Spyro-Archipelago-MIT.txt`).
 The Golden Sun Djinn and summon facts follow the Golden Sun Universe wiki (goldensunwiki.net); the pages are written by hand.
 The Shining Force addresses come from the Shining Force Central disassemblies (**SF1DISASM** and **SF2DISASM**), used as
 facts only: no code or text is copied from them, and the names the pack shows are read from the player's ROM.

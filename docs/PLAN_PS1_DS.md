@@ -10,7 +10,7 @@ Goal: the shared base can also play PlayStation 1 and Nintendo DS games, so thes
 | 10 | Crash Bandicoot | Crash Bandicoot, Cortex Strikes Back, Warped | PS1 core |
 
 **Status:** the DS core is built and in use (Castlevania Companion 0.1, the DS games of packs/castlevania); the PS1 core is
-planned, nothing built yet. `docs/PLAN_NES_GBA.md` shows how the NES and GBA cores were added. Follow the
+built and in the one app (Retro Companions 0.8; see below), with the Spyro pack (`packs/spyro`) as its first. `docs/PLAN_NES_GBA.md` shows how the NES and GBA cores were added. Follow the
 same pattern: one shared library per core, opened with dlopen, and each app carries only the cores its pack's games need.
 
 ## Order
@@ -39,6 +39,19 @@ same pattern: one shared library per core, opened with dlopen, and each app carr
   starting point for mapping.
 - **Picture:** the resolution changes with each game and screen (256 to 640 wide, sometimes interlaced). The view keeps
   4:3.
+
+### As built (0.8)
+
+PCSX ReARMed at the commit `tools/setup_toolchain.sh` pins, unmodified, linked as `libcore_psx.so` (on arm64: its own
+dynarec and the NEON GPU; 1.6 MB). `psx` in `native/l2core.c` (2 MB main RAM; the disc serial comes from the core's
+`CdromId`, exported by `native/core.map`), `Sys.PSX`, L2/R2 in `LinkActivity`. The library lists .chd, .cue and
+.pbp; a .cue's tracks are copied along with it (a .bin next to a .cue is not listed as a Genesis game). The game
+starts before the pack is chosen, since the serial is only known once the core has read the disc. GameShark codes
+(XXXXXXXX YYYY) go to the core whole. Tested on a computer with a hand-made disc (SYSTEM.CNF and a small program) as
+.iso, .cue/.bin and .chd: boot, serial, save states (4.4 MB), cheats and memory reads.
+
+Still to do: a BIOS file picked in settings (HLE only for now), .m3u and disc swap, a `ptr` helper for packs, and
+RetroAchievements for .chd and .pbp (rcheevos hashes .cue/.bin and .iso only here).
 
 ## DS core (done)
 

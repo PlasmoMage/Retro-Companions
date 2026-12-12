@@ -85,7 +85,7 @@ final class Catalog {
                 String sys = x.optString("system"), crc = x.optString("crc32"), serial = x.optString("serial").trim(),
                     header = x.optString("header"), code = x.optString("code");
                 int region = x.optInt("region", -1);
-                boolean byCrc = crc.matches("[0-9A-Fa-f]{8}"), bySerial = sys.equals("md") && serial.matches("[\\x20-\\x7E]{1,16}");
+                boolean byCrc = crc.matches("[0-9A-Fa-f]{8}"), bySerial = (sys.equals("md") || sys.equals("psx")) && serial.matches("[\\x20-\\x7E]{1,16}");
                 boolean byHeader = sys.equals("snes") && header.matches("[\\x20-\\x7E]{1,21}");
                 boolean byCode = (sys.equals("gba") || sys.equals("nds")) && code.matches("[0-9A-Z]{4}");
                 if (!byCrc && !bySerial && !byHeader && !byCode) continue;

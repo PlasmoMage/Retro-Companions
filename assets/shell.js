@@ -128,7 +128,8 @@ var CHEAT_HELP = {
   md: 'Game Genie codes (ABCD-EFGH) and Pro Action Replay codes (FF0010:09 sets one byte of work RAM, FF0010:0009 two; a ROM address patches the ROM). Join codes with + to make one cheat. ',
   snes: 'Game Genie codes (DD32-6DAD) and Pro Action Replay codes (7E0DCF0F or 7E0DCF:0F; work RAM is set every frame, a ROM address patches the ROM). Join codes with + to make one cheat. ',
   gba: 'GameShark and Action Replay codes (lines of XXXXXXXX YYYYYYYY) and CodeBreaker codes (XXXXXXXX YYYY). Type a code\'s lines one after another, with spaces between. ',
-  nds: 'Action Replay DS codes (lines of XXXXXXXX YYYYYYYY, up to 64). Type a code\'s lines one after another, with spaces between. '
+  nds: 'Action Replay DS codes (lines of XXXXXXXX YYYYYYYY, up to 64). Type a code\'s lines one after another, with spaces between. ',
+  psx: 'GameShark codes (lines of XXXXXXXX YYYY, such as 800F0010 03E7). Type a code\'s lines one after another, with spaces between. '
 };
 function cheatsHtml() {
   var l = [];

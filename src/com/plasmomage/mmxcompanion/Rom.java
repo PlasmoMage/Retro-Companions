@@ -120,6 +120,16 @@ final class Rom {
         }
     }
 
+    /** A PS1 disc's serial as people write it, from the core's CdromId: "SCUS94228" becomes "SCUS-94228"; "" if none. */
+    static String psxSerial(String id) {
+        if (id == null) return "";
+        String t = id.trim().toUpperCase(java.util.Locale.ROOT);
+        if (!t.matches("[A-Z]{4}[0-9]{3,5}")) return t.matches("[A-Z0-9_\\-.]{1,16}") ? t : "";
+        return t.substring(0, 4) + "-" + t.substring(4);
+    }
+    /** Serials compared without their punctuation: "SCUS-94228", "SCUS_942.28" and "SCUS94228" are the same disc. */
+    static String bareSerial(String s) { return s == null ? "" : s.toUpperCase(java.util.Locale.ROOT).replaceAll("[^A-Z0-9]", ""); }
+
     /** The SNES header at h looks real: its checksum and complement add up to 0xFFFF. */
     private static boolean snesSum(byte[] d, int h) {
         int c = (d[h + 0x1C] & 0xFF) | (d[h + 0x1D] & 0xFF) << 8, s = (d[h + 0x1E] & 0xFF) | (d[h + 0x1F] & 0xFF) << 8;

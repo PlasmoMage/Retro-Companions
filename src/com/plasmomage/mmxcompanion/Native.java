@@ -28,6 +28,8 @@ public final class Native {
     public static native int load(String romPath);
     public static native void unload();
     public static native double fps();
+    /** PS1: the loaded disc's serial as the core read it ("SCUS94228"); "" for other systems. */
+    public static native String discId();
     public static native double rate();
     /** Writes the cartridge save to disk if it changed. 1 written, 0 unchanged. */
     public static native int saveFlush();

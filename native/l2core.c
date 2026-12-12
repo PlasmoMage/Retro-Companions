@@ -40,6 +40,7 @@ static struct {
   void (*audio_flush)(void);
   void (*write_save)(void);
   void (*apu_divider)(unsigned);
+  const char *disc_id;                                         /* PCSX ReARMed's CdromId[10] */
 } C;
 #define retro_set_environment (*C.set_environment)
 #define retro_set_video_refresh (*C.set_video_refresh)
@@ -83,6 +84,7 @@ static int open_core(void) {
 #undef SYM
   *(void **)&C.audio_flush = dlsym(h, "l2_audio_flush");
   *(void **)&C.write_save = dlsym(h, "l2_write_save");
+  C.disc_id = (const char *)dlsym(h, "CdromId");
   *(void **)&C.apu_divider = dlsym(h, "l2_apu_divider");
   if (miss) { dlclose(h); memset(&C, 0, sizeof C); return -2; }
   C.lib = h;
@@ -106,6 +108,7 @@ static const struct sysdesc SYSTEMS[] = {
                        { 0x08000, 0x40000, MAPPED, 0x02000000 } } },                     /* EWRAM */
   { "nds",  0x400000, { { 0x000000, 0x400000, RETRO_MEMORY_SYSTEM_RAM, 0 } } },          /* main RAM, 02000000 - 023FFFFF */
   { "md",   0x10000, { { 0x0000, 0x10000, RETRO_MEMORY_SYSTEM_RAM, 0 } }, 1 },           /* 68000 work RAM, FF0000 - FFFFFF */
+  { "psx",  0x200000, { { 0x000000, 0x200000, RETRO_MEMORY_SYSTEM_RAM, 0 } } },          /* main RAM, 80000000 - 801FFFFF */
 };
 static const struct sysdesc *sys = &SYSTEMS[0];
 static int is_snes(void) { return sys == &SYSTEMS[0]; }
@@ -387,10 +390,10 @@ static void mem_io(uint32_t off, uint8_t *buf, size_t n, int write) {
 void l2_read(uint32_t off, uint8_t *out, size_t n) { mem_io(off, out, n, 0); }
 void l2_write(uint32_t off, const uint8_t *in, size_t n) { mem_io(off, (uint8_t *)in, n, 1); }
 /* Cheats, space or newline separated; the parts of one cheat are joined with +. SNES, NES and Genesis cores take one part
- * at a time. mGBA and melonDS read a whole cheat (code lines of two words), so it goes to them in one piece; melonDS's
+ * at a time. mGBA, melonDS and PCSX ReARMed read a whole cheat (code lines of two words), so it goes to them in one piece; melonDS's
  * libretro port only runs a code when it is set, so the DS ones are set again after every frame (l2_run), as its own
  * frontend does. melonDS copies 128 bytes of the text and keeps at most 128 words: Cheats.java keeps codes inside that. */
-static int whole_cheats(void) { return !strcmp(sys->name, "gba") || !strcmp(sys->name, "nds"); }
+static int whole_cheats(void) { return !strcmp(sys->name, "gba") || !strcmp(sys->name, "nds") || !strcmp(sys->name, "psx"); }
 void l2_set_cheats(const char *codes) {
   npoke = 0; nds_cheats = 0;
   if (!loaded) return;
@@ -430,6 +433,13 @@ uint32_t l2_read_sram(uint32_t off, uint8_t *out, uint32_t n) {
 const uint16_t *l2_frame(int *w, int *h, int *fresh) { *w = fb_w; *h = fb_h; *fresh = fb_new; fb_new = 0; return fb; }
 int l2_audio(int16_t *out, int max) {
   int n = alen < max ? alen : max; memcpy(out, abuf, n * 2); memmove(abuf, abuf + n, (alen - n) * 2); alen -= n; return n;
+}
+/* The loaded disc's serial as the PS1 core read it from SYSTEM.CNF ("SCUS94228"), or "" for any other system. */
+const char *l2_disc_id(void) {
+  static char id[16];
+  id[0] = 0;
+  if (loaded && C.disc_id) { memcpy(id, C.disc_id, 9); id[9] = 0; for (int i = 0; id[i]; i++) if (id[i] < 0x20 || id[i] > 0x7E) id[i] = 0; }
+  return id;
 }
 double l2_fps(void) { struct retro_system_av_info av; if (!loaded) return 0; retro_get_system_av_info(&av); return av.timing.fps; }
 double l2_rate(void) { struct retro_system_av_info av; if (!loaded) return 48000; retro_get_system_av_info(&av); return av.timing.sample_rate; }

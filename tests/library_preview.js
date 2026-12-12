@@ -25,9 +25,9 @@ const path = require('path');
 
   // ---- the library
   const libInit = ({ games, romFolder }) => {
-    const st = { v: 2, name: 'Retro Companions', version: '0.7', romFolder, saveFolder: '', boxArt: true, scanning: false, busy: '', msg: '', games,
+    const st = { v: 2, name: 'Retro Companions', version: '0.8', romFolder, saveFolder: '', boxArt: true, scanning: false, busy: '', msg: '', games,
       systems: [{ label: 'NES', exts: '.nes' }, { label: 'Genesis', exts: '.md, .gen, .bin' }, { label: 'SNES', exts: '.sfc, .smc' },
-        { label: 'GBA', exts: '.gba' }, { label: 'DS', exts: '.nds' }] };
+        { label: 'GBA', exts: '.gba' }, { label: 'DS', exts: '.nds' }, { label: 'PS1', exts: '.chd, .cue, .pbp' }] };
     window.calls = [];
     window.Lib = {
       state: v => v === st.v ? '' : JSON.stringify(st),
@@ -59,7 +59,7 @@ const path = require('path');
     .concat(['Sonic The Hedgehog (USA, Europe)', 'Shining Force II (USA)', 'Streets of Rage 2 (USA)'].map((t, k) =>
       ({ i: names.length + k, t, s: 'md', label: 'Genesis', art: '', r: k === 0 ? 2 : -1 })))
     .concat([['Mega Man X (USA)', 'snes', 'SNES'], ['Final Fantasy III (USA)', 'snes', 'SNES'], ['Mega Man Battle Network 3 - Blue (USA)', 'gba', 'GBA'],
-      ['Golden Sun (USA, Europe)', 'gba', 'GBA'], ['Castlevania - Dawn of Sorrow (USA)', 'nds', 'DS']].map(([t, s, label], k) =>
+      ['Golden Sun (USA, Europe)', 'gba', 'GBA'], ['Castlevania - Dawn of Sorrow (USA)', 'nds', 'DS'], ['Spyro the Dragon (USA)', 'psx', 'PS1']].map(([t, s, label], k) =>
       ({ i: names.length + 3 + k, t, s, label, art: '', r: k === 2 ? 3 : -1 })));
 
   let p = await page(libInit, { games: [], romFolder: '' }, 'library.html');

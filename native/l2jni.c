@@ -54,6 +54,7 @@ EXPORT void J(readRegions)(JNIEnv *e, jclass c, jbyteArray out) {
 }
 EXPORT void J(setPointer)(JNIEnv *e, jclass c, jint x, jint y, jboolean down) { l2_set_pointer(x, y, down); }
 EXPORT jdouble J(fps)(JNIEnv *e, jclass c) { return l2_fps(); }
+EXPORT jstring J(discId)(JNIEnv *e, jclass c) { return (*e)->NewStringUTF(e, l2_disc_id()); }
 EXPORT jdouble J(rate)(JNIEnv *e, jclass c) { return l2_rate(); }
 EXPORT jint J(saveFlush)(JNIEnv *e, jclass c) { return l2_save_flush(); }
 /* Runs one frame with the given pad bits. Returns (w << 16 | h) when a new RGB565 picture was copied into dst, else 0. */

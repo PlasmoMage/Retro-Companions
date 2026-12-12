@@ -10,6 +10,8 @@ the parts below, each under its own licence.
 | FCEUmm | NES emulator | GPL-2.0-or-later | [`FCEUmm-GPL-2.0.txt`](FCEUmm-GPL-2.0.txt) |
 | mGBA | GBA emulator | MPL-2.0 | [`mGBA-MPL-2.0.txt`](mGBA-MPL-2.0.txt) |
 | melonDS (libretro) | DS emulator | GPL-3.0 | [`../LICENSE`](../LICENSE) |
+| PCSX ReARMed (libretro), with Exophase's NEON GPU and its HLE BIOS | PS1 emulator of the one app; no BIOS file is needed | GPL-2.0-or-later | [`PCSX-ReARMed-GPL-2.0.txt`](PCSX-ReARMed-GPL-2.0.txt) |
+| libchdr, Zstandard, LZMA SDK, miniz, libretro-common, built into PCSX ReARMed | Reading .chd disc images, and libretro glue | BSD-3-Clause, BSD, public domain, MIT | [`PCSX-ReARMed-libraries.txt`](PCSX-ReARMed-libraries.txt) |
 | clownmdemu (Clownacy), libretro port | Genesis / Mega Drive emulator of the one app (Retro Companions) | AGPL-3.0 (combined with this GPL-3.0 app under GPL-3.0 section 13 and AGPL-3.0 section 13) | [`clownmdemu-AGPL-3.0.txt`](clownmdemu-AGPL-3.0.txt) |
 | clowncd, clowncommon, clownresampler, libchdr, Zstandard, LZMA SDK, miniz, dr_libs, stb_vorbis, libretro-common, built into clownmdemu | Its disc-image and audio-file support (compiled in, not used by the app) and libretro glue | ISC, BSD-3-Clause, BSD, public domain, MIT | [`clownmdemu-libraries.txt`](clownmdemu-libraries.txt) |
 | FreeBIOS (Gilead Kutnick), built into melonDS | DS BIOS replacement, so no BIOS files are needed | BSD-2-Clause | [`FreeBIOS-BSD-2-Clause.txt`](FreeBIOS-BSD-2-Clause.txt) |
@@ -20,6 +22,7 @@ the parts below, each under its own licence.
 | DSVEdit (RAM maps, read as documentation) | The Castlevania addresses in `packs/castlevania/data.js` | MIT | [`DSVEdit-MIT.txt`](DSVEdit-MIT.txt) |
 | Castlevania-PoR-Dual by Jack (Nihilspire); the Harmony of Dissonance save editor | More Castlevania addresses and names in `packs/castlevania/data.js`, credited in the main README | Addresses and item names, used as facts; no code copied | — |
 | Shining Force Central SF1DISASM and SF2DISASM (addresses only) | The RAM addresses, sizes and ROM table offsets in `packs/sf/data.js` | SF2DISASM is CC BY-NC 4.0 and SF1DISASM states no licence; only facts are used (addresses, sizes, bit layouts), no code or text copied, and names are read from the player's ROM | — |
+| Archipelago Spyro worlds: Spyro-Archipelago (Hecster4), S2AP and S3AP (ArsonAssassin, Uroogla) (addresses and lists only) | The addresses and the level, orb, egg and skill point lists in `packs/spyro/data.js` | MIT | [`Spyro-Archipelago-MIT.txt`](Spyro-Archipelago-MIT.txt) |
 | Archipelago MMBN3 and CotM worlds (addresses only) | The BN3 mystery data and job list in `packs/mmbn/bn3quests.js`; Circle of the Moon's cards, magic items and boss flags in `packs/castlevania/data.js` | MIT | [`Archipelago-MIT.txt`](Archipelago-MIT.txt) |
 
 Genesis core choice (plan step 5): clownmdemu was picked over BlastEm (GPL-3.0). BlastEm has no arm64 code
@@ -27,8 +30,8 @@ generator; its interpreted build takes 11 minutes and makes a 34 MB library that
 clownmdemu's speed. clownmdemu builds in seconds, is 820 KB and also exposes work RAM. Genesis Plus GX and PicoDrive are not used: their licences
 forbid commercial use and are not GPL-compatible. See `docs/PLAN_ONE_APP.md`.
 
-Source of the emulators: each is fetched by `tools/setup_toolchain.sh` at the commit it pins. FCEUmm, mGBA and
-clownmdemu are used unmodified (clownmdemu: github.com/Clownacy/clownmdemu-libretro at a4e557c, with its submodules); bsnes gets the small additions in `native/bsnes_patch.py`, and melonDS those in `native/melonds_patch.py`
+Source of the emulators: each is fetched by `tools/setup_toolchain.sh` at the commit it pins. FCEUmm, mGBA,
+PCSX ReARMed (github.com/libretro/pcsx_rearmed at 7392607) and clownmdemu are used unmodified (clownmdemu: github.com/Clownacy/clownmdemu-libretro at a4e557c, with its submodules); bsnes gets the small additions in `native/bsnes_patch.py`, and melonDS those in `native/melonds_patch.py`
 (a build fix for Android, and a fuller made-up firmware taken from melonDS 0.9.5), which `tools/setup_toolchain.sh` applies after fetching them.
 
 The Zelda GBC Companion APK in `downloads/zelda/` is built from [`apps/zelda-gbc`](../apps/zelda-gbc); its licences (SameBoy, MIT, and the rest) are in [`apps/zelda-gbc/docs/licenses/`](../apps/zelda-gbc/docs/licenses/).

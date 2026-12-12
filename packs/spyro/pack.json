@@ -1,0 +1,14 @@
+{
+  "id": "spyro",
+  "name": "Spyro Companion",
+  "about": "Spyro the Dragon, Spyro 2: Ripto's Rage! and Spyro: Year of the Dragon (PS1, USA), read live from the game: gems, dragons, orbs, talismans, eggs and skill points, level by level, and what is left where you are.",
+  "version": "0.1",
+  "scripts": ["data.js", "game.js"],
+  "tickHz": 2,
+  "writesMemory": false,
+  "games": [
+    { "id": 1, "system": "psx", "serial": "SCUS-94228", "name": "Spyro the Dragon (PS1, USA)" },
+    { "id": 2, "system": "psx", "serial": "SCUS-94425", "name": "Spyro 2: Ripto's Rage! (PS1, USA)" },
+    { "id": 3, "system": "psx", "serial": "SCUS-94467", "name": "Spyro: Year of the Dragon (PS1, USA, Greatest Hits)" }
+  ]
+}

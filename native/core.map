@@ -1,2 +1,3 @@
-/* What a core library (libcore_<system>.so) shows to l2core.c: the libretro API, plus bsnes_patch.py's additions. */
-{ global: retro_*; l2_audio_flush; l2_write_save; l2_apu_divider; local: *; };
+/* What a core library (libcore_<system>.so) shows to l2core.c: the libretro API, plus bsnes_patch.py's additions and
+ * PCSX ReARMed's CdromId (the disc's serial, e.g. SCUS94228, read from SYSTEM.CNF when the disc loads). */
+{ global: retro_*; l2_audio_flush; l2_write_save; l2_apu_divider; CdromId; local: *; };

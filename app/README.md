@@ -1,7 +1,7 @@
 # Retro Companions, the one app
 
 Part of [Retro Companions](../README.md). One app for every system instead of one APK per series: **NES**, **SNES**,
-**Game Boy Advance**, **Nintendo DS** and **Sega Genesis / Mega Drive**, with a companion pack for each game that has one. It installs as
+**Game Boy Advance**, **Nintendo DS**, **Sega Genesis / Mega Drive** and **PlayStation**, with a companion pack for each game that has one. It installs as
 `com.plasmomage.retrocompanions`, next to the per-series apps, which stay as they are. The plan:
 [docs/PLAN_ONE_APP.md](../docs/PLAN_ONE_APP.md).
 
@@ -10,14 +10,14 @@ the emulators, the game screen and the companion page with the per-series apps. 
 
 ## Download
 
-**[Download Retro-Companions-0.7.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.7.apk)**
-(also in `downloads/retro-companions/` and on the release `retro-companions-v0.7`). Android 7.0 or newer, arm64.
+**[Download Retro-Companions-0.8.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.8.apk)**
+(also in `downloads/retro-companions/` and on the release `retro-companions-v0.8`). Android 7.0 or newer, arm64.
 Test build: checked on a computer, not yet on a handheld.
 
 ## Features
 
 - **Library:** choose your ROM folder once (Android's folder picker); your games are listed by system with recently
-  played first: NES `.nes`, SNES `.sfc` and `.smc`, GBA `.gba`, DS `.nds`, Genesis `.md`, `.gen` and `.bin`, up to four
+  played first: NES `.nes`, SNES `.sfc` and `.smc`, GBA `.gba`, DS `.nds`, Genesis `.md`, `.gen` and `.bin`, PS1 `.chd`, `.cue` and `.pbp`, up to four
   folders down. A `.bin` next to a `.cue` is a CD image and is left out. A SNES copier header is dropped when the game
   starts. A big ROM (a DS game) is copied into the app once and kept until you play another game, so it starts at once
   the next time. Box art comes from libretro-thumbnails (thumbnails.libretro.com) by the ROM's file name, and
@@ -58,9 +58,13 @@ Test build: checked on a computer, not yet on a handheld.
 | Castlevania | Three on GBA, three on DS (USA) | Live, as in the [Castlevania Companion](../packs/castlevania/README.md) |
 | Golden Sun | Golden Sun and The Lost Age (GBA), Dark Dawn (DS) | Ticked by hand, as in the [GS Companion](../packs/gs/README.md) |
 | Shining Force | Shining Force I and II (Genesis, USA) | Live: [packs/sf](../packs/sf/README.md) |
+| Spyro | Spyro the Dragon, Spyro 2, Year of the Dragon (PS1, USA) | Live: [packs/spyro](../packs/spyro/README.md) |
 
 ## Versions
 
+- **0.8** (step 7, PS1): PS1 games with PCSX ReARMed (GPL-2.0-or-later) and its built-in BIOS, so no BIOS file is
+  needed. Discs as .chd, .cue with its .bin tracks, or .pbp; packs match a PS1 game by the serial on its disc
+  (`"serial": "SCUS-94228"`). L2 and R2 work on PS1; GameShark cheats. The Spyro pack, the first for PS1. The new character-free app icon.
 - **0.7** (step 7): SNES (bsnes), GBA (mGBA) and DS (melonDS) come back, with the Mega Man X, Battle Network,
   Castlevania and Golden Sun packs and all nine Final Fantasy games. Packs match a SNES game by its header title and
   region, a GBA or DS game by its game code. On the DS only the parts of memory a pack reads are copied each tick, and
@@ -73,7 +77,7 @@ Test build: checked on a computer, not yet on a handheld.
 
 ## Credits
 
-Written with AI assistance (Claude), like the companions. Its icon (0.6 on) is an AI-generated image supplied by the
+Written with AI assistance (Claude), like the companions. Its icon (0.6 on; the current one from 0.8 on) is an AI-generated image, made with ChatGPT (OpenAI) and supplied by the
 project owner; earlier test builds used the shell's plain icon. The library borrows ideas (a ROM-folder library, a
 syncable save folder) from [GBADuo](https://github.com/khumam/gba-duo); no code is taken from it. Licences:
 [licenses/](../licenses/README.md).

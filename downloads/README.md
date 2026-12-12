@@ -5,6 +5,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 
 | Companion | Folder | Latest |
 |---|---|---|
+| Retro Companions, the one app (NES for now) | `retro-companions/` | [Retro-Companions-0.4.apk](retro-companions/Retro-Companions-0.4.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
@@ -16,6 +17,11 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | 9. Resident Evil (PS1) | `resident-evil/` | Planned |
 | 10. Crash Bandicoot (PS1) | `crash/` | Planned |
 | 11. Mega Man (NES) | `mega-man-nes/` | [MM-Companion-0.3.apk](mega-man-nes/MM-Companion-0.3.apk) |
+
+## Retro Companions: version 0.4
+The one app: your NES games from a ROM folder, with a companion pack for each game that has one (Mega Man 1-6 and Final
+Fantasy are built in; more come from the pack catalog). Android 7.0 or newer, arm64. Installs next to the per-series apps.
+Test build: checked on a computer, not yet on a handheld. See the [README](../README.md#one-app-retro-companions-in-development).
 
 ## Mega Man X: version 1.4
 Mega Man X, X2 and X3 (SNES, USA). Android 7.0 or newer, arm64 (Retroid Pocket 5, Retroid Pocket Duo and similar).

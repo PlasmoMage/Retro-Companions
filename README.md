@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img alt="release" src="https://img.shields.io/badge/release-MMX%201.4%20%7C%20Zelda%200.2%20%7C%20MMBN%200.2%20%7C%20FF%200.3%20%7C%20MM%200.3%20%7C%20CV%200.3-brightgreen">
+  <img alt="release" src="https://img.shields.io/badge/release-Retro%20Companions%200.4%20%7C%20MMX%201.4%20%7C%20Zelda%200.2%20%7C%20MMBN%200.2%20%7C%20FF%200.3%20%7C%20MM%200.3%20%7C%20CV%200.3-brightgreen">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-Android%207.0%2B%20%28arm64%29-green">
 </p>
@@ -42,7 +42,9 @@ app. The plan: [docs/PLAN_ONE_APP.md](docs/PLAN_ONE_APP.md). The app folder is [
 `AndroidManifest.xml`, the library page); it shares the emulators, the game screen and the companion page with the apps
 below. It installs as `com.plasmomage.retrocompanions`, next to the per-series apps, which stay as they are.
 
-**Version 0.3 (steps 1-3 of the plan, a test build; not released).** What it does:
+**Version 0.4 (steps 1-4 of the plan; the first release, a test build)**:
+[download Retro-Companions-0.4.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.4.apk)
+(also in `downloads/retro-companions/`). Android 7.0 or newer, arm64. Checked on a computer, not yet on a handheld. What it does:
 - **Library:** choose your ROM folder once (Android's folder picker); your NES games (`.nes` files, up to four folders
   down) are listed with recently played first. Box art comes from libretro-thumbnails (thumbnails.libretro.com) by the
   ROM's file name, and can be switched off. Touch, or the D-pad and A; START for settings.
@@ -61,7 +63,11 @@ below. It installs as `com.plasmomage.retrocompanions`, next to the per-series a
   Mega Man Companion) and Final Fantasy (NES). Packs are treated as untrusted: their code runs walled off from the app
   with no network, reads a copy of the game's memory, and may only write to the game if it says so and you agree.
   How a pack works there: [docs/TEMPLATE.md](docs/TEMPLATE.md#the-same-pack-in-the-one-app-retro-companions).
-- Not yet: the pack catalog (downloads). No game files or cheat files come with the app.
+- **Pack catalog:** SETTINGS → PACKS lists the packs in [`catalog.json`](catalog.json) and installs, updates and removes
+  them. Pack zips come from this repo's releases and are checked against the catalog's sha256 before they are installed.
+  The catalog is read once a day (can be switched off); nothing about you or your games is sent. A game whose pack is
+  in the catalog but not installed offers it on its GAME page.
+- No game files or cheat files come with the app.
 
 Build: `tools/build_app.sh` (see [Build](#build)). Like the companions, it is written with AI assistance (Claude); its
 icon is the shell's plain one, not an AI image. The library borrows ideas (a ROM-folder library, a syncable save folder) from
@@ -288,6 +294,7 @@ Test build: checked in the emulator on a computer, not yet on a handheld.
 tools/setup_toolchain.sh                     # once: sysroot, C++ runtime, patched bsnes, FCEUmm, mGBA, patched melonDS (no NDK needed)
 tools/build_apk.sh                           # builds packs/mmx; PACK=name for another pack (NEW_KEY=1 for a new pack's first build)
 tools/build_app.sh                           # builds the one app, Retro Companions (app/); signed with tools/retrocompanions.keystore
+tools/catalog.sh TAG ID...                    # the one app's pack zips (out/packs/) and their catalog.json entries
 ```
 Needs clang, lld, llvm, cmake, ninja, python3, a JDK, and `aapt zipalign apksigner dalvik-exchange` (Debian/Ubuntu packages).
 The signing key `tools/mmxcompanion.keystore` (+ `.pass`) is git-ignored. Keep it safe: later versions only install over

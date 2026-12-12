@@ -132,6 +132,21 @@ A pack there is treated as untrusted, so it runs differently:
 `node tests/pack_preview.js packs/NAME GAMEID RAMDUMP OUTDIR` runs a pack this way in a desktop browser, served exactly as
 the app serves it, and screenshots each page (`tests/hostile_pack` is a test pack that tries to break out).
 
+### Putting a pack in the catalog
+
+The one app installs and updates packs from [`catalog.json`](../catalog.json):
+
+1. Give the pack an `id` (a-z, 0-9 and `-`, matching its folder), a `version` that goes up with each change, and an
+   `about` line for the PACKS screen. File names may use letters, digits, `- _ .` and `/` only.
+2. `tools/catalog.sh TAG ID` builds `out/packs/pack-ID-VERSION.zip` and writes the pack's entry in `catalog.json`
+   (URL under the release `TAG`, size, sha256, games by CRC32).
+3. Attach the zip, with that exact name, to the GitHub release `TAG`, and publish the release.
+4. Commit `catalog.json` to `main`. Apps see it the next time they read the catalog.
+
+A zip that doesn't match the catalog's size and sha256 is not installed. A pack in the catalog with the same `id` as a
+built-in one replaces it once installed, unless the app's built-in copy is newer. `version` is also the per-series APK's
+version for packs that have one, so bump it for either.
+
 ## Finding the game's memory
 
 Offsets are the same ones RetroAchievements uses for that system, so an address found for a pack also works in an

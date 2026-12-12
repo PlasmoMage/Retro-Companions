@@ -1,6 +1,7 @@
 {
   "id": "ff",
   "name": "FF Companion",
+  "about": "Final Fantasy (NES, USA): party, story path place by place, boss tips. Ticked by hand; nothing is read from memory yet.",
   "appId": "com.plasmomage.ffcompanion",
   "version": "0.3",
   "keystore": "ffcompanion",

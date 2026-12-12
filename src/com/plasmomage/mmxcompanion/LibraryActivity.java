@@ -83,6 +83,40 @@ public class LibraryActivity extends Activity {
         loadCache();
         web.loadUrl("file:///android_asset/library.html");
         rescan();
+        if (Catalog.auto(this) && System.currentTimeMillis() - Catalog.checked(this) > Catalog.DAY) checkPacks(false);
+    }
+
+    // ---------------------------------------------------------------- companion packs from the catalog (Catalog)
+    volatile boolean packWork;
+    /** Reads the catalog again, in the background. quiet: no busy screen (the daily look). */
+    void checkPacks(final boolean loud) {
+        if (packWork) return;
+        packWork = true;
+        if (loud) { busy = "Looking for companion packs..."; changed(); }
+        new Thread(new Runnable() { public void run() {
+            String err = Catalog.refresh(LibraryActivity.this);
+            packWork = false;
+            if (loud) { busy = ""; if (err != null) msg = "Could not read the pack catalog: " + err + "."; }
+            changed();
+        } }, "catalog").start();
+    }
+    void installPack(final String id) {
+        final Catalog.Entry e = Catalog.entry(this, id);
+        if (e == null || packWork) return;
+        packWork = true;
+        busy = "Downloading " + e.name + " " + e.version + "..."; changed();
+        new Thread(new Runnable() { public void run() {
+            String err = Catalog.download(LibraryActivity.this, e);
+            packWork = false; busy = "";
+            msg = err == null ? e.name + " " + e.version + " is installed. It opens by itself with its games." : e.name + " was not installed: " + err + ".";
+            changed();
+        } }, "pack").start();
+    }
+    /** The PACKS screen's update count: catalog packs newer than the ones here. */
+    int packUpdates() {
+        int n = 0;
+        for (Catalog.Entry e : Catalog.cached(this)) if (Catalog.installed(this, e.id) != null && Catalog.newer(this, e) && !Catalog.appTooOld(this, e)) n++;
+        return n;
     }
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f && !moving) LinkActivity.immersive(getWindow().getDecorView()); }
     @Override protected void onResume() { super.onResume(); if (!moving) { busy = ""; changed(); } }
@@ -357,7 +391,7 @@ public class LibraryActivity extends Activity {
                 o.put("v", version).put("name", Pack.name).put("version", LinkActivity.appVersion(LibraryActivity.this));
                 Uri rt = Folders.tree(LibraryActivity.this, Folders.ROM_TREE), st = Folders.tree(LibraryActivity.this, Folders.SAVE_TREE);
                 o.put("romFolder", folderLabel(rt)).put("saveFolder", folderLabel(st)).put("boxArt", boxArt())
-                 .put("scanning", scanning).put("busy", busy).put("msg", msg);
+                 .put("scanning", scanning).put("busy", busy).put("msg", msg).put("packUpdates", packUpdates());
                 JSONArray l = new JSONArray();
                 List<String> rec = recent();
                 synchronized (games) {
@@ -392,5 +426,19 @@ public class LibraryActivity extends Activity {
         @JavascriptInterface public void setBoxArt(boolean on) { prefs.edit().putBoolean("boxArt", on).apply(); changed(); if (on) fetchArt(); }
         @JavascriptInterface public void back() { ui.post(new Runnable() { public void run() { LibraryActivity.this.back(); } }); }
         @JavascriptInterface public void clearMsg() { msg = ""; changed(); }
+        /** The PACKS screen: {"auto", "checked" (ms, 0 never), "error", "list": [Catalog.list]}. */
+        @JavascriptInterface public String packs() {
+            try {
+                return new JSONObject().put("auto", Catalog.auto(LibraryActivity.this)).put("checked", Catalog.checked(LibraryActivity.this))
+                    .put("error", Catalog.lastError(LibraryActivity.this)).put("list", Catalog.list(LibraryActivity.this)).toString();
+            } catch (Exception e) { return "{}"; }
+        }
+        @JavascriptInterface public void checkPacks() { LibraryActivity.this.checkPacks(true); }
+        @JavascriptInterface public void installPack(String id) { LibraryActivity.this.installPack(id); }
+        @JavascriptInterface public void removePack(String id) { Catalog.remove(LibraryActivity.this, id); changed(); }
+        @JavascriptInterface public void setPackAuto(boolean on) { prefs.edit().putBoolean("catalogAuto", on).apply(); changed(); }
+        @JavascriptInterface public void setPackWrites(String id, boolean on) {
+            if (id.matches("[a-z0-9\\-]{1,32}")) { Packs.setWriteAllowed(LibraryActivity.this, id, on); changed(); }
+        }
     }
 }

@@ -1,6 +1,7 @@
 {
   "id": "mm",
   "name": "Mega Man Companion",
+  "about": "Mega Man 1-6 (NES, USA), read live from the game: life, lives, E-Tanks, weapons and energy, boss health; MAP and HELP.",
   "appId": "com.plasmomage.mmnescompanion",
   "version": "0.3",
   "keystore": "mmnescompanion",

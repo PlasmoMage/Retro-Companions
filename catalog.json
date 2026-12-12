@@ -1,0 +1,66 @@
+{
+  "format": 1,
+  "packs": [
+    {
+      "id": "ff",
+      "name": "FF Companion",
+      "version": "0.3",
+      "about": "Final Fantasy (NES, USA): party, story path place by place, boss tips. Ticked by hand; nothing is read from memory yet.",
+      "url": "https://github.com/PlasmoMage/Retro-Companions/releases/download/retro-companions-v0.4/pack-ff-0.3.zip",
+      "size": 14413,
+      "sha256": "f051aca9724b4e5707f1c81857bd509e538c90e2f356e688bed978709bcb173c",
+      "minApp": 4,
+      "writesMemory": false,
+      "games": [
+        {
+          "system": "nes",
+          "crc32": "CEBD2A31",
+          "name": "Final Fantasy (NES, USA)"
+        }
+      ]
+    },
+    {
+      "id": "mm",
+      "name": "Mega Man Companion",
+      "version": "0.3",
+      "about": "Mega Man 1-6 (NES, USA), read live from the game: life, lives, E-Tanks, weapons and energy, boss health; MAP and HELP.",
+      "url": "https://github.com/PlasmoMage/Retro-Companions/releases/download/retro-companions-v0.4/pack-mm-0.3.zip",
+      "size": 7765,
+      "sha256": "9b8217fcabbec6d5b5f6016df96ae6815babda437483beeac88b45054c0b0a87",
+      "minApp": 4,
+      "writesMemory": false,
+      "games": [
+        {
+          "system": "nes",
+          "crc32": "6EE4BB0A",
+          "name": "Mega Man (NES, USA)"
+        },
+        {
+          "system": "nes",
+          "crc32": "0FCFC04D",
+          "name": "Mega Man 2 (NES, USA)"
+        },
+        {
+          "system": "nes",
+          "crc32": "603AAA57",
+          "name": "Mega Man 3 (NES, USA)"
+        },
+        {
+          "system": "nes",
+          "crc32": "18A2E74F",
+          "name": "Mega Man 4 (NES, USA, Rev 1)"
+        },
+        {
+          "system": "nes",
+          "crc32": "3EDCF7E8",
+          "name": "Mega Man 5 (NES, USA)"
+        },
+        {
+          "system": "nes",
+          "crc32": "988798A8",
+          "name": "Mega Man 6 (NES, USA)"
+        }
+      ]
+    }
+  ]
+}

@@ -14,6 +14,8 @@ function tile(g) {
 
 function gamesHtml() {
   var h = st.msg ? '<div class="card warn">' + esc(st.msg) + '</div>' : '';
+  if (st.packUpdates) h += '<div class="card row"><span>' + st.packUpdates + (st.packUpdates === 1 ? ' companion pack has an update.' : ' companion packs have updates.') +
+    '</span>' + btn('packs', 'PACKS') + '</div>';
   if (!st.romFolder) return h + '<h3>Welcome</h3><div class="card"><p>Pick the folder that holds your ROMs. The app lists the NES games in it ' +
     '(files ending in .nes, in it and up to four folders down) and remembers the folder.</p>' + btn('roms', 'CHOOSE ROM FOLDER') +
     '<p class="dim">No games come with the app: you play your own. Saves stay inside the app until you choose a save folder in SETTINGS.</p></div>';
@@ -42,6 +44,8 @@ function settingsHtml() {
     '<h3>Box art</h3><div class="card"><div class="row">' + btn('art', st.boxArt ? 'ON' : 'OFF', st.boxArt ? ' on' : '') + '</div>' +
     '<p class="dim">Pictures come from thumbnails.libretro.com (the libretro-thumbnails project), found by the ROM\'s file name, so No-Intro names ' +
     'such as "Mega Man 2 (USA).nes" work best. Only the game names are sent, and only while this is on.</p></div>' +
+    '<h3>Companion packs</h3><div class="card"><div class="row">' + btn('packs', 'PACKS') + '</div><p class="dim">The page beside each game comes from ' +
+    'a companion pack. Some are built in; more, and updates, come from the catalog on GitHub.</p></div>' +
     '<h3>RetroAchievements</h3><div class="card dim">Sign in from a game: &#9881; then ACHIEVEMENTS. Softcore only, since save states stay available.</div>' +
     '<h3>Controls</h3><div class="card dim">D-pad or stick: move. A: play the game. START or Y: settings. B: back. L1 and R1: jump between lists.<br>' +
     'In a game, swipe from the left edge or press R3 for the companion page (on the Retroid Pocket Duo it has the second screen).</div>' +
@@ -50,12 +54,47 @@ function settingsHtml() {
     'RetroAchievements through rcheevos (MIT). Written with AI assistance (Claude). Game names are trademarks of their owners.</div>';
 }
 
+function ago(ms) {
+  if (!ms) return 'never';
+  var m = Math.round((Date.now() - ms) / 60000);
+  return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago';
+}
+function kb(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+var packArmed = '';
+function packsHtml() {
+  var p = {}; try { p = JSON.parse(L.packs()); } catch (e) { }
+  var h = '<div class="row">' + btn('close', '&lsaquo; BACK') + '<b>COMPANION PACKS</b></div>';
+  if (st.msg) h += '<div class="card warn">' + esc(st.msg) + '</div>';
+  h += '<div class="card"><div class="row">' + btn('pcheck', 'LOOK FOR PACKS NOW') + btn('pauto', p.auto ? 'DAILY: ON' : 'DAILY: OFF', p.auto ? ' on' : '') + '</div>' +
+    '<p class="dim">Catalog checked ' + ago(p.checked) + (p.error ? ' (' + esc(p.error) + ')' : '') + '. The catalog is catalog.json in ' +
+    'github.com/PlasmoMage/Retro-Companions; packs download from its releases, and each one is checked against the catalog\'s sha256 ' +
+    'before it is installed. Nothing about you or your games is sent. DAILY looks once a day when the library opens.</p></div>';
+  var l = p.list || [];
+  if (!l.length) h += '<p class="dim">No packs yet.</p>';
+  l.forEach(function (k) {
+    var where = k.downloaded ? 'downloaded ' + k.downloaded + (k.builtIn ? ' (built in: ' + k.builtIn + ')' : '') : k.builtIn ? 'built in ' + k.builtIn : 'not installed';
+    h += '<div class="card"><div class="row"><b>' + esc(k.name) + '</b><span class="dim">' + esc(where) + (k.catalog ? ' &middot; catalog ' + esc(k.catalog) : '') + '</span></div>';
+    if (k.games) h += '<div class="dim">' + esc(k.games) + '</div>';
+    if (k.about) h += '<div class="dim">' + esc(k.about) + '</div>';
+    if (k.writes) h += '<p class="warn">This pack can change the game\'s memory (like a cheat), only while you allow it: ' +
+      (k.writeOk === 'yes' ? 'allowed.' : k.writeOk === 'no' ? 'not allowed.' : 'you are asked when the game starts.') + '</p>';
+    h += '<div class="row">';
+    if (k.catalog && k.tooOld) h += '<span class="dim">Version ' + esc(k.catalog) + ' needs a newer version of this app.</span>';
+    else if (k.catalog && k.newer) h += btn('pget:' + k.id, (k.playing ? 'UPDATE TO ' : 'INSTALL ') + esc(k.catalog) + ' (' + kb(k.size) + ')');
+    if (k.downloaded) h += btn('pdel:' + k.id, packArmed === k.id ? 'TAP AGAIN TO REMOVE' : k.builtIn ? 'REMOVE DOWNLOAD' : 'REMOVE', packArmed === k.id ? ' on' : '');
+    if (k.writes) h += btn('pw:' + k.id, k.writeOk === 'yes' ? 'WRITES: ALLOWED' : 'WRITES: NOT ALLOWED', k.writeOk === 'yes' ? ' on' : '');
+    h += '</div></div>';
+  });
+  return h + '<p class="dim">How to make a pack: docs/TEMPLATE.md in the repository. A pack runs walled off from the app: no internet, ' +
+    'a read-only copy of the game\'s memory, and its own settings only.</p>';
+}
+
 function render() {
   $('name').textContent = st.name;
   $('status').textContent = st.scanning ? 'looking for games...' : st.romFolder ? st.games.length + (st.games.length === 1 ? ' game' : ' games') : '';
   $('set').style.display = view === 'games' ? '' : 'none';
   var m = $('main'), top = m.scrollTop;
-  m.innerHTML = view === 'games' ? gamesHtml() : settingsHtml();
+  m.innerHTML = view === 'games' ? gamesHtml() : view === 'packs' ? packsHtml() : settingsHtml();
   m.scrollTop = top;
   $('busy').style.display = st.busy ? 'flex' : 'none';
   $('busy').textContent = st.busy;
@@ -107,7 +146,13 @@ function jump(d) {                                  // L1/R1: the first game of 
 }
 function act(k, el) {
   if (k === 'set') { view = 'settings'; selKey = null; $('main').scrollTop = 0; render(); }
-  else if (k === 'close') { view = 'games'; selKey = null; $('main').scrollTop = 0; render(); }
+  else if (k === 'close') { view = view === 'packs' ? 'settings' : 'games'; selKey = view === 'settings' ? 'packs' : null; $('main').scrollTop = 0; render(); }
+  else if (k === 'packs') { view = 'packs'; selKey = null; packArmed = ''; $('main').scrollTop = 0; render(); }
+  else if (k === 'pcheck') L.checkPacks();
+  else if (k === 'pauto') L.setPackAuto(!/ON$/.test(el.textContent));
+  else if (k.indexOf('pget:') === 0) L.installPack(k.slice(5));
+  else if (k.indexOf('pdel:') === 0) { var id = k.slice(5); if (packArmed !== id) { packArmed = id; render(); } else { packArmed = ''; L.removePack(id); } }
+  else if (k.indexOf('pw:') === 0) L.setPackWrites(k.slice(3), !el.classList.contains('on'));
   else if (k === 'roms') L.pickRoms();
   else if (k === 'saves') L.pickSaves();
   else if (k === 'appsaves') L.appSaves();

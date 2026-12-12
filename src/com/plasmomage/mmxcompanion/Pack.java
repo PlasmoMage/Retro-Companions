@@ -27,6 +27,8 @@ final class Pack {
     static Sys libSys = Sys.NES;
     /** The systems the one app has cores for, by name. */
     static String[] librarySystems = new String[0];
+    /** The one app's pack catalog (catalog.json) and the only place its zips may come from (Catalog). */
+    static String catalog = "", catalogFiles = "";
 
     static void load(Context c) {
         try {
@@ -40,6 +42,8 @@ final class Pack {
             agent = j.optString("agent", name.replace(" ", ""));
             filePrefix = j.optString("filePrefix", filePrefix);
             library = j.optBoolean("library", false);
+            catalog = j.optString("catalog", "");
+            catalogFiles = j.optString("catalogFiles", "");
             JSONArray ls = j.optJSONArray("systems");
             if (ls != null) { librarySystems = new String[ls.length()]; for (int i = 0; i < ls.length(); i++) librarySystems[i] = ls.getString(i); }
             JSONArray g = j.optJSONArray("games");

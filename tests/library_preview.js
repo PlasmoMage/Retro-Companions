@@ -31,8 +31,21 @@ const path = require('path');
       state: v => v === st.v ? '' : JSON.stringify(st),
       play: i => { calls.push('play ' + i); st.busy = 'Loading ' + st.games[i].t + '...'; st.v++; },
       pickRoms: () => calls.push('roms'), pickSaves: () => calls.push('saves'), appSaves: () => calls.push('appsaves'),
-      rescan: () => calls.push('rescan'), setBoxArt: on => { st.boxArt = on; st.v++; }, back: () => calls.push('back'), clearMsg: () => {}
+      rescan: () => calls.push('rescan'), setBoxArt: on => { st.boxArt = on; st.v++; }, back: () => calls.push('back'), clearMsg: () => { st.msg = ''; st.v++; },
+      packs: () => JSON.stringify(packs), checkPacks: () => { calls.push('checkPacks'); packs.checked = Date.now(); st.v++; },
+      installPack: id => { calls.push('install ' + id); const k = packs.list.find(x => x.id === id); k.downloaded = k.playing = k.catalog; k.newer = false;
+        st.msg = k.name + ' ' + k.catalog + ' is installed. It opens by itself with its games.'; st.packUpdates = 0; st.v++; },
+      removePack: id => { calls.push('remove ' + id); const k = packs.list.find(x => x.id === id); k.downloaded = ''; k.playing = k.builtIn; k.newer = true; st.v++; },
+      setPackAuto: on => { packs.auto = on; st.v++; }, setPackWrites: (id, on) => { packs.list.find(x => x.id === id).writeOk = on ? 'yes' : 'no'; st.v++; }
     };
+    st.packUpdates = 1;
+    const packs = { auto: true, checked: Date.now() - 3 * 3600e3, error: '', list: [
+      { id: 'ff', name: 'FF Companion', builtIn: '0.3', downloaded: '', playing: '0.3', catalog: '0.3', newer: false, tooOld: false, size: 14413,
+        games: 'Final Fantasy (NES, USA)', about: 'Party, story path place by place, boss tips.', writes: false, writeOk: 'ask' },
+      { id: 'mm', name: 'Mega Man Companion', builtIn: '0.3', downloaded: '', playing: '0.3', catalog: '0.4', newer: true, tooOld: false, size: 7765,
+        games: 'Mega Man (NES, USA), Mega Man 2 (NES, USA)', about: 'Mega Man 1-6, read live from the game.', writes: false, writeOk: 'ask' },
+      { id: 'smb3-helper', name: 'SMB3 Helper', builtIn: '', downloaded: '', playing: '', catalog: '1.0', newer: true, tooOld: false, size: 40960,
+        games: 'Super Mario Bros. 3 (NES, USA)', about: 'Warp whistles and card match helper.', writes: true, writeOk: 'ask' }] };
   };
   const names = ['Mega Man (USA)', 'Mega Man 2 (USA)', 'Mega Man 3 (USA)', 'Final Fantasy (USA)', 'Castlevania (USA) (Rev 1)',
     'Super Mario Bros. 3 (USA) (Rev 1)', 'The Legend of Zelda (USA)', 'Kirby\'s Adventure (USA)', 'Metroid (USA)', 'Duck Tales (USA)'];
@@ -55,6 +68,15 @@ const path = require('path');
   await p.pg.evaluate(() => LIB.key('menu'));
   await p.pg.waitForTimeout(500);
   await shot(p, 'library-settings');
+  await p.pg.click('[data-k="packs"]');
+  await p.pg.waitForTimeout(300);
+  await shot(p, 'library-packs');
+  await p.pg.click('[data-k="pget:mm"]');
+  await p.pg.waitForTimeout(600);
+  await p.pg.click('[data-k="pdel:mm"]');
+  await p.pg.waitForTimeout(300);
+  await shot(p, 'library-packs-installed');
+  console.log('calls', JSON.stringify(await p.pg.evaluate(() => calls)));
   await p.pg.close();
 
   // ---- the game page, library mode, on the CHEATS screen
@@ -97,6 +119,30 @@ const path = require('path');
   await p.pg.click('[data-c="fdel"]');
   await p.pg.waitForTimeout(300);
   await shot(p, 'game-cheats-file-removed');
+  await p.pg.close();
+
+  // ---- the GAME page with no pack, when the catalog has one
+  const offerInit = () => {
+    const f = () => false, z = () => 0, nop = () => {};
+    let state = '';
+    window.Native = {
+      problem: () => '', game: () => 1, system: () => 'nes', systemLabel: () => 'NES', memSize: () => 0x10000, library: () => true,
+      gameInfo: () => JSON.stringify({ file: 'Super Mario Bros. 3 (USA) (Rev 1).nes', name: 'Super Mario Bros. 3 (USA) (Rev 1)', crc: '0B742B33', system: 'nes', label: 'NES' }),
+      packOffer: () => JSON.stringify({ id: 'smb3-helper', name: 'SMB3 Helper', version: '1.0', size: 40960, writes: true, about: 'Warp whistles and card match helper.' }),
+      packInstall: () => { state = 'working'; setTimeout(() => { state = 'the download doesn\'t match the catalog\'s checksum (sha256)'; }, 300); },
+      packInstallState: () => state,
+      cheatList: () => '[]', cheatFile: () => 'null', cheated: f,
+      version: () => '0.4', romName: () => 'x.nes', diag: () => 'preview', importProgress: z, mem: () => '',
+      fastForward: f, toggleFastForward: f, ffSpeed: () => 4, ffMusic: f, ambient: f, split: () => 3, filter: z, labelButtons: f,
+      raStatus: () => '{"login":0,"game":0}', raPoll: () => '', raList: () => '[]', slots: () => '0,0,0,0,0,0,0,0', cover: nop,
+      setFilter: nop, setFfSpeed: nop, setFfMusic: nop, setAmbient: nop, setSplit: nop, setLabelButtons: nop, begin: nop, pickRom: nop
+    };
+  };
+  p = await page(offerInit, {}, 'index.html');
+  await shot(p, 'game-offer');
+  await p.pg.click('[data-c="get"]');
+  await p.pg.waitForTimeout(1500);
+  await shot(p, 'game-offer-failed');
   await p.pg.close();
   await b.close();
   process.exit(bad ? 1 : 0);

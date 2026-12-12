@@ -24,8 +24,8 @@ import java.util.Locale;
  *   writesMemory  true if it may write to the game's memory (only after the player agrees)
  * The per-series apps' fields in the same file (appId, keystore ...) are ignored here, so one folder in packs/ serves both.
  *
- * Built-in packs are in the APK under assets/packs/ID/; packs added later (step 4, the catalog) go in files/packs/ID/ and
- * win over a built-in one with the same id. Both are treated alike: nothing in a pack is trusted (LinkActivity.PageServer).
+ * Built-in packs are in the APK under assets/packs/ID/; packs from the catalog (Catalog) go in files/packs/ID/ and
+ * win over a built-in one with the same id unless that one is newer. Both are treated alike: nothing in a pack is trusted (LinkActivity.PageServer).
  */
 final class Packs {
     private Packs() { }
@@ -75,23 +75,26 @@ final class Packs {
         } catch (Exception e) { return null; }
     }
 
-    /** The pack for a game of system sys whose ROM has the CRC32 crc (hex), or null. Downloaded packs first. */
+    /** The pack for a game of system sys whose ROM has the CRC32 crc (hex), or null. A downloaded pack wins over a built-in
+     *  one, unless the app has a newer version of the same pack built in. */
     static Info find(Context c, Sys sys, String crc) {
+        Info got = null;
         File root = new File(c.getFilesDir(), "packs");
         File[] dl = root.listFiles();
         if (dl != null) for (File d : dl) {
             if (!d.isDirectory()) continue;
             Info p = read(c, d.getName(), d, sys, crc);
-            if (p != null) return p;
+            if (p != null) { got = p; break; }
         }
         try {
             String[] ids = c.getAssets().list("packs");
             if (ids != null) for (String id : ids) {
+                if (got != null && !got.id.equals(id)) continue;
                 Info p = read(c, id, null, sys, crc);
-                if (p != null) { p.builtIn = true; return p; }
+                if (p != null && (got == null || Catalog.cmp(p.version, got.version) > 0)) { p.builtIn = true; return p; }
             }
         } catch (Exception ignored) { }
-        return null;
+        return got;
     }
 
     private static Info read(Context c, String id, File dir, Sys sys, String crc) {

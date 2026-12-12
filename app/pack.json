@@ -1,7 +1,7 @@
 {
   "name": "Retro Companions",
   "appId": "com.plasmomage.retrocompanions",
-  "version": "0.3",
+  "version": "0.4",
   "keystore": "retrocompanions",
   "agent": "RetroCompanions",
   "library": true,
@@ -9,5 +9,7 @@
   "manifest": "AndroidManifest.xml",
   "scripts": ["game.js", "packhost.js"],
   "packs": ["mm", "ff"],
+  "catalog": "https://raw.githubusercontent.com/PlasmoMage/Retro-Companions/main/catalog.json",
+  "catalogFiles": "https://github.com/PlasmoMage/Retro-Companions/releases/download/",
   "games": []
 }

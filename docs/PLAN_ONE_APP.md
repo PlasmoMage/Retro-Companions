@@ -62,6 +62,23 @@ The existing per-series APKs stay up and keep working. Nothing is taken down.
     loaded for the game (or a file with another name replaces it). REMOVE FILE forgets it, and the ROM-folder file is then not loaded again by itself.
   - The file is copied into the app's settings, so it keeps working if the ROM folder goes away.
 
+- **Step 4 (catalog): built, version 0.4 test build, not yet tested on a handheld; the release is drafted, not published.**
+  - `catalog.json` (repo root, read from `main`) lists each pack with its version, games (by CRC32), zip URL, size and
+    sha256, and the oldest app version that may install it. `tools/catalog.sh TAG ID...` builds the zips
+    (`out/packs/pack-ID-VERSION.zip`, the same bytes every time) and writes their entries.
+  - `Catalog` reads the catalog over HTTPS (at most 256 KB) and drops any entry whose zip isn't under this repo's
+    releases. A zip (at most 8 MB) must have the catalog's size and sha256 before it is opened. It is unpacked into a
+    new folder: every name must be a plain path inside the pack (no `..`, no absolute paths, no backslashes, no
+    duplicates), with at most 400 files, 8 MB a file and 24 MB in all; its `pack.json` must give the catalog's id and
+    version. Only then does it replace `files/packs/ID`.
+  - Library → SETTINGS → PACKS lists built-in, downloaded and catalog packs with INSTALL, UPDATE and REMOVE, and each
+    pack's write permission. The catalog is read once a day when the library opens (can be switched off) or with LOOK
+    FOR PACKS NOW. The library says when an update is waiting.
+  - A downloaded pack plays instead of the built-in one with the same id, unless the app has a newer one built in.
+  - A game with no pack whose game is in the catalog offers INSTALL on its GAME page; once installed the pack opens
+    there by itself. Packs still open by themselves when a game starts.
+  - The first catalog has mm and ff at the versions built in. Their zips belong on the release `retro-companions-v0.4`.
+
 ## What a pack is
 
 A pack is a zip, with `pack.json` at its root:

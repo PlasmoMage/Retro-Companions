@@ -70,6 +70,8 @@ public class LinkActivity extends Activity {
     String libName = "", libCrc = "";
     /** The one app: the companion pack for the loaded game, or null (then the app's own GAME page shows). */
     volatile Packs.Info pack;
+    volatile boolean packGetting;
+    volatile String packGetError = "";
     /** Where the one app serves its page from (PageServer); nothing is ever fetched from this host. */
     static final String ORIGIN = "https://appassets.androidplatform.net";
     /** Which of the pack's games is loaded (1, 2 ...; e.g. Mega Man X, X2, X3), 0 for none. Picked from the cartridge header (Rom.identify). */
@@ -614,6 +616,10 @@ public class LinkActivity extends Activity {
     static String appVersion(Context c) {
         try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName; } catch (Exception e) { return "?"; }
     }
+    @SuppressWarnings("deprecation")
+    static int appCode(Context c) {
+        try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode; } catch (Exception e) { return 0; }
+    }
 
     /** Every screen Android reports, for the DEBUG page: id, size, name, and whether it is a presentation display. */
     String screensReport() {
@@ -1078,6 +1084,38 @@ public class LinkActivity extends Activity {
                     .put("system", Pack.system(gameId).name).put("label", Pack.system(gameId).label).toString();
             } catch (Exception e) { return "{}"; }
         }
+        /** With no pack for the game: a pack in the (kept copy of the) catalog that plays it, {"id", "name", "version",
+         *  "size", "writes", "about"}, or "". */
+        @JavascriptInterface public String packOffer() {
+            if (!Pack.library || pack != null) return "";
+            Catalog.Entry e = Catalog.offer(LinkActivity.this, Pack.libSys, libCrc);
+            if (e == null) return "";
+            try {
+                return new org.json.JSONObject().put("id", e.id).put("name", e.name).put("version", e.version).put("size", e.size)
+                    .put("writes", e.writes).put("about", e.about).toString();
+            } catch (Exception x) { return ""; }
+        }
+        /** Downloads the offered pack; once it is in place, the page starts again with it. */
+        @JavascriptInterface public void packInstall() {
+            if (!Pack.library || pack != null || packGetting) return;
+            final Catalog.Entry e = Catalog.offer(LinkActivity.this, Pack.libSys, libCrc);
+            if (e == null) return;
+            packGetting = true; packGetError = "";
+            new Thread(new Runnable() { public void run() {
+                String err = Catalog.download(LinkActivity.this, e);
+                final Packs.Info p = err == null ? Packs.find(LinkActivity.this, Pack.libSys, libCrc) : null;
+                if (err == null && p == null) err = "the pack doesn't list this game";
+                packGetError = err == null ? "" : err;
+                packGetting = false;
+                if (p != null) ui.post(new Runnable() { public void run() {
+                    pack = p; gameId = p.game;
+                    web.loadUrl(ORIGIN + "/app/index.html");
+                    if (p.writes && Packs.writeAllowed(LinkActivity.this, p.id) == null) askWrites();
+                } });
+            } }, "pack").start();
+        }
+        /** "working", "" (idle or done), or why the download failed. */
+        @JavascriptInterface public String packInstallState() { return packGetting ? "working" : packGetError; }
         /** This game's cheats: [{"d": description, "c": code, "on": true}]. */
         @JavascriptInterface public String cheatList() { return Pack.library ? Cheats.list(prefs, libName).toString() : "[]"; }
         @JavascriptInterface public void cheatSwitch(int i, boolean on) { if (Pack.library) { Cheats.setOn(prefs, libName, i, on); applyCheats(); } }

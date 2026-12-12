@@ -40,10 +40,14 @@ import java.util.List;
 public class LibraryActivity extends Activity {
     static final int PICK_ROMS = 11, PICK_SAVES = 12;
     /** File extensions per system the app has a core for. */
-    static final String[][] EXTS = { { "nes", ".nes" }, { "md", ".md", ".gen", ".bin" } };
+    static final String[][] EXTS = { { "nes", ".nes" }, { "md", ".md", ".gen", ".bin" }, { "snes", ".sfc", ".smc" }, { "gba", ".gba" }, { "nds", ".nds" } };
     static final String ART_HOST = "https://thumbnails.libretro.com/";
     static final java.util.Map<String, String> ART_DIRS = new java.util.HashMap<String, String>();
-    static { ART_DIRS.put("nes", "Nintendo - Nintendo Entertainment System"); ART_DIRS.put("md", "Sega - Mega Drive - Genesis"); }
+    static {
+        ART_DIRS.put("nes", "Nintendo - Nintendo Entertainment System"); ART_DIRS.put("md", "Sega - Mega Drive - Genesis");
+        ART_DIRS.put("snes", "Nintendo - Super Nintendo Entertainment System"); ART_DIRS.put("gba", "Nintendo - Game Boy Advance");
+        ART_DIRS.put("nds", "Nintendo - Nintendo DS");
+    }
 
     WebView web;
     SharedPreferences prefs;
@@ -52,7 +56,7 @@ public class LibraryActivity extends Activity {
 
     /** One ROM in the folder. */
     static final class Game {
-        String file, sys, uri; long size;
+        String file, sys, uri; long size, mod;
         String title() { int d = file.lastIndexOf('.'); return d > 0 ? file.substring(0, d) : file; }
     }
     final List<Game> games = new ArrayList<Game>();
@@ -133,7 +137,7 @@ public class LibraryActivity extends Activity {
                 games.clear();
                 for (int i = 0; i < a.length(); i++) {
                     JSONObject j = a.getJSONObject(i); Game g = new Game();
-                    g.file = j.getString("f"); g.sys = j.getString("s"); g.uri = j.getString("u"); g.size = j.optLong("z");
+                    g.file = j.getString("f"); g.sys = j.getString("s"); g.uri = j.getString("u"); g.size = j.optLong("z"); g.mod = j.optLong("m");
                     games.add(g);
                 }
             }
@@ -143,7 +147,7 @@ public class LibraryActivity extends Activity {
         try {
             JSONArray a = new JSONArray();
             synchronized (games) {
-                for (Game g : games) a.put(new JSONObject().put("f", g.file).put("s", g.sys).put("u", g.uri).put("z", g.size));
+                for (Game g : games) a.put(new JSONObject().put("f", g.file).put("s", g.sys).put("u", g.uri).put("z", g.size).put("m", g.mod));
             }
             OutputStream o = new FileOutputStream(cacheFile());
             o.write(a.toString().getBytes("UTF-8")); o.close();
@@ -196,7 +200,7 @@ public class LibraryActivity extends Activity {
                 String base = d.name.substring(0, d.name.length() - 4).toLowerCase(java.util.Locale.ROOT);
                 if (d.size > Sys.of(sys).maxRom || names.contains(base + ".cue")) continue;
             }
-            Game g = new Game(); g.file = d.name; g.sys = sys; g.uri = d.uri.toString(); g.size = d.size;
+            Game g = new Game(); g.file = d.name; g.sys = sys; g.uri = d.uri.toString(); g.size = d.size; g.mod = d.modified;
             out.add(g);
         }
         return true;
@@ -261,7 +265,8 @@ public class LibraryActivity extends Activity {
         prefs.edit().putString("recent", new JSONArray(r).toString()).apply();
     }
 
-    /** Copies the ROM into files/play (the only one kept there), brings in its saves, then starts the game. */
+    /** Copies the ROM into files/play (the only one kept there; the same file as last time is not copied again), brings in
+     *  its saves, then starts the game. */
     void play(final Game g) {
         if (!busy.isEmpty()) return;
         busy = "Loading " + g.title() + "..."; msg = ""; changed();
@@ -270,33 +275,30 @@ public class LibraryActivity extends Activity {
             Sys sys = Sys.of(g.sys);
             String name = Folders.gameName(g.file);
             File dir = new File(getFilesDir(), "play"); dir.mkdirs();
-            File rom = new File(dir, name + sys.ext), tmp = new File(dir, "rom.part");
-            long crc = 0; String serial = "";
-            try {
-                InputStream in = getContentResolver().openInputStream(Uri.parse(g.uri));
-                OutputStream out = new FileOutputStream(tmp);
-                byte[] head = new byte[0x200], buf = new byte[1 << 16];
-                int skip = sys == Sys.NES ? 16 : 0;                        // NES: the CRC No-Intro lists is without the iNES header
-                java.util.zip.CRC32 c = new java.util.zip.CRC32();
-                long total = 0; int hn = 0;
-                try {
-                    for (int r; (r = in.read(buf)) > 0; ) {
-                        if (hn < head.length) { int k = Math.min(r, head.length - hn); System.arraycopy(buf, 0, head, hn, k); hn += k; }
-                        int from = (int) Math.max(0, Math.min(r, skip - total));
-                        c.update(buf, from, r - from);
-                        out.write(buf, 0, r);
-                        if ((total += r) > sys.maxRom) throw new java.io.IOException("too big");
-                    }
-                } finally { in.close(); out.close(); }
-                crc = c.getValue();
+            File rom = new File(dir, name + sys.ext), tmp = new File(dir, "rom.part"), meta = new File(dir, "rom.json");
+            Rom.Facts facts = kept(meta, rom, g);
+            if (facts == null) try {
+                byte[] head = new byte[Rom.HEAD];
+                long drop = sys == Sys.SNES && g.size % 1024 == 512 ? 512 : 0;     // a SNES copier header is dropped
+                long[] got = copy(getContentResolver().openInputStream(Uri.parse(g.uri)), tmp, drop, sys == Sys.NES ? 16 : 0, head, sys.maxRom, g);
+                if (sys == Sys.SNES && drop == 0 && got[1] % 1024 == 512) {    // the folder didn't say its size: drop it now
+                    File t2 = new File(dir, "rom.part2");
+                    got = copy(new java.io.FileInputStream(tmp), t2, 512, 0, head, sys.maxRom, null);
+                    tmp.delete(); t2.renameTo(tmp);
+                }
+                int hn = (int) Math.min(head.length, got[2]);
                 if (sys == Sys.NES && !Rom.isNes(head, hn)) err = g.file + " is not an NES ROM (no iNES header).";
                 if (sys == Sys.MD && !Rom.isMd(head, hn)) err = g.file + " is not a Genesis ROM (no SEGA header; an interleaved .smd dump needs converting to .md first).";
-                serial = sys == Sys.MD ? Rom.mdSerial(head, hn) : "";
-            } catch (Exception e) { err = "Could not read " + g.file + ". Is the ROM folder still there?"; }
-            if (err == null) {
+                if (sys == Sys.SNES && got[2] < 0x8000) err = g.file + " is too small to be a SNES ROM.";
+                if (sys == Sys.GBA && !Rom.isGba(head, hn)) err = g.file + " is not a GBA ROM (no cartridge header).";
+                if (sys == Sys.NDS && !Rom.isNds(head, hn)) err = g.file + " is not a DS ROM (no cartridge header).";
+                facts = Rom.facts(sys, head, hn, got[0]);
+            } catch (Exception e) { err = "Could not read " + g.file + (e.getMessage() != null && e.getMessage().equals("too big") ? ": it is too big for a " + sys.label + " ROM." : ". Is the ROM folder still there?"); }
+            if (err == null && tmp.exists()) {
                 File[] old = dir.listFiles();
                 if (old != null) for (File f : old) if (!f.equals(tmp)) f.delete();
                 if (!tmp.renameTo(rom)) err = "Could not copy " + g.file + ".";
+                else keep(meta, rom, g, facts);
             }
             tmp.delete();
             if (err != null) { busy = ""; msg = err; changed(); return; }
@@ -306,9 +308,53 @@ public class LibraryActivity extends Activity {
             final Intent i = new Intent(LibraryActivity.this, LinkActivity.class)
                 .putExtra(LinkActivity.EXTRA_ROM, rom.getAbsolutePath()).putExtra(LinkActivity.EXTRA_NAME, name)
                 .putExtra(LinkActivity.EXTRA_FILE, g.file).putExtra(LinkActivity.EXTRA_SYSTEM, g.sys)
-                .putExtra(LinkActivity.EXTRA_CRC, String.format(java.util.Locale.ROOT, "%08X", crc)).putExtra(LinkActivity.EXTRA_SERIAL, serial);
+                .putExtra(LinkActivity.EXTRA_FACTS, facts.json().toString());
             ui.post(new Runnable() { public void run() { startActivity(i); } });
         } }, "play").start();
+    }
+    /** Copies in to out, leaving out its first drop bytes. Returns { the CRC32 of what was written past its first crcSkip
+     *  bytes, the bytes read, the bytes written }; head gets the start of what was written. g (if not null) gets the percent
+     *  shown while a big ROM copies. */
+    long[] copy(InputStream in, File to, long drop, int crcSkip, byte[] head, long max, Game g) throws java.io.IOException {
+        OutputStream out = new FileOutputStream(to);
+        byte[] buf = new byte[1 << 16];
+        java.util.zip.CRC32 c = new java.util.zip.CRC32();
+        long total = 0, written = 0; int shown = -1;
+        try {
+            for (int r; (r = in.read(buf)) > 0; ) {
+                int from = (int) Math.max(0, Math.min(r, drop - total));
+                total += r;
+                if (total > max) throw new java.io.IOException("too big");
+                int len = r - from;
+                if (written < head.length) System.arraycopy(buf, from, head, (int) written, (int) Math.min(len, head.length - written));
+                int cs = (int) Math.max(0, Math.min(len, crcSkip - written));
+                c.update(buf, from + cs, len - cs);
+                out.write(buf, from, len);
+                written += len;
+                if (g != null && g.size > (16 << 20)) {
+                    int pct = (int) (total * 100 / g.size);
+                    if (pct != shown && pct < 100) { shown = pct; busy = "Loading " + g.title() + "... " + pct + "%"; changed(); }
+                }
+            }
+        } finally { in.close(); out.close(); }
+        return new long[] { c.getValue(), total, written };
+    }
+    /** The facts of the ROM in files/play if it is still the same file in the ROM folder (by its place, size and time). */
+    static Rom.Facts kept(File meta, File rom, Game g) {
+        try {
+            if (!rom.isFile() || g.size <= 0) return null;
+            JSONObject m = new JSONObject(new String(Packs.readAll(new java.io.FileInputStream(meta), 1 << 16), "UTF-8"));
+            if (!g.uri.equals(m.optString("uri")) || m.optLong("size") != g.size || m.optLong("mod") != g.mod || m.optLong("len") != rom.length()) return null;
+            return Rom.Facts.of(m.optString("facts"));
+        } catch (Exception e) { return null; }
+    }
+    static void keep(File meta, File rom, Game g, Rom.Facts f) {
+        try {
+            OutputStream o = new FileOutputStream(meta);
+            o.write(new JSONObject().put("uri", g.uri).put("size", g.size).put("mod", g.mod).put("len", rom.length())
+                .put("facts", f.json().toString()).toString().getBytes("UTF-8"));
+            o.close();
+        } catch (Exception ignored) { }
     }
 
     // ---------------------------------------------------------------- folders

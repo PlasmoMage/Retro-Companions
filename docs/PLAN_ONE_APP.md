@@ -127,6 +127,37 @@ The existing per-series APKs stay up and keep working. Nothing is taken down.
     sf pack zips are on it, and `catalog.json` lists all three there (`tools/catalog.sh retro-companions-v0.6 ff mm sf`).
   - The app's own icon (0.6 on) is an AI-generated image supplied by the project owner (`app/res/`).
 
+- **Step 7 (SNES, GBA, DS back): built into version 0.7 (test build, checked on a computer, not yet on a handheld).
+  PS1 waits for its core.**
+  - The library lists `.sfc`/`.smc` (SNES), `.gba` and `.nds` too, with box art from the matching libretro-thumbnails
+    folders. A SNES copier header (a file 512 bytes past a whole KB) is dropped as the ROM is copied. The copy in
+    `files/play` is kept with a note of where it came from (place, size, time), so the same game is not copied again:
+    DS ROMs can be 512 MB. Big copies show a percentage.
+  - What the app knows about a ROM is `Rom.Facts`: the CRC32 (NES without the iNES header, SNES without a copier
+    header), the Genesis serial, the GBA/DS game code, and the header titles (SNES: the LoROM and HiROM places, the one
+    whose checksum adds up first, each with its region byte). `Packs.plays` uses the same rules as the per-series
+    apps: SNES by `header` and, if given, `region`; GBA and DS by `code` and, if given, `header`; NES by `crc32`;
+    Genesis by `serial`; `crc32` matches on any system. `catalog.json` and `tools/catalog.sh` carry these fields too.
+    The 0.6 app reads the new catalog and simply skips systems it doesn't have.
+  - Cheats: SNES Game Genie (`DD32-6DAD`) and Pro Action Replay (`7E0DCF0F`, or `7E0DCF:0F`); GBA GameShark, Action
+    Replay and CodeBreaker; DS Action Replay. mGBA and melonDS need a code's lines together, so on those systems
+    `l2_set_cheats` hands each cheat over whole. melonDS's libretro port runs a code only when it is set, so the
+    frontend sets the DS cheats again after every frame. A DS cheat may have at most 64 lines (melonDS keeps 128 words
+    without checking). Checked on the desktop with hand-made GBA and DS test ROMs.
+  - Pack host: DS main RAM is 4 MB, too much to copy every tick. The worker notes the 4 KB pages a pack reads and the
+    next tick copies only those (`Native.memPagesB64`; at most 256 pages); the whole of it is copied once at the start.
+    A page read for the first time shows a tick late. A pack with `"rom": "all"` gets the whole ROM, up to 32 MB, in
+    1 MB parts (`Native.romPartB64`); others still get the first 4 MB.
+  - Ported, with `id`, `about`, `tickHz` and `writesMemory` (all false) added to their `pack.json`: mmx (Mega Man X1-X3),
+    mmbn (all ten Battle Network games; `"rom": "all"`, since chip names are read from as far as 7 MB in), ff (now all
+    nine games), castlevania (three GBA, three DS) and gs (two GBA, one DS). Their code is unchanged apart from mmbn
+    reading the ROM through `SHELL.rom`. Each runs in the worker without errors in `tests/pack_preview.js`, which now
+    knows every system's memory size, the DS page copies and `"rom": "all"`.
+  - The per-series APKs still build from the same folders, but get no new versions from here on.
+  - For the release `retro-companions-v0.7`: the APK, and the zips of mmx, mmbn, castlevania and gs
+    (`tools/catalog.sh retro-companions-v0.7 mmx mmbn castlevania gs`, needing app 0.7). ff, mm and sf stay at their
+    `retro-companions-v0.6` zips, so the 0.6 app keeps them.
+
 ## What a pack is
 
 A pack is a zip, with `pack.json` at its root:
@@ -149,7 +180,8 @@ my-pack/
   - NES has no serial, so packs match on the CRC32 of the ROM with its 16-byte iNES header removed (the No-Intro hash).
   - Genesis has a serial in its header (`GM 00001009-00` at 0x180) and a checksum. Packs match on the serial, and
     optionally the CRC32.
-  - GBA keeps its 4-letter code, and DS keeps its game code.
+  - SNES matches on the header title and region; GBA keeps its 4-letter code, and DS keeps its game code (each with the
+    header title if the pack gives one).
 - **The app runs `update()` at `tickHz`** and passes it read-only memory views (`mem.u8/u16/u32`, `rom.u8...`).
   - Writing to game memory is allowed only if the pack declares `writesMemory`, and you agree once per pack.
 - **Built-in and downloaded packs:**
@@ -254,7 +286,7 @@ See the step 5 status above.
 
 7. **Bring the other systems back:** SNES (bsnes: MMX, FF SNES), GBA (mGBA: MMBN, Castlevania, FF Advance, Golden Sun),
    DS (melonDS), then PS1 when that core is built. Each comes back with its packs ported.
-   - At that point the old per-series APKs can stop getting new versions.
+   - At that point the old per-series APKs can stop getting new versions. (Done in 0.7, apart from PS1.)
 
 ## Not in the first version
 

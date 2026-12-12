@@ -10,7 +10,8 @@ var CODES = MMBN.CODES, ELEMENTS = MMBN.ELEMENTS;
 
 // ---------------------------------------------------------------- reading the ROM (once per game)
 function romBytes(off, len) {
-  var s = S.N && S.N.rom ? S.N.rom(off, len) : '';
+  if (S.rom) { var r = S.rom(off, len); return r && r.length ? r : null; }   // the one app: pack.json "rom": "all"
+  var s = S.N && S.N.rom ? S.N.rom(off, len) : '';                            // a per-series app
   if (!s) return null;
   var b = atob(s), u = new Uint8Array(b.length);
   for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);

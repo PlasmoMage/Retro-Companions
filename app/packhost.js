@@ -88,6 +88,7 @@ W.onmessage = function (ev) {
   if (m.t !== 'frame' || !ready) return;
   stage = typeof m.stage === 'string' ? m.stage.slice(0, 120) : '';
   if (typeof m.page === 'string' && pageIds[m.page]) cache[m.page] = sanitize(m.html);
+  if (sparse && Array.isArray(m.pages)) wanted = m.pages.filter(function (x) { return x === (x | 0) && x >= 0 && x < pageCount; }).slice(0, 256);
   if (Array.isArray(m.writes) && m.writes.length && info.writes) {
     var spec = m.writes.slice(0, 8).map(function (w) {
       if (!w || !Array.isArray(w.data)) return '';
@@ -137,19 +138,40 @@ function start(m) {
   S.start();
   setInterval(tick, Math.round(1000 / Math.max(1, Math.min(30, info.tickHz | 0 || 6))));
 }
+// The DS has 4 MB of main RAM: too much to copy every tick. There the worker says which 4 KB pages the pack read, and
+// only those are copied the next tick (the whole of it once, at the start).
+var PAGE = 4096, space = info.space | 0, sparse = space > 0x100000, pageCount = Math.ceil(space / PAGE), wanted = null;
 function tick() {
   if (dead || !ready) return;
   if (busySince) { if (Date.now() - busySince > 5000) fail('it did not answer for 5 seconds'); return; }
   if (N.problem()) return;
+  if (sparse && wanted) {
+    var d = b64bytes(N.memPagesB64(wanted.join(',')));
+    if (d.length !== wanted.length * PAGE) return;
+    send({ t: 'tick', pages: wanted, data: d.buffer, page: page }, [d.buffer]);
+    return;
+  }
   var m = b64bytes(N.memB64());
   if (!m.length) return;
+  if (sparse) wanted = [];
   send({ t: 'tick', mem: m.buffer, page: page }, [m.buffer]);
+}
+/** The ROM for the pack: its first 4 MB, or with pack.json "rom": "all", all of it (up to 32 MB), 1 MB at a time. */
+function romBytes() {
+  if (!info.romAll) return b64bytes(N.romB64());
+  var size = Math.min(info.romSize || 0, 32 << 20), out = new Uint8Array(size);
+  for (var off = 0; off < size; off += 1 << 20) {
+    var part = b64bytes(N.romPartB64(off, Math.min(1 << 20, size - off)));
+    if (!part.length) return out.subarray(0, off);
+    out.set(part, off);
+  }
+  return out;
 }
 
 var store = {};
 try { store = JSON.parse(N.packStore()) || {}; } catch (e) { store = {}; }
-var rom = b64bytes(N.romB64());
-send({ t: 'init', game: info.game | 0, big: info.system === 'md', store: store, rom: rom.buffer,
+var rom = romBytes();
+send({ t: 'init', game: info.game | 0, big: info.system === 'md', sparse: sparse, space: space, store: store, rom: rom.buffer,
   scripts: (info.scripts || []).map(function (s) { return '/pack/' + s; }) }, [rom.buffer]);
 setTimeout(function () { if (!ready) fail('it did not start within 10 seconds'); }, 10000);
 })();

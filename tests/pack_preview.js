@@ -23,10 +23,14 @@ function cleanPath(p) {
   const args = process.argv.slice(2), hostile = args.includes('--hostile');
   const romArg = args.find(a => a.startsWith('--rom=')), taps = args.filter(a => a.startsWith('--tap=')).map(a => a.slice(6));
   const [packDir, game, dump, out, w = '960', h = '540'] = args.filter(a => !a.startsWith('--'));
-  const rom = romArg ? fs.readFileSync(romArg.slice(6)).subarray(0, 4 << 20).toString('base64') : '';
   const pj = JSON.parse(fs.readFileSync(path.join(packDir, 'pack.json'), 'utf8'));
+  const romFile = romArg ? fs.readFileSync(romArg.slice(6)) : Buffer.alloc(0);   // "rom": "all" gets up to 32 MB, else 4 MB
+  const rom = romFile.subarray(0, pj.rom === 'all' ? 32 << 20 : 4 << 20).toString('base64');
   const app = path.resolve(__dirname, '../out/stage/app/assets');
-  const ram = dump === '-' ? Buffer.alloc(0x10000) : fs.readFileSync(dump);
+  const SPACE = { snes: 0x20000, nes: 0x10000, gba: 0x48000, nds: 0x400000, md: 0x10000 };
+  const g0 = pj.games.find(x => x.id === +game) || pj.games[0], space = SPACE[g0.system || 'snes'];
+  const ram = Buffer.alloc(space);                                           // the system's address space, as Sys.space
+  if (dump !== '-') fs.readFileSync(dump).copy(ram, 0, 0, space);
   fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1 });
@@ -50,26 +54,33 @@ function cleanPath(p) {
   pg.on('websocket', ws => refused.push('websocket ' + ws.url()));
   await pg.exposeFunction('__write', s => writes.push(s));
   pj.style = fs.existsSync(path.join(packDir, 'style.css'));                 // as Packs.java: the file's presence
-  await pg.addInitScript(({ pj, game, ram, rom }) => {
+  await pg.addInitScript(({ pj, game, ramB64, rom }) => {
     const f = () => false, z = () => 0, nop = () => {};
     const store = {};
     let allow = true;
     const g = pj.games.find(x => x.id === game) || pj.games[0];               // the chosen game's entry
-    const sys = g.system || 'nes', label = sys === 'md' ? 'Genesis' : sys.toUpperCase();
+    const sys = g.system || 'snes', label = { md: 'Genesis', nds: 'DS' }[sys] || sys.toUpperCase();
+    const ramBin = atob(ramB64), romBin = atob(rom);
+    const b64 = (bin, off, len) => btoa(bin.substr(off, len));
+    window.__pageReads = [];
     window.Native = {
-      problem: () => '', game: () => game, system: () => sys, systemLabel: () => label, memSize: () => ram.length, library: () => true,
-      gameInfo: () => JSON.stringify({ file: 'Test (USA).' + sys, name: 'Test (USA)', crc: g.crc32 || '', serial: g.serial || '', system: sys, label }),
+      problem: () => '', game: () => game, system: () => sys, systemLabel: () => label, memSize: () => ramBin.length, library: () => true,
+      gameInfo: () => JSON.stringify({ file: 'Test (USA).' + sys, name: 'Test (USA)', crc: g.crc32 || '', serial: g.serial || '', code: g.code || '',
+        header: g.header || '', system: sys, label }),
       packInfo: () => JSON.stringify({ id: pj.id, name: pj.name, version: pj.version || '', game, tickHz: pj.tickHz || 6, writes: !!pj.writesMemory,
-        writeOk: allow, builtIn: true, scripts: pj.scripts || ['game.js'], style: !!pj.style, system: sys }),
+        writeOk: allow, builtIn: true, scripts: pj.scripts || ['game.js'], style: !!pj.style, system: sys, romAll: pj.rom === 'all',
+        romSize: romBin.length, space: ramBin.length }),
       packStore: () => JSON.stringify(store), packStorePut: (k, v) => { if (v === null) delete store[k]; else store[k] = v; },
       packWrite: s => { window.__write(s); return pj.writesMemory && allow; }, packSetWrites: v => { allow = v; }, openPage: nop,
-      memB64: () => btoa(String.fromCharCode.apply(null, ram.slice(0, 0x10000))), romB64: () => rom,
+      memB64: () => ramB64, romB64: () => b64(romBin, 0, 4 << 20),
+      memPagesB64: l => { const p = l ? l.split(',').map(Number) : []; window.__pageReads.push(p.length); return btoa(p.map(i => ramBin.substr(i * 4096, 4096)).join('')); },
+      romPartB64: (off, len) => pj.rom === 'all' ? b64(romBin, off, Math.min(len, 1 << 20)) : '',
       cheatList: () => '[]', cheated: f, cheatPrompt: nop, version: () => '0.1', romName: () => 'Test (USA).nes', diag: () => 'preview',
       importProgress: z, mem: () => '', fastForward: f, toggleFastForward: f, ffSpeed: () => 4, ffMusic: f, ambient: f, split: () => 3,
       filter: z, labelButtons: f, raStatus: () => '{"login":0,"game":0}', raPoll: () => '', raList: () => '[]', slots: () => '0,0,0,0,0,0,0,0',
       cover: nop, setFilter: nop, setFfSpeed: nop, setFfMusic: nop, setAmbient: nop, setSplit: nop, setLabelButtons: nop, begin: nop, pickRom: nop
     };
-  }, { pj, game: +game, ram: Array.from(ram.slice(0, 0x10000)), rom });
+  }, { pj, game: +game, ramB64: ram.toString('base64'), rom });
   await pg.goto(ORIGIN + '/app/index.html');
   await pg.waitForTimeout(1500);
   const tabs = await pg.$$eval('nav [data-p]', bs => bs.map(x => x.getAttribute('data-p')).filter(p => p !== 'gear'));
@@ -103,6 +114,8 @@ function cleanPath(p) {
   await pg.click('nav [data-p="gear"]'); await pg.waitForTimeout(300);
   await pg.screenshot({ path: path.join(out, 'gear.png') });
   const pwned = await pg.evaluate(() => window.__pwned || 0);
+  const pr = await pg.evaluate(() => window.__pageReads);
+  if (pr.length) console.log('DS page copies per tick:', pr.slice(0, 12).join(' '), '(' + pr.length + ' ticks)');
   console.log('writes asked:', JSON.stringify(writes));
   console.log('refused requests to other hosts:', refused.length ? refused : 'none');
   console.log('page errors:', errs.length ? errs : 'none', '| script ran from pack HTML:', pwned ? 'YES ' + pwned : 'no');

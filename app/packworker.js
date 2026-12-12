@@ -29,19 +29,28 @@ function diffBytes(a, b, base) { var out = [], n = Math.min(a.length, b.length);
 /** Read-only views of one tick's copy of memory (or of the ROM): u8/u16/u32, bytes(off, len). u16 and u32 read the way
  *  the system's CPU does: little-endian, except on the Genesis (the 68000 is big-endian; init's big). */
 var big = false;
-function view(get) {
+/** With a big address space (the DS; init's sparse), the 4 KB pages the pack reads are noted, and only those are copied
+ *  in the next tick (packhost.js): a page read for the first time shows its contents a tick later. */
+var sparse = false, readPages = {}, readCount = 0;
+function touch(a, n) {
+  if (!sparse) return;
+  a = a >>> 0; n = Math.max(1, Math.min(n | 0, 1 << 20));
+  for (var p = a >>> 12, e = (a + n - 1) >>> 12; p <= e && readCount < 256; p++) if (!readPages[p]) { readPages[p] = 1; readCount++; }
+}
+function view(get, track) {
   return {
-    u8: function (a) { return get()[a] || 0; },
-    u16: function (a) { var m = get(); return (big ? m[a] << 8 | m[a + 1] : m[a] | m[a + 1] << 8) >>> 0; },
+    u8: function (a) { if (track) touch(a, 1); return get()[a] || 0; },
+    u16: function (a) { if (track) touch(a, 2); var m = get(); return (big ? m[a] << 8 | m[a + 1] : m[a] | m[a + 1] << 8) >>> 0; },
     u32: function (a) {
+      if (track) touch(a, 4);
       var m = get();
       return (big ? m[a] << 24 | m[a + 1] << 16 | m[a + 2] << 8 | m[a + 3] : m[a] | m[a + 1] << 8 | m[a + 2] << 16 | m[a + 3] << 24) >>> 0;
     },
-    bytes: function (a, n) { return get().slice(a, a + n); },
+    bytes: function (a, n) { if (track) touch(a, n); return get().slice(a, a + n); },
     get length() { return get().length; }
   };
 }
-var memView = view(function () { return mem8; }), romView = view(function () { return rom8; });
+var memView = view(function () { return mem8; }, true), romView = view(function () { return rom8; }, false);
 function storeFn(k, v) {
   k = String(k);
   if (v === undefined) return Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null;
@@ -57,7 +66,7 @@ function count(prefix, n) { var c = 0; for (var i = 1; i <= n; i++) if (ticked(p
 G.SHELL = {
   esc: esc, hex: hex, hexToBytes: hexToBytes, diffBytes: diffBytes, store: storeFn, ticked: ticked, tickBtn: tickBtn, count: count,
   /** len bytes of this tick's memory copy from off (the same offsets as RetroAchievements; docs/TEMPLATE.md). */
-  mem: function (off, len) { return mem8.slice(off, off + len); },
+  mem: function (off, len) { touch(off, len); return mem8.slice(off, off + len); },
   rom: function (off, len) { return rom8.slice(off, off + len); },
   render: function () { dirty = true; },
   /** Asks to write bytes at off; only done if pack.json says writesMemory and the player agreed (packhost.js, LinkActivity). */
@@ -105,6 +114,7 @@ var P = null, stage = '';
 function html(page) { try { return page && P.html ? String(P.html(page) || '') : ''; } catch (e) { return '<p class="warn">' + esc('Pack error: ' + e.message) + '</p>'; } }
 function frame(page, extra) {
   var o = { t: 'frame', stage: stage, page: page, html: html(page), writes: pendingWrites };
+  if (sparse) o.pages = Object.keys(readPages).map(Number);
   pendingWrites = []; dirty = false;
   for (var k in extra || {}) o[k] = extra[k];
   post(o);
@@ -113,7 +123,8 @@ var onMsg = function (ev) {
   var m = ev.data || {};
   try {
     if (m.t === 'init') {
-      store = m.store || {}; gameId = m.game | 0; big = m.big === true;
+      store = m.store || {}; gameId = m.game | 0; big = m.big === true; sparse = m.sparse === true;
+      if (sparse) mem8 = new Uint8Array(Math.max(0, Math.min(m.space | 0, 64 << 20)));
       if (m.rom) rom8 = new Uint8Array(m.rom);
       load.apply(G, m.scripts);                    // the pack's own files only (/pack/...), then importScripts is gone
       load = null;
@@ -127,7 +138,12 @@ var onMsg = function (ev) {
     } else if (!P) {
       return;
     } else if (m.t === 'tick') {
-      mem8 = new Uint8Array(m.mem);
+      if (m.mem) mem8 = new Uint8Array(m.mem);
+      else if (sparse && Array.isArray(m.pages) && m.data) {
+        var d = new Uint8Array(m.data);
+        m.pages.forEach(function (pg, i) { if (pg * 4096 + 4096 <= mem8.length) mem8.set(d.subarray(i * 4096, i * 4096 + 4096), pg * 4096); });
+      }
+      readPages = {}; readCount = 0;
       var r = P.update ? P.update(memView, romView) : '', extra = {};
       if (r && typeof r === 'object') { if (r.page) extra.show = String(r.page); if (r.open) extra.open = true; r = r.stage || r.title || ''; }
       stage = r ? String(r) : '';

@@ -87,6 +87,60 @@ final class Rom {
         return 0;
     }
 
+    /** What the one app knows about a loaded ROM, for matching packs (Packs.plays) and the GAME page. Each is "" (or -1)
+     *  when the system has none: crc is the CRC32 in hex (NES: without the iNES header; SNES: without a copier header);
+     *  serial the Genesis header serial; code the GBA or DS game code; titles the header titles (SNES: the LoROM and the
+     *  HiROM place, the likelier one first, with its region byte in regions). */
+    static final class Facts {
+        String crc = "", serial = "", code = "";
+        String[] titles = new String[0];
+        int[] regions = new int[0];
+        String title() { return titles.length > 0 ? titles[0] : ""; }
+        org.json.JSONObject json() {
+            org.json.JSONObject j = new org.json.JSONObject();
+            try {
+                j.put("crc", crc).put("serial", serial).put("code", code).put("header", title());
+                org.json.JSONArray t = new org.json.JSONArray(), r = new org.json.JSONArray();
+                for (int i = 0; i < titles.length; i++) { t.put(titles[i]); r.put(regions[i]); }
+                j.put("titles", t).put("regions", r);
+            } catch (Exception ignored) { }
+            return j;
+        }
+        static Facts of(String json) {
+            Facts f = new Facts();
+            try {
+                org.json.JSONObject j = new org.json.JSONObject(json == null ? "{}" : json);
+                f.crc = j.optString("crc"); f.serial = j.optString("serial"); f.code = j.optString("code");
+                org.json.JSONArray t = j.optJSONArray("titles"), r = j.optJSONArray("regions");
+                int n = t == null ? 0 : t.length();
+                f.titles = new String[n]; f.regions = new int[n];
+                for (int i = 0; i < n; i++) { f.titles[i] = t.optString(i); f.regions[i] = r == null ? -1 : r.optInt(i, -1); }
+            } catch (Exception ignored) { }
+            return f;
+        }
+    }
+
+    /** The SNES header at h looks real: its checksum and complement add up to 0xFFFF. */
+    private static boolean snesSum(byte[] d, int h) {
+        int c = (d[h + 0x1C] & 0xFF) | (d[h + 0x1D] & 0xFF) << 8, s = (d[h + 0x1E] & 0xFF) | (d[h + 0x1F] & 0xFF) << 8;
+        return (c ^ s) == 0xFFFF;
+    }
+    /** Facts for a ROM of system sys whose start (any copier header already dropped) is head[0 .. n) and whose CRC32 is crc. */
+    static Facts facts(Sys sys, byte[] head, int n, long crc) {
+        Facts f = new Facts();
+        f.crc = String.format(java.util.Locale.ROOT, "%08X", crc);
+        if (sys == Sys.MD) f.serial = mdSerial(head, n);
+        else if (sys == Sys.GBA && n >= 0xC0) { f.code = text(head, 0xAC, 4); f.titles = new String[] { text(head, 0xA0, 12) }; f.regions = new int[] { -1 }; }
+        else if (sys == Sys.NDS && n >= 0x200) { f.code = text(head, 0x0C, 4); f.titles = new String[] { text(head, 0x00, 12) }; f.regions = new int[] { -1 }; }
+        else if (sys == Sys.SNES) {
+            java.util.List<Integer> at = new java.util.ArrayList<Integer>();
+            for (int h : HEADERS) if (n >= h + 0x20) { if (snesSum(head, h)) at.add(0, h); else at.add(h); }
+            f.titles = new String[at.size()]; f.regions = new int[at.size()];
+            for (int i = 0; i < at.size(); i++) { f.titles[i] = text(head, at.get(i), 21); f.regions[i] = head[at.get(i) + 0x19] & 0xFF; }
+        }
+        return f;
+    }
+
     /** identify for a file on disk. Reads only the start, unless it is an NES ROM (then all of it, for the CRC). */
     static int identify(File f) throws java.io.IOException {
         byte[] head = new byte[HEAD];

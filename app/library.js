@@ -12,7 +12,7 @@ function tile(g) {
     '</div><span>' + esc(g.t) + '</span></button>';
 }
 
-/** "NES (.nes) and Genesis (.md, .gen, .bin)": what the app plays, from the app. */
+/** "NES (.nes), Genesis (.md, .gen, .bin) and SNES (.sfc, .smc)": what the app plays, from the app. */
 function kinds(withExts) {
   var l = (st.systems || []).map(function (x) { return esc(x.label) + (withExts ? ' (' + esc(x.exts) + ')' : ''); });
   return l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l.join('');
@@ -56,7 +56,7 @@ function settingsHtml() {
     '<h3>Controls</h3><div class="card dim">D-pad or stick: move. A: play the game. START or Y: settings. B: back. L1 and R1: jump between lists.<br>' +
     'In a game, swipe from the left edge or press R3 for the companion page (on the Retroid Pocket Duo it has the second screen).</div>' +
     '<h3>About</h3><div class="card dim">' + esc(st.name) + ' ' + esc(st.version) + '. Free software under the GNU GPL, version 3 or later, with no warranty. ' +
-    'Source code, full credits and every licence: github.com/PlasmoMage/Retro-Companions. NES emulator: FCEUmm (GPL-2.0-or-later). Genesis emulator: clownmdemu (AGPL-3.0). ' +
+    'Source code, full credits and every licence: github.com/PlasmoMage/Retro-Companions. Emulators: FCEUmm for NES (GPL-2.0-or-later), bsnes for SNES (GPL-3.0), mGBA for GBA (MPL-2.0, &copy; Jeffrey Pfau), melonDS for DS (GPL-3.0, with FreeBIOS) and clownmdemu for Genesis (AGPL-3.0). ' +
     'RetroAchievements through rcheevos (MIT). Written with AI assistance (Claude). Game names are trademarks of their owners.</div>';
 }
 

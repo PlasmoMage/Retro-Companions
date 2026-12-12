@@ -123,15 +123,20 @@ function cheatFileHtml() {
   });
   return h;
 }
+var CHEAT_HELP = {
+  nes: 'Game Genie codes (SXIOPO, 8 letters too) and raw codes (0075:09, or 0075?05:09 to change 05 only). Join codes with + to make one cheat. ',
+  md: 'Game Genie codes (ABCD-EFGH) and Pro Action Replay codes (FF0010:09 sets one byte of work RAM, FF0010:0009 two; a ROM address patches the ROM). Join codes with + to make one cheat. ',
+  snes: 'Game Genie codes (DD32-6DAD) and Pro Action Replay codes (7E0DCF0F or 7E0DCF:0F; work RAM is set every frame, a ROM address patches the ROM). Join codes with + to make one cheat. ',
+  gba: 'GameShark and Action Replay codes (lines of XXXXXXXX YYYYYYYY) and CodeBreaker codes (XXXXXXXX YYYY). Type a code\'s lines one after another, with spaces between. ',
+  nds: 'Action Replay DS codes (lines of XXXXXXXX YYYYYYYY, up to 64). Type a code\'s lines one after another, with spaces between. '
+};
 function cheatsHtml() {
   var l = [];
   try { l = JSON.parse(N.cheatList()); } catch (e) { }
   var h = N.cheated() ? '<p class="warn">A cheat was used this session: achievements are off until the game is started again from the library.</p>' : '';
   h += cheatFileHtml() + '<h3>Typed codes</h3><div class="row"><button data-c="add">ADD A CODE</button></div>' +
-    '<p class="dim">' + (N.system && N.system() === 'md' ?
-      'Game Genie codes (ABCD-EFGH) and Pro Action Replay codes (FF0010:09 sets one byte of work RAM, FF0010:0009 two; a ROM address patches the ROM). ' :
-      'Game Genie codes (SXIOPO, 8 letters too) and raw codes (0075:09, or 0075?05:09 to change 05 only). ') +
-    'Join codes with + to make one cheat. Once a cheat is used, achievements stay off until the game is started again from the library. ' +
+    '<p class="dim">' + (CHEAT_HELP[N.system ? N.system() : 'nes'] || CHEAT_HELP.nes) +
+    'Once a cheat is used, achievements stay off until the game is started again from the library. Once a cheat is used, achievements stay off until the game is started again from the library. ' +
     'A cheat can also change what the companion page shows (lives stuck at 9, say).</p>';
   if (!l.length) return h + '<p class="dim">No typed codes for this game.</p>';
   l.forEach(function (c, i) {

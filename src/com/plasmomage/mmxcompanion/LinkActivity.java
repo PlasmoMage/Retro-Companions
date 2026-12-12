@@ -65,11 +65,11 @@ public class LinkActivity extends Activity {
      *  its system and the CRC32 of the ROM without its iNES header. */
     static final String EXTRA_ROM = "com.plasmomage.mmxcompanion.ROM", EXTRA_NAME = "com.plasmomage.mmxcompanion.NAME",
         EXTRA_FILE = "com.plasmomage.mmxcompanion.FILE", EXTRA_SYSTEM = "com.plasmomage.mmxcompanion.SYSTEM",
-        EXTRA_CRC = "com.plasmomage.mmxcompanion.CRC",
-        EXTRA_SERIAL = "com.plasmomage.mmxcompanion.SERIAL";
+        EXTRA_FACTS = "com.plasmomage.mmxcompanion.FACTS";
     /** The one app: the game's name for its save files, and the CRC32 shown on the GAME page. */
     /** The one app's game: its save name, its CRC32 (NES: without the iNES header) and its header serial (Genesis). */
-    String libName = "", libCrc = "", libSerial = "";
+    String libName = "";
+    Rom.Facts libFacts = new Rom.Facts();
     /** The one app: the companion pack for the loaded game, or null (then the app's own GAME page shows). */
     volatile Packs.Info pack;
     volatile boolean packGetting;
@@ -141,8 +141,7 @@ public class LinkActivity extends Activity {
             if (rom == null || in.getStringExtra(EXTRA_NAME) == null) { moving = true; finish(); return; }
             Pack.libSys = Sys.of(in.getStringExtra(EXTRA_SYSTEM));
             libName = in.getStringExtra(EXTRA_NAME);
-            libCrc = in.getStringExtra(EXTRA_CRC) == null ? "" : in.getStringExtra(EXTRA_CRC);
-            libSerial = in.getStringExtra(EXTRA_SERIAL) == null ? "" : in.getStringExtra(EXTRA_SERIAL);
+            libFacts = Rom.Facts.of(in.getStringExtra(EXTRA_FACTS));
             romName = in.getStringExtra(EXTRA_FILE) == null ? libName : in.getStringExtra(EXTRA_FILE);
             romFile = new File(rom);
             gameId = 1; go = true;                            // just picked in the library: no START screen
@@ -209,7 +208,7 @@ public class LinkActivity extends Activity {
             checkRom();
             raStart();
             if (Pack.library) {
-                pack = Packs.find(LinkActivity.this, Pack.libSys, libCrc, libSerial);
+                pack = Packs.find(LinkActivity.this, Pack.libSys, libFacts);
                 if (pack != null) gameId = pack.game;
                 findCheatFile();
             }
@@ -886,6 +885,8 @@ public class LinkActivity extends Activity {
         return e != null && e.started ? "" : "loading";
     }
 
+    static final int MEM_PAGE = 4096, ROM_ALL = 32 << 20;
+
     /** window.Native for the page. */
     final class Bridge {
         @JavascriptInterface public String version() { return VERSION; }
@@ -1082,10 +1083,10 @@ public class LinkActivity extends Activity {
         // ---- the one app ----
         /** This is the one app: games come from the library, and the settings have CHEATS and LIBRARY. */
         @JavascriptInterface public boolean library() { return Pack.library; }
-        /** The loaded game for the GAME page: {"file", "name", "crc", "system", "label"}. */
+        /** The loaded game for the GAME page: {"file", "name", "system", "label"} and Rom.Facts ("crc", "serial", "code", "header" ...). */
         @JavascriptInterface public String gameInfo() {
             try {
-                return new org.json.JSONObject().put("file", romName).put("name", libName).put("crc", libCrc).put("serial", libSerial)
+                return libFacts.json().put("file", romName).put("name", libName)
                     .put("system", Pack.system(gameId).name).put("label", Pack.system(gameId).label).toString();
             } catch (Exception e) { return "{}"; }
         }
@@ -1093,7 +1094,7 @@ public class LinkActivity extends Activity {
          *  "size", "writes", "about"}, or "". */
         @JavascriptInterface public String packOffer() {
             if (!Pack.library || pack != null) return "";
-            Catalog.Entry e = Catalog.offer(LinkActivity.this, Pack.libSys, libCrc, libSerial);
+            Catalog.Entry e = Catalog.offer(LinkActivity.this, Pack.libSys, libFacts);
             if (e == null) return "";
             try {
                 return new org.json.JSONObject().put("id", e.id).put("name", e.name).put("version", e.version).put("size", e.size)
@@ -1103,12 +1104,12 @@ public class LinkActivity extends Activity {
         /** Downloads the offered pack; once it is in place, the page starts again with it. */
         @JavascriptInterface public void packInstall() {
             if (!Pack.library || pack != null || packGetting) return;
-            final Catalog.Entry e = Catalog.offer(LinkActivity.this, Pack.libSys, libCrc, libSerial);
+            final Catalog.Entry e = Catalog.offer(LinkActivity.this, Pack.libSys, libFacts);
             if (e == null) return;
             packGetting = true; packGetError = "";
             new Thread(new Runnable() { public void run() {
                 String err = Catalog.download(LinkActivity.this, e);
-                final Packs.Info p = err == null ? Packs.find(LinkActivity.this, Pack.libSys, libCrc, libSerial) : null;
+                final Packs.Info p = err == null ? Packs.find(LinkActivity.this, Pack.libSys, libFacts) : null;
                 if (err == null && p == null) err = "the pack doesn't list this game";
                 packGetError = err == null ? "" : err;
                 packGetting = false;
@@ -1144,7 +1145,8 @@ public class LinkActivity extends Activity {
                 Boolean ok = Packs.writeAllowed(LinkActivity.this, p.id);
                 return new org.json.JSONObject().put("id", p.id).put("name", p.name).put("version", p.version).put("game", p.game)
                     .put("tickHz", p.tickHz).put("writes", p.writes).put("writeOk", ok != null && ok).put("builtIn", p.builtIn)
-                    .put("scripts", new org.json.JSONArray(p.scripts)).put("style", p.style).put("system", Pack.libSys.name).toString();
+                    .put("scripts", new org.json.JSONArray(p.scripts)).put("style", p.style).put("system", Pack.libSys.name)
+                    .put("romAll", p.romAll).put("romSize", romState == 2 ? romFile.length() : 0).put("space", Pack.libSys.space).toString();
             } catch (Exception e) { return ""; }
         }
         /** The pack's own saved settings, as a JSON object of strings. */
@@ -1173,6 +1175,37 @@ public class LinkActivity extends Activity {
             if (e == null || !e.started) return "";
             byte[] b; synchronized (e.ram) { b = e.ram.clone(); }
             return Base64.encodeToString(b, Base64.NO_WRAP);
+        }
+        /** For big address spaces (the DS's 4 MB): only the 4 KB pages the pack read last tick, "i,j,k" (at most 256), each
+         *  copied in turn, as base64; "" while no game runs. */
+        @JavascriptInterface public String memPagesB64(String list) {
+            Emu e = emu;
+            if (e == null || !e.started || list == null || list.length() > 2400 || !list.matches("[0-9,]*")) return "";
+            String[] l = list.isEmpty() ? new String[0] : list.split(",");
+            if (l.length > 256) return "";
+            byte[] out = new byte[l.length * MEM_PAGE];
+            synchronized (e.ram) {
+                for (int i = 0; i < l.length; i++) {
+                    int pg; try { pg = Integer.parseInt(l[i]); } catch (Exception x) { return ""; }
+                    if (pg < 0 || (long) (pg + 1) * MEM_PAGE > e.ram.length) return "";
+                    System.arraycopy(e.ram, pg * MEM_PAGE, out, i * MEM_PAGE, MEM_PAGE);
+                }
+            }
+            return Base64.encodeToString(out, Base64.NO_WRAP);
+        }
+        /** len bytes of the ROM from off (at most 1 MB, inside the first 32 MB), for a pack whose pack.json asks for the whole
+         *  ROM ("rom": "all"). */
+        @JavascriptInterface public String romPartB64(int off, int len) {
+            Packs.Info p = pack;
+            if (p == null || !p.romAll || romState != 2 || off < 0 || len <= 0 || len > (1 << 20) || (long) off + len > ROM_ALL) return "";
+            try {
+                RandomAccessFile f = new RandomAccessFile(romFile, "r");
+                try {
+                    if (off >= f.length()) return "";
+                    byte[] b = new byte[(int) Math.min(len, f.length() - off)]; f.seek(off); f.readFully(b);
+                    return Base64.encodeToString(b, Base64.NO_WRAP);
+                } finally { f.close(); }
+            } catch (Exception e) { return ""; }
         }
         /** The ROM as base64 (the first 4 MB at most), for the pack's rom reads. */
         @JavascriptInterface public String romB64() {

@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img alt="release" src="https://img.shields.io/badge/release-Retro%20Companions%200.6%20%7C%20MMX%201.4%20%7C%20Zelda%200.2%20%7C%20MMBN%200.2%20%7C%20FF%200.3%20%7C%20MM%200.3%20%7C%20CV%200.3-brightgreen">
+  <img alt="release" src="https://img.shields.io/badge/release-Retro%20Companions%200.7%20%7C%20MMX%201.4%20%7C%20Zelda%200.2%20%7C%20MMBN%200.2%20%7C%20FF%200.3%20%7C%20MM%200.3%20%7C%20CV%200.3-brightgreen">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-Android%207.0%2B%20%28arm64%29-green">
 </p>
@@ -40,11 +40,15 @@ a handheld. If you find something wrong, please open an issue.
 
 ### Retro Companions, the one app (new)
 
-NES and Genesis games from your ROM folder, each with its companion pack: Mega Man 1-6, Final Fantasy and Shining Force
-I and II are built in, and more install from the pack catalog. Saves sync through a folder you choose.
-**Version 0.6: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.6.apk)** · [details](app/README.md)
+NES, SNES, GBA, DS and Genesis games from your ROM folder, each with its companion pack: Mega Man 1-6, Mega Man X,
+Battle Network, Final Fantasy, Castlevania, Golden Sun and Shining Force are built in, and more install from the pack
+catalog. Saves sync through a folder you choose.
+**Version 0.7: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.7.apk)** · [details](app/README.md)
 
 ### Per-series companions
+
+Since 0.7 every pack below except Zelda also plays in the one app, so these APKs get no new versions; they stay here
+and keep working.
 
 | # | Companion | System | What it does | Latest |
 |---|---|---|---|---|

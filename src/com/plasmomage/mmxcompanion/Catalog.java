@@ -33,7 +33,9 @@ import java.util.zip.ZipInputStream;
  * catalog.json:
  *   { "format": 1, "packs": [ { "id", "name", "version", "about", "url", "size", "sha256", "minApp", "writesMemory",
  *                               "games": [ { "system": "nes", "crc32": "0FCFC04D", "name": "Mega Man 2 (NES, USA)" },
- *                                          { "system": "md", "serial": "GM 00001009-00", "name": "..." } ] } ] }
+ *                                          { "system": "md", "serial": "GM 00001009-00", "name": "..." },
+ *                                          { "system": "snes", "header": "MEGAMAN X", "region": 1, "name": "..." },
+ *                                          { "system": "gba", "code": "AREE", "header": "MEGAMAN_BN", "name": "..." } ] } ] }
  * tools/catalog.sh writes the entries from packs/ID.
  */
 final class Catalog {
@@ -80,12 +82,18 @@ final class Catalog {
             if (g != null) for (int k = 0; k < g.length() && k < 200; k++) {
                 JSONObject x = g.optJSONObject(k);
                 if (x == null || !has(systems, x.optString("system"))) continue;
-                String crc = x.optString("crc32"), serial = x.optString("serial").trim();
-                boolean byCrc = crc.matches("[0-9A-Fa-f]{8}"), bySerial = serial.matches("[\\x20-\\x7E]{1,16}");
-                if (!byCrc && !bySerial) continue;
-                JSONObject o2 = new JSONObject().put("system", x.optString("system")).put("name", Packs.clip(x.optString("name", ""), 80));
+                String sys = x.optString("system"), crc = x.optString("crc32"), serial = x.optString("serial").trim(),
+                    header = x.optString("header"), code = x.optString("code");
+                int region = x.optInt("region", -1);
+                boolean byCrc = crc.matches("[0-9A-Fa-f]{8}"), bySerial = sys.equals("md") && serial.matches("[\\x20-\\x7E]{1,16}");
+                boolean byHeader = sys.equals("snes") && header.matches("[\\x20-\\x7E]{1,21}");
+                boolean byCode = (sys.equals("gba") || sys.equals("nds")) && code.matches("[0-9A-Z]{4}");
+                if (!byCrc && !bySerial && !byHeader && !byCode) continue;
+                JSONObject o2 = new JSONObject().put("system", sys).put("name", Packs.clip(x.optString("name", ""), 80));
                 if (byCrc) o2.put("crc32", crc.toUpperCase(Locale.ROOT));
                 if (bySerial) o2.put("serial", serial);
+                if (byHeader) { o2.put("header", header); if (region >= 0 && region < 256) o2.put("region", region); }
+                if (byCode) { o2.put("code", code); if (header.matches("[\\x20-\\x7E]{1,12}")) o2.put("header", header); }
                 e.games.put(o2);
             }
             if (e.games.length() > 0) out.add(e);
@@ -268,10 +276,10 @@ final class Catalog {
     static synchronized void remove(Context c, String id) { if (id.matches("[a-z0-9\\-]{1,32}")) delete(new File(packsDir(c), id)); }
 
     /** A catalog pack that plays this game and can be installed, or null. */
-    static Entry offer(Context c, Sys sys, String crc, String serial) {
+    static Entry offer(Context c, Sys sys, Rom.Facts f) {
         for (Entry e : cached(c)) {
             if (appTooOld(c, e)) continue;
-            for (int i = 0; i < e.games.length(); i++) if (Packs.plays(e.games.optJSONObject(i), sys, crc, serial)) return e;
+            for (int i = 0; i < e.games.length(); i++) if (Packs.plays(e.games.optJSONObject(i), sys, f)) return e;
         }
         return null;
     }

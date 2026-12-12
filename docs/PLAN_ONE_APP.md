@@ -77,7 +77,8 @@ The existing per-series APKs stay up and keep working. Nothing is taken down.
   - A downloaded pack plays instead of the built-in one with the same id, unless the app has a newer one built in.
   - A game with no pack whose game is in the catalog offers INSTALL on its GAME page; once installed the pack opens
     there by itself. Packs still open by themselves when a game starts.
-  - The first catalog has mm and ff at the versions built in. Their zips belong on the release `retro-companions-v0.4`.
+  - The first catalog has mm and ff at the versions built in. 0.4 was not released in the end: the first release is
+    0.6 (below), and the catalog now points at `retro-companions-v0.6`.
 
 - **Step 5 (Genesis core): clownmdemu chosen and added, version 0.5 test build, not yet tested on a handheld.**
   - The test (on this build machine, a 4-core 2.1 GHz x86-64; the RP5 run is still to be done):
@@ -122,7 +123,9 @@ The existing per-series APKs stay up and keep working. Nothing is taken down.
   - There was no ROM to test with: `tests/sf_fixture.py` writes RAM and a stand-in ROM from the documented layout, and
     `tests/pack_preview.js` (now with `--rom` and `--tap`) shows both games' pages from them. The check on real games is
     listed in `packs/sf/RAM.md`.
-  - Not in the catalog yet: its zip needs a release to live on. `tools/catalog.sh TAG sf` makes the entry once there is one.
+  - Released with the app as `retro-companions-v0.6`, the first Retro Companions release: the APK and the ff, mm and
+    sf pack zips are on it, and `catalog.json` lists all three there (`tools/catalog.sh retro-companions-v0.6 ff mm sf`).
+  - The app's own icon (0.6 on) is an AI-generated image supplied by the project owner (`app/res/`).
 
 ## What a pack is
 

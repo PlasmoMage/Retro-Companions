@@ -41,23 +41,24 @@ One app for every system instead of one APK per series: **NES**, and from versio
 `AndroidManifest.xml`, the library page); it shares the emulators, the game screen and the companion page with the apps
 below. It installs as `com.plasmomage.retrocompanions`, next to the per-series apps, which stay as they are.
 
-**Version 0.6 (step 6 of the plan, a test build; not released): the first Genesis pack.** A Shining Force pack is
+**Version 0.6 (step 6 of the plan): the first Genesis pack.** A Shining Force pack is
 built in, for **Shining Force** and **Shining Force II** (Genesis, USA), read live from the game: FORCE lists who has
 joined, with class, level, HP and MP, and (tap someone) stats, items and magic, plus status effects; ITEMS shows gold,
 what everyone holds, Shining Force II's caravan, and the rare items waiting in shops' Deals. A "battle party" filter
 shows only the members going into battle. Item, class and spell names are read from your own ROM. Not yet checked
 against the real games: [packs/sf/RAM.md](packs/sf/RAM.md) says where each address comes from and how to check it.
 
-**Version 0.5 (step 5 of the plan, a test build; not released): Genesis.** Genesis / Mega Drive games (`.md`, `.gen`
+**Version 0.5 (step 5 of the plan, not released on its own): Genesis.** Genesis / Mega Drive games (`.md`, `.gen`
 and `.bin` files; a `.bin` next to a `.cue` is a CD image and is left out) play with the clownmdemu emulator
 (AGPL-3.0), with saves, save states, RetroAchievements and cheats (Game Genie `ABCD-EFGH` and Pro Action Replay
 `FF0010:09`). The left, lower and right face buttons are A, B and C. Packs match a Genesis game by the serial in its
 header. Why clownmdemu and not BlastEm: [docs/PLAN_ONE_APP.md](docs/PLAN_ONE_APP.md).
 
-**Version 0.4 (steps 1-4 of the plan; the first release, a test build)**:
-[download Retro-Companions-0.4.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.4.apk)
-(also in `downloads/retro-companions/`). Android 7.0 or newer, arm64. Checked on a computer, not yet on a handheld. What it does:
-- **Library:** choose your ROM folder once (Android's folder picker); your NES games (`.nes` files, up to four folders
+**Version 0.6 is the first release (a test build)**, with everything from steps 1-6:
+[download Retro-Companions-0.6.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.6.apk)
+(also in `downloads/retro-companions/`, and on the release `retro-companions-v0.6`). Android 7.0 or newer, arm64.
+Checked on a computer, not yet on a handheld. What it does:
+- **Library:** choose your ROM folder once (Android's folder picker); your NES and Genesis games (`.nes`, `.md`, `.gen` and `.bin` files, up to four folders
   down) are listed with recently played first. Box art comes from libretro-thumbnails (thumbnails.libretro.com) by the
   ROM's file name, and can be switched off. Touch, or the D-pad and A; START for settings.
 - **Playing:** the same game screen as the companions: the companion page slides in from the left edge or with R3 on one
@@ -70,9 +71,9 @@ header. Why clownmdemu and not BlastEm: [docs/PLAN_ONE_APP.md](docs/PLAN_ONE_APP
   started again.
 - **Cheat files:** RetroArch `.cht` files. Put one in your ROM folder as `cheats/<ROM name>.cht` and it is found when
   the game starts, or load one from anywhere (⚙ → CHEATS). Each cheat gets its own on/off switch, remembered per game.
-  Cheats the NES core can't read are listed as not supported.
-- **Companion packs:** when a game starts, its pack opens by itself. Two are built in: Mega Man 1-6 (live, as in the
-  Mega Man Companion) and Final Fantasy (NES). Packs are treated as untrusted: their code runs walled off from the app
+  Cheats the core can't read are listed as not supported (cheat files are NES-only for now).
+- **Companion packs:** when a game starts, its pack opens by itself. Three are built in: Mega Man 1-6 (live, as in the
+  Mega Man Companion), Final Fantasy (NES) and Shining Force I and II (Genesis, live). Packs are treated as untrusted: their code runs walled off from the app
   with no network, reads a copy of the game's memory, and may only write to the game if it says so and you agree.
   How a pack works there: [docs/TEMPLATE.md](docs/TEMPLATE.md#the-same-pack-in-the-one-app-retro-companions).
 - **Pack catalog:** SETTINGS → PACKS lists the packs in [`catalog.json`](catalog.json) and installs, updates and removes
@@ -82,7 +83,7 @@ header. Why clownmdemu and not BlastEm: [docs/PLAN_ONE_APP.md](docs/PLAN_ONE_APP
 - No game files or cheat files come with the app.
 
 Build: `tools/build_app.sh` (see [Build](#build)). Like the companions, it is written with AI assistance (Claude); its
-icon is the shell's plain one, not an AI image. The library borrows ideas (a ROM-folder library, a syncable save folder) from
+icon is an AI-generated image supplied by the project owner (0.6 on; earlier test builds used the shell's plain icon). The library borrows ideas (a ROM-folder library, a syncable save folder) from
 [GBADuo](https://github.com/khumam/gba-duo); no code is taken from it.
 
 ## Companions
@@ -351,6 +352,7 @@ github.com/Clownacy/clownmdemu-libretro; `licenses/clownmdemu-AGPL-3.0.txt`, and
 Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1; `licenses/Fonts-OFL-1.1.txt`), and a digits-only subset of Roboto
 (Apache-2.0; `licenses/Roboto-Apache-2.0.txt`).
 Mega Man X Companion's launcher icon (1.4 on), Zelda GBC Companion's (0.2 on), MMBN Companion's, Castlevania Companion's (0.3 on), Mega Man Companion's (0.3 on), FF Companion's (0.3 on) and GS Companion's were generated with ChatGPT (OpenAI) and supplied by the project owner.
+Retro Companions' launcher icon (0.6 on) is AI-generated and was supplied by the project owner.
 The BN3 mystery data and job flags in `packs/mmbn/bn3quests.js` come from the Archipelago MMBN3 world (MIT; `licenses/Archipelago-MIT.txt`).
 The Golden Sun Djinn and summon facts follow the Golden Sun Universe wiki (goldensunwiki.net); the pages are written by hand.
 The Shining Force addresses come from the Shining Force Central disassemblies (**SF1DISASM** and **SF2DISASM**), used as

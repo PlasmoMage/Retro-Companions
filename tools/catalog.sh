@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Builds the zips of the one app's companion packs and writes their entries in catalog.json (docs/PLAN_ONE_APP.md, step 4).
-#   tools/catalog.sh TAG ID...      e.g. tools/catalog.sh retro-companions-v0.4 mm ff
+#   tools/catalog.sh TAG ID...      e.g. tools/catalog.sh packs spyro
+# TAG is the release that holds the zips: "packs", the standing release for pack zips, from 0.8 on (earlier zips stay on
+# the app releases retro-companions-v0.4 to v0.8, where the catalog still points). Zips are only ever added to it, never
+# replaced: a changed pack needs a new version, and the script stops if a pack changed but kept its version. A pack that
+# hasn't changed keeps its catalog entry and URL as they are, so no zip needs uploading for it.
 # For each packs/ID it writes out/packs/pack-ID-VERSION.zip (the same files the app builds in: no *.md, no preview.json,
 # no top-level res/), and points the catalog at https://github.com/PlasmoMage/Retro-Companions/releases/download/TAG/
 # with the zip's size and sha256. Attach the zips to the release TAG with those exact names, then commit catalog.json to
@@ -50,12 +54,17 @@ for pid in ids:
     games = [dict([('system', g.get('system', 'snes'))] + [(k, g[k]) for k in keys if k in g and g[k] != ''] + [('name', g.get('name', ''))])
              for g in p['games'] if g.get('crc32') or g.get('serial') or g.get('header') or g.get('code')]
     old = next((e for e in cat['packs'] if e['id'] == pid), {})
+    sha = hashlib.sha256(data).hexdigest()
+    if old.get('version') == ver and old.get('sha256') == sha:
+        print('%s unchanged at %s: its entry stays, nothing to upload' % (pid, old['url'])); continue
+    if old.get('version') == ver:
+        sys.exit('packs/%s changed but its version is still %s: raise "version" in its pack.json' % (pid, ver))
     e = {'id': pid, 'name': p.get('catalogName', old.get('name', p['name'])), 'version': ver,
          'about': p.get('about', old.get('about', '')), 'url': files_url + tag + '/' + zname,
-         'size': len(data), 'sha256': hashlib.sha256(data).hexdigest(), 'minApp': min_app,
+         'size': len(data), 'sha256': sha, 'minApp': min_app,
          'writesMemory': bool(p.get('writesMemory', False)), 'games': games}
     cat['packs'] = [x for x in cat['packs'] if x['id'] != pid] + [e]
-    print('%s  %7d  %s' % (e['sha256'], e['size'], zpath))
+    print('%s  %7d  %s  -> attach to release %s' % (e['sha256'], e['size'], zpath, tag))
 cat['packs'].sort(key=lambda x: x['id'])
 with open(cat_path, 'w') as f:
     json.dump(cat, f, indent=2, ensure_ascii=False); f.write('\n')

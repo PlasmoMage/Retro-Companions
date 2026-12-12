@@ -81,7 +81,7 @@ companion is its own app on SameBoy, in [`apps/zelda-gbc`](apps/zelda-gbc).
 tools/setup_toolchain.sh                     # once: sysroot, C++ runtime, patched bsnes, FCEUmm, mGBA, patched melonDS, clownmdemu, PCSX ReARMed (no NDK needed)
 tools/build_apk.sh                           # builds packs/mmx; PACK=name for another pack (NEW_KEY=1 for a new pack's first build)
 tools/build_app.sh                           # builds the one app, Retro Companions (app/); signed with tools/retrocompanions.keystore
-tools/catalog.sh TAG ID...                    # the one app's pack zips (out/packs/) and their catalog.json entries
+tools/catalog.sh packs ID...                  # the one app's pack zips (out/packs/, for the release "packs") and catalog.json entries
 ```
 Needs clang, lld, llvm, cmake, ninja, python3, a JDK, and `aapt zipalign apksigner dalvik-exchange` (Debian/Ubuntu packages).
 The signing key `tools/mmxcompanion.keystore` (+ `.pass`) is git-ignored. Keep it safe: later versions only install over

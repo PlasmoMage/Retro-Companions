@@ -4,7 +4,8 @@
 // Screenshots each of the pack's pages, and fails if any request left the page's origin, if anything ran as script from
 // the pack's HTML, or if the page had errors. Stage the app first (tools/build_app.sh, or PACK_DIR=app PACK=app
 // tools/stage_pack.sh). Needs Playwright.
-// usage: node tests/pack_preview.js PACKDIR GAMEID RAMDUMP|- OUTDIR [width] [height] [--hostile]
+// usage: node tests/pack_preview.js PACKDIR GAMEID RAMDUMP|- OUTDIR [width] [height] [--hostile] [--rom=FILE] [--tap=PAGE:SELECTOR ...]
+//   --rom: the file the pack reads as the ROM (first 4 MB); --tap: after PAGE's screenshot, tap SELECTOR in it and screenshot again
 //   --hostile: also taps the hostile test pack's buttons (tests/hostile_pack) and checks writes and the 5-second watchdog
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -20,7 +21,9 @@ function cleanPath(p) {
 }
 (async () => {
   const args = process.argv.slice(2), hostile = args.includes('--hostile');
-  const [packDir, game, dump, out, w = '960', h = '540'] = args.filter(a => a !== '--hostile');
+  const romArg = args.find(a => a.startsWith('--rom=')), taps = args.filter(a => a.startsWith('--tap=')).map(a => a.slice(6));
+  const [packDir, game, dump, out, w = '960', h = '540'] = args.filter(a => !a.startsWith('--'));
+  const rom = romArg ? fs.readFileSync(romArg.slice(6)).subarray(0, 4 << 20).toString('base64') : '';
   const pj = JSON.parse(fs.readFileSync(path.join(packDir, 'pack.json'), 'utf8'));
   const app = path.resolve(__dirname, '../out/stage/app/assets');
   const ram = dump === '-' ? Buffer.alloc(0x10000) : fs.readFileSync(dump);
@@ -46,25 +49,27 @@ function cleanPath(p) {
   pg.on('pageerror', e => errs.push(e.message));
   pg.on('websocket', ws => refused.push('websocket ' + ws.url()));
   await pg.exposeFunction('__write', s => writes.push(s));
-  await pg.addInitScript(({ pj, game, ram }) => {
+  pj.style = fs.existsSync(path.join(packDir, 'style.css'));                 // as Packs.java: the file's presence
+  await pg.addInitScript(({ pj, game, ram, rom }) => {
     const f = () => false, z = () => 0, nop = () => {};
     const store = {};
     let allow = true;
-    const sys = pj.games[0].system || 'nes', label = sys === 'md' ? 'Genesis' : sys.toUpperCase();   // the pack's first game's system
+    const g = pj.games.find(x => x.id === game) || pj.games[0];               // the chosen game's entry
+    const sys = g.system || 'nes', label = sys === 'md' ? 'Genesis' : sys.toUpperCase();
     window.Native = {
       problem: () => '', game: () => game, system: () => sys, systemLabel: () => label, memSize: () => ram.length, library: () => true,
-      gameInfo: () => JSON.stringify({ file: 'Test (USA).' + sys, name: 'Test (USA)', crc: pj.games[0].crc32 || '', serial: pj.games[0].serial || '', system: sys, label }),
+      gameInfo: () => JSON.stringify({ file: 'Test (USA).' + sys, name: 'Test (USA)', crc: g.crc32 || '', serial: g.serial || '', system: sys, label }),
       packInfo: () => JSON.stringify({ id: pj.id, name: pj.name, version: pj.version || '', game, tickHz: pj.tickHz || 6, writes: !!pj.writesMemory,
         writeOk: allow, builtIn: true, scripts: pj.scripts || ['game.js'], style: !!pj.style, system: sys }),
       packStore: () => JSON.stringify(store), packStorePut: (k, v) => { if (v === null) delete store[k]; else store[k] = v; },
       packWrite: s => { window.__write(s); return pj.writesMemory && allow; }, packSetWrites: v => { allow = v; }, openPage: nop,
-      memB64: () => btoa(String.fromCharCode.apply(null, ram.slice(0, 0x10000))), romB64: () => '',
+      memB64: () => btoa(String.fromCharCode.apply(null, ram.slice(0, 0x10000))), romB64: () => rom,
       cheatList: () => '[]', cheated: f, cheatPrompt: nop, version: () => '0.1', romName: () => 'Test (USA).nes', diag: () => 'preview',
       importProgress: z, mem: () => '', fastForward: f, toggleFastForward: f, ffSpeed: () => 4, ffMusic: f, ambient: f, split: () => 3,
       filter: z, labelButtons: f, raStatus: () => '{"login":0,"game":0}', raPoll: () => '', raList: () => '[]', slots: () => '0,0,0,0,0,0,0,0',
       cover: nop, setFilter: nop, setFfSpeed: nop, setFfMusic: nop, setAmbient: nop, setSplit: nop, setLabelButtons: nop, begin: nop, pickRom: nop
     };
-  }, { pj, game: +game, ram: Array.from(ram.slice(0, 0x10000)) });
+  }, { pj, game: +game, ram: Array.from(ram.slice(0, 0x10000)), rom });
   await pg.goto(ORIGIN + '/app/index.html');
   await pg.waitForTimeout(1500);
   const tabs = await pg.$$eval('nav [data-p]', bs => bs.map(x => x.getAttribute('data-p')).filter(p => p !== 'gear'));
@@ -72,6 +77,10 @@ function cleanPath(p) {
     await pg.click(`nav [data-p="${t}"]`);
     await pg.waitForTimeout(700);
     await pg.screenshot({ path: path.join(out, t + '.png') });
+    for (const [i, tp] of taps.filter(x => x.split(':')[0] === t).entries()) {
+      await pg.click(`#${t} ${tp.slice(t.length + 1)}`); await pg.waitForTimeout(500);
+      await pg.screenshot({ path: path.join(out, t + '-tap' + (i + 1) + '.png') });
+    }
     if (!hostile && await pg.$(`#${t} button`)) {                // a tap goes to the pack and the page answers with new HTML
       const before = await pg.$eval('#' + t, e => e.innerHTML);
       await pg.click(`#${t} button`); await pg.waitForTimeout(500);

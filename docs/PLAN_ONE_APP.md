@@ -109,6 +109,21 @@ The existing per-series APKs stay up and keep working. Nothing is taken down.
     off on Genesis.
   - No Genesis pack yet: that is step 6.
 
+- **Step 6 (first Genesis pack): Shining Force I and II, built into version 0.6 (test build, not yet tested on a
+  handheld or against the real games).**
+  - `packs/sf` (id `sf`, version 0.1) plays Shining Force (serial `GM MK-1312 -00`) and Shining Force II
+    (`GM MK-1315 -00`), USA. It reads memory only (`writesMemory` false), twice a second.
+  - FORCE: everyone who has joined, with class, level, HP, MP and status effects; tap for ATT/DEF/AGI/MOV, EXP, items
+    (equipped, broken) and magic with levels. A filter shows only the battle party. The top card has the chapter
+    (SF1) or play time (SF2) and gold. ITEMS: gold, what each member holds, SF2's caravan, and the Deals stock.
+  - Addresses come from the Shining Force Central disassemblies, as facts only (SF2DISASM is CC BY-NC 4.0, SF1DISASM
+    has no licence). Names of items, classes and spells are read from the player's ROM, from the USA ROM's tables;
+    another revision gets numbers and a note instead of wrong names. Details: `packs/sf/RAM.md`.
+  - There was no ROM to test with: `tests/sf_fixture.py` writes RAM and a stand-in ROM from the documented layout, and
+    `tests/pack_preview.js` (now with `--rom` and `--tap`) shows both games' pages from them. The check on real games is
+    listed in `packs/sf/RAM.md`.
+  - Not in the catalog yet: its zip needs a release to live on. `tools/catalog.sh TAG sf` makes the entry once there is one.
+
 ## What a pack is
 
 A pack is a zip, with `pack.json` at its root:

@@ -131,6 +131,9 @@ A pack there is treated as untrusted, so it runs differently:
 
 `node tests/pack_preview.js packs/NAME GAMEID RAMDUMP OUTDIR` runs a pack this way in a desktop browser, served exactly as
 the app serves it, and screenshots each page (`tests/hostile_pack` is a test pack that tries to break out).
+`--rom=FILE` gives the pack a ROM to read, and `--tap=PAGE:SELECTOR` taps something on a page and screenshots it again
+(pages are `pk-ID` there, and ids in the pack's HTML get a `pi-` prefix). `tests/sf_fixture.py` shows how to make test
+memory and a stand-in ROM for a pack when no game is at hand.
 
 ### Putting a pack in the catalog
 

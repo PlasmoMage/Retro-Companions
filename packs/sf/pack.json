@@ -1,0 +1,13 @@
+{
+  "id": "sf",
+  "name": "Shining Force Companion",
+  "about": "Shining Force I and II (Genesis, USA), read live from the game: the Force with classes, levels, HP, MP, stats, items and magic; gold, caravan and Deals.",
+  "version": "0.1",
+  "scripts": ["data.js", "game.js"],
+  "tickHz": 2,
+  "writesMemory": false,
+  "games": [
+    { "id": 1, "system": "md", "serial": "GM MK-1312 -00", "name": "Shining Force (Genesis, USA)" },
+    { "id": 2, "system": "md", "serial": "GM MK-1315 -00", "name": "Shining Force II (Genesis, USA)" }
+  ]
+}

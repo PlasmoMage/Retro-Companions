@@ -295,6 +295,9 @@ See the step 5 status above.
      user-picked BIOS file, multi-disc games (.m3u and disc swap), and RetroAchievements for .chd/.pbp (rcheevos
      hashes .cue/.bin here). The first PS1 pack is Spyro (all three games); Crash and Resident Evil follow.
 
+**After step 7:** more PS1 series, and PSP, Nintendo 64 and Dreamcast: [PLAN_MORE_SYSTEMS.md](PLAN_MORE_SYSTEMS.md)
+(steps 8–12).
+
 ## Not in the first version
 
 - Slang shaders, cover scraping from SteamGridDB (needs an API key), and a Wide view. They may come later.

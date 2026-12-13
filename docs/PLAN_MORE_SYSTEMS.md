@@ -34,7 +34,11 @@ A pack is built only from a memory map with a usable licence, and only for the E
 - **King's Field:** AnatoliySolomichev's kings_field_2_re (MIT) maps King's Field II (SLUS-00255): level, experience,
   HP, MP, gold, the map number and the inventory counts. It has no item or area names by number (it reads them from
   the disc), so a pack would only repeat the game's own status screen; waiting for names. Nothing for King's Field (1995).
-- **Persona:** public-domain (CC0) decompilations of Revelations: Persona exist; not yet read for addresses (next to look at).
+- **Persona:** the two public-domain (CC0) decompilations of Revelations: Persona (lunavyqo/persona-decomp at 4394b42,
+  smileMatvey27/persona-decomp at d2f3cc6) have no addresses yet: the first lists 2,546 functions and 3,031 data
+  symbols, none matched and all named only by address; the second has only a README. The other licensed Persona
+  projects found (a WTFPL text-format write-up, an MIT recompilation kit for Persona 2: Eternal Punishment) name no
+  game memory either. Waiting; worth checking the decompilations again later.
 - **Tales:** an MIT document of Tales of Destiny covers the Japanese disc only.
 - **Arc the Lad, SaGa:** nothing found.
 

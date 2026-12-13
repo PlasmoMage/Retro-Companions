@@ -99,6 +99,9 @@ function raHtml() {
 }
 // ---------------------------------------------------------------- cheats (the one app: typed codes, kept per game by the app)
 function library() { return !!(N.library && N.library()); }
+/** The one app with a checklist game open: no emulator, so no states, fast-forward, achievements or cheats (index.html .emu). */
+var CHECK = !!(N.checklist && N.checklist());
+if (CHECK) document.body.classList.add('checklist');
 var cheatArmed = -1;
 /** The cheat file part of CHEATS: a RetroArch .cht found in the ROM folder or picked, one switch per cheat. */
 function cheatFileHtml() {
@@ -223,7 +226,7 @@ function gear() {
   var md = !!(N.system && N.system() === 'md');                         // the Genesis is always mapped by position
   $('map-row').style.display = md ? 'none' : ''; $('map-md').style.display = md ? '' : 'none';
   $('map-label').classList.toggle('on', N.labelButtons()); $('map-pos').classList.toggle('on', !N.labelButtons());
-  $('about').textContent = N.romName() + '\n' + (library() ? 'Retro Companions' : P.name) + ' ' + N.version() + (P.about ? '\n' + P.about : '');
+  $('about').textContent = N.romName() + '\n' + (library() ? (N.appName ? N.appName() : 'Retro Companions') : P.name) + ' ' + N.version() + (P.about ? '\n' + P.about : '');
   if (P.gear) P.gear($('packset'));
   if (library()) {
     $('cheat-btn').style.display = '';
@@ -232,6 +235,7 @@ function gear() {
     $('cheat-line').textContent = on ? on + ' switched on' + (N.cheated() ? ' · achievements off' : '') : 'Cheat files and typed codes';
     $('change').textContent = 'BACK TO LIBRARY';
   }
+  if (CHECK) return;
   raPull(true);
   $('ra-line').textContent = raSt && raSt.login === 2 ? 'RetroAchievements: ' + (raSt.name || raSt.user) + (raSt.game === 2 ? ' · ' + raSt.unlocked + '/' + raSt.count : '') : 'RetroAchievements: signed out';
 }
@@ -333,11 +337,11 @@ function tick() {
   var g = N.game();
   if (g !== gameId) { gameId = g; title = P.setGame(g); hasGame = !!title; loadTicks(); lastTitle = null; render(true); }
   setTitle(hasGame ? P.update() || '' : '');
-  raEvents();
+  if (!CHECK) raEvents();
   $('ff').classList.toggle('on', N.fastForward());
   if (++n % 5 === 0) {
     render(false);
-    if (page === 'gear' && sub === 'ra') { raPull(false); setHtml($('ra'), raHtml()); }
+    if (page === 'gear' && sub === 'ra' && !CHECK) { raPull(false); setHtml($('ra'), raHtml()); }
     if (page === 'gear' && sub === 'debug') debug();
   }
 }

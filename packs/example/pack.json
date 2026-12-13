@@ -1,12 +1,18 @@
 {
+  "id": "example",
   "name": "Example Companion",
+  "about": "A pack to copy: one SNES game with a live page, and one checklist game with no ROM.",
   "appId": "com.example.snescompanion",
   "version": "0.1",
   "keystore": "example",
   "agent": "ExampleCompanion",
   "filePrefix": "g",
   "scripts": ["game.js"],
+  "tickHz": 6,
+  "writesMemory": false,
+  "checklist": true,
   "games": [
-    { "id": 1, "header": "YOUR GAME TITLE", "region": 1, "name": "Your Game (USA)" }
+    { "id": 1, "header": "YOUR GAME TITLE", "region": 1, "name": "Your Game (USA)" },
+    { "id": 2, "system": "checklist", "name": "Your Newer Game", "label": "Switch", "year": 2023 }
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "name": "Kirby Companion",
+  "tagline": "Fan-made and unofficial",
+  "appId": "com.plasmomage.kirbycompanion",
+  "version": "0.1",
+  "keystore": "kirbycompanion",
+  "agent": "KirbyCompanion",
+  "icon": null,
+  "packs": ["kirby"],
+  "systems": ["nes", "snes", "gba", "nds"]
+}

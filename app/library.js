@@ -12,6 +12,26 @@ function tile(g) {
     '</div><span>' + esc(g.t) + '</span></button>';
 }
 
+/** A checklist game (no ROM): opens its pack's pages with no game running. */
+function listTile(c, i) {
+  return '<button class="tile nav" data-k="c' + i + '" data-c="' + i + '"><div class="art"><i>' + esc(c.name.replace(/\s*\(.*$/, '')) +
+    '</i></div><span>' + esc(c.name) + (c.label || c.year ? ' &middot; ' + esc([c.label, c.year || ''].filter(Boolean).join(', ')) : '') + '</span></button>';
+}
+function listsHtml() {
+  var l = st.lists || [];
+  if (!l.length) return '';
+  return '<h3 data-sec>Checklists, no ROM needed &middot; ' + l.length + (l.length === 1 ? ' game' : ' games') + '</h3>' +
+    '<div class="grid">' + l.map(listTile).join('') + '</div>' +
+    '<p class="dim">For games you play elsewhere (on a console or a PC): the companion pages open with no game running, and your ticks are kept per game.</p>';
+}
+function has(sys) { return (st.systems || []).some(function (x) { return x.sys === sys; }); }
+var EMU = { nes: 'FCEUmm for NES (GPL-2.0-or-later)', snes: 'bsnes for SNES (GPL-3.0)', gba: 'mGBA for GBA (MPL-2.0, &copy; Jeffrey Pfau)',
+  nds: 'melonDS for DS (GPL-3.0, with FreeBIOS)', md: 'clownmdemu for Genesis (AGPL-3.0)', psx: 'PCSX ReARMed for PS1 (GPL-2.0-or-later)' };
+function emulators() {
+  var l = (st.systems || []).map(function (x) { return EMU[x.sys]; }).filter(Boolean);
+  return l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l.join('');
+}
+
 /** "NES (.nes), Genesis (.md, .gen, .bin) and SNES (.sfc, .smc)": what the app plays, from the app. */
 function kinds(withExts) {
   var l = (st.systems || []).map(function (x) { return esc(x.label) + (withExts ? ' (' + esc(x.exts) + ')' : ''); });
@@ -21,11 +41,11 @@ function gamesHtml() {
   var h = st.msg ? '<div class="card warn">' + esc(st.msg) + '</div>' : '';
   if (st.packUpdates) h += '<div class="card row"><span>' + st.packUpdates + (st.packUpdates === 1 ? ' companion pack has an update.' : ' companion packs have updates.') +
     '</span>' + btn('packs', 'PACKS') + '</div>';
-  if (!st.romFolder) return h + '<h3>Welcome</h3><div class="card"><p>Pick the folder that holds your ROMs. The app lists the ' + kinds(false) + ' games in it ' +
+  if (!st.romFolder) return h + (st.tagline ? '<p class="dim">' + esc(st.name) + ': ' + esc(st.tagline) + '.</p>' : '') + '<h3>Welcome</h3><div class="card"><p>Pick the folder that holds your ROMs. The app lists the ' + kinds(false) + ' games in it ' +
     '(' + kinds(true) + ' files, in it and up to four folders down) and remembers the folder.</p>' + btn('roms', 'CHOOSE ROM FOLDER') +
-    '<p class="dim">No games come with the app: you play your own. Saves stay inside the app until you choose a save folder in SETTINGS.</p></div>';
+    '<p class="dim">No games come with the app: you play your own. Saves stay inside the app until you choose a save folder in SETTINGS.</p></div>' + listsHtml();
   if (!st.games.length) return h + '<div class="card"><p>' + (st.scanning ? 'Looking for games in ' + esc(st.romFolder) + '...' :
-    'No ' + kinds(true) + ' ROMs in ' + esc(st.romFolder) + '.') + '</p>' + (st.scanning ? '' : btn('roms', 'CHOOSE ANOTHER FOLDER') + ' ' + btn('rescan', 'LOOK AGAIN')) + '</div>';
+    'No ' + kinds(true) + ' ROMs in ' + esc(st.romFolder) + '.') + '</p>' + (st.scanning ? '' : btn('roms', 'CHOOSE ANOTHER FOLDER') + ' ' + btn('rescan', 'LOOK AGAIN')) + '</div>' + listsHtml();
   var recent = st.games.filter(function (g) { return g.r >= 0; }).sort(function (a, b) { return a.r - b.r; });
   if (recent.length) h += '<h3 data-sec>Recently played</h3><div class="grid">' + recent.map(tile).join('') + '</div>';
   var by = {};
@@ -33,7 +53,7 @@ function gamesHtml() {
   Object.keys(by).sort().forEach(function (s) {
     h += '<h3 data-sec>' + esc(s) + ' &middot; ' + by[s].length + (by[s].length === 1 ? ' game' : ' games') + '</h3><div class="grid">' + by[s].map(tile).join('') + '</div>';
   });
-  return h;
+  return h + listsHtml();
 }
 
 function biosHtml() {
@@ -52,10 +72,10 @@ function settingsHtml() {
   return '<div class="row">' + btn('close', '&lsaquo; BACK') + '<b>SETTINGS</b></div>' +
     '<h3>ROM folder</h3><div class="card"><p>' + (st.romFolder ? esc(st.romFolder) : 'None chosen yet.') + '</p>' +
     '<div class="row">' + btn('roms', st.romFolder ? 'CHANGE' : 'CHOOSE') + (st.romFolder ? btn('rescan', 'LOOK FOR NEW GAMES') : '') + '</div>' +
-    '<p class="dim">Games: ' + kinds(true) + ' files, in the folder and up to four folders down. A folder named cheats is left out. ' +
+    '<p class="dim">Games: ' + kinds(true) + ' files, in the folder and up to four folders down. A folder named cheats is left out. ' + (has('psx') ?
     'A .bin file that is a disc track (Game.bin next to Game.cue, or Game (Track 2).bin beside a .cue) is not listed as a Genesis game: the .cue is listed (as a PS1 disc) and its tracks come with it. ' +
     'PS1 discs: .chd (best: one file, compressed), .cue with its .bin tracks in the same folder, or .pbp. No BIOS file is needed (see PS1 BIOS below). ' +
-    'A game on several discs: name them "Game (Disc 1).chd", "Game (Disc 2).chd" in one folder, or list them in Game.m3u; it shows as one game, and you change discs in its settings.</p></div>' +
+    'A game on several discs: name them "Game (Disc 1).chd", "Game (Disc 2).chd" in one folder, or list them in Game.m3u; it shows as one game, and you change discs in its settings.' : '') + '</p></div>' +
     '<h3>Save folder</h3><div class="card"><p>' + (st.saveFolder ? esc(st.saveFolder) : 'None: saves stay inside the app.') + '</p>' +
     '<div class="row">' + btn('saves', st.saveFolder ? 'CHANGE' : 'CHOOSE SAVE FOLDER') + (st.saveFolder ? btn('appsaves', 'KEEP SAVES IN THE APP ONLY') : '') + '</div>' +
     '<p class="dim">Each game\'s battery save (NAME.srm, the same file RetroArch uses) and its save states (states/NAME/) are copied to this ' +
@@ -67,11 +87,13 @@ function settingsHtml() {
     'such as "Mega Man 2 (USA).nes" work best. Only the game names are sent, and only while this is on.</p></div>' +
     '<h3>Companion packs</h3><div class="card"><div class="row">' + btn('packs', 'PACKS') + '</div><p class="dim">The page beside each game comes from ' +
     'a companion pack. Some are built in; more, and updates, come from the catalog on GitHub.</p></div>' +
-    '<h3>RetroAchievements</h3><div class="card dim">Sign in from a game: &#9881; then ACHIEVEMENTS. Softcore only, since save states stay available. PS1 games are recognised from .chd, .cue/.bin and .iso discs, not .pbp.</div>' +
+    '<h3>RetroAchievements</h3><div class="card dim">Sign in from a game: &#9881; then ACHIEVEMENTS. Softcore only, since save states stay available.' +
+    (has('psx') ? ' PS1 games are recognised from .chd, .cue/.bin and .iso discs, not .pbp.' : '') + '</div>' +
     '<h3>Controls</h3><div class="card dim">D-pad or stick: move. A: play the game. START or Y: settings. B: back. L1 and R1: jump between lists.<br>' +
     'In a game, swipe from the left edge or press R3 for the companion page (on the Retroid Pocket Duo it has the second screen).</div>' +
-    '<h3>About</h3><div class="card dim">' + esc(st.name) + ' ' + esc(st.version) + '. Free software under the GNU GPL, version 3 or later, with no warranty. ' +
-    'Source code, full credits and every licence: github.com/PlasmoMage/Retro-Companions. Emulators: FCEUmm for NES (GPL-2.0-or-later), bsnes for SNES (GPL-3.0), mGBA for GBA (MPL-2.0, &copy; Jeffrey Pfau), melonDS for DS (GPL-3.0, with FreeBIOS), clownmdemu for Genesis (AGPL-3.0) and PCSX ReARMed for PS1 (GPL-2.0-or-later). ' +
+    '<h3>About</h3><div class="card dim">' + esc(st.name) + ' ' + esc(st.version) + (st.tagline ? ' (' + esc(st.tagline) + ')' : '') +
+    (st.franchise ? ', made from Retro Companions with only this series\' packs' : '') + '. Free software under the GNU GPL, version 3 or later, with no warranty. ' +
+    'Source code, full credits and every licence: github.com/PlasmoMage/Retro-Companions. Emulators: ' + emulators() + '. ' +
     'RetroAchievements through rcheevos (MIT). Written with AI assistance (Claude). Game names are trademarks of their owners.</div>';
 }
 
@@ -112,6 +134,7 @@ function packsHtml() {
 
 function render() {
   $('name').textContent = st.name;
+  document.title = st.name;
   $('status').textContent = st.scanning ? 'looking for games...' : st.romFolder ? st.games.length + (st.games.length === 1 ? ' game' : ' games') : '';
   $('set').style.display = view === 'games' ? '' : 'none';
   var m = $('main'), top = m.scrollTop;
@@ -182,6 +205,7 @@ function act(k, el) {
   else if (k === 'rescan') L.rescan();
   else if (k === 'art') L.setBoxArt(!st.boxArt);
   else if (k.charAt(0) === 'g') L.play(+el.getAttribute('data-i'));
+  else if (k.charAt(0) === 'c' && el.hasAttribute('data-c')) L.openList(+el.getAttribute('data-c'));
 }
 document.addEventListener('click', function (e) {
   var el = e.target.closest('.nav');

@@ -63,31 +63,32 @@ h3{font-size:11px;margin:8px 0 4px}
 .cht{display:flex;gap:8px;align-items:center;margin-bottom:5px}.cht button{min-width:54px;flex:none}.cht span{flex:1;min-width:0;font-size:13px}.cht small{display:block;color:#8d9aab;word-break:break-all}
 .slot{display:flex;gap:6px;align-items:center;margin-bottom:6px}.slot span{flex:1;min-width:0;font-size:13px}
 .slot img,.slot .nopic{width:80px;height:70px;flex:none;border:1px solid #334155;border-radius:4px;background:#000;image-rendering:pixelated}
+body.checklist .emu,body.checklist #ff,body.checklist #stbtn{display:none!important}
 html.f-pixel body,html.f-pixel button,html.f-pixel input{font-family:"Num","Pixelify Sans",system-ui,sans-serif!important}
 </style></head><body>
 <div id="top"><b id="gname"></b><button id="ff">FF</button><button id="stbtn"><span class="full">STATES</span><span class="short">SAVE</span></button></div>
 <main>
   <section class="page" id="p-gear">
     <div id="g-main">
-      <button class="wide" data-g="ra">ACHIEVEMENTS<small id="ra-line">RetroAchievements</small></button>
-      <button class="wide" data-g="cheats" id="cheat-btn" style="display:none">CHEATS<small id="cheat-line">Type cheat codes</small></button>
+      <button class="wide emu" data-g="ra">ACHIEVEMENTS<small id="ra-line">RetroAchievements</small></button>
+      <button class="wide emu" data-g="cheats" id="cheat-btn" style="display:none">CHEATS<small id="cheat-line">Type cheat codes</small></button>
       <div id="packset"></div>
-      <h3>Screen filter</h3><div class="row" id="filters"><button>OFF</button><button>LCD3x</button><button>LCD GRID</button><button>CRT</button></div>
+      <div class="emu"><h3>Screen filter</h3><div class="row" id="filters"><button>OFF</button><button>LCD3x</button><button>LCD GRID</button><button>CRT</button></div>
       <h3>Fast-forward speed</h3><div class="row" id="speeds"><button>2x</button><button>3x</button><button>4x</button><button>6x</button></div>
       <div class="row"><button id="ffmusic">MUSIC AT NORMAL SPEED</button></div>
       <div class="dim">Click the left stick (L3) for fast-forward. L2 saves state 1, R2 loads it.</div>
       <h3>One screen</h3><div class="row" id="split"><button data-v="3">FULL GAME, SWIPE FOR PAGE</button><button data-v="0">GAME BIGGER</button><button data-v="1">EVEN</button><button data-v="2">PAGE BIGGER</button></div>
-      <div class="dim">How the screen is shared when there is no second screen. FULL GAME: swipe right from the left edge (or press R3) to slide this page over the game; swipe it back, tap the game or press R3 to hide it.</div>
+      <div class="dim">How the screen is shared when there is no second screen. FULL GAME: swipe right from the left edge (or press R3) to slide this page over the game; swipe it back, tap the game or press R3 to hide it.</div></div>
       <h3>Text</h3><div class="row" id="fontset"><button data-f="">CLEAR</button><button data-f="f-pixel">PIXEL</button></div>
-      <div id="discset" hidden><h3>Disc</h3><div class="row" id="discs"></div>
+      <div class="emu"><div id="discset" hidden><h3>Disc</h3><div class="row" id="discs"></div>
         <p class="dim">When the game asks for another disc, choose it here. The memory card is the same for every disc.</p></div>
       <div id="dsset" hidden><h3>DS screens on one display</h3><div class="row" id="dslayout"><button data-v="0">AUTO</button><button data-v="1">ONE ABOVE THE OTHER</button><button data-v="2">SIDE BY SIDE</button></div>
         <p class="dim">With two displays the top screen is on the main one, the bottom screen (touch) on the second, and the page slides in from the left edge.</p></div>
       <h3>Side bars</h3><div class="row"><button id="amb">AMBIENT FILL</button></div>
       <h3>Buttons</h3><div class="row" id="map-row"><button id="map-label">MATCH LABELS</button><button id="map-pos">MATCH SNES POSITIONS</button></div>
-      <p class="dim" id="map-md" style="display:none">Genesis: the left, lower and right face buttons are A, B and C; the top one is Y, L1 is X and R1 is Z (six-button games); SELECT is MODE.</p>
+      <p class="dim" id="map-md" style="display:none">Genesis: the left, lower and right face buttons are A, B and C; the top one is Y, L1 is X and R1 is Z (six-button games); SELECT is MODE.</p></div>
       <h3>Checklists</h3><div class="row"><button id="reset">CLEAR THIS GAME'S TICKS</button></div>
-      <h3>Game file</h3><div class="row"><button id="change">CHANGE GAME</button><button data-g="debug">DEBUG</button></div><pre id="about"></pre>
+      <h3>Game file</h3><div class="row"><button id="change">CHANGE GAME</button><button data-g="debug" class="emu">DEBUG</button></div><pre id="about"></pre>
       <div class="dim" id="disclaimer"></div>
       <div class="dim" id="credits">This app is free software under the GNU GPL, version 3 or later, and comes with no warranty. Source code, full credits and every licence: github.com/PlasmoMage/Retro-Companions. Emulators, as its games need them: bsnes (GPL-3.0), FCEUmm (GPL-2.0-or-later), mGBA (MPL-2.0) and melonDS (GPL-3.0, with FreeBIOS, BSD-2-Clause). RetroAchievements through rcheevos (MIT). Game names are trademarks of their owners and are used only to say which games the app works with.</div>
     </div>

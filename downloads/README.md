@@ -8,7 +8,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Retro Companions, the one app (NES, SNES, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.8.apk](retro-companions/Retro-Companions-0.8.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
-| 3. Golden Sun (GBA/NDS) | `golden-sun/` | [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
+| 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
 | 4. Mega Man Battle Network (GBA) | `battle-network/` | [MMBN-Companion-0.3.apk](battle-network/MMBN-Companion-0.3.apk) |
 | 5. Kirby (NES/GB/GBC/GBA) | `kirby/` | Planned |
 | 6. Final Fantasy (NES/SNES/GBA) | `final-fantasy/` | [FF-Companion-0.3.apk](final-fantasy/FF-Companion-0.3.apk) |
@@ -61,6 +61,10 @@ Link's Awakening DX, Oracle of Ages and Oracle of Seasons (Game Boy Color, USA).
 SHA-256 of Zelda-GBC-Companion-0.2.apk: `9308ac9e94591dea8549d803f0aaabb52d079a7f42418b42bb1cbf690c8142ad`
 
 ## Golden Sun: version 0.1
+Retired: the Golden Sun pack is built into Retro Companions (0.7 on), with the same games and pages, so GS Companion
+gets no new versions. This version stays here and on the release `gs-v0.1`. Moving saves and states across:
+[packs/gs/README.md](../packs/gs/README.md#moving-from-gs-companion-to-retro-companions).
+
 Golden Sun and The Lost Age (GBA, USA/Europe) and Dark Dawn (DS, USA/Australia). Android 7.0 or newer, arm64
 (Retroid Pocket 5, Retroid Pocket Duo and similar). No BIOS or firmware files needed.
 

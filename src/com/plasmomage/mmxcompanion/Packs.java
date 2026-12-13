@@ -27,6 +27,9 @@ import java.util.Locale;
  *   tickHz        how often update() runs, 1-30 (default 6)
  *   writesMemory  true if it may write to the game's memory (only after the player agrees)
  *   rom           "all" if it reads the whole ROM (up to 32 MB); otherwise it gets the first 4 MB
+ *   checklist     true if some of its games need no ROM: games[] entries { "id": 4, "system": "checklist", "name": "...",
+ *                 "label": "Switch", "year": 2017 }. The library lists them in their own section and opens the pack's pages
+ *                 with no game running (LinkActivity, EXTRA_CHECKLIST): no emulator, no memory, ticks kept per game.
  * The per-series apps' fields in the same file (appId, keystore ...) are ignored here, so one folder in packs/ serves both.
  *
  * Built-in packs are in the APK under assets/packs/ID/; packs from the catalog (Catalog) go in files/packs/ID/ and
@@ -89,15 +92,15 @@ final class Packs {
         File root = new File(c.getFilesDir(), "packs");
         File[] dl = root.listFiles();
         if (dl != null) for (File d : dl) {
-            if (!d.isDirectory()) continue;
-            Info p = read(c, d.getName(), d, sys, f);
+            if (!d.isDirectory() || !Pack.packAllowed(d.getName())) continue;
+            Info p = read(c, d.getName(), d, sys, f, 0);
             if (p != null) { got = p; break; }
         }
         try {
             String[] ids = c.getAssets().list("packs");
             if (ids != null) for (String id : ids) {
-                if (got != null && !got.id.equals(id)) continue;
-                Info p = read(c, id, null, sys, f);
+                if ((got != null && !got.id.equals(id)) || !Pack.packAllowed(id)) continue;
+                Info p = read(c, id, null, sys, f, 0);
                 if (p != null && (got == null || Catalog.cmp(p.version, got.version) > 0)) { p.builtIn = true; return p; }
             }
         } catch (Exception ignored) { }
@@ -123,7 +126,55 @@ final class Packs {
         if (sys == Sys.GBA || sys == Sys.NDS) return !code.isEmpty() && code.equals(f.code) && (header.isEmpty() || header.equals(f.title()));
         return false;
     }
-    private static Info read(Context c, String id, File dir, Sys sys, Rom.Facts f) {
+    /** A games[] entry that needs no ROM: in a pack that says "checklist": true, with "system": "checklist". */
+    static boolean listGame(JSONObject pack, JSONObject e) {
+        return pack.optBoolean("checklist", false) && e != null && "checklist".equals(e.optString("system")) && e.optInt("id", 0) > 0;
+    }
+
+    /** The pack id's checklist game number game, opened with no game running: the version that plays (the downloaded
+     *  one, unless the app has a newer one built in), or null. */
+    static Info checklist(Context c, String id, int game) {
+        if (id == null || !id.matches("[a-z0-9\\-]{1,32}") || !Pack.packAllowed(id) || game <= 0) return null;
+        File d = new File(Catalog.packsDir(c), id);
+        Info dl = d.isDirectory() ? read(c, id, d, null, null, game) : null, b = read(c, id, null, null, null, game);
+        if (b != null) b.builtIn = true;
+        if (dl == null) return b;
+        return b != null && Catalog.cmp(b.version, dl.version) > 0 ? b : dl;
+    }
+
+    /** Every checklist game of the packs here (the version of each pack that plays), for the library:
+     *  [{"pack", "packName", "game", "name", "label", "year"}], by pack then in the pack's order. */
+    static JSONArray checklists(Context c) {
+        JSONArray out = new JSONArray();
+        java.util.Set<String> ids = new java.util.TreeSet<String>();
+        try { String[] b = c.getAssets().list("packs"); if (b != null) for (String x : b) ids.add(x); } catch (Exception ignored) { }
+        File[] dl = Catalog.packsDir(c).listFiles();
+        if (dl != null) for (File d : dl) if (d.isDirectory()) ids.add(d.getName());
+        for (String id : ids) {
+            if (!id.matches("[a-z0-9\\-]{1,32}") || !Pack.packAllowed(id)) continue;
+            String dv = Catalog.downloaded(c, id), bv = Catalog.builtIn(c, id);
+            boolean useDl = dv != null && (bv == null || Catalog.cmp(dv, bv) >= 0);
+            Info p = new Info(); p.id = id; p.dir = useDl ? new File(Catalog.packsDir(c), id) : null;
+            try {
+                InputStream in = open(c, p, "pack.json");
+                if (in == null) continue;
+                JSONObject j = new JSONObject(new String(readAll(in, 1 << 20), "UTF-8"));
+                JSONArray g = j.optJSONArray("games");
+                if (!id.equals(j.optString("id")) || g == null) continue;
+                for (int i = 0; i < g.length() && i < 200; i++) {
+                    JSONObject e = g.optJSONObject(i);
+                    if (!listGame(j, e)) continue;
+                    out.put(new JSONObject().put("pack", id).put("packName", clip(j.optString("name", id), 60)).put("game", e.optInt("id"))
+                        .put("name", clip(e.optString("name", "?"), 80)).put("label", clip(e.optString("label", ""), 24))
+                        .put("year", e.optInt("year", 0)));
+                }
+            } catch (Exception ignored) { }
+        }
+        return out;
+    }
+
+    /** list 0: the pack if it plays the game of system sys with facts f; list N: if it has checklist game N. */
+    private static Info read(Context c, String id, File dir, Sys sys, Rom.Facts f, int list) {
         if (!id.matches("[a-z0-9\\-]{1,32}")) return null;
         Info p = new Info(); p.id = id; p.dir = dir;
         try {
@@ -135,7 +186,7 @@ final class Packs {
             if (g == null) return null;
             for (int i = 0; i < g.length() && p.game == 0; i++) {
                 JSONObject e = g.optJSONObject(i);
-                if (plays(e, sys, f)) p.game = Math.max(1, e.optInt("id", 1));
+                if (list > 0 ? listGame(j, e) && e.optInt("id") == list : plays(e, sys, f)) p.game = Math.max(1, e.optInt("id", 1));
             }
             if (p.game == 0) return null;
             p.name = clip(j.optString("name", id), 60);

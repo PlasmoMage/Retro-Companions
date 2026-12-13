@@ -53,6 +53,9 @@ for pid in ids:
     keys = ('crc32', 'serial', 'code', 'header', 'region')               # as Packs.plays matches them
     games = [dict([('system', g.get('system', 'snes'))] + [(k, g[k]) for k in keys if k in g and g[k] != ''] + [('name', g.get('name', ''))])
              for g in p['games'] if g.get('crc32') or g.get('serial') or g.get('header') or g.get('code')]
+    if p.get('checklist'):                                               # games with no ROM (Packs.listGame)
+        games += [{'system': 'checklist', 'name': g.get('name', ''), 'label': g.get('label', ''), 'id': g['id']}
+                  for g in p['games'] if g.get('system') == 'checklist']
     old = next((e for e in cat['packs'] if e['id'] == pid), {})
     sha = hashlib.sha256(data).hexdigest()
     if old.get('version') == ver and old.get('sha256') == sha:
@@ -63,6 +66,7 @@ for pid in ids:
          'about': p.get('about', old.get('about', '')), 'url': files_url + tag + '/' + zname,
          'size': len(data), 'sha256': sha, 'minApp': min_app,
          'writesMemory': bool(p.get('writesMemory', False)), 'games': games}
+    if p.get('checklist'): e['checklist'] = True
     cat['packs'] = [x for x in cat['packs'] if x['id'] != pid] + [e]
     print('%s  %7d  %s  -> attach to release %s' % (e['sha256'], e['size'], zpath, tag))
 cat['packs'].sort(key=lambda x: x['id'])

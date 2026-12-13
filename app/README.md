@@ -22,6 +22,9 @@ Test build: checked on a computer, not yet on a handheld.
   starts. A big ROM (a DS game) is copied into the app once and kept until you play another game, so it starts at once
   the next time. Box art comes from libretro-thumbnails (thumbnails.libretro.com) by the ROM's file name, and
   can be switched off. Touch, or the D-pad and A; START for settings.
+- **Checklist games:** a pack can also list games that need no ROM (newer games, played on a console or a PC). The
+  library shows them in their own section; opening one shows the pack's pages with no game running, with your ticks
+  kept per game. How: [docs/TEMPLATE.md](../docs/TEMPLATE.md#checklist-games-no-rom).
 - **Playing:** the same game screen as the companions: the companion page slides in from the left edge or with R3 on one
   screen (Retroid Pocket 5), and has the second screen on the Retroid Pocket Duo. Fast-forward, screen filters, button
   mapping. On the Genesis the left, lower and right face buttons are A, B and C. DS games show both screens (on the
@@ -65,6 +68,9 @@ Test build: checked on a computer, not yet on a handheld.
 
 ## Versions
 
+- **Next** (franchise step F1): checklist games (no ROM) in the library, opening their pack's pages with no game
+  running. The same app can now be built as a franchise app with only one series' packs and systems
+  ([franchises/](../franchises/README.md)); the all-in-one app is unchanged by that.
 - **Next** (step 8): PS1 games on several discs: listed as one game (from an `.m3u`, or from files named
   `(Disc 1)`, `(Disc 2)`), with a DISC choice in settings, one memory card for all discs, and the game starting on the
   disc that was in last. Save states bring back their disc. An optional PS1 BIOS file of your own (library settings,

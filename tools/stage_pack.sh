@@ -10,8 +10,8 @@ P=${PACK_DIR:-$ROOT/packs/$PACK}
 [ -f "$P/pack.json" ] || { echo "no pack at $P (packs/NAME/pack.json)" >&2; exit 1; }
 S=$ROOT/out/stage/$PACK; rm -rf "$S"; mkdir -p "$S/assets" "$S/res/values"
 cp "$ROOT"/assets/* "$S/assets/"
-# everything in the pack folder except res/ and pack docs goes into assets/ next to the shell
-(cd "$P" && find . -type f ! -path './res/*' ! -name '*.md' ! -name 'AndroidManifest.xml' -exec cp --parents {} "$S/assets/" \;)
+# everything in the pack folder except res/, docs/, tests/ and pack docs goes into assets/ next to the shell
+(cd "$P" && find . -type f ! -path './res/*' ! -path './docs/*' ! -path './tests/*' ! -name '*.md' ! -name 'AndroidManifest.xml' -exec cp --parents {} "$S/assets/" \;)
 cp -r "$ROOT/res/." "$S/res/"                          # the shell's plain icon, unless the pack has its own
 [ -d "$P/res" ] && cp -r "$P/res/." "$S/res/"
 python3 - "$P/pack.json" "$S" "$ROOT" "$P" <<'PY'
@@ -34,7 +34,7 @@ if p.get('library'):
     for pid in p.get('packs', []):
         src, dst = os.path.join(root, 'packs', pid), os.path.join(s, 'assets', 'packs', pid)
         if json.load(open(os.path.join(src, 'pack.json'))).get('id') != pid: sys.exit('packs/%s/pack.json needs "id": "%s"' % (pid, pid))
-        shutil.copytree(src, dst, ignore=lambda d, names: [n for n in names if n.endswith('.md') or n == 'preview.json' or (d == src and n == 'res')])
+        shutil.copytree(src, dst, ignore=lambda d, names: [n for n in names if n.endswith('.md') or n == 'preview.json' or (d == src and n in ('res', 'docs', 'tests'))])
 open(idx, 'w').write(t.replace('<!--PACK-->\n', tags))
 open(s + '/res/values/strings.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">%s</string>\n</resources>\n'
     % html.escape(p['name']).replace("'", "\\'"))

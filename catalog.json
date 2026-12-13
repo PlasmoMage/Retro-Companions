@@ -51,6 +51,29 @@
       ]
     },
     {
+      "id": "crash",
+      "name": "Crash Companion",
+      "version": "0.1",
+      "about": "Crash Bandicoot and Crash Bandicoot 3: Warped (PS1, USA), read live from the game: gems, keys, crystals, relics and powers, level by level, and the boxes in the level you are in.",
+      "url": "https://github.com/PlasmoMage/Retro-Companions/releases/download/packs/pack-crash-0.1.zip",
+      "size": 8750,
+      "sha256": "9d902b3ea1dd62e9419173cd0616a5f021ff11fe2bbc7625c966dd644c8bc7b6",
+      "minApp": 8,
+      "writesMemory": false,
+      "games": [
+        {
+          "system": "psx",
+          "serial": "SCUS-94900",
+          "name": "Crash Bandicoot (PS1, USA)"
+        },
+        {
+          "system": "psx",
+          "serial": "SCUS-94244",
+          "name": "Crash Bandicoot 3: Warped (PS1, USA)"
+        }
+      ]
+    },
+    {
       "id": "ff",
       "name": "FF Companion",
       "version": "0.3",

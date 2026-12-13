@@ -3,8 +3,8 @@
 Goal: companion packs for the series below, in the one app (Retro Companions). The PS1 ones run on the core the app
 already has (0.8); PSP, Nintendo 64 and Dreamcast each need a new core, and all three need 3D rendering in the app first.
 
-**Status:** planned, nothing built. Spyro (PS1) is done; Resident Evil and Crash Bandicoot (`docs/PLAN_PS1_DS.md`)
-are still to do. Numbers continue the list in the main README.
+**Status:** planned, nothing built. Spyro and Crash (Crash 1 and 3) on PS1 are done; Crash 2 and Resident Evil
+(`docs/PLAN_PS1_DS.md`) wait for a checked, licensed memory map. Numbers continue the list in the main README.
 
 ## The list
 
@@ -89,7 +89,8 @@ Elminage (PSP), whose games on those systems were Japan-only, and Romancing SaGa
 ## Order (proposed)
 
 8. **PS1, the rest:** disc swapping (.m3u playlists and a swap button; done), a BIOS file you pick (optional; done), and
-   RetroAchievements for .chd (done). Then the Resident Evil and Crash Bandicoot packs, then the PS1 series above.
+   RetroAchievements for .chd (done). Then the Resident Evil and Crash Bandicoot packs (Crash 1 and 3 done;
+   Crash 2 and Resident Evil wait for a checked, licensed memory map), then the PS1 series above.
 9. **3D rendering in the app** (OpenGL ES for cores that need it), tested with one core.
 10. **Nintendo 64:** core test (licence, speed, memory), add the core, first pack.
 11. **PSP:** the same.

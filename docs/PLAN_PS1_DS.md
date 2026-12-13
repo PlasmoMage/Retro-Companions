@@ -10,7 +10,10 @@ Goal: the shared base can also play PlayStation 1 and Nintendo DS games, so thes
 | 10 | Crash Bandicoot | Crash Bandicoot, Cortex Strikes Back, Warped | PS1 core |
 
 **Status:** the DS core is built and in use (Castlevania Companion 0.1, the DS games of packs/castlevania); the PS1 core is
-built and in the one app (Retro Companions 0.8; see below), with the Spyro pack (`packs/spyro`) as its first. `docs/PLAN_NES_GBA.md` shows how the NES and GBA cores were added. Follow the
+built and in the one app (Retro Companions 0.8; see below), with the Spyro pack (`packs/spyro`) as its first and the Crash pack (`packs/crash`: Crash 1 and 3) next.
+Crash 2 and the Resident Evil games wait for a memory map that is both checked and under a licence the project can
+use: Crash 2's GPL-3.0 decompilation gives where its globals start but not which slot is which, and the Resident Evil
+research found (MeganGrass's RE2 projects, a BizHawk RE3 tool) has no licence. `docs/PLAN_NES_GBA.md` shows how the NES and GBA cores were added. Follow the
 same pattern: one shared library per core, opened with dlopen, and each app carries only the cores its pack's games need.
 
 ## Order

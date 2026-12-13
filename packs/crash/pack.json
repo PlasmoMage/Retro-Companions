@@ -1,0 +1,13 @@
+{
+  "id": "crash",
+  "name": "Crash Companion",
+  "about": "Crash Bandicoot and Crash Bandicoot 3: Warped (PS1, USA), read live from the game: gems, keys, crystals, relics and powers, level by level, and the boxes in the level you are in.",
+  "version": "0.1",
+  "scripts": ["data.js", "game.js"],
+  "tickHz": 2,
+  "writesMemory": false,
+  "games": [
+    { "id": 1, "system": "psx", "serial": "SCUS-94900", "name": "Crash Bandicoot (PS1, USA)" },
+    { "id": 3, "system": "psx", "serial": "SCUS-94244", "name": "Crash Bandicoot 3: Warped (PS1, USA)" }
+  ]
+}

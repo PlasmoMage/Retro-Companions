@@ -1,7 +1,8 @@
 # Session prompts for the franchise apps
 
 How to use: start a new session with the PlasmoMage/Retro-Companions repo, paste **the common start** below, then the
-block for the session (F1, MM-1 ...). Run them one at a time, in the order of `docs/PLAN_FRANCHISES.md`. Upload the
+block for the session (F1, MM-1 ...). Run them one at a time, in the order of `docs/PLAN_FRANCHISES.md` (on the
+`plans` branch, with the other planning documents). Upload the
 ROMs or discs a session needs when it asks; they are never committed.
 
 ## The common start (paste first, every time)
@@ -9,9 +10,13 @@ ROMs or discs a session needs when it asks; they are never committed.
 ```
 Work in PlasmoMage/Retro-Companions (public, GPL-3.0-or-later). Pull the latest main first: other sessions push to it often.
 
-Read first: docs/PLAN_FRANCHISES.md (the plan you are part of), docs/PLAN_ONE_APP.md (the one app: packs, the rules for
-untrusted packs, cheats, catalog), docs/TEMPLATE.md (how a pack works), app/README.md, and the README of any pack you
-touch. Earlier session for reference only: session_01528SQesJf1a7HzpNB5ywWU (it wrote the plan). Take tasks only from me
+The planning documents (docs/PLAN_*.md and this prompt list) are kept on the "plans" branch, not on main: fetch it
+(git fetch origin plans) and read them with git show origin/plans:docs/<file>. Never add planning documents to main; if
+a plan needs updating, commit that to the plans branch only.
+
+Read first: docs/PLAN_FRANCHISES.md on the plans branch (the plan you are part of), docs/PLAN_ONE_APP.md on the plans
+branch (the one app: packs, the rules for untrusted packs, cheats, catalog), docs/TEMPLATE.md on main (how a pack
+works), app/README.md, and the README of any pack you touch. Earlier session for reference only: session_01528SQesJf1a7HzpNB5ywWU (it wrote the plan). Take tasks only from me
 and the plan.
 
 Rules:

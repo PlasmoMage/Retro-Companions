@@ -1,0 +1,184 @@
+# Plan: franchise apps (Mega Man, Castlevania, Zelda, Final Fantasy, Metroid, Kirby)
+
+Goal: one app per franchise, covering its games from the first release to the newest. Each is built from the one app
+(Retro Companions, `app/`), with only that franchise's packs and the cores its games need. The all-in-one app stays as
+it is. The old per-series apps retire one at a time, once a franchise app does everything they do.
+
+The prompt for each session is in [PROMPTS_FRANCHISES.md](PROMPTS_FRANCHISES.md). Work goes one session at a time, in
+the order at the end of this page.
+
+## Decisions
+
+- **A franchise app is the one app with a smaller list.** Its own `pack.json` (name, app id, icon, version, key) lists
+  its packs and systems. The library shows only those systems, and the pack screen only that franchise's packs. Same
+  code, same rules for packs (`docs/PLAN_ONE_APP.md`: untrusted packs, cheats, catalog).
+- **Emulation stops at GameCube, Wii and 3DS.** The newest cores are N64 and PSP (already planned in
+  `docs/PLAN_MORE_SYSTEMS.md`), then GameCube and Wii (Dolphin) and 3DS (Citra or its fork Azahar). Nothing newer is
+  emulated: no PS2, Wii U, Switch, PS3 or later, Xbox, or PC.
+  - **Saturn isn't needed** for these six franchises. Their English Saturn releases (Mega Man 8, Mega Man X4) are also on
+    PS1, and Symphony of the Night on Saturn was Japan-only. Saturn is left out unless another series needs it later.
+  - **PC Engine isn't needed either.** Rondo of Blood came out in English only in Dracula X Chronicles (PSP).
+- **Newer games get checklist-only companions.** A pack can declare `"checklist": true` and list games with no ROM.
+  The app opens its pages without a game running, for use beside a console or a PC. Ticks are kept per game, as hand-ticked
+  packs do now. No memory reading, no emulator.
+- **English releases only**, as in the other plans. MMOs (Final Fantasy XI, XIV) and most spin-offs are left out; a
+  session may add a spin-off if you ask for it.
+- **Sources.** Game facts (names, items, maps) are written by hand from general knowledge. Memory addresses come from our
+  own mapping with `tests/probe.c`, or from a map with a usable licence, named in the pack's README. Nothing is copied
+  from wikis or other projects without a licence that allows it, and nothing is copied from the ROM into the repo.
+- **Names and icons.** "Mega Man Companion", "Zelda Companion" and so on, marked fan-made and unofficial. Icons don't
+  use the publishers' logos or character art. You supply the icons (made with ChatGPT, credited as now); until then the
+  build uses the one app's icon.
+
+## The apps
+
+| App | App id (new) | Packs it starts with | Retires |
+|---|---|---|---|
+| Mega Man Companion | `com.plasmomage.megamancompanion` | mm, mmx, mmbn | MM Companion (NES), MMX Companion, MMBN Companion |
+| Castlevania Companion | `com.plasmomage.castlevaniacompanion` | castlevania | CV Companion |
+| Zelda Companion | `com.plasmomage.zeldacompanion` | zelda (moved from `apps/zelda-gbc`) | Zelda GBC Companion |
+| Final Fantasy Companion | `com.plasmomage.finalfantasycompanion` | ff | FF Companion |
+| Metroid Companion | `com.plasmomage.metroidcompanion` | new | — |
+| Kirby Companion | `com.plasmomage.kirbycompanion` | new | — |
+
+GS Companion retires into the all-in-one app, which already has the Golden Sun pack.
+
+New app ids are used, so a franchise app installs next to the old app. Android can't turn one app into another with a
+different id, so retiring an app means: the franchise app is checked on your device, saves and states can be carried
+over (each retirement session checks where the old app keeps them and writes the steps, or adds an import), the old
+app's README row says "Retired, use ...", and its last download and release stay up for anyone who wants them.
+
+## The games
+
+Status: **done** (a pack exists), **now** (its system is in the app), **GB** (needs the Game Boy step), **N64**, **PSP**,
+**GC**, **Wii**, **3DS** (wait for that core), **checklist** (newer than the emulated systems).
+
+### Mega Man
+
+| Games | System | Status |
+|---|---|---|
+| Mega Man 1-6 | NES | done (live) |
+| Mega Man X, X2, X3 | SNES | done (live) |
+| Battle Network 1-6 (both versions of 3-6) | GBA | done (live) |
+| Mega Man 7 | SNES | now |
+| Mega Man & Bass | GBA | now |
+| Mega Man I-V (Game Boy) | GB | GB |
+| Mega Man 8; X4, X5, X6 | PS1 | now |
+| Mega Man Legends, Legends 2, The Misadventures of Tron Bonne | PS1 | now |
+| Mega Man Zero 1-4 | GBA | now |
+| Mega Man ZX, ZX Advent | DS | now |
+| Star Force 1-3 (all versions) | DS | now |
+| Mega Man 64 | N64 | N64 |
+| Mega Man Powered Up, Maverick Hunter X | PSP | PSP |
+| Mega Man X: Command Mission, Battle Network: Network Transmission | GC | GC |
+| Mega Man 9, 10, 11; X7, X8 | — | checklist |
+
+### Castlevania
+
+| Games | System | Status |
+|---|---|---|
+| Circle of the Moon, Harmony of Dissonance, Aria of Sorrow | GBA | done (live) |
+| Dawn of Sorrow, Portrait of Ruin, Order of Ecclesia | DS | done (live) |
+| Castlevania, II: Simon's Quest, III: Dracula's Curse | NES | now |
+| Super Castlevania IV, Dracula X | SNES | now |
+| Bloodlines | Genesis | now |
+| The Castlevania Adventure, II: Belmont's Revenge, Legends | GB | GB |
+| Symphony of the Night, Chronicles | PS1 | now |
+| Castlevania (64), Legacy of Darkness | N64 | N64 |
+| Dracula X Chronicles (Rondo of Blood, Symphony of the Night) | PSP | PSP |
+| Judgment, The Adventure ReBirth | Wii | Wii |
+| Lords of Shadow: Mirror of Fate | 3DS | 3DS |
+| Lament of Innocence, Curse of Darkness, Lords of Shadow 1-2, Harmony of Despair | — | checklist |
+
+### The Legend of Zelda
+
+| Games | System | Status |
+|---|---|---|
+| Link's Awakening DX, Oracle of Seasons, Oracle of Ages | GBC | done (live, in `apps/zelda-gbc`; moves into a pack) |
+| The Legend of Zelda, Zelda II | NES | now |
+| A Link to the Past | SNES | now |
+| Link's Awakening (Game Boy) | GB | GB |
+| A Link to the Past & Four Swords, The Minish Cap | GBA | now |
+| Phantom Hourglass, Spirit Tracks | DS | now |
+| Ocarina of Time, Majora's Mask | N64 | N64 |
+| The Wind Waker, Four Swords Adventures, Twilight Princess | GC | GC |
+| Skyward Sword | Wii | Wii |
+| Ocarina of Time 3D, Majora's Mask 3D, A Link Between Worlds, Tri Force Heroes | 3DS | 3DS |
+| Breath of the Wild, Tears of the Kingdom, Link's Awakening (2019), Echoes of Wisdom | — | checklist |
+
+### Final Fantasy
+
+| Games | System | Status |
+|---|---|---|
+| Final Fantasy | NES | done (ticked by hand) |
+| Final Fantasy II (IV), III (VI), Mystic Quest | SNES | done (ticked by hand) |
+| Dawn of Souls, IV, V and VI Advance, Tactics Advance | GBA | done (ticked by hand) |
+| VII, VIII, IX, Tactics; Anthology (V, VI), Origins (I, II), Chronicles (IV) | PS1 | now |
+| III, IV (DS remakes), Tactics A2, Revenant Wings, Crystal Chronicles: Ring of Fates and Echoes of Time, The 4 Heroes of Light | DS | now |
+| I, II, IV Complete Collection, Tactics: War of the Lions, Crisis Core, Dissidia, Dissidia 012 | PSP | PSP (`docs/PLAN_MORE_SYSTEMS.md`, #18) |
+| Crystal Chronicles | GC | GC |
+| Crystal Chronicles: The Crystal Bearers | Wii | Wii |
+| X, X-2, XII, XIII, XIII-2, Lightning Returns, XV, XVI, VII Remake, VII Rebirth, Type-0 HD | — | checklist |
+
+### Metroid
+
+| Games | System | Status |
+|---|---|---|
+| Metroid | NES | now |
+| Metroid II: Return of Samus | GB | GB |
+| Super Metroid | SNES | now |
+| Metroid Fusion, Zero Mission | GBA | now |
+| Metroid Prime Hunters | DS | now |
+| Metroid Prime, Prime 2: Echoes | GC | GC |
+| Metroid Prime 3: Corruption, Other M | Wii | Wii |
+| Samus Returns, Federation Force | 3DS | 3DS |
+| Dread, Prime Remastered, Prime 4: Beyond | — | checklist |
+
+### Kirby
+
+| Games | System | Status |
+|---|---|---|
+| Kirby's Dream Land, Dream Land 2 | GB | GB |
+| Kirby's Adventure | NES | now |
+| Kirby Super Star, Kirby's Dream Land 3 | SNES | now |
+| Nightmare in Dream Land, The Amazing Mirror | GBA | now |
+| Canvas Curse, Squeak Squad, Super Star Ultra, Mass Attack | DS | now |
+| Kirby 64: The Crystal Shards | N64 | N64 |
+| Kirby Air Ride | GC | GC |
+| Kirby's Epic Yarn, Return to Dream Land | Wii | Wii |
+| Triple Deluxe, Planet Robobot | 3DS | 3DS |
+| Rainbow Curse, Star Allies, Forgotten Land, Return to Dream Land Deluxe | — | checklist |
+
+## Order
+
+Each line is one session; its prompt has the same label in `PROMPTS_FRANCHISES.md`.
+
+**Groundwork**
+
+1. **F1: franchise builds and checklist-only packs.** Also retires GS Companion into the all-in-one app.
+2. **F2: Game Boy and Game Boy Color in the one app**, and the Zelda GBC pages move into `packs/zelda`.
+
+**Franchises, one at a time** (each first session makes the app and its first release; the old apps retire at the end)
+
+3. **MM-1** Mega Man app · **MM-2** MM7, Mega Man & Bass, Game Boy I-V · **MM-3** PS1: MM8, X4-X6 ·
+   **MM-4** Zero 1-4 · **MM-5** DS: ZX, ZX Advent, Star Force 1-3 · **MM-6** Legends 1-2, Tron Bonne ·
+   **MM-7** checklists, then retire MM, MMX and MMBN Companion
+4. **CV-1** Castlevania app, NES trio · **CV-2** Super IV, Dracula X, Bloodlines · **CV-3** Game Boy trio, Symphony of
+   the Night, Chronicles · **CV-4** checklists, then retire CV Companion
+5. **Z-1** Zelda app, NES pair, A Link to the Past · **Z-2** Link's Awakening (GB), the GBA pair · **Z-3** DS pair ·
+   **Z-4** checklists, then retire Zelda GBC Companion
+6. **FF-1** Final Fantasy app; live reading for the SNES games · **FF-2** live reading for the NES and GBA games ·
+   **FF-3** VII · **FF-4** VIII, IX · **FF-5** Tactics, Anthology, Origins, Chronicles · **FF-6** the DS games ·
+   **FF-7** checklists, then retire FF Companion
+7. **MT-1** Metroid app: Metroid, Metroid II, Super Metroid · **MT-2** Fusion, Zero Mission, Prime Hunters ·
+   **MT-3** checklists
+8. **K-1** Kirby app: Adventure, Dream Land 1-2, Super Star, Dream Land 3 · **K-2** GBA and DS games ·
+   **K-3** checklists
+
+**Newer cores** (then each franchise gets a session for its games on that system)
+
+9. **3D rendering, N64, PSP**: steps 9-11 of `docs/PLAN_MORE_SYSTEMS.md`.
+10. **C-GC: GameCube and Wii (Dolphin)**: licence, speed on the RP5, memory, first pack.
+11. **C-3DS: 3DS (Citra or Azahar)**: the same, plus the two screens and touch, which suit the Duo.
+
+The order within a franchise can change if a game's memory map is hard to find; the session says so and moves on.

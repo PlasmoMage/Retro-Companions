@@ -68,6 +68,9 @@ and keep working.
 Planned next: 26 more series on PS1, PSP, Nintendo 64 and Dreamcast, from King's Field and Persona to Ogre Battle 64
 and D2: [the list and plan](docs/PLAN_MORE_SYSTEMS.md).
 
+Also planned: one app per franchise (Mega Man, Castlevania, Zelda, Final Fantasy, Metroid, Kirby), from each
+franchise's first game to its newest, replacing the per-series apps one at a time: [the plan](docs/PLAN_FRANCHISES.md).
+
 Each name links to its page, with everything it does and what is planned. Release notes and checksums:
 [`downloads/`](downloads/README.md). PS1 games run only in the one app, Retro Companions, from 0.8 ([plan](docs/PLAN_PS1_DS.md)).
 

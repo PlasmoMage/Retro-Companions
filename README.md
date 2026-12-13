@@ -65,14 +65,11 @@ and keep working.
 | 11 | [Mega Man](packs/mm/README.md) | NES | Mega Man 1-6, read live: weapons, tanks, boss life, stage select | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-nes/MM-Companion-0.3.apk) |
 | 17 | [Digimon World](packs/digimon/README.md) | PS1 | Digimon World, read live: partner stats, bag, recruits, chests, cards, prosperity (Digimon World 2, 3 and Digital Card Battle to come) | In the pack catalog (Retro Companions 0.8 or newer) |
 
-Planned next: 26 more series on PS1, PSP, Nintendo 64 and Dreamcast, from King's Field and Persona to Ogre Battle 64
-and D2: [the list and plan](docs/PLAN_MORE_SYSTEMS.md).
-
-Also planned: one app per franchise (Mega Man, Castlevania, Zelda, Final Fantasy, Metroid, Kirby), from each
-franchise's first game to its newest, replacing the per-series apps one at a time: [the plan](docs/PLAN_FRANCHISES.md).
+Planned next: more series on PS1, PSP and Nintendo 64, and one app per franchise (Mega Man, Castlevania, Zelda, Final
+Fantasy, Metroid, Kirby), which will replace the per-series apps one at a time.
 
 Each name links to its page, with everything it does and what is planned. Release notes and checksums:
-[`downloads/`](downloads/README.md). PS1 games run only in the one app, Retro Companions, from 0.8 ([plan](docs/PLAN_PS1_DS.md)).
+[`downloads/`](downloads/README.md). PS1 games run only in the one app, Retro Companions, from 0.8.
 
 **To install:** download the `.apk` on the device and open it (allow installs from that app if Android asks). A new
 version installs over the old one and keeps your ROMs, saves and save states. Android 7.0 or newer, arm64 (Retroid

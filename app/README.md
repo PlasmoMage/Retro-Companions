@@ -2,8 +2,7 @@
 
 Part of [Retro Companions](../README.md). One app for every system instead of one APK per series: **NES**, **SNES**,
 **Game Boy Advance**, **Nintendo DS**, **Sega Genesis / Mega Drive** and **PlayStation**, with a companion pack for each game that has one. It installs as
-`com.plasmomage.retrocompanions`, next to the per-series apps, which stay as they are. The plan:
-[docs/PLAN_ONE_APP.md](../docs/PLAN_ONE_APP.md).
+`com.plasmomage.retrocompanions`, next to the per-series apps, which stay as they are.
 
 This folder holds the app's own files (`pack.json`, `AndroidManifest.xml`, the library page, the pack host); it shares
 the emulators, the game screen and the companion page with the per-series apps. Build: `tools/build_app.sh`.
@@ -81,7 +80,8 @@ Test build: checked on a computer, not yet on a handheld.
   a pack can ask for the whole ROM (`"rom": "all"`, up to 32 MB). Cheats for the three systems.
 - **0.6** (plan step 6; the first release): the Shining Force pack, and the new app icon.
 - **0.5** (step 5): Genesis games with the clownmdemu emulator (AGPL-3.0); packs match a Genesis game by the serial in
-  its header. Why clownmdemu and not BlastEm: [docs/PLAN_ONE_APP.md](../docs/PLAN_ONE_APP.md).
+  its header. clownmdemu was chosen over BlastEm because it builds for arm64
+  in seconds, is small and exposes work RAM (see [licenses/README.md](../licenses/README.md)).
 - **0.4** (step 4): the pack catalog. **0.3**: cheat files. **0.2**: companion packs, untrusted. **0.1**: the app shell,
   NES only. None of these was released on its own.
 

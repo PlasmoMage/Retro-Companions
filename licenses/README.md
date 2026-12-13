@@ -30,7 +30,7 @@ the parts below, each under its own licence.
 Genesis core choice (plan step 5): clownmdemu was picked over BlastEm (GPL-3.0). BlastEm has no arm64 code
 generator; its interpreted build takes 11 minutes and makes a 34 MB library that ran a test ROM at about 60% of
 clownmdemu's speed. clownmdemu builds in seconds, is 820 KB and also exposes work RAM. Genesis Plus GX and PicoDrive are not used: their licences
-forbid commercial use and are not GPL-compatible. See `docs/PLAN_ONE_APP.md`.
+forbid commercial use and are not GPL-compatible.
 
 Source of the emulators: each is fetched by `tools/setup_toolchain.sh` at the commit it pins. FCEUmm, mGBA,
 PCSX ReARMed (github.com/libretro/pcsx_rearmed at 7392607) and clownmdemu are used unmodified (clownmdemu: github.com/Clownacy/clownmdemu-libretro at a4e557c, with its submodules); bsnes gets the small additions in `native/bsnes_patch.py`, and melonDS those in `native/melonds_patch.py`

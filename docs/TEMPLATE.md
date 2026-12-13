@@ -1,5 +1,8 @@
 # Making a companion for another game (SNES, NES or GBA)
 
+Planning documents (`docs/PLAN_*.md`) are kept on the `plans` branch, not on main. Comments in the code and this page
+that name them refer to that branch: `git fetch origin plans`, then `git show origin/plans:docs/<file>`.
+
 The app is two parts:
 
 - **The shell** works the same for every game. It covers:

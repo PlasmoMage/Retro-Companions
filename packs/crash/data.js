@@ -1,6 +1,7 @@
 // The Crash pack's data: where each game keeps things in the PS1's main RAM (offsets from 0x80000000), and each game's
 // levels. GPL-3.0-or-later. Addresses and level lists come from the Archipelago worlds by caioaletroca (MIT): C1AP
-// for Crash Bandicoot and C3AP for Crash Bandicoot 3: Warped; see RAM.md. USA discs only.
+// for Crash Bandicoot and C3AP for Crash Bandicoot 3: Warped; Crash Bandicoot 2 was mapped on its disc. See RAM.md. USA
+// discs only.
 var CRASH = {
   // Crash Bandicoot (SCUS-94900). The game's counters are fixed point: 0x100 = 1.
   1: {
@@ -57,6 +58,56 @@ var CRASH = {
     keys: [['Jaws of Darkness key', 'Fumbling in the Dark', 'Jaws of Darkness', 10], ['Sunset Vista key', 'Whole Hog', 'Sunset Vista', 20]],
     max: { gems: 26, keys: 2 }
   },
+  // Crash Bandicoot 2: Cortex Strikes Back (SCUS-94154). Mapped on the USA disc for this pack (see RAM.md); the globals
+  // block starts at 0x6CB70 (the GPL-3.0 crash2-decomp). Fixed point counters, live inside a level; bitfields have one bit
+  // per level id.
+  2: {
+    title: 'Crash Bandicoot 2: Cortex Strikes Back', short: 'Crash 2', kind: 2,
+    level: 0x6cb70,                   // level id << 8; 0x02 = the warp room, 0x3c = the title
+    lives: 0x6cbd0, fruit: 0x6cbd8,   // live, also inside a level (the triangle HUD shows them)
+    boxes: 0x6cc68,                   // boxes broken in this level
+    gems: 0x6cc28,                    // 8 bytes: clear gem at bit = level id; colours at 58-62; second gems elsewhere
+    crystals: 0x6cda4,                // 8 bytes: bit = level id
+    warp: 0x02, titleLid: 0x3c,
+    colours: { Red: 58, Green: 59, Purple: 60, Blue: 61, Yellow: 62 },
+    rooms: ['Warp room 1', 'Warp room 2', 'Warp room 3', 'Warp room 4', 'Warp room 5', 'Secret levels'],
+    // [name, level id, number, room, kind, coloured gem found here, host level (secret levels)]
+    levels: [
+      ['Turtle Woods', 0x1e, 1, 1, 'level', 'Blue', ''],
+      ['Snow Go', 0x0e, 2, 1, 'level', 'Red', ''],
+      ['Hang Eight', 0x19, 3, 1, 'level', '', ''],
+      ['The Pits', 0x1f, 4, 1, 'level', '', ''],
+      ['Crash Dash', 0x18, 5, 1, 'level', '', ''],
+      ['Ripper Roo', 0x06, 0, 1, 'boss', '', ''],
+      ['Snow Biz', 0x11, 6, 2, 'level', '', ''],
+      ['Air Crash', 0x20, 7, 2, 'level', '', ''],
+      ['Bear It', 0x1d, 8, 2, 'level', '', ''],
+      ['Crash Crush', 0x1b, 9, 2, 'level', '', ''],
+      ['The Eel Deal', 0x23, 10, 2, 'level', 'Green', ''],
+      ['Komodo Bros', 0x08, 0, 2, 'boss', '', ''],
+      ['Plant Food', 0x21, 11, 3, 'level', 'Yellow', ''],
+      ['Sewer or Later', 0x0a, 12, 3, 'level', '', ''],
+      ['Bear Down', 0x22, 13, 3, 'level', '', ''],
+      ['Road to Ruin', 0x16, 14, 3, 'level', '', ''],
+      ['Un-Bearable', 0x17, 15, 3, 'level', '', ''],
+      ['Tiny Tiger', 0x03, 0, 3, 'boss', '', ''],
+      ["Hangin' Out", 0x0d, 16, 4, 'level', '', ''],
+      ["Diggin' It", 0x15, 17, 4, 'level', '', ''],
+      ['Cold Hard Crash', 0x13, 18, 4, 'level', '', ''],
+      ['Ruination', 0x0f, 19, 4, 'level', '', ''],
+      ['Bee-Having', 0x24, 20, 4, 'level', 'Purple', ''],
+      ['N. Gin', 0x09, 0, 4, 'boss', '', ''],
+      ['Piston It Away', 0x10, 21, 5, 'level', '', ''],
+      ['Rock It', 0x12, 22, 5, 'level', '', ''],
+      ['Night Fight', 0x0c, 23, 5, 'level', '', ''],
+      ['Pack Attack', 0x1a, 24, 5, 'level', '', ''],
+      ['Spaced Out', 0x26, 25, 5, 'level', '', ''],
+      ['N. Cortex', 0x07, 0, 5, 'boss', '', ''],
+      ['Totally Bear', 0x25, 26, 6, 'secret', '', 'Un-Bearable'],
+      ['Totally Fly', 0x27, 27, 6, 'secret', '', "Hangin' Out"]
+    ],
+    max: { crystals: 25, gems: 42 }
+  },
   // Crash Bandicoot 3: Warped (SCUS-94244). Fixed point counters; bitfields have one bit per level id.
   3: {
     title: 'Crash Bandicoot 3: Warped', short: 'Crash 3', kind: 3,
@@ -68,7 +119,7 @@ var CRASH = {
     crystals: 0x6912c,                // 6 bytes: bit = level id
     powers: 0x69178,                  // bit n = POWERS[n]
     sapphire: 0x691b4, gold: 0x691bc, // 8 bytes each, bit = level id; both bits = platinum
-    warp: 0x02, titleLid: 0x3c,
+    warp: 0x02, titleLid: 0x3c, introLid: 0x28,   // 0x28: from power-on through the new game's intro
     colours: { Red: 58, Green: 59, Purple: 60, Blue: 61, Yellow: 62 },
     pathGemBits: { 0x0c: 1 },         // Bone Yard's second gem; the other second gems' bits are not known yet
     rooms: ['Warp room 1', 'Warp room 2', 'Warp room 3', 'Warp room 4', 'Warp room 5', 'Secret warp room'],

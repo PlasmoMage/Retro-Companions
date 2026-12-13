@@ -61,7 +61,7 @@ and keep working.
 | 7 | [Castlevania](packs/castlevania/README.md) | GBA / NDS | Six games, read live: status, souls, glyphs, relics, quests | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania/CV-Companion-0.3.apk) |
 | 8 | [Spyro](packs/spyro/README.md) | PS1 | All three games, read live: gems, dragons, orbs, talismans, eggs, level by level | In Retro Companions 0.8 |
 | 9 | Resident Evil | PS1 | Item box, files, keys, things you can miss | Planned |
-| 10 | [Crash Bandicoot](packs/crash/README.md) | PS1 | Crash 1 and 3, read live: gems, keys, crystals, relics, boxes, level by level (Crash 2 to come) | In the pack catalog (Retro Companions 0.8 or newer) |
+| 10 | [Crash Bandicoot](packs/crash/README.md) | PS1 | Crash 1, 2 and 3, read live: gems, keys, crystals, relics, boxes, level by level | In the pack catalog (Retro Companions 0.8 or newer) |
 | 11 | [Mega Man](packs/mm/README.md) | NES | Mega Man 1-6, read live: weapons, tanks, boss life, stage select | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-nes/MM-Companion-0.3.apk) |
 | 17 | [Digimon World](packs/digimon/README.md) | PS1 | Digimon World, read live: partner stats, bag, recruits, chests, cards, prosperity. Digimon World 2: the Digi-Beetle, the team's stats, items and parts, the floor you are on. Digimon World 3: the party's stats, Bits, place and story, items, cards. Digital Card Battle: ranks, completion, wins and losses, partners, cards | In the pack catalog (Retro Companions 0.8 or newer) |
 
@@ -136,7 +136,8 @@ The BN3 mystery data and job flags in `packs/mmbn/bn3quests.js` come from the Ar
 The Spyro addresses and level, orb, egg and skill point lists in `packs/spyro/data.js` come from the Archipelago worlds for the three
 games by Hecster4, ArsonAssassin and Uroogla (MIT; `licenses/Spyro-Archipelago-MIT.txt`).
 The Crash addresses and level lists in `packs/crash/data.js` come from caioaletroca's Archipelago worlds C1AP and C3AP
-(MIT; `licenses/Crash-Archipelago-MIT.txt`).
+(MIT; `licenses/Crash-Archipelago-MIT.txt`); Crash 2's were mapped on its disc, starting from the notes of the GPL-3.0
+crash2-decomp by Gabriel-TwoBits.
 The Digimon World addresses and recruit, chest and item lists in `packs/digimon/data.js` come from ArsonAssassin's
 DWAP, the Archipelago client for Digimon World (MIT; `licenses/DWAP-MIT.txt`). The Digimon World 2 addresses and names in
 `packs/digimon/data2.js` were found here, on the game itself. The Digimon World 3 and Digital Card Battle layouts in

@@ -9,6 +9,25 @@ It is the first companion that plays DS games.
 **Version 0.3**: [download CV-Companion-0.3.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania/CV-Companion-0.3.apk) (also in `downloads/castlevania/`). Android 7.0 or newer.
 Test build: checked in the emulator on a computer, not yet on a handheld.
 
+## Screenshots
+<p align="center">
+  <img src="docs/screenshots/harmony-of-dissonance.png" width="32%" alt="Harmony of Dissonance on the top screen, its STATUS page on the bottom">
+  <img src="docs/screenshots/circle-of-the-moon.png" width="32%" alt="Circle of the Moon on the top screen, its STATUS page on the bottom">
+  <img src="docs/screenshots/aria-of-sorrow.png" width="32%" alt="Aria of Sorrow on the top screen, its COLLECT page (souls) on the bottom">
+</p>
+<p align="center">
+  <img src="docs/screenshots/dawn-of-sorrow.png" width="32%" alt="Dawn of Sorrow: the DS upper screen with the STATUS page open over it on the top screen, the DS lower screen on the bottom">
+  <img src="docs/screenshots/portrait-of-ruin.png" width="32%" alt="Portrait of Ruin: the DS upper screen with the STATUS page open over it on the top screen, the DS lower screen on the bottom">
+  <img src="docs/screenshots/order-of-ecclesia.png" width="32%" alt="Order of Ecclesia: the DS upper screen with the STATUS page open over it on the top screen, the DS lower screen on the bottom">
+</p>
+
+All six games on a two-screen handheld (top 1920x1080, bottom 1240x1080, as on a Retroid Pocket Duo). Each is a real
+frame from the app's emulator core, and the companion page is read from that same moment's memory, so both agree (HP,
+hearts, the souls Soma wears). The GBA games (top row) show the game above and the page below. A DS game keeps both
+displays for its own two screens, so on the DS games (bottom row) the page is the drawer, shown open from the left edge
+over the DS upper screen. All are early in a new game; no progress was set through memory. They are composed on a
+computer by `tests/dual_screenshot.py` (pages by `tests/page_preview.js`), not photographed on a device.
+
 ## What works now
 - **Six games, one app.** GBA games are recognised by the game code, DS games by the game code at 0x0C of the cartridge header.
   Each game keeps its own saves and save states.

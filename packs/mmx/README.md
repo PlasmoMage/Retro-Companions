@@ -8,6 +8,21 @@ A companion for **Mega Man X, X2 and X3** (SNES, USA).
 installs over 1.2 and 1.3 and keeps your ROM, saves and save states. 1.4 has the new app icon. Since 1.3 it runs on the new shared
 base (the one that also plays NES and GBA); for Android 6.0, [1.2](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.2.apk) stays available.
 
+## Screenshots
+<p align="center">
+  <img src="docs/screenshots/mega-man-x.png" width="32%" alt="Mega Man X in Storm Eagle's stage on the top screen, its INVENTORY page on the bottom">
+  <img src="docs/screenshots/mega-man-x2.png" width="32%" alt="Mega Man X2 in Morph Moth's stage on the top screen, its MAP page (stage select) on the bottom">
+  <img src="docs/screenshots/mega-man-x3.png" width="32%" alt="Mega Man X3 in Neon Tiger's stage on the top screen, its INVENTORY page on the bottom">
+</p>
+
+Mega Man X, X2 and X3 on a two-screen handheld (top 1920x1080, bottom 1240x1080, as on a Retroid Pocket Duo). Each is a
+real frame from the app's emulator core (bsnes) and the companion page read from that same moment's memory, so both
+screens agree. Each game is a few seconds into a stage picked from the stage select. The four bosses already beaten (with
+their weapons), the Heart Tanks, Sub Tanks and armor from their stages, and in X3 the meeting with Bit, were set through
+memory for the pictures, at the addresses the page reads ([RAM_X1](../../docs/RAM_X1.md), [RAM_X2](../../docs/RAM_X2.md), [RAM_X3](../../docs/RAM_X3.md));
+a game over then brought each game to its stage select with that progress. Life and lives are the game's own. They are
+composed on a computer by `tests/dual_screenshot.py` (pages by `tests/page_preview.js`), not photographed on a device.
+
 ## What works now
 - One app for all three games. The game is recognised from the cartridge header (USA releases; X1 revision 0 or 1).
   Each game keeps its own save states.

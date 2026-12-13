@@ -1,4 +1,4 @@
-// The one app's pack sandbox (docs/PLAN_ONE_APP.md, "Downloaded packs are untrusted"). A companion pack's scripts run here,
+// The one app's pack sandbox. A companion pack's scripts run here,
 // in a Web Worker, never in the page: no DOM, no Native bridge, no window of the app. Before they load, every way out of
 // the worker is taken away (fetch, XMLHttpRequest, WebSocket, importScripts, nested workers, storage), on top of the
 // Content-Security-Policy and the app refusing every request that is not one of the pack's own files.

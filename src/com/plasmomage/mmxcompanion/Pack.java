@@ -21,7 +21,7 @@ final class Pack {
     static Sys[] systems = new Sys[0];
     static String[] titles = new String[0], codes = new String[0];
     static long[] crcs = new long[0];
-    /** The one app (app/pack.json, docs/PLAN_ONE_APP.md): no fixed games; LibraryActivity lists the player's ROM folder and
+    /** The one app (app/pack.json): no fixed games; LibraryActivity lists the player's ROM folder and
      *  starts LinkActivity with one of them. Its system is libSys. */
     static boolean library;
     static Sys libSys = Sys.NES;

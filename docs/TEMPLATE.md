@@ -102,7 +102,7 @@ The shell's CSS has a small set of building blocks: `card` (with `.top`), `pill`
 
 ## The same pack in the one app (Retro Companions)
 
-The one app (docs/PLAN_ONE_APP.md) runs the same pack folder, with a few fields added to `pack.json` (the per-series
+The one app runs the same pack folder, with a few fields added to `pack.json` (the per-series
 build ignores them, and the one app ignores `appId`, `keystore` and the rest):
 
 ```jsonc
@@ -199,7 +199,7 @@ PACK=example tools/build_apk.sh             # every build after that
 ```
 
 - The APK is written to `out/<name> <version>.apk`.
-- The one app (docs/PLAN_ONE_APP.md) is built the same way from `app/` with `tools/build_app.sh`: its `app/pack.json` has
+- The one app is built the same way from `app/` with `tools/build_app.sh`: its `app/pack.json` has
   `"library": true` and `"systems"` instead of games, and `"manifest"` names its own `AndroidManifest.xml`.
 - `tools/stage_pack.sh` puts the shell and the pack together in `out/stage/NAME/`. Open `out/stage/NAME/assets/index.html` in a desktop browser with a fake `window.Native` to work on the pages without a phone: `node tests/page_preview.js PACK GAME RAMDUMP out.png [page]` does this with a memory dump from `probe` (`ram FILE`).
 
@@ -209,7 +209,7 @@ Keep the keystore safe and out of git. Every later version of that app must be s
 
 - **SNES, NES and GBA.** Each emulator is its own library (`libcore_<system>.so`). Another system needs its core built in
   `tools/build_native.sh`, a row in `SYSTEMS` (`native/l2core.c`) and in `Sys.java`, a way to recognise its ROMs in
-  `Rom.java`, and its RetroAchievements console in `native/ra.c`. `docs/PLAN_NES_GBA.md` shows how NES and GBA were added.
+  `Rom.java`, and its RetroAchievements console in `native/ra.c`.
 - **Some features are SNES only:** music at normal speed during fast-forward, cheat codes that write work RAM every frame
   (7E/7F Action Replay codes; NES and GBA codes go to the emulator as they are), and the video memory read for drawn maps.
 - **ROMs up to 32 MB** (8 MB SNES, 4 MB NES).

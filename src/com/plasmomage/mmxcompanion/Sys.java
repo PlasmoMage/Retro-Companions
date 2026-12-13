@@ -2,7 +2,6 @@ package com.plasmomage.mmxcompanion;
 
 /**
  * What the app side needs to know per system; the emulator side's half is the SYSTEMS table in native/l2core.c.
- * See docs/PLAN_NES_GBA.md.
  */
 final class Sys {
     /** As l2_use_system knows it, and the core's library: libcore_<name>.so. */

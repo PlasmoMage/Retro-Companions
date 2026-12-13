@@ -32,7 +32,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * The one app's start screen (docs/PLAN_ONE_APP.md): the games in the player's ROM folder, by system, with box art from
+ * The one app's start screen: the games in the player's ROM folder, by system, with box art from
  * libretro-thumbnails when that is switched on, and the ROM and save folders. Picking a game copies it into the app's
  * storage, brings in its saves from the save folder (Folders.pull) and starts LinkActivity, which plays it as the
  * per-series apps do. The page is assets/library.html; a controller drives it through key() calls.

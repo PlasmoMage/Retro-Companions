@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The one app's companion packs (docs/PLAN_ONE_APP.md, "What a pack is"). A pack is a folder with pack.json at its root:
+ * The one app's companion packs. A pack is a folder with pack.json at its root:
  *   id            a-z 0-9 and -, at most 32 characters; names its folder, its settings and its write permission
  *   name, version shown to the player
  *   games         [{ "id": 1, "system": "nes", "crc32": "6EE4BB0A" }, ...]: NES by the CRC32 of the ROM without its iNES header;

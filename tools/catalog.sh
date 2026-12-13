@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Builds the zips of the one app's companion packs and writes their entries in catalog.json (docs/PLAN_ONE_APP.md, step 4).
+# Builds the zips of the one app's companion packs and writes their entries in catalog.json.
 #   tools/catalog.sh TAG ID...      e.g. tools/catalog.sh packs spyro
 # TAG is the release that holds the zips: "packs", the standing release for pack zips, from 0.8 on (the zips released
 # with 0.6 and 0.7 moved there unchanged; Spyro 0.1 stays on retro-companions-v0.8 until its next version). Zips are only ever added to it, never
 # replaced: a changed pack needs a new version, and the script stops if a pack changed but kept its version. A pack that
 # hasn't changed keeps its catalog entry and URL as they are, so no zip needs uploading for it.
 # For each packs/ID it writes out/packs/pack-ID-VERSION.zip (the same files the app builds in: no *.md, no preview.json,
-# no top-level res/), and points the catalog at https://github.com/PlasmoMage/Retro-Companions/releases/download/TAG/
+# no top-level res/, docs/ or tests/), and points the catalog at https://github.com/PlasmoMage/Retro-Companions/releases/download/TAG/
 # with the zip's size and sha256. Attach the zips to the release TAG with those exact names, then commit catalog.json to
 # main: the app reads it from there. The zips are built the same way every time (sorted, fixed dates), so a pack that
 # hasn't changed keeps its sha256. MIN_APP (default: app/pack.json's version code) is the oldest app that may install them.
@@ -35,7 +35,7 @@ for pid in ids:
     names = []
     for d, dirs, fs in os.walk(src):
         rel = os.path.relpath(d, src)
-        if rel == 'res' or rel.startswith('res' + os.sep): continue
+        if rel.split(os.sep)[0] in ('res', 'docs', 'tests'): continue   # the pack's icon, pictures and test scripts stay out
         for f in fs:
             if f.endswith('.md') or f == 'preview.json': continue
             r = os.path.normpath(os.path.join(rel, f)).replace(os.sep, '/')

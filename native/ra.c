@@ -162,7 +162,8 @@ static void try_load(void) {
   if (!want_load || login_st != 2 || game_st == 1) return;
   want_load = 0; game_st = 1; game_err[0] = 0;
   /* hashed from the file by rcheevos (stdio, in pieces for GBA), the way RA hashes this console: NES without its iNES
-   * header, SNES without a copier header; PS1 from the disc (rcheevos's own reader: .cue/.bin and .iso, not .chd or .pbp) */
+   * header, SNES without a copier header; PS1 from the disc (.cue/.bin and .iso by rcheevos's reader, .chd by
+   * chdreader.c; not .pbp), an .m3u from its first disc */
   rc_client_begin_identify_and_load_game(cl, (uint32_t)want_console, want_path, NULL, 0, on_game, NULL);
 }
 
@@ -175,7 +176,7 @@ EXPORT jint J(raInit)(JNIEnv *e, jclass c, jstring agent) {
   (*e)->GetJavaVM(e, &jvm); ncls = (*e)->NewGlobalRef(e, c);
   m_http = (*e)->GetStaticMethodID(e, c, "httpRequest", "(ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V");
   if (!m_http) return -1;
-  rc_hash_init_default_cdreader();                     /* PS1 discs */
+  l2_install_cdreader();                               /* PS1 discs: rcheevos's reader, and .chd (chdreader.c) */
   cl = rc_client_create(ra_read, server_call);
   rc_client_set_event_handler(cl, on_event);
   rc_client_set_hardcore_enabled(cl, 0);

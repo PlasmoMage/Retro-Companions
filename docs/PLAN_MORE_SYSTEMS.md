@@ -89,7 +89,7 @@ Elminage (PSP), whose games on those systems were Japan-only, and Romancing SaGa
 ## Order (proposed)
 
 8. **PS1, the rest:** disc swapping (.m3u playlists and a swap button; done), a BIOS file you pick (optional; done), and
-   RetroAchievements for .chd. Then the Resident Evil and Crash Bandicoot packs, then the PS1 series above.
+   RetroAchievements for .chd (done). Then the Resident Evil and Crash Bandicoot packs, then the PS1 series above.
 9. **3D rendering in the app** (OpenGL ES for cores that need it), tested with one core.
 10. **Nintendo 64:** core test (licence, speed, memory), add the core, first pack.
 11. **PSP:** the same.

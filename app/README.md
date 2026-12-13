@@ -68,6 +68,8 @@ Test build: checked on a computer, not yet on a handheld.
   `(Disc 1)`, `(Disc 2)`), with a DISC choice in settings, one memory card for all discs, and the game starting on the
   disc that was in last. Save states bring back their disc. An optional PS1 BIOS file of your own (library settings,
   PS1 BIOS): checked (512 KB, a PlayStation BIOS), kept by region, and used for games of that region.
+  RetroAchievements now find PS1 games in .chd files too (and multi-disc sets by their first disc); .pbp files are
+  still not recognised by RetroAchievements.
 - **0.8** (step 7, PS1): PS1 games with PCSX ReARMed (GPL-2.0-or-later) and its built-in BIOS, so no BIOS file is
   needed. Discs as .chd, .cue with its .bin tracks, or .pbp; packs match a PS1 game by the serial on its disc
   (`"serial": "SCUS-94228"`). L2 and R2 work on PS1; GameShark cheats. The Spyro pack, the first for PS1. The new character-free app icon.

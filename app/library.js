@@ -67,7 +67,7 @@ function settingsHtml() {
     'such as "Mega Man 2 (USA).nes" work best. Only the game names are sent, and only while this is on.</p></div>' +
     '<h3>Companion packs</h3><div class="card"><div class="row">' + btn('packs', 'PACKS') + '</div><p class="dim">The page beside each game comes from ' +
     'a companion pack. Some are built in; more, and updates, come from the catalog on GitHub.</p></div>' +
-    '<h3>RetroAchievements</h3><div class="card dim">Sign in from a game: &#9881; then ACHIEVEMENTS. Softcore only, since save states stay available.</div>' +
+    '<h3>RetroAchievements</h3><div class="card dim">Sign in from a game: &#9881; then ACHIEVEMENTS. Softcore only, since save states stay available. PS1 games are recognised from .chd, .cue/.bin and .iso discs, not .pbp.</div>' +
     '<h3>Controls</h3><div class="card dim">D-pad or stick: move. A: play the game. START or Y: settings. B: back. L1 and R1: jump between lists.<br>' +
     'In a game, swipe from the left edge or press R3 for the companion page (on the Retroid Pocket Duo it has the second screen).</div>' +
     '<h3>About</h3><div class="card dim">' + esc(st.name) + ' ' + esc(st.version) + '. Free software under the GNU GPL, version 3 or later, with no warranty. ' +

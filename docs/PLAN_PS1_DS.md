@@ -68,8 +68,15 @@ a computer with a stand-in 512 KB BIOS that writes a mark into RAM: without it H
 a file added while the core is open is used once the core is closed and opened again. `.gitignore` keeps BIOS files
 out of git.
 
-Still to do: a `ptr` helper for packs, and
-RetroAchievements for .chd and .pbp (rcheevos hashes .cue/.bin and .iso only here).
+RetroAchievements for .chd (step 8): rcheevos's own CD reader reads .cue/.bin and .iso; `native/chdreader.c` adds
+.chd, read with the libchdr built into the PS1 core (exported by `native/core.map`: chd_open, chd_read,
+chd_get_header, chd_get_metadata, chd_close). It finds the track from the CHT2 metadata (tracks padded to 4 frames;
+a pregap stored in the file skipped) and gives the 2048 data bytes of each sector, as rcheevos's reader does. An .m3u
+is hashed from its first disc. Tested on a computer: one disc as .cue/.bin, .iso, .chd from each, and an .m3u of two
+.chd discs all give the same hash; the second disc its own. Not hashed: .pbp (rcheevos has no PS1 reader for it, so
+achievements need the disc as .chd, .cue/.bin or .iso).
+
+Still to do: a `ptr` helper for packs.
 
 ## DS core (done)
 

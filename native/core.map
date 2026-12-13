@@ -1,3 +1,5 @@
-/* What a core library (libcore_<system>.so) shows to l2core.c: the libretro API, plus bsnes_patch.py's additions and
- * PCSX ReARMed's CdromId (the disc's serial, e.g. SCUS94228, read from SYSTEM.CNF when the disc loads). */
-{ global: retro_*; l2_audio_flush; l2_write_save; l2_apu_divider; CdromId; local: *; };
+/* What a core library (libcore_<system>.so) shows to l2core.c: the libretro API, plus bsnes_patch.py's additions,
+ * PCSX ReARMed's CdromId (the disc's serial, e.g. SCUS94228, read from SYSTEM.CNF when the disc loads) and the libchdr
+ * built into it (chd_*), which native/chdreader.c uses to hash .chd discs for RetroAchievements. */
+{ global: retro_*; l2_audio_flush; l2_write_save; l2_apu_divider; CdromId;
+          chd_open; chd_close; chd_get_header; chd_read; chd_get_metadata; local: *; };

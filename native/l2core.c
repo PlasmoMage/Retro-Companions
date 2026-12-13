@@ -319,6 +319,7 @@ static void close_core(void) {
 }
 /* Closes the core, so the next l2_init starts it afresh (the PS1 core looks for BIOS files only when it starts). */
 void l2_close_core(void) { close_core(); }
+void *l2_core_sym(const char *name) { return C.lib ? dlsym(C.lib, name) : NULL; }
 static uint8_t *sram(size_t *n) { *n = retro_get_memory_size(RETRO_MEMORY_SAVE_RAM); return retro_get_memory_data(RETRO_MEMORY_SAVE_RAM); }
 static void remember_save(void) {
   size_t n; uint8_t *s = sram(&n);

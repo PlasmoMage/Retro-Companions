@@ -13,7 +13,9 @@ uint32_t l2_mem_space(void);                      /* size of the system's addres
 int l2_regions(uint32_t *out, int max);           /* the RAM in that space: (offset, size) pairs into out; returns the count */
 double l2_aspect(void);                           /* the picture's display aspect, from the core */
 int l2_init(const char *sysdir, const char *savedir);   /* sysdir: the PS1 core looks there for BIOS files */
-void l2_close_core(void);                          /* the next l2_init starts the core afresh (a BIOS file was added) */
+void l2_close_core(void);
+void *l2_core_sym(const char *name);
+void l2_install_cdreader(void);                     /* chdreader.c: rcheevos's CD reader, plus .chd */               /* a function the open core exports (native/core.map), or NULL */                          /* the next l2_init starts the core afresh (a BIOS file was added) */
 int l2_load(const char *path);                    /* the battery save is <savedir>/<rom name>.srm */
 void l2_unload(void);
 void l2_set_pad(unsigned bits);                   /* RETRO_DEVICE_ID_JOYPAD_* bits */

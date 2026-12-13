@@ -5,3 +5,4 @@
 .dg-cols { columns: 2; column-gap: 12px; }
 .dg-yes { color: #8d9aab; }
 .dg-no { color: #e6edf5; }
+.card .top .dg-life.dg-life { color: #e5484d; letter-spacing: 1px; }

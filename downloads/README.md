@@ -9,7 +9,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | 1. Mega Man X (SNES) | `mega-man-x/` | [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
-| 4. Mega Man Battle Network (GBA) | `battle-network/` | [MMBN-Companion-0.2.apk](battle-network/MMBN-Companion-0.2.apk) |
+| 4. Mega Man Battle Network (GBA) | `battle-network/` | [MMBN-Companion-0.3.apk](battle-network/MMBN-Companion-0.3.apk) |
 | 5. Kirby (NES/GB/GBC/GBA) | `kirby/` | Planned |
 | 6. Final Fantasy (NES/SNES/GBA) | `final-fantasy/` | [FF-Companion-0.3.apk](final-fantasy/FF-Companion-0.3.apk) |
 | 7. Castlevania (GBA/NDS) | `castlevania/` | [CV-Companion-0.3.apk](castlevania/CV-Companion-0.3.apk) |
@@ -75,12 +75,15 @@ Golden Sun and The Lost Age (GBA, USA/Europe) and Dark Dawn (DS, USA/Australia).
 
 SHA-256 of GS-Companion-0.1.apk: `9ef542ae73cb0e438d1b2467c62d044d9a23e9304bd3acb9cb6c748f54fe8e73`
 
-## Mega Man Battle Network: version 0.2
+## Mega Man Battle Network: version 0.3
 Every Mega Man Battle Network game on the GBA (USA): BN1, BN2, BN3 White and Blue, BN4 Red Sun and Blue Moon, BN5 Team
 ProtoMan and Team Colonel, BN6 Cybeast Gregar and Falzar. Android 7.0 or newer, arm64 (Retroid Pocket 5, Retroid
-Pocket Duo and similar). Installs over 0.1 (same signing key) and keeps your saves.
+Pocket Duo and similar). Installs over 0.1 and 0.2 (same signing key) and keeps your saves.
 
-- New in 0.2: BN4, BN5 and BN6 (all six versions): folders, library (Standard, Mega, Giga), chip counts, HP, Zenny,
+- New in 0.3: BN4 Red Sun and Blue Moon keep reading your folder, library, HP and Zenny after the game moves its save
+  data in memory (0.2 stopped reading them part-way through play). BN5 and BN6 find their save data the same way. The
+  same fix as the MMBN pack 0.3 in the Retro Companions app.
+- In 0.2: BN4, BN5 and BN6 (all six versions): folders, library (Standard, Mega, Giga), chip counts, HP, Zenny,
   BugFrags and every Navi's V1/SP/DS or V1/EX/SP chips. Their Program Advance recipes are not read yet.
 - One app for all ten, picked from the ROM's game code; each game keeps its own saves and save states.
 - Chip names, codes, damage, elements and Program Advance recipes are read from your ROM.
@@ -91,7 +94,7 @@ Pocket Duo and similar). Installs over 0.1 (same signing key) and keeps your sav
   the left edge (swipe right, or press R3).
 - Test build: checked on a computer against each ROM, not yet on a handheld.
 
-SHA-256 of MMBN-Companion-0.2.apk: `17449cbe2284f2ebc53496b0019ffc94d1e4751b885ae2cd9eafbd56f8c9c9bd`
+SHA-256 of MMBN-Companion-0.3.apk: `8d29a55cbcc2ab3ddd7f224b4cb324de984a833c0524653b936eb2972949a45a`
 
 ## Final Fantasy: version 0.3
 Nine Final Fantasy games (USA): Final Fantasy (NES); Final Fantasy II, Final Fantasy III and Mystic Quest (SNES); Dawn of

@@ -5,13 +5,13 @@ Part of [Retro Companions](../../README.md). Game pack: this folder.
 A companion for **every Mega Man Battle Network game on the GBA** (USA): BN1, BN2, BN3 White and Blue, BN4 Red Sun and
 Blue Moon, BN5 Team ProtoMan and Team Colonel, BN6 Cybeast Gregar and Falzar.
 
-**Version 0.2**: [download MMBN-Companion-0.2.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/battle-network/MMBN-Companion-0.2.apk) (also in `downloads/battle-network/`). Android 7.0 or newer.
-It installs over 0.1 and keeps your saves. Test build: the pages were checked on a computer against each ROM and a new
+**Version 0.3**: [download MMBN-Companion-0.3.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/battle-network/MMBN-Companion-0.3.apk) (also in `downloads/battle-network/`). Android 7.0 or newer.
+It installs over 0.1 and 0.2 and keeps your saves. Test build: the pages were checked on a computer against each ROM and a new
 game's memory, not yet on a handheld.
 
-**Pack 0.3** (Retro Companions app, from the pack catalog): BN4 Red Sun and Blue Moon keep reading your folder, library,
+**New in 0.3** (this APK, and pack 0.3 in the Retro Companions app's pack catalog): BN4 Red Sun and Blue Moon keep reading your folder, library,
 HP and Zenny after the game moves its save data in memory (0.2 stopped reading them part-way through play). BN5 and BN6
-find their save data the same way. The standalone MMBN Companion 0.2 APK still has the old reading.
+find their save data the same way.
 
 ## Screenshots
 <p align="center">

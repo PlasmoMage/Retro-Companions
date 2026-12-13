@@ -1,5 +1,5 @@
 (function () {
-// The Crash pack (Crash Bandicoot, Crash Bandicoot 3: Warped; PS1, USA): the HERE and LEVELS pages, read live from the
+// The Crash pack (Crash Bandicoot, Crash Bandicoot 2: Cortex Strikes Back, Crash Bandicoot 3: Warped; PS1, USA): the HERE and LEVELS pages, read live from the
 // game. GPL-3.0-or-later. Addresses and level lists are in data.js (CRASH).
 'use strict';
 var S = window.SHELL, esc = S.esc, store = S.store;
@@ -33,10 +33,19 @@ function readLive() {
       }
     }
     if (L.lives < 0 || L.masks < 0 || L.fruit < 0 || L.unlocked > 60) L.bad = true;
+  } else if (G.kind === 2) {
+    var lv2 = u32(G.level);
+    L.lid = lv2 >>> 8;
+    if (L.lid === G.titleLid || lv2 === 0) return null;
+    L.gems = bits(G.gems, 8); L.crystals = bits(G.crystals, 8);
+    L.lives = fixed(u32(G.lives)); L.masks = -2; L.fruit = fixed(u32(G.fruit));   // -2: the game keeps no mask count here
+    L.here = levelIndex(L.lid);
+    L.boxes = L.here >= 0 ? fixed(u32(G.boxes)) : -1;
+    if ((lv2 & 0xff) || L.lives < 0 || L.fruit < 0 || count(L.gems) > G.max.gems || count(L.crystals) > G.max.crystals) L.bad = true;
   } else {
     var lv3 = u32(G.level);
     L.lid = lv3 >>> 8;
-    if (L.lid === G.titleLid || lv3 === 0) return null;
+    if (L.lid === G.titleLid || L.lid === G.introLid || lv3 === 0) return null;
     L.state = u32(G.state);
     L.gems = bits(G.gems, 8); L.crystals = bits(G.crystals, 6); L.done = bits(G.completed, 8);
     L.sapphire = bits(G.sapphire, 8); L.gold = bits(G.gold, 8); L.powers = u32(G.powers);
@@ -101,7 +110,17 @@ function level3(i) {
   o.line = known.filter(function (x) { return x[1]; }).length + '/' + known.length + (d[4] !== 'boss' && relic(d[1]) ? ' · ' + relic(d[1]).toLowerCase() : '');
   return o;
 }
-function level(i) { return G.kind === 1 ? level1(i) : level3(i); }
+function level2(i) {
+  var d = G.levels[i], o = { i: i, name: d[0], got: [], needs: [], lid: d[1] };
+  if (d[4] === 'level') o.got.push(['Crystal', bit(live.crystals, d[1])]);
+  if (d[4] !== 'boss') o.got.push(['Clear gem', bit(live.gems, d[1])]);
+  if (d[5]) o.got.push([d[5] + ' gem', hasColour3(d[5]), 'gem-' + d[5]]);
+  if (d[6]) o.note = 'Reached by a secret exit in ' + d[6] + '.';
+  o.done = o.got.every(function (x) { return x[1]; });
+  o.line = o.got.length ? o.got.filter(function (x) { return x[1]; }).length + '/' + o.got.length : 'boss';
+  return o;
+}
+function level(i) { return G.kind === 1 ? level1(i) : G.kind === 2 ? level2(i) : level3(i); }
 function relicCount() { var c = 0; for (var i = 0; i < live.sapphire.length; i++) { var v = live.sapphire[i] | live.gold[i]; for (; v; v &= v - 1) c++; } return c; }
 
 // ---------------------------------------------------------------- shared bits
@@ -113,6 +132,7 @@ function mark(x) { return x === null ? '? ' : x ? '✓ ' : '○ '; }
 function detail(o) {
   var h = '';
   if (o.locked) h += '<div class="dim">Not reached yet on the map.</div>';
+  if (o.note) h += '<div class="dim">' + esc(o.note) + '</div>';
   if (o.got.length) h += '<ul class="cr-got">' + o.got.map(function (x) {
     return '<li class="' + (x[1] ? 'cr-yes' : 'cr-no') + (x[2] ? ' cr-' + x[2] : '') + '">' + mark(x[1]) + esc(x[0]) +
       (x[1] === null ? ' <span class="dim">(not tracked yet)</span>' : '') + '</li>'; }).join('') + '</ul>';
@@ -130,6 +150,10 @@ function totals() {
     var col = Object.keys(G.colours).filter(hasColour1);
     h += '<span>' + gems + ' / ' + G.max.gems + ' gems</span></div><div class="dim">Coloured gems: ' + (col.length ? esc(col.join(', ')) : 'none') +
       ' · Keys ' + keys + ' / ' + G.max.keys;
+  } else if (G.kind === 2) {
+    var cl = Object.keys(G.colours).filter(hasColour3);
+    h += '<span>' + count(L.crystals) + ' / ' + G.max.crystals + ' crystals</span></div><div class="dim">Gems ' + count(L.gems) + ' / ' + G.max.gems +
+      ' · Coloured gems: ' + (cl.length ? esc(cl.join(', ')) : 'none');
   } else {
     var pw = G.powerList.filter(function (x, k) { return L.powers & (1 << k); }).map(function (x) { return x[0]; });
     var r = { Sapphire: 0, Gold: 0, Platinum: 0 }, rc = 0;
@@ -138,7 +162,8 @@ function totals() {
       ' · Relics ' + rc + ' / ' + G.max.relics + (rc ? ' (' + r.Sapphire + ' sapphire, ' + r.Gold + ' gold, ' + r.Platinum + ' platinum)' : '') +
       '<br>Powers: ' + (pw.length ? esc(pw.join(', ')) : 'none yet');
   }
-  return h + ' · Lives ' + (L.lives < 0 ? '?' : L.lives) + ' · Aku Aku ' + (L.masks < 0 ? '?' : L.masks) + ' · Wumpa ' + (L.fruit < 0 ? '?' : L.fruit) + '</div></div>';
+  return h + ' · Lives ' + (L.lives < 0 ? '?' : L.lives) + (L.masks === -2 ? '' : ' · Aku Aku ' + (L.masks < 0 ? '?' : L.masks)) + ' · Wumpa ' + (L.fruit < 0 ? '?' : L.fruit) +
+    (G.kind === 2 ? '<br>The gem count includes some levels\' second gems, which the level list does not show yet.' : '') + '</div></div>';
 }
 
 // ---------------------------------------------------------------- HERE
@@ -147,7 +172,7 @@ function hereHtml() {
   var h = badNote() + totals();
   if (live.here < 0) {
     if (G.kind === 1 && live.lid === G.map) return h + '<div class="dim">On the island map.</div>';
-    if (G.kind === 3 && live.lid === G.warp) return h + '<div class="dim">In the warp room.</div>';
+    if (G.kind !== 1 && live.lid === G.warp) return h + '<div class="dim">In the warp room.</div>';
     return h + '<div class="dim">Not in a level the pack knows.</div>';
   }
   var o = level(live.here), extra = '';
@@ -157,6 +182,7 @@ function hereHtml() {
       Math.min(100, Math.round(live.boxes * 100 / max)) + '%"></b></i></div>' +
       (o.got.length && !o.got[0][1] ? '<div class="dim">The gem is given for every box broken in one go, without losing a life.</div>' : '');
   }
+  if (G.kind === 2 && live.boxes >= 0) extra = '<div class="dim">Boxes broken in this level: ' + live.boxes + '</div>';
   if (G.kind === 1 && live.tokens) {
     var t = live.tokens, tk = ['Tawna', 'Brio', 'Cortex'].filter(function (k) { return t[k]; }).map(function (k) { return k + ' ' + t[k] + '/3'; });
     if (tk.length) extra += '<div class="dim">Tokens: ' + esc(tk.join(' · ')) + '</div>';
@@ -167,7 +193,7 @@ function hereHtml() {
 // ---------------------------------------------------------------- LEVELS
 function groupOf(i) {
   var d = G.levels[i];
-  if (G.kind === 3) return d[3] - 1;
+  if (G.kind !== 1) return d[3] - 1;
   var g = 0; G.islands.forEach(function (x, k) { if (d[2] >= x[1]) g = k; }); return g;
 }
 function groupName(g) { return G.kind === 1 ? G.islands[g][0] : G.rooms[g]; }
@@ -192,8 +218,8 @@ window.PACK = {
   name: 'Crash Companion',
   pages: [{ id: 'here', label: 'HERE' }, { id: 'levels', label: 'LEVELS', short: 'ALL' }],
   cover: {
-    norom: 'Choose your Crash Bandicoot or Crash Bandicoot 3: Warped disc (PS1, USA) to begin.',
-    badrom: 'That disc is not Crash Bandicoot or Crash Bandicoot 3: Warped (PS1, USA).'
+    norom: 'Choose your Crash Bandicoot, Crash Bandicoot 2 or Crash Bandicoot 3: Warped disc (PS1, USA) to begin.',
+    badrom: 'That disc is not Crash Bandicoot, Crash Bandicoot 2 or Crash Bandicoot 3: Warped (PS1, USA).'
   },
   disclaimer: 'Fan-made and not affiliated with Sony Interactive Entertainment, Naughty Dog or Activision. No game files are included: you use your own.',
   setGame: function (g) {

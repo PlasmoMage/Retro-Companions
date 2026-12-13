@@ -1,9 +1,9 @@
 (function () {
-// The Digimon World pack (PS1, USA): the PARTNER, CITY, CHESTS and CARDS pages, read live from the game. GPL-3.0-or-later.
+// The Digimon pack (PS1, USA): Digimon World's PARTNER, CITY, CHESTS and CARDS pages; Digimon World 2's and 3's and Digital Card Battle's are in game2.js, game3.js and game4.js, read live from the game. GPL-3.0-or-later.
 // Addresses and lists are in data.js (DIGIMON).
 'use strict';
 var S = window.SHELL, esc = S.esc, store = S.store, D = DIGIMON;
-var on = false, live = null, hideDone = store('hidedone') === '1';
+var on = false, other = null, live = null, hideDone = store('hidedone') === '1';
 var AREAS = ['Mansion', 'Ice Sanctuary', 'Lava Cave', 'Great Canyon', "Leomon's Cave", 'Toy Mansion', 'Ogre Fortress',
   'Secret Beach Cave', 'Factorial Town', 'Mt. Infinity', 'Tropical Jungle', 'Mt. Panorama', 'Dragon Eye Lake', 'Back Dimension'];
 
@@ -125,17 +125,27 @@ function chestsHtml() {
   return h;
 }
 
+// the ALL / NOT DONE filter, lent to game3.js and game4.js
+window.DG = { filter: filter, row: row, hideDone: function () { return hideDone; } };
+
+var PAGES1 = [{ id: 'partner', label: 'PARTNER' }, { id: 'city', label: 'CITY' }, { id: 'chests', label: 'CHESTS' }, { id: 'cards', label: 'CARDS' }];
+
 window.PACK = {
-  name: 'Digimon World Companion',
-  pages: [{ id: 'partner', label: 'PARTNER' }, { id: 'city', label: 'CITY' }, { id: 'chests', label: 'CHESTS' }, { id: 'cards', label: 'CARDS' }],
+  name: 'Digimon Companion',
+  pages: PAGES1,
   cover: {
-    norom: 'Choose your Digimon World disc (PS1, USA) to begin.',
-    badrom: 'That disc is not Digimon World (PS1, USA).'
+    norom: 'Choose your Digimon World (1, 2 or 3) or Digimon Digital Card Battle disc (PS1, USA) to begin.',
+    badrom: 'That disc is not Digimon World 1, 2 or 3 or Digimon Digital Card Battle (PS1, USA).'
   },
   disclaimer: 'Fan-made and not affiliated with Bandai Namco Entertainment. No game files are included: you use your own.',
-  setGame: function (g) { on = g === 1; live = null; return on ? { title: D.title, short: D.short } : null; },
-  update: function () { live = on ? readLive() : null; return ''; },
-  html: function (p) { return !on ? '' : p === 'partner' ? partnerHtml() : p === 'city' ? cityHtml() : p === 'chests' ? chestsHtml() : p === 'cards' ? cardsHtml() : ''; },
+  setGame: function (g) {
+    on = g === 1; other = g === 2 ? window.DW2 : g === 3 ? window.DW3 : g === 4 ? window.DW4 : null; live = null;
+    if (other) { window.PACK.pages = other.pages; other.reset(); return other.title; }
+    window.PACK.pages = PAGES1;
+    return on ? { title: D.title, short: D.short } : null;
+  },
+  update: function () { if (other) return other.update(); live = on ? readLive() : null; return ''; },
+  html: function (p) { return other ? other.html(p) : !on ? '' : p === 'partner' ? partnerHtml() : p === 'city' ? cityHtml() : p === 'chests' ? chestsHtml() : p === 'cards' ? cardsHtml() : ''; },
   click: function (p, e) {
     if (e.target.id === 'dg-all' || e.target.id === 'dg-left') {
       hideDone = e.target.id === 'dg-left'; store('hidedone', hideDone ? '1' : '0'); return true;

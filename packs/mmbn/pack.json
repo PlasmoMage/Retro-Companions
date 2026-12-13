@@ -3,7 +3,7 @@
   "name": "MMBN Companion",
   "about": "Every Mega Man Battle Network game on the GBA (USA): folder, chip library, Navis and guide, with chip names and Program Advances read from your ROM.",
   "appId": "com.plasmomage.mmbncompanion",
-  "version": "0.2",
+  "version": "0.3",
   "keystore": "mmbncompanion",
   "agent": "MMBNCompanion",
   "filePrefix": "n",

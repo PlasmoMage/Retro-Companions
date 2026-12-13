@@ -9,6 +9,18 @@ Blue Moon, BN5 Team ProtoMan and Team Colonel, BN6 Cybeast Gregar and Falzar.
 It installs over 0.1 and keeps your saves. Test build: the pages were checked on a computer against each ROM and a new
 game's memory, not yet on a handheld.
 
+## Screenshots
+<p align="center">
+  <img src="docs/screenshots/battle-network-1.png" width="32%" alt="Mega Man Battle Network on the top screen, its FOLDER page on the bottom">
+  <img src="docs/screenshots/battle-network-3-white.png" width="32%" alt="Mega Man Battle Network 3 White on the top screen, its GUIDE page (mystery data) on the bottom">
+  <img src="docs/screenshots/battle-network-6-cybeast-gregar.png" width="32%" alt="Mega Man Battle Network 6 Cybeast Gregar on the top screen, its FOLDER page on the bottom">
+</p>
+
+Battle Network 1, 3 White and 6 Cybeast Gregar on a two-screen handheld (top 1920x1080, bottom 1240x1080, as on a
+Retroid Pocket Duo). Each is a real frame from the app's emulator core and the companion page read from that same
+moment's memory, so both screens agree. They are early in a new game; no progress was set through memory. They are
+composed on a computer by `tests/dual_screenshot.py` (pages by `tests/page_preview.js`), not photographed on a device.
+
 ## What works now
 - One app for all ten games, recognised from the game code; each keeps its own saves and save states.
 - **Chip data comes from your ROM**: names, codes, damage, element, MB and library numbers are read from the cartridge you

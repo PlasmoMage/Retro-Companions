@@ -27,6 +27,9 @@ var MMBN = (function () {
   // the code above them), folders (how many, one after the other), lib (one bit
   // per chip id, high bit first: the chip library), pack (one record per chip id: how many you own of each of its codes),
   // hp/maxHp (u16), zenny (u32), frags (u16). BN4-BN6 keep a checked copy of Zenny and BugFrags: only read them.
+  // block (BN4-BN6): the game finds its save block through a pointer table in work RAM, and BN4 moves that block about
+  // while you play. The addresses above are where the block sits when the table's entry points at rec; the page reads the
+  // entry and shifts them by the difference (all but the ones in fixed, which are outside the block).
   var GAMES = {
     1: {
       title: 'Mega Man Battle Network', short: 'BN1', gen: 1, text: TEXT1,
@@ -60,33 +63,35 @@ var MMBN = (function () {
       ram: { folder: 0x9410, folders: 3, fmt: 'u16', lib: 0x8330, pack: 0x9F60, packRec: 0x12, hp: 0x98A0, maxHp: 0x98A2, zenny: 0x98F4, frags: 0x98F8 },
       quests: true
     },
-    5: bn4('Mega Man Battle Network 4 Red Sun', 'BN4 RS', 0x7481D8, 0),
-    6: bn4('Mega Man Battle Network 4 Blue Moon', 'BN4 BM', 0x747CCC, -0x17C),
+    5: bn4('Mega Man Battle Network 4 Red Sun', 'BN4 RS', 0x7481D8),
+    6: bn4('Mega Man Battle Network 4 Blue Moon', 'BN4 BM', 0x747CCC),
     7: bn5('Mega Man Battle Network 5 Team ProtoMan', 'BN5 TP', 0x1E214, 0x734DC8),
     8: bn5('Mega Man Battle Network 5 Team Colonel', 'BN5 TC', 0x1E210, 0x736084),
     9: bn6('Mega Man Battle Network 6 Cybeast Gregar', 'BN6 G', 0x6E88D0),
     10: bn6('Mega Man Battle Network 6 Cybeast Falzar', 'BN6 F', 0x6EA94C)
   };
-  // BN4: Blue Moon's save sits 0x17C lower in work RAM than Red Sun's.
-  function bn4(title, short, names, d) {
+  function bn4(title, short, names) {
     return {
       title: title, short: short, gen: 4, text: TEXT4,
       rom: { chips: 0x0197EC, rec: 0x2C, count: 390, names: names, maxLib: 330 },
-      ram: { folder: 0xA820 + d, folders: 3, fmt: 'p9', lib: 0xA714 + d, pack: 0xA8D8 + d, packRec: 0x0C, hp: 0xA344 + d, maxHp: 0xA346 + d, zenny: 0xA398 + d, frags: 0xA39C + d }
+      ram: { folder: 0xA820, folders: 3, fmt: 'p9', lib: 0xA714, pack: 0xA8D8, packRec: 0x0C, hp: 0xA344, maxHp: 0xA346, zenny: 0xA398, frags: 0xA39C,
+        block: { table: 0x11E70, entry: 16, rec: 0xA324 } }
     };
   }
   function bn5(title, short, chips, names) {
     return {
       title: title, short: short, gen: 5, text: TEXT5,
       rom: { chips: chips, rec: 0x2C, count: 350, names: names, maxLib: 330 },
-      ram: { folder: 0xADF4, folders: 3, fmt: 'p9', lib: 0xACC8, pack: 0xAEAC, packRec: 0x0C, hp: 0xD2E8, maxHp: 0xD2EA, zenny: 0xA99C, frags: 0xA9A0 }
+      ram: { folder: 0xADF4, folders: 3, fmt: 'p9', lib: 0xACC8, pack: 0xAEAC, packRec: 0x0C, hp: 0xD2E8, maxHp: 0xD2EA, zenny: 0xA99C, frags: 0xA9A0,
+        block: { table: 0x12440, entry: 15, rec: 0xA940, fixed: ['hp', 'maxHp'] } }
     };
   }
   function bn6(title, short, names) {
     return {
       title: title, short: short, gen: 6, text: TEXT6,
       rom: { chips: 0x021DA8, rec: 0x2C, count: 410, names: names, maxLib: 330 },
-      ram: { folder: 0xA178, folders: 3, fmt: 'p9', lib: 0xA04C, pack: 0xA230, packRec: 0x0C, hp: 0xC80C, maxHp: 0xC80E, zenny: 0x9BDC, frags: 0x9BE0 }
+      ram: { folder: 0xA178, folders: 3, fmt: 'p9', lib: 0xA04C, pack: 0xA230, packRec: 0x0C, hp: 0xC80C, maxHp: 0xC80E, zenny: 0x9BDC, frags: 0x9BE0,
+        block: { table: 0x113B0, entry: 15, rec: 0x9B80, fixed: ['hp', 'maxHp'] } }
     };
   }
   var BN3_TIPS = [

@@ -104,12 +104,21 @@ function ensureRom() {                                       // the ROM may stil
 function chipName(id) { var c = chips && chips[id]; return c ? c.name : '#' + id; }
 
 // ---------------------------------------------------------------- reading the game's memory
+function where() {                                           // BN4-BN6: the addresses, shifted to where the save block is now
+  var R = G.ram, B = R.block;
+  if (!B) return R;
+  var p = mem(B.table + 4 * B.entry, 4), a = p.length < 4 ? 0 : (p[0] | p[1] << 8 | p[2] << 16) + p[3] * 16777216;
+  if (a < 0x02000000 || a >= 0x02040000) return null;        // not set up yet (title screen, or between scenes)
+  var d = a - 0x02000000 + 0x8000 - B.rec, out = {};
+  for (var k in R) out[k] = typeof R[k] === 'number' && k !== 'folders' && k !== 'packRec' && (B.fixed || []).indexOf(k) < 0 ? R[k] + d : R[k];
+  return out;
+}
 function readLive() {
-  var R = G && G.ram;
-  if (!R || !chips) return null;
+  var R = G && G.ram && chips ? where() : null;
+  if (!R) return null;
   var st = mem(R.hp, 4), z = mem(R.zenny, 4);
   if (st.length < 4) return null;
-  var L = { hp: u16(st, 0), maxHp: u16(st, 2), zenny: (z[0] | z[1] << 8 | z[2] << 16) + z[3] * 16777216 };
+  var L = { R: R, hp: u16(st, 0), maxHp: u16(st, 2), zenny: (z[0] | z[1] << 8 | z[2] << 16) + z[3] * 16777216 };
   if (R.frags) { var f = mem(R.frags, 2); L.frags = u16(f, 0); }
   L.lib = mem(R.lib, 0x40);
   var step = R.fmt === 'u16' ? 0x78 : 0x3C, fb = mem(R.folder, step * R.folders);
@@ -132,7 +141,7 @@ function readLive() {
 }
 function inLib(id) { return !!(live && live.lib.length && live.lib[id >> 3] & (0x80 >> (id & 7))); }
 function packOf(id) {                                         // how many you own of each of the chip's codes (folder included)
-  var R = G.ram, o = id * R.packRec;
+  var R = live.R, o = id * R.packRec;
   return packAll && packAll.length >= o + 6 ? Array.prototype.slice.call(packAll, o, o + 6) : [];
 }
 
@@ -203,7 +212,7 @@ function libHtml() {
   if (G.gen >= 3) ['std', 'mega', 'giga'].forEach(function (k) { h += '<button data-cls="' + k + '"' + (libClass === k ? ' class="on"' : '') + '>' + { std: 'STANDARD', mega: 'MEGA', giga: 'GIGA' }[k] + '</button>'; });
   h += '<button id="missing"' + (missingOnly ? ' class="on"' : '') + '>MISSING ONLY</button></div>';
   var cls = G.gen >= 3 ? libClass : 'std', groups = {}, keys = [];
-  packAll = live && live.valid ? mem(G.ram.pack, Math.min(G.rom.count, G.gen >= 4 ? 321 : 512) * G.ram.packRec) : null;   // one read for the whole page
+  packAll = live && live.valid ? mem(live.R.pack, Math.min(G.rom.count, G.gen >= 4 ? 321 : 512) * live.R.packRec) : null;   // one read for the whole page
   chips.forEach(function (c) {
     if (!c || !c.inLib || c.cls !== cls) return;
     if (!groups[c.lib]) { groups[c.lib] = []; keys.push(c.lib); }

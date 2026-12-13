@@ -25,6 +25,7 @@ the parts below, each under its own licence.
 | Archipelago Spyro worlds: Spyro-Archipelago (Hecster4), S2AP and S3AP (ArsonAssassin, Uroogla) (addresses and lists only) | The addresses and the level, orb, egg and skill point lists in `packs/spyro/data.js` | MIT | [`Spyro-Archipelago-MIT.txt`](Spyro-Archipelago-MIT.txt) |
 | Archipelago Crash worlds: C1AP and C3AP (caioaletroca) (addresses and lists only) | The addresses and level lists in `packs/crash/data.js` | MIT | [`Crash-Archipelago-MIT.txt`](Crash-Archipelago-MIT.txt) |
 | DWAP, the Archipelago client for Digimon World (ArsonAssassin) (addresses and lists only) | The addresses, recruit, chest and item lists in `packs/digimon/data.js` | MIT | [`DWAP-MIT.txt`](DWAP-MIT.txt) |
+| ReGame Labs' decompilations of Digimon World 3 (dw3_decomp) and Digimon Digital Card Battle (dcb_decomp) (memory layout only) | The addresses in `packs/digimon/data3.js` and `data4.js`; no code is copied, and the names are read from the player's disc | MIT | [`ReGame-Labs-decomps-MIT.txt`](ReGame-Labs-decomps-MIT.txt) |
 | Archipelago MMBN3 and CotM worlds (addresses only) | The BN3 mystery data and job list in `packs/mmbn/bn3quests.js`; Circle of the Moon's cards, magic items and boss flags in `packs/castlevania/data.js` | MIT | [`Archipelago-MIT.txt`](Archipelago-MIT.txt) |
 
 Genesis core choice (plan step 5): clownmdemu was picked over BlastEm (GPL-3.0). BlastEm has no arm64 code

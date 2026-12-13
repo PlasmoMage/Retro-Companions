@@ -3,7 +3,7 @@
 Goal: companion packs for the series below, in the one app (Retro Companions). The PS1 ones run on the core the app
 already has (0.8); PSP, Nintendo 64 and Dreamcast each need a new core, and all three need 3D rendering in the app first.
 
-**Status:** Spyro, Crash (Crash 1 and 3) and Digimon World and Digimon World 2 on PS1 are done; Crash 2 and Resident Evil
+**Status:** Spyro, Crash (Crash 1 and 3) and Digimon World 1, 2 and 3 and Digimon Digital Card Battle on PS1 are done; Crash 2 and Resident Evil
 (`docs/PLAN_PS1_DS.md`) wait for a checked, licensed memory map, and so do most of the PS1 series below (see "Sources
 for the PS1 series"). Numbers continue the list in the main README.
 
@@ -32,8 +32,9 @@ A pack is built only from a memory map with a usable licence, and only for the E
 - **Digimon World:** ArsonAssassin's DWAP, the Archipelago client (MIT): partner stats, Bits, the bag, prosperity,
   recruits, chests, cards. Built: `packs/digimon`. **Digimon World 2:** no source found, so it was mapped on the
   user's own disc (found and checked in the emulator; `packs/digimon/RAM.md`): the Digi-Beetle, the team, items, parts
-  and the floor; story progress and the Server still to find. Digimon World 3 and Digital Card Battle: discs on hand,
-  not mapped yet.
+  and the floor; story progress and the Server still to find. **Digimon World 3** and **Digital Card Battle:** ReGame
+  Labs' matching decompilations dw3_decomp and dcb_decomp (MIT) lay out the save of the USA discs; built, and the main
+  values checked on the user's discs.
 - **King's Field:** AnatoliySolomichev's kings_field_2_re (MIT) maps King's Field II (SLUS-00255): level, experience,
   HP, MP, gold, the map number and the inventory counts. It has no item or area names by number (it reads them from
   the disc), so a pack would only repeat the game's own status screen; waiting for names. Nothing for King's Field (1995).
@@ -112,7 +113,7 @@ A pack is built only from a memory map with a usable licence, and only for the E
 
 8. **PS1, the rest:** disc swapping (.m3u playlists and a swap button; done), a BIOS file you pick (optional; done), and
    RetroAchievements for .chd (done). Then the Resident Evil and Crash Bandicoot packs (Crash 1 and 3 done;
-   Crash 2 and Resident Evil wait for a checked, licensed memory map), then the PS1 series above (Digimon World and Digimon World 2 done;
+   Crash 2 and Resident Evil wait for a checked, licensed memory map), then the PS1 series above (the four Digimon games done;
    the rest wait for sources, below).
 9. **3D rendering in the app** (OpenGL ES for cores that need it), tested with one core.
 10. **Nintendo 64:** core test (licence, speed, memory), add the core, first pack.

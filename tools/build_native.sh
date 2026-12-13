@@ -70,7 +70,7 @@ if [ "$T" = android ]; then
   for f in l2core l2jni; do $CC -O2 -fPIC -fvisibility=hidden -Wall -I"$H" -c "$ROOT/native/$f.c" -o "$O/$f.o"; done
   # RetroAchievements: rcheevos and the glue that feeds it from the core
   RC=$ROOT/native/rcheevos; mkdir -p "$O/rc"; RCOBJS=
-  for f in "$ROOT/native/ra.c" $RC/src/api/rc_api_{common,info,runtime,user}.c \
+  for f in "$ROOT/native/ra.c" "$ROOT/native/chdreader.c" $RC/src/api/rc_api_{common,info,runtime,user}.c \
            $RC/src/client/rc_client{,_async,_do_frame,_external,_game,_info,_load,_server,_user,_raintegration}.c \
            $RC/src/hash/{rc_hash,rc_hash_rom,rc_hash_disc,rc_hash_zip,rc_hash_encrypted,rc_cdreader,aes}.c \
            $RC/src/runtime/rc_{alloc,condition,condset,consoleinfo,format,lboard,memref,operand,richpresence,runtime,runtime_progress,trigger,typed_value,value}.c \

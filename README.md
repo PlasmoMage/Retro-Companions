@@ -41,7 +41,7 @@ a handheld. If you find something wrong, please open an issue.
 ### Retro Companions, the one app (new)
 
 NES, SNES, GBA, DS, Genesis and PS1 games from your ROM folder, each with its companion pack: Mega Man 1-6, Mega Man X,
-Battle Network, Final Fantasy, Castlevania, Golden Sun, Shining Force and Spyro are built in, and more install from the pack
+Battle Network, Final Fantasy, Castlevania, Golden Sun, Shining Force, Spyro, Crash and Digimon World are built in, and more install from the pack
 catalog. Saves sync through a folder you choose.
 **Version 0.8: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.8.apk)** · [details](app/README.md)
 
@@ -61,8 +61,12 @@ and keep working.
 | 7 | [Castlevania](packs/castlevania/README.md) | GBA / NDS | Six games, read live: status, souls, glyphs, relics, quests | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania/CV-Companion-0.3.apk) |
 | 8 | [Spyro](packs/spyro/README.md) | PS1 | All three games, read live: gems, dragons, orbs, talismans, eggs, level by level | In Retro Companions 0.8 |
 | 9 | Resident Evil | PS1 | Item box, files, keys, things you can miss | Planned |
-| 10 | Crash Bandicoot | PS1 | Crystals, gems and relics | Planned |
+| 10 | [Crash Bandicoot](packs/crash/README.md) | PS1 | Crash 1 and 3, read live: gems, keys, crystals, relics, boxes, level by level (Crash 2 to come) | In the pack catalog (Retro Companions 0.8 or newer) |
 | 11 | [Mega Man](packs/mm/README.md) | NES | Mega Man 1-6, read live: weapons, tanks, boss life, stage select | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-nes/MM-Companion-0.3.apk) |
+| 17 | [Digimon World](packs/digimon/README.md) | PS1 | Digimon World, read live: partner stats, bag, recruits, chests, cards, prosperity (Digimon World 2, 3 and Digital Card Battle to come) | In the pack catalog (Retro Companions 0.8 or newer) |
+
+Planned next: 26 more series on PS1, PSP, Nintendo 64 and Dreamcast, from King's Field and Persona to Ogre Battle 64
+and D2: [the list and plan](docs/PLAN_MORE_SYSTEMS.md).
 
 Each name links to its page, with everything it does and what is planned. Release notes and checksums:
 [`downloads/`](downloads/README.md). PS1 games run only in the one app, Retro Companions, from 0.8 ([plan](docs/PLAN_PS1_DS.md)).
@@ -95,7 +99,7 @@ it under the terms of the GNU General Public License, version 3 or (at your opti
 **no warranty**; see `LICENSE`.
 
 **Trademarks and game content.** Mega Man, Mega Man X and Mega Man Battle Network are trademarks of Capcom; Golden Sun of Nintendo; Shining Force of Sega; Castlevania
-of Konami; Spyro the Dragon of Activision; The Legend of Zelda of Nintendo; Final Fantasy of Square Enix. They are used only to say which games each
+of Konami; Spyro the Dragon and Crash Bandicoot of Activision; Digimon of Bandai; The Legend of Zelda of Nintendo; Final Fantasy of Square Enix. They are used only to say which games each
 companion works with. No game code, graphics, music or text is included: every app needs the player's own ROM, and the
 companion pages are written by hand. The app icons are AI-generated fan art, made with ChatGPT and supplied by the project owner.
 
@@ -108,7 +112,7 @@ with the patches in `native/`. The Zelda GBC Companion is built from
 [`apps/zelda-gbc`](apps/zelda-gbc), which has its own build scripts and licences (SameBoy, MIT, in `apps/zelda-gbc/docs/licenses/`).
 
 The companions are adapted from **Lufia II Dual** by Zu Reviews ([Lufia2Screens](https://github.com/ZuReviews/Lufia2Screens), GPL-3.0),
-whose credits follow. Fan-made, not affiliated with Activision, Capcom, Insomniac Games, Konami, Nintendo, Sega, Sony Interactive Entertainment or Square Enix.
+whose credits follow. Fan-made, not affiliated with Activision, Bandai Namco Entertainment, Capcom, Insomniac Games, Konami, Nintendo, Sega, Sony Interactive Entertainment or Square Enix.
 
 Licensed **GPL-3.0-or-later** (see `LICENSE`), because bsnes is GPLv3. Every licence text, and what it covers, is listed in
 [`licenses/`](licenses/README.md).
@@ -131,6 +135,10 @@ Retro Companions' launcher icon (0.6 on; the current one from 0.8 on) was genera
 The BN3 mystery data and job flags in `packs/mmbn/bn3quests.js` come from the Archipelago MMBN3 world (MIT; `licenses/Archipelago-MIT.txt`).
 The Spyro addresses and level, orb, egg and skill point lists in `packs/spyro/data.js` come from the Archipelago worlds for the three
 games by Hecster4, ArsonAssassin and Uroogla (MIT; `licenses/Spyro-Archipelago-MIT.txt`).
+The Crash addresses and level lists in `packs/crash/data.js` come from caioaletroca's Archipelago worlds C1AP and C3AP
+(MIT; `licenses/Crash-Archipelago-MIT.txt`).
+The Digimon World addresses and recruit, chest and item lists in `packs/digimon/data.js` come from ArsonAssassin's
+DWAP, the Archipelago client for Digimon World (MIT; `licenses/DWAP-MIT.txt`).
 The Golden Sun Djinn and summon facts follow the Golden Sun Universe wiki (goldensunwiki.net); the pages are written by hand.
 The Shining Force addresses come from the Shining Force Central disassemblies (**SF1DISASM** and **SF2DISASM**), used as
 facts only: no code or text is copied from them, and the names the pack shows are read from the player's ROM.

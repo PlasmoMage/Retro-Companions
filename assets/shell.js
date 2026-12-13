@@ -212,6 +212,12 @@ function gear() {
   var ds = !!(N.ds && N.ds());
   $('dsset').hidden = !ds;
   if (ds) each('#dslayout button', function (b) { var v = +b.getAttribute('data-v'); b.classList.toggle('on', v === N.dsLayout()); b.onclick = function () { N.setDsLayout(v); gear(); }; });
+  var dk = null; try { dk = N.discs ? JSON.parse(N.discs() || 'null') : null; } catch (e) { }
+  $('discset').hidden = !(dk && dk.list && dk.list.length > 1);
+  if (dk && dk.list) {
+    setHtml($('discs'), dk.list.map(function (n, i) { return '<button data-v="' + i + '" title="' + esc(n) + '">DISC ' + (i + 1) + '</button>'; }).join(''));
+    each('#discs button', function (b) { var v = +b.getAttribute('data-v'); b.classList.toggle('on', v === dk.in); b.onclick = function () { if (v !== dk.in) { N.setDisc(v); setTimeout(gear, 400); } }; });
+  }
   each('#fontset button', function (b) { var f = b.getAttribute('data-f'); b.classList.toggle('on', f === (store('font') || '')); b.onclick = function () { store('font', f); applyFont(); gear(); }; });
   if (N.systemLabel) $('map-pos').textContent = 'MATCH ' + N.systemLabel() + ' POSITIONS';
   var md = !!(N.system && N.system() === 'md');                         // the Genesis is always mapped by position

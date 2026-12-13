@@ -1,0 +1,12 @@
+{
+  "id": "digimon",
+  "name": "Digimon World Companion",
+  "about": "Digimon World (PS1, USA), read live from the game: your partner (kind, HP and MP, stats, age, weight, lives, happiness, discipline), the bag, Bits, File City's prosperity, who you have recruited, the treasure chests opened and the cards collected, card by card.",
+  "version": "0.2",
+  "scripts": ["data.js", "game.js"],
+  "tickHz": 2,
+  "writesMemory": false,
+  "games": [
+    { "id": 1, "system": "psx", "serial": "SLUS-01032", "name": "Digimon World (PS1, USA)" }
+  ]
+}

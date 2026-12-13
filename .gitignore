@@ -13,3 +13,8 @@ out/
 *.gba
 *.nds
 *.cht
+# PS1 BIOS files (never in git)
+bios-*.bin
+scph*.bin
+SCPH*.BIN
+*.bios

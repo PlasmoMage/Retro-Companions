@@ -17,8 +17,9 @@ Test build: checked on a computer, not yet on a handheld.
 ## Features
 
 - **Library:** choose your ROM folder once (Android's folder picker); your games are listed by system with recently
-  played first: NES `.nes`, SNES `.sfc` and `.smc`, GBA `.gba`, DS `.nds`, Genesis `.md`, `.gen` and `.bin`, PS1 `.chd`, `.cue` and `.pbp`, up to four
-  folders down. A `.bin` next to a `.cue` is a CD image and is left out. A SNES copier header is dropped when the game
+  played first: NES `.nes`, SNES `.sfc` and `.smc`, GBA `.gba`, DS `.nds`, Genesis `.md`, `.gen` and `.bin`, PS1 `.chd`, `.cue`, `.pbp` and `.m3u`, up to four
+  folders down. A `.bin` next to a `.cue` is a CD image and is left out. A PS1 game on several discs (files named
+  `Game (Disc 1).chd`, `Game (Disc 2).chd` in one folder, or listed one per line in `Game.m3u`) shows as one game. A SNES copier header is dropped when the game
   starts. A big ROM (a DS game) is copied into the app once and kept until you play another game, so it starts at once
   the next time. Box art comes from libretro-thumbnails (thumbnails.libretro.com) by the ROM's file name, and
   can be switched off. Touch, or the D-pad and A; START for settings.
@@ -26,7 +27,8 @@ Test build: checked on a computer, not yet on a handheld.
   screen (Retroid Pocket 5), and has the second screen on the Retroid Pocket Duo. Fast-forward, screen filters, button
   mapping. On the Genesis the left, lower and right face buttons are A, B and C. DS games show both screens (on the
   Retroid Pocket Duo the touch screen is on the second display; on one display, one above the other or side by side) and
-  need no BIOS or firmware files.
+  need no BIOS or firmware files. PS1 games need none either; a BIOS dumped from your own PlayStation can be added in
+  the library's settings for the few games that need it (the app ships and downloads none).
 - **Saves in a folder you choose:** battery saves (`NAME.srm`, the file RetroArch uses too) and save states
   (`states/NAME/`) are copied there as they are made, and the newer copy is used when a game starts, so Syncthing or
   similar can sync them between devices. Without a save folder they stay inside the app.
@@ -59,9 +61,17 @@ Test build: checked on a computer, not yet on a handheld.
 | Golden Sun | Golden Sun and The Lost Age (GBA), Dark Dawn (DS) | Ticked by hand, as in the [GS Companion](../packs/gs/README.md) |
 | Shining Force | Shining Force I and II (Genesis, USA) | Live: [packs/sf](../packs/sf/README.md) |
 | Spyro | Spyro the Dragon, Spyro 2, Year of the Dragon (PS1, USA) | Live: [packs/spyro](../packs/spyro/README.md) |
+| Crash Bandicoot | Crash Bandicoot, Crash Bandicoot 3: Warped (PS1, USA) | Live: [packs/crash](../packs/crash/README.md) |
+| Digimon World | Digimon World (PS1, USA) | Live: [packs/digimon](../packs/digimon/README.md) |
 
 ## Versions
 
+- **Next** (step 8): PS1 games on several discs: listed as one game (from an `.m3u`, or from files named
+  `(Disc 1)`, `(Disc 2)`), with a DISC choice in settings, one memory card for all discs, and the game starting on the
+  disc that was in last. Save states bring back their disc. An optional PS1 BIOS file of your own (library settings,
+  PS1 BIOS): checked (512 KB, a PlayStation BIOS), kept by region, and used for games of that region.
+  RetroAchievements now find PS1 games in .chd files too (and multi-disc sets by their first disc); .pbp files are
+  still not recognised by RetroAchievements. The Crash pack (Crash Bandicoot and Crash 3) and the Digimon World pack are built in.
 - **0.8** (step 7, PS1): PS1 games with PCSX ReARMed (GPL-2.0-or-later) and its built-in BIOS, so no BIOS file is
   needed. Discs as .chd, .cue with its .bin tracks, or .pbp; packs match a PS1 game by the serial on its disc
   (`"serial": "SCUS-94228"`). L2 and R2 work on PS1; GameShark cheats. The Spyro pack, the first for PS1. The new character-free app icon.

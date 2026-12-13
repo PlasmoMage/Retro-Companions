@@ -34,6 +34,8 @@ final class Emu extends Thread {
     /** A cheat has been used since this game was started: achievements stay off until it is started again. */
     volatile boolean cheated;
     volatile String error = "";
+    /** The discs of a multi-disc set (PS1 .m3u or .pbp), as JSON {"in":index,"list":[names]}; "" for one disc. */
+    volatile String discs = "";
     volatile long frames;
     private final Object pauseLock = new Object();
     private final ConcurrentLinkedQueue<Runnable> jobs = new ConcurrentLinkedQueue<Runnable>();
@@ -109,10 +111,45 @@ final class Emu extends Thread {
             boolean ok = Native.stateLoad(stateDir + "/slot" + slot + ".state") == 0;
             if (ok) {
                 if (new java.io.File(stateDir, "slot" + slot + ".cheated").exists()) taint();
+                readDiscs(); rememberDisc();                            // a state brings back the disc it was saved with
                 try { Native.raReset(); } catch (Throwable ignored) { }
             }
             host.osd(ok ? "STATE " + slot + " LOADED" : "NO STATE " + slot);
         } });
+    }
+    /** Swaps to disc i (from 0) and remembers it, so the game starts on it next time. */
+    void setDisc(final int i) {
+        post(new Runnable() { public void run() {
+            int r = Native.discSet(i);
+            readDiscs();
+            if (r == 0) rememberDisc();
+            host.osd(r == 0 ? "DISC " + (i + 1) + " IN" : "DISC NOT CHANGED");
+        } });
+    }
+    private void readDiscs() {
+        int n = Native.discCount();
+        if (n < 2) { discs = ""; return; }
+        org.json.JSONArray list = new org.json.JSONArray();
+        for (int i = 0; i < n; i++) { String l = Native.discLabel(i); list.put(l.isEmpty() ? "Disc " + (i + 1) : l); }
+        discs = "{\"in\":" + Native.discIndex() + ",\"list\":" + list + "}";
+    }
+    /** <stateDir>/disc: the disc in ("1") and its file, read before the next load (Native.discStart). */
+    private void rememberDisc() {
+        int i = Native.discIndex();
+        java.io.File f = new java.io.File(stateDir, "disc");
+        if (i <= 0) { f.delete(); return; }
+        new java.io.File(stateDir).mkdirs();
+        try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { o.write((i + "\n" + Native.discPath(i)).getBytes("UTF-8")); } catch (Exception ignored) { }
+    }
+    private void startDisc() {
+        java.io.File f = new java.io.File(stateDir, "disc");
+        if (!f.isFile() || f.length() > 4096) return;
+        try {
+            byte[] b = new byte[(int) f.length()];
+            try (java.io.FileInputStream in = new java.io.FileInputStream(f)) { int n = 0; while (n < b.length) { int k = in.read(b, n, b.length - n); if (k < 0) break; n += k; } }
+            String[] t = new String(b, "UTF-8").split("\n", 2);
+            if (t.length == 2) Native.discStart(Integer.parseInt(t[0].trim()), t[1]);
+        } catch (Exception ignored) { }
     }
     void setCheats(final String codes) {
         cheats = codes;
@@ -124,10 +161,13 @@ final class Emu extends Thread {
 
     @Override public void run() {
         try {
+            if (sys == Sys.PSX && Bios.changed) { Bios.changed = false; Native.closeCore(); }   // so the core finds the new BIOS
             if (Native.useSystem(sys.name) != 0) { error = "no " + sys.label + " core in this app"; return; }
             if (Native.init(sysDir, saveDir) != 0) { error = "core init failed"; return; }   // once per core; again after a switch
+            startDisc();
             int r = Native.load(romPath);
             if (r != 0) { error = "load failed (" + r + ")"; return; }
+            readDiscs();
             view.setAspect((float) Native.aspect());
             double rate = Native.rate();
             audio = new AudioOut((int) Math.round(rate > 0 ? rate : 48000));

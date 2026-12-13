@@ -12,7 +12,10 @@ const char *l2_system(void);
 uint32_t l2_mem_space(void);                      /* size of the system's address space for l2_read (0x20000 for SNES) */
 int l2_regions(uint32_t *out, int max);           /* the RAM in that space: (offset, size) pairs into out; returns the count */
 double l2_aspect(void);                           /* the picture's display aspect, from the core */
-int l2_init(const char *sysdir, const char *savedir);
+int l2_init(const char *sysdir, const char *savedir);   /* sysdir: the PS1 core looks there for BIOS files */
+void l2_close_core(void);
+void *l2_core_sym(const char *name);
+void l2_install_cdreader(void);                     /* chdreader.c: rcheevos's CD reader, plus .chd */               /* a function the open core exports (native/core.map), or NULL */                          /* the next l2_init starts the core afresh (a BIOS file was added) */
 int l2_load(const char *path);                    /* the battery save is <savedir>/<rom name>.srm */
 void l2_unload(void);
 void l2_set_pad(unsigned bits);                   /* RETRO_DEVICE_ID_JOYPAD_* bits */
@@ -24,6 +27,12 @@ const uint16_t *l2_frame(int *w, int *h, int *fresh);   /* RGB565 */
 int l2_audio(int16_t *out, int max);              /* interleaved stereo samples */
 double l2_fps(void);
 const char *l2_disc_id(void);           /* PS1: the disc's serial ("SCUS94228"); "" otherwise */
+int l2_disc_count(void);                 /* discs in the loaded set (PS1 .m3u or multi-disc .pbp); 0 for none */
+int l2_disc_index(void);                 /* the disc in now, from 0; -1 for none */
+int l2_disc_set(int i);                  /* swap to disc i: 0 done, below 0 refused */
+const char *l2_disc_label(int i);        /* the core's name for disc i, or "" */
+const char *l2_disc_path(int i);         /* disc i's file, or "" */
+int l2_disc_start(int i, const char *path);   /* before l2_load: start on disc i if the list's disc i is still path */
 double l2_rate(void);
 /* The system's address space, laid out as RetroAchievements does it; bytes outside its RAM read as 0.
  * SNES: work RAM 0 - 1FFFF (7E0000 - 7FFFFF). NES: the CPU's 0000 - 07FF RAM and 6000 - 7FFF cartridge RAM.

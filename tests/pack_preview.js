@@ -63,6 +63,7 @@ function cleanPath(p) {
     const ramBin = atob(ramB64), romBin = atob(rom);
     const b64 = (bin, off, len) => btoa(bin.substr(off, len));
     window.__pageReads = [];
+    const disc = { in: 0, list: ['Test (USA) (Disc 1)', 'Test (USA) (Disc 2)'] };
     window.Native = {
       problem: () => '', game: () => game, system: () => sys, systemLabel: () => label, memSize: () => ramBin.length, library: () => true,
       gameInfo: () => JSON.stringify({ file: 'Test (USA).' + sys, name: 'Test (USA)', crc: g.crc32 || '', serial: g.serial || '', code: g.code || '',
@@ -78,6 +79,7 @@ function cleanPath(p) {
       cheatList: () => '[]', cheated: f, cheatPrompt: nop, version: () => '0.1', romName: () => 'Test (USA).nes', diag: () => 'preview',
       importProgress: z, mem: () => '', fastForward: f, toggleFastForward: f, ffSpeed: () => 4, ffMusic: f, ambient: f, split: () => 3,
       filter: z, labelButtons: f, raStatus: () => '{"login":0,"game":0}', raPoll: () => '', raList: () => '[]', slots: () => '0,0,0,0,0,0,0,0',
+      discs: () => sys === 'psx' ? JSON.stringify(disc) : '', setDisc: i => { disc.in = i; },   // PS1: a two-disc set
       cover: nop, setFilter: nop, setFfSpeed: nop, setFfMusic: nop, setAmbient: nop, setSplit: nop, setLabelButtons: nop, begin: nop, pickRom: nop
     };
   }, { pj, game: +game, ramB64: ram.toString('base64'), rom });
@@ -113,6 +115,11 @@ function cleanPath(p) {
   }
   await pg.click('nav [data-p="gear"]'); await pg.waitForTimeout(300);
   await pg.screenshot({ path: path.join(out, 'gear.png') });
+  if (await pg.$('#discset:not([hidden])')) {                 // PS1: swap to disc 2
+    await pg.click('#discs button[data-v="1"]'); await pg.waitForTimeout(700);
+    console.log('discs:', await pg.$$eval('#discs button', bs => bs.map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join(' ')));
+    await pg.screenshot({ path: path.join(out, 'gear-disc2.png') });
+  }
   const pwned = await pg.evaluate(() => window.__pwned || 0);
   const pr = await pg.evaluate(() => window.__pageReads);
   if (pr.length) console.log('Page copies per tick (DS, PS1):', pr.slice(0, 12).join(' '), '(' + pr.length + ' ticks)');

@@ -51,6 +51,47 @@
       ]
     },
     {
+      "id": "crash",
+      "name": "Crash Companion",
+      "version": "0.1",
+      "about": "Crash Bandicoot and Crash Bandicoot 3: Warped (PS1, USA), read live from the game: gems, keys, crystals, relics and powers, level by level, and the boxes in the level you are in.",
+      "url": "https://github.com/PlasmoMage/Retro-Companions/releases/download/packs/pack-crash-0.1.zip",
+      "size": 8750,
+      "sha256": "9d902b3ea1dd62e9419173cd0616a5f021ff11fe2bbc7625c966dd644c8bc7b6",
+      "minApp": 8,
+      "writesMemory": false,
+      "games": [
+        {
+          "system": "psx",
+          "serial": "SCUS-94900",
+          "name": "Crash Bandicoot (PS1, USA)"
+        },
+        {
+          "system": "psx",
+          "serial": "SCUS-94244",
+          "name": "Crash Bandicoot 3: Warped (PS1, USA)"
+        }
+      ]
+    },
+    {
+      "id": "digimon",
+      "name": "Digimon World Companion",
+      "version": "0.2",
+      "about": "Digimon World (PS1, USA), read live from the game: your partner (kind, HP and MP, stats, age, weight, lives, happiness, discipline), the bag, Bits, File City's prosperity, who you have recruited, the treasure chests opened and the cards collected, card by card.",
+      "url": "https://github.com/PlasmoMage/Retro-Companions/releases/download/packs/pack-digimon-0.2.zip",
+      "size": 7005,
+      "sha256": "abe331f355d0d32c3df78b9f010ac18b29f3f9eff4ba3ab291701621b94d821f",
+      "minApp": 8,
+      "writesMemory": false,
+      "games": [
+        {
+          "system": "psx",
+          "serial": "SLUS-01032",
+          "name": "Digimon World (PS1, USA)"
+        }
+      ]
+    },
+    {
       "id": "ff",
       "name": "FF Companion",
       "version": "0.3",

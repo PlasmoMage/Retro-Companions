@@ -728,7 +728,7 @@ public class LinkActivity extends Activity {
             // the one app: each new battery save and state is copied to the save folder, if one is chosen
             public void saved() { if (Pack.library) Folders.pushSave(app, name); }
             public void stateSaved(int slot) { if (Pack.library) Folders.pushState(app, name, slot); }
-        }, Pack.system(gameId), romFile.getAbsolutePath(), getFilesDir().getAbsolutePath(), saves.getAbsolutePath(), states.getAbsolutePath());
+        }, Pack.system(gameId), romFile.getAbsolutePath(), sysDir(Pack.system(gameId)), saves.getAbsolutePath(), states.getAbsolutePath());
         emu.cheats = Pack.library ? Cheats.active(prefs, libName) : prefs.getString("cheats", "");
         emu.ffMusic = ffMusic;
         emu.fastRuns = ffSpeed;
@@ -738,6 +738,12 @@ public class LinkActivity extends Activity {
     }
     void unpause() { Emu e = emu; if (e != null && !menuOpen) e.setPaused(false); }
     File romFileFor(int g) { return new File(getFilesDir(), Pack.filePrefix + g + Pack.system(g).ext); }
+    /** The core's system folder: for PS1 files/bios, where a BIOS file the user added is kept (Bios). */
+    String sysDir(Sys s) {
+        File d = s == Sys.PSX ? Bios.dir(this) : getFilesDir();
+        d.mkdirs();
+        return d.getAbsolutePath();
+    }
     File statesDir() { return Pack.library ? Folders.statesDir(this, libName) : new File(new File(getFilesDir(), "states"), Pack.filePrefix + gameId); }
     File stateFile(int slot) { return new File(statesDir(), "slot" + slot + ".state"); }
     /** CONTINUE on the start screen, or START / A on the controller. */
@@ -1048,6 +1054,9 @@ public class LinkActivity extends Activity {
         /** A DS game is loaded (both screens are the game's). */
         @JavascriptInterface public boolean ds() { return dsGame(); }
         @JavascriptInterface public int dsLayout() { return dsLayout; }
+        /** A multi-disc game's discs: {"in":index,"list":[names]}, or "" for one disc. */
+        @JavascriptInterface public String discs() { Emu e = emu; return e != null && e.started ? e.discs : ""; }
+        @JavascriptInterface public void setDisc(int i) { Emu e = emu; if (e != null && e.started && i >= 0 && i < 16) e.setDisc(i); }
         @JavascriptInterface public void setDsLayout(int v) {
             dsLayout = Math.max(0, Math.min(2, v)); prefs.edit().putInt("dsLayout", dsLayout).apply();
             ui.post(new Runnable() { public void run() { updatePresentation(); } });

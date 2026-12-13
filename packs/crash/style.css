@@ -1,0 +1,20 @@
+/* Crash pack: level cards, checklists and gem dots. GPL-3.0-or-later. */
+.cr-l { cursor: pointer; }
+.cr-here { border-color: #38c8f0; }
+.cr-locked { opacity: 0.55; }
+.cr-got { list-style: none; margin: 6px 0 2px; padding: 0; font-size: 0.95em; }
+.cr-got li { margin: 2px 0; }
+.cr-yes { color: #8d9aab; }
+.cr-no { color: #e6edf5; }
+.cr-dot { display: inline-block; width: 10px; height: 10px; margin: 4px 4px 0 0; border-radius: 50%; border: 1px solid #8d9aab; }
+.cr-dot.on { background: #e6edf5; border-color: #e6edf5; }
+.cr-dot.unk { border-style: dashed; }
+.cr-dot.on.cr-gem-Red { background: #e5484d; border-color: #e5484d; }
+.cr-dot.on.cr-gem-Green { background: #46a758; border-color: #46a758; }
+.cr-dot.on.cr-gem-Blue { background: #3e8ef7; border-color: #3e8ef7; }
+.cr-dot.on.cr-gem-Purple { background: #a66bd8; border-color: #a66bd8; }
+.cr-dot.on.cr-gem-Yellow { background: #f5d90a; border-color: #f5d90a; }
+.cr-dot.on.cr-gem-Orange { background: #f38d32; border-color: #f38d32; }
+.cr-dot.on.cr-relic-Sapphire { background: #3e8ef7; border-color: #3e8ef7; }
+.cr-dot.on.cr-relic-Gold { background: #e2b33c; border-color: #e2b33c; }
+.cr-dot.on.cr-relic-Platinum { background: #d8dde4; border-color: #ffffff; }

@@ -64,7 +64,8 @@ the app packs only the emulators its games need, so an SNES-only pack stays as s
 - **NDS:** `code` is the 4-letter game code at 0x0C of the .nds file, and `header` the title at 0x00 (up to 12 characters).
   The app carries melonDS when a pack has a DS game; both screens and touch are handled by the shell.
 - **PS1** (one app only): `serial` is the disc's serial, as in SYSTEM.CNF and on the case (e.g. `SCUS-94228`);
-  punctuation is ignored. Each disc of a multi-disc game has its own serial. Memory is the 2 MB of main RAM, so
+  punctuation is ignored. Each disc of a multi-disc game has its own serial: give each disc its own `games`
+  entry, since the app starts a multi-disc game on the disc that was in last and matches the pack by that disc. Memory is the 2 MB of main RAM, so
   an address 0x80012345 in a RAM map is offset 0x012345 here (the low 21 bits).
 - The ROM's `id` is the number the page gets from `Native.game()`. `Native.system()` says which system it is.
 

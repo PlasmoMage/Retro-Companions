@@ -10,6 +10,8 @@
  *   poke ADDR VALUE    write one byte (hex)
  *   save FILE / load FILE    save state
  *   cheat CODES        switch on cheat codes as the app does (Native.setCheats; codes joined with +), "cheat -" for none
+ *   disc [N]           (PS1) list the discs and which is in, or swap to disc N (from 0) first
+ *   id                 (PS1) print the serial of the disc in
  *   # ...              comment
  * usage: probe <rom> <workdir> < script */
 #include <stdio.h>
@@ -40,6 +42,7 @@ int main(int argc, char **argv) {
   if (argc < 3) { fputs("usage: probe <rom> <workdir> < script\n", stderr); return 2; }
   use_core(argv[1]);
   l2_init(argv[2], argv[2]);
+  if (getenv("L2_DISC")) l2_disc_start(atoi(getenv("L2_DISC")), getenv("L2_DISC_PATH"));   /* start on another disc */
   if (l2_load(argv[1])) { fputs("load failed\n", stderr); return 1; }
   char line[512];
   while (fgets(line, sizeof line, stdin)) {
@@ -74,6 +77,12 @@ int main(int argc, char **argv) {
       uint8_t r[4096]; l2_read(at, r, n);
       printf("%05X:", at); for (int i = 0; i < n; i++) printf(" %02X", r[i]); printf("\n");
     }
+    else if (!strcmp(cmd, "disc")) {
+      if (a[0]) printf("swap %d: %d\n", atoi(a), l2_disc_set(atoi(a)));
+      int n = l2_disc_count(); printf("discs %d, in %d:", n, l2_disc_index());
+      for (int i = 0; i < n; i++) printf(" [%s %s]", l2_disc_label(i), l2_disc_path(i)); printf("\n");
+    }
+    else if (!strcmp(cmd, "id")) printf("id %s\n", l2_disc_id());
     else if (!strcmp(cmd, "cheat")) l2_set_cheats(strcmp(a, "-") ? a : "");
     else if (!strcmp(cmd, "poke")) { uint8_t v = (uint8_t)strtoul(b, NULL, 16); l2_write((uint32_t)strtoul(a, NULL, 16), &v, 1); }
     else if (!strcmp(cmd, "save")) {

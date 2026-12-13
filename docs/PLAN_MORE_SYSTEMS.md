@@ -3,8 +3,9 @@
 Goal: companion packs for the series below, in the one app (Retro Companions). The PS1 ones run on the core the app
 already has (0.8); PSP, Nintendo 64 and Dreamcast each need a new core, and all three need 3D rendering in the app first.
 
-**Status:** planned, nothing built. Spyro and Crash (Crash 1 and 3) on PS1 are done; Crash 2 and Resident Evil
-(`docs/PLAN_PS1_DS.md`) wait for a checked, licensed memory map. Numbers continue the list in the main README.
+**Status:** Spyro, Crash (Crash 1 and 3) and Digimon World (the first game) on PS1 are done; Crash 2 and Resident Evil
+(`docs/PLAN_PS1_DS.md`) wait for a checked, licensed memory map, and so do most of the PS1 series below (see "Sources
+for the PS1 series"). Numbers continue the list in the main README.
 
 ## The list
 
@@ -22,6 +23,20 @@ Elminage (PSP), whose games on those systems were Japan-only, and Romancing SaGa
 | 15 | Tales | Tales of Destiny (1997), Tales of Destiny II (2001; Tales of Eternia in Japan) | Action JRPG |
 | 16 | SaGa | SaGa Frontier (1998), SaGa Frontier 2 (2000) | Non-linear JRPG |
 | 17 | Digimon World | Digimon World, Digimon World 2, Digimon World 3, Digimon Digital Card Battle | Monster raising / dungeon RPG |
+
+### Sources for the PS1 series
+
+A pack is built only from a memory map with a usable licence, and only for the English release. What was found
+(December 2026):
+
+- **Digimon World:** ArsonAssassin's DWAP, the Archipelago client (MIT): partner stats, Bits, the bag, prosperity,
+  recruits, chests, cards. Built: `packs/digimon`. Nothing found for Digimon World 2, 3 or Digital Card Battle.
+- **King's Field:** AnatoliySolomichev's kings_field_2_re (MIT) maps King's Field II (SLUS-00255): level, experience,
+  HP, MP, gold, the map number and the inventory counts. It has no item or area names by number (it reads them from
+  the disc), so a pack would only repeat the game's own status screen; waiting for names. Nothing for King's Field (1995).
+- **Persona:** public-domain (CC0) decompilations of Revelations: Persona exist; not yet read for addresses (next to look at).
+- **Tales:** an MIT document of Tales of Destiny covers the Japanese disc only.
+- **Arc the Lad, SaGa:** nothing found.
 
 ### PSP (new core)
 
@@ -90,7 +105,8 @@ Elminage (PSP), whose games on those systems were Japan-only, and Romancing SaGa
 
 8. **PS1, the rest:** disc swapping (.m3u playlists and a swap button; done), a BIOS file you pick (optional; done), and
    RetroAchievements for .chd (done). Then the Resident Evil and Crash Bandicoot packs (Crash 1 and 3 done;
-   Crash 2 and Resident Evil wait for a checked, licensed memory map), then the PS1 series above.
+   Crash 2 and Resident Evil wait for a checked, licensed memory map), then the PS1 series above (Digimon World done;
+   the rest wait for sources, below).
 9. **3D rendering in the app** (OpenGL ES for cores that need it), tested with one core.
 10. **Nintendo 64:** core test (licence, speed, memory), add the core, first pack.
 11. **PSP:** the same.

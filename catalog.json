@@ -74,6 +74,24 @@
       ]
     },
     {
+      "id": "digimon",
+      "name": "Digimon World Companion",
+      "version": "0.1",
+      "about": "Digimon World (PS1, USA), read live from the game: your partner's stats, the bag, Bits, File City's prosperity, who you have recruited, the treasure chests opened and the cards collected.",
+      "url": "https://github.com/PlasmoMage/Retro-Companions/releases/download/packs/pack-digimon-0.1.zip",
+      "size": 5808,
+      "sha256": "0d88129ca6cb918d271a241382511b441dcd649b13a3fad37d64f78921edab31",
+      "minApp": 8,
+      "writesMemory": false,
+      "games": [
+        {
+          "system": "psx",
+          "serial": "SLUS-01032",
+          "name": "Digimon World (PS1, USA)"
+        }
+      ]
+    },
+    {
       "id": "ff",
       "name": "FF Companion",
       "version": "0.3",

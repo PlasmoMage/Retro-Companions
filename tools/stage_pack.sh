@@ -2,7 +2,7 @@
 # Puts the shell (assets/) and one game pack (packs/$PACK) together in out/stage/$PACK: assets/ for the APK and res/ (the
 # pack's icons plus a generated app name). Prints the pack's settings as shell lines for build_apk.sh to eval.
 # Usage: PACK=mmx tools/stage_pack.sh    See docs/TEMPLATE.md.
-# PACK_DIR=app PACK=app stages the one app instead (app/pack.json: "library", "systems", "manifest"; docs/PLAN_ONE_APP.md).
+# PACK_DIR=app PACK=app stages the one app instead (app/pack.json: "library", "systems", "manifest").
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 PACK=${PACK:-mmx}

@@ -236,7 +236,7 @@ public class LinkActivity extends Activity {
     }
 
     /**
-     * The one app's page server (docs/PLAN_ONE_APP.md, "Downloaded packs are untrusted"). The page is served from ORIGIN:
+     * The one app's page server. The page is served from ORIGIN:
      *   /app/NAME        the app's own page files (assets/, top level only)
      *   /pack/PATH       the loaded game's pack's files, nothing else
      *   /ra/PATH         RetroAchievements badges, fetched by the app from media.retroachievements.org
@@ -313,7 +313,7 @@ public class LinkActivity extends Activity {
             .show();
     }
 
-    // ---- cheat files (docs/PLAN_ONE_APP.md, "Cheats"): RetroArch .cht, found in the ROM folder or picked
+    // ---- cheat files: RetroArch .cht, found in the ROM folder or picked
     /** The ROM's file name without its extension: the cheat file is looked for as cheats/THAT.cht in the ROM folder. */
     String romTitle() { int d = romName.lastIndexOf('.'); return d > 0 ? romName.substring(0, d) : romName; }
     /** At game start (not on the UI thread): <ROM folder>/cheats/<ROM name>.cht, read again each time, unless the player

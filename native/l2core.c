@@ -2,7 +2,7 @@
  * Advance Dual's by Jack (github.com/Nihilspire/SMBA-Dual-Screen-Mods, GPL-2.0-or-later; credit: "playtester").
  * GPL-3.0-or-later (bsnes is GPL-3.0).
  * The core is a shared library of its own (libcore_snes.so is bsnes), opened with dlopen: each libretro core defines the
- * same retro_* names, so two can't be linked into one library. See docs/PLAN_NES_GBA.md. */
+ * same retro_* names, so two can't be linked into one library. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -107,7 +107,7 @@ static int open_core(void) {
 
 /* ---------------------------------------------------------------- systems
  * What differs between systems. Offsets are the app's address space for that system, the same one RetroAchievements
- * uses, so an address found for a game pack is valid in an achievement and the other way round (docs/PLAN_NES_GBA.md).
+ * uses, so an address found for a game pack is valid in an achievement and the other way round.
  * A region comes from a libretro memory id, or, when id is MAPPED, from the memory map the core reported at addr. */
 #define MAPPED 0xFFFFu
 struct region { uint32_t off, size; unsigned id; uint64_t addr; };

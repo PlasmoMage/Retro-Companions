@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the zips of the one app's companion packs and writes their entries in catalog.json (docs/PLAN_ONE_APP.md, step 4).
+# Builds the zips of the one app's companion packs and writes their entries in catalog.json.
 #   tools/catalog.sh TAG ID...      e.g. tools/catalog.sh packs spyro
 # TAG is the release that holds the zips: "packs", the standing release for pack zips, from 0.8 on (the zips released
 # with 0.6 and 0.7 moved there unchanged; Spyro 0.1 stays on retro-companions-v0.8 until its next version). Zips are only ever added to it, never

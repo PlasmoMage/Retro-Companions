@@ -23,7 +23,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /**
- * The one app's pack catalog (docs/PLAN_ONE_APP.md, step 4): catalog.json in the repo lists the packs, and each pack's
+ * The one app's pack catalog: catalog.json in the repo lists the packs, and each pack's
  * zip is attached to a GitHub release. The catalog is read over HTTPS from Pack.catalog; a zip is downloaded only from
  * under Pack.catalogFiles, must have the catalog's size and sha256 before anything in it is unpacked, and is unpacked
  * only into the pack's own folder, files/packs/ID: every path is checked (Packs.cleanPath: no "..", no absolute paths),

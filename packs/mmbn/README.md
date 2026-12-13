@@ -9,6 +9,10 @@ Blue Moon, BN5 Team ProtoMan and Team Colonel, BN6 Cybeast Gregar and Falzar.
 It installs over 0.1 and keeps your saves. Test build: the pages were checked on a computer against each ROM and a new
 game's memory, not yet on a handheld.
 
+**Pack 0.3** (Retro Companions app, from the pack catalog): BN4 Red Sun and Blue Moon keep reading your folder, library,
+HP and Zenny after the game moves its save data in memory (0.2 stopped reading them part-way through play). BN5 and BN6
+find their save data the same way. The standalone MMBN Companion 0.2 APK still has the old reading.
+
 ## Screenshots
 <p align="center">
   <img src="docs/screenshots/battle-network-1.png" width="32%" alt="Mega Man Battle Network on the top screen, its FOLDER page on the bottom">

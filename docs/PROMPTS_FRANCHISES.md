@@ -101,7 +101,8 @@ Mega Man app, read live (special weapons and parts, Zenny, ruins, side quests).
 ```
 
 ```
-Do MM-7 of docs/PLAN_FRANCHISES.md: add checklist-only pages for Mega Man 9, 10, 11, X7 and X8. Then retire MM
+Do MM-7 of docs/PLAN_FRANCHISES.md: add checklist-only pages for Mega Man 9, 10, 11, X7 and X8, and for X: Command Mission and
+Battle Network: Network Transmission (GameCube). Then retire MM
 Companion (NES), MMX Companion and MMBN Companion: check where each keeps saves and states, write how to carry them
 into the Mega Man app (or add an import), and mark their README rows "Retired, use Mega Man Companion".
 ```
@@ -128,7 +129,7 @@ relics, familiars, equipment, the inverted castle).
 
 ```
 Do CV-4 of docs/PLAN_FRANCHISES.md: add checklist-only pages for Lament of Innocence, Curse of Darkness, Lords of Shadow
-1-2 and Harmony of Despair. Then retire CV Companion (saves, README row "Retired, use Castlevania Companion").
+1-2 and Harmony of Despair, and for Judgment and The Adventure ReBirth (Wii) and Mirror of Fate (3DS). Then retire CV Companion (saves, README row "Retired, use Castlevania Companion").
 ```
 
 ## The Legend of Zelda
@@ -152,7 +153,8 @@ treasures, ship or train parts, sea or rail map).
 
 ```
 Do Z-4 of docs/PLAN_FRANCHISES.md: add checklist-only pages for Breath of the Wild, Tears of the Kingdom, Link's
-Awakening (2019) and Echoes of Wisdom. Then retire Zelda GBC Companion (apps/zelda-gbc): saves, README row "Retired, use
+Awakening (2019) and Echoes of Wisdom, and for The Wind Waker, Four Swords Adventures, Twilight Princess
+(GameCube), Skyward Sword (Wii), Ocarina of Time 3D, Majora's Mask 3D, A Link Between Worlds and Tri Force Heroes (3DS). Then retire Zelda GBC Companion (apps/zelda-gbc): saves, README row "Retired, use
 Zelda Companion".
 ```
 
@@ -192,7 +194,7 @@ Fates and Echoes of Time, The 4 Heroes of Light) to the Final Fantasy app, read 
 
 ```
 Do FF-7 of docs/PLAN_FRANCHISES.md: add checklist-only pages for X, X-2, XII, XIII, XIII-2, Lightning Returns, XV,
-XVI, VII Remake, VII Rebirth and Type-0 HD. Then retire FF Companion (saves, README row "Retired, use Final Fantasy
+XVI, VII Remake, VII Rebirth and Type-0 HD, and for Crystal Chronicles (GameCube) and The Crystal Bearers (Wii). Then retire FF Companion (saves, README row "Retired, use Final Fantasy
 Companion").
 ```
 
@@ -210,7 +212,8 @@ Metroid app, read live.
 ```
 
 ```
-Do MT-3 of docs/PLAN_FRANCHISES.md: add checklist-only pages for Metroid Dread, Prime Remastered and Prime 4: Beyond.
+Do MT-3 of docs/PLAN_FRANCHISES.md: add checklist-only pages for Metroid Dread, Prime Remastered and Prime 4: Beyond, and for Prime, Prime 2: Echoes
+(GameCube), Prime 3: Corruption, Other M (Wii), Samus Returns and Federation Force (3DS).
 ```
 
 ## Kirby
@@ -229,7 +232,8 @@ Squad, Super Star Ultra and Mass Attack (DS) to the Kirby app, read live (Amazin
 
 ```
 Do K-3 of docs/PLAN_FRANCHISES.md: add checklist-only pages for Rainbow Curse, Star Allies, Forgotten Land and Return
-to Dream Land Deluxe.
+to Dream Land Deluxe, and for Air Ride (GameCube), Epic Yarn, Return to Dream Land (Wii), Triple Deluxe and Planet
+Robobot (3DS).
 ```
 
 ## Newer cores
@@ -237,17 +241,4 @@ to Dream Land Deluxe.
 ```
 Do steps 9-11 of docs/PLAN_MORE_SYSTEMS.md (3D rendering, then N64, then PSP), one system per session. When a system is
 in, list the franchise games from docs/PLAN_FRANCHISES.md that it unlocks, and add them to the plan's order as sessions.
-```
-
-```
-Do C-GC of docs/PLAN_FRANCHISES.md: test Dolphin (libretro) for GameCube and Wii. First its licence, file by file (the
-app is GPL-3.0-or-later, so it must be GPL-2.0-or-later or compatible); then speed on the RP5 (tell me what to run and
-what to look for); then game identity and reading memory. Stop and report if any of these fails. If all pass, add it
-and make the first pack from the plan's GC and Wii rows.
-```
-
-```
-Do C-3DS of docs/PLAN_FRANCHISES.md: test Citra or Azahar (libretro) for the 3DS, as C-GC did for Dolphin: licence,
-speed on the RP5, the two screens on the Duo and on one screen, touch, game identity, memory. Stop and report if any
-fails. If all pass, add it and make the first pack from the plan's 3DS rows.
 ```

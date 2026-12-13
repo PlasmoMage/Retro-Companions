@@ -12,9 +12,10 @@ the order at the end of this page.
 - **A franchise app is the one app with a smaller list.** Its own `pack.json` (name, app id, icon, version, key) lists
   its packs and systems. The library shows only those systems, and the pack screen only that franchise's packs. Same
   code, same rules for packs (`docs/PLAN_ONE_APP.md`: untrusted packs, cheats, catalog).
-- **Emulation stops at GameCube, Wii and 3DS.** The newest cores are N64 and PSP (already planned in
-  `docs/PLAN_MORE_SYSTEMS.md`), then GameCube and Wii (Dolphin) and 3DS (Citra or its fork Azahar). Nothing newer is
-  emulated: no PS2, Wii U, Switch, PS3 or later, Xbox, or PC.
+- **Emulation stops at N64 and PSP** (already planned in `docs/PLAN_MORE_SYSTEMS.md`). GameCube, Wii and 3DS are left
+  out for now: their cores (Dolphin, Citra or Azahar) are much bigger and harder, and would hold the franchises up. Their
+  games get checklist-only companions until then; they can be looked at again once everything else is done. Nothing
+  newer is emulated: no PS2, Wii U, Switch, PS3 or later, Xbox, or PC.
   - **Saturn isn't needed** for these six franchises. Their English Saturn releases (Mega Man 8, Mega Man X4) are also on
     PS1, and Symphony of the Night on Saturn was Japan-only. Saturn is left out unless another series needs it later.
   - **PC Engine isn't needed either.** Rondo of Blood came out in English only in Dracula X Chronicles (PSP).
@@ -50,8 +51,8 @@ app's README row says "Retired, use ...", and its last download and release stay
 
 ## The games
 
-Status: **done** (a pack exists), **now** (its system is in the app), **GB** (needs the Game Boy step), **N64**, **PSP**,
-**GC**, **Wii**, **3DS** (wait for that core), **checklist** (newer than the emulated systems).
+Status: **done** (a pack exists), **now** (its system is in the app), **GB** (needs the Game Boy step), **N64**, **PSP**
+(wait for that core), **checklist** (not emulated: GameCube, Wii and 3DS for now, and everything newer).
 
 ### Mega Man
 
@@ -70,7 +71,7 @@ Status: **done** (a pack exists), **now** (its system is in the app), **GB** (ne
 | Star Force 1-3 (all versions) | DS | now |
 | Mega Man 64 | N64 | N64 |
 | Mega Man Powered Up, Maverick Hunter X | PSP | PSP |
-| Mega Man X: Command Mission, Battle Network: Network Transmission | GC | GC |
+| Mega Man X: Command Mission, Battle Network: Network Transmission | GC | checklist (for now) |
 | Mega Man 9, 10, 11; X7, X8 | — | checklist |
 
 ### Castlevania
@@ -86,8 +87,8 @@ Status: **done** (a pack exists), **now** (its system is in the app), **GB** (ne
 | Symphony of the Night, Chronicles | PS1 | now |
 | Castlevania (64), Legacy of Darkness | N64 | N64 |
 | Dracula X Chronicles (Rondo of Blood, Symphony of the Night) | PSP | PSP |
-| Judgment, The Adventure ReBirth | Wii | Wii |
-| Lords of Shadow: Mirror of Fate | 3DS | 3DS |
+| Judgment, The Adventure ReBirth | Wii | checklist (for now) |
+| Lords of Shadow: Mirror of Fate | 3DS | checklist (for now) |
 | Lament of Innocence, Curse of Darkness, Lords of Shadow 1-2, Harmony of Despair | — | checklist |
 
 ### The Legend of Zelda
@@ -101,9 +102,9 @@ Status: **done** (a pack exists), **now** (its system is in the app), **GB** (ne
 | A Link to the Past & Four Swords, The Minish Cap | GBA | now |
 | Phantom Hourglass, Spirit Tracks | DS | now |
 | Ocarina of Time, Majora's Mask | N64 | N64 |
-| The Wind Waker, Four Swords Adventures, Twilight Princess | GC | GC |
-| Skyward Sword | Wii | Wii |
-| Ocarina of Time 3D, Majora's Mask 3D, A Link Between Worlds, Tri Force Heroes | 3DS | 3DS |
+| The Wind Waker, Four Swords Adventures, Twilight Princess | GC | checklist (for now) |
+| Skyward Sword | Wii | checklist (for now) |
+| Ocarina of Time 3D, Majora's Mask 3D, A Link Between Worlds, Tri Force Heroes | 3DS | checklist (for now) |
 | Breath of the Wild, Tears of the Kingdom, Link's Awakening (2019), Echoes of Wisdom | — | checklist |
 
 ### Final Fantasy
@@ -116,8 +117,8 @@ Status: **done** (a pack exists), **now** (its system is in the app), **GB** (ne
 | VII, VIII, IX, Tactics; Anthology (V, VI), Origins (I, II), Chronicles (IV) | PS1 | now |
 | III, IV (DS remakes), Tactics A2, Revenant Wings, Crystal Chronicles: Ring of Fates and Echoes of Time, The 4 Heroes of Light | DS | now |
 | I, II, IV Complete Collection, Tactics: War of the Lions, Crisis Core, Dissidia, Dissidia 012 | PSP | PSP (`docs/PLAN_MORE_SYSTEMS.md`, #18) |
-| Crystal Chronicles | GC | GC |
-| Crystal Chronicles: The Crystal Bearers | Wii | Wii |
+| Crystal Chronicles | GC | checklist (for now) |
+| Crystal Chronicles: The Crystal Bearers | Wii | checklist (for now) |
 | X, X-2, XII, XIII, XIII-2, Lightning Returns, XV, XVI, VII Remake, VII Rebirth, Type-0 HD | — | checklist |
 
 ### Metroid
@@ -129,9 +130,9 @@ Status: **done** (a pack exists), **now** (its system is in the app), **GB** (ne
 | Super Metroid | SNES | now |
 | Metroid Fusion, Zero Mission | GBA | now |
 | Metroid Prime Hunters | DS | now |
-| Metroid Prime, Prime 2: Echoes | GC | GC |
-| Metroid Prime 3: Corruption, Other M | Wii | Wii |
-| Samus Returns, Federation Force | 3DS | 3DS |
+| Metroid Prime, Prime 2: Echoes | GC | checklist (for now) |
+| Metroid Prime 3: Corruption, Other M | Wii | checklist (for now) |
+| Samus Returns, Federation Force | 3DS | checklist (for now) |
 | Dread, Prime Remastered, Prime 4: Beyond | — | checklist |
 
 ### Kirby
@@ -144,9 +145,9 @@ Status: **done** (a pack exists), **now** (its system is in the app), **GB** (ne
 | Nightmare in Dream Land, The Amazing Mirror | GBA | now |
 | Canvas Curse, Squeak Squad, Super Star Ultra, Mass Attack | DS | now |
 | Kirby 64: The Crystal Shards | N64 | N64 |
-| Kirby Air Ride | GC | GC |
-| Kirby's Epic Yarn, Return to Dream Land | Wii | Wii |
-| Triple Deluxe, Planet Robobot | 3DS | 3DS |
+| Kirby Air Ride | GC | checklist (for now) |
+| Kirby's Epic Yarn, Return to Dream Land | Wii | checklist (for now) |
+| Triple Deluxe, Planet Robobot | 3DS | checklist (for now) |
 | Rainbow Curse, Star Allies, Forgotten Land, Return to Dream Land Deluxe | — | checklist |
 
 ## Order
@@ -162,23 +163,21 @@ Each line is one session; its prompt has the same label in `PROMPTS_FRANCHISES.m
 
 3. **MM-1** Mega Man app · **MM-2** MM7, Mega Man & Bass, Game Boy I-V · **MM-3** PS1: MM8, X4-X6 ·
    **MM-4** Zero 1-4 · **MM-5** DS: ZX, ZX Advent, Star Force 1-3 · **MM-6** Legends 1-2, Tron Bonne ·
-   **MM-7** checklists, then retire MM, MMX and MMBN Companion
+   **MM-7** checklists (including the GameCube games), then retire MM, MMX and MMBN Companion
 4. **CV-1** Castlevania app, NES trio · **CV-2** Super IV, Dracula X, Bloodlines · **CV-3** Game Boy trio, Symphony of
-   the Night, Chronicles · **CV-4** checklists, then retire CV Companion
+   the Night, Chronicles · **CV-4** checklists (including the Wii and 3DS games), then retire CV Companion
 5. **Z-1** Zelda app, NES pair, A Link to the Past · **Z-2** Link's Awakening (GB), the GBA pair · **Z-3** DS pair ·
-   **Z-4** checklists, then retire Zelda GBC Companion
+   **Z-4** checklists (including the GameCube, Wii and 3DS games), then retire Zelda GBC Companion
 6. **FF-1** Final Fantasy app; live reading for the SNES games · **FF-2** live reading for the NES and GBA games ·
    **FF-3** VII · **FF-4** VIII, IX · **FF-5** Tactics, Anthology, Origins, Chronicles · **FF-6** the DS games ·
-   **FF-7** checklists, then retire FF Companion
+   **FF-7** checklists (including the GameCube and Wii games), then retire FF Companion
 7. **MT-1** Metroid app: Metroid, Metroid II, Super Metroid · **MT-2** Fusion, Zero Mission, Prime Hunters ·
-   **MT-3** checklists
+   **MT-3** checklists (including the GameCube, Wii and 3DS games)
 8. **K-1** Kirby app: Adventure, Dream Land 1-2, Super Star, Dream Land 3 · **K-2** GBA and DS games ·
-   **K-3** checklists
+   **K-3** checklists (including the GameCube, Wii and 3DS games)
 
 **Newer cores** (then each franchise gets a session for its games on that system)
 
-9. **3D rendering, N64, PSP**: steps 9-11 of `docs/PLAN_MORE_SYSTEMS.md`.
-10. **C-GC: GameCube and Wii (Dolphin)**: licence, speed on the RP5, memory, first pack.
-11. **C-3DS: 3DS (Citra or Azahar)**: the same, plus the two screens and touch, which suit the Duo.
+9. **3D rendering, N64, PSP**: steps 9-11 of `docs/PLAN_MORE_SYSTEMS.md`. This is where emulation stops.
 
 The order within a franchise can change if a game's memory map is hard to find; the session says so and moves on.

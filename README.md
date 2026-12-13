@@ -54,7 +54,7 @@ and keep working.
 |---|---|---|---|---|
 | 1 | [Mega Man X](packs/mmx/README.md) | SNES | X1-X3, read live: tanks, armor, weapons, boss life; stage items on MAP | [1.4](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.4.apk) |
 | 2 | [The Legend of Zelda](apps/zelda-gbc/README.md) | GBC | Link's Awakening DX and the Oracles, read live: items, dungeons, quests | [0.2](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/zelda/Zelda-GBC-Companion-0.2.apk) |
-| 3 | [Golden Sun](packs/gs/README.md) | GBA / NDS | All three games: Djinn, summons, story path (ticked by hand) | [0.1](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/golden-sun/GS-Companion-0.1.apk) |
+| 3 | [Golden Sun](packs/gs/README.md) | GBA / NDS | All three games: Djinn, summons, story path (ticked by hand) | Retired, use Retro Companions ([moving saves](packs/gs/README.md#moving-from-gs-companion-to-retro-companions)); last: [0.1](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/golden-sun/GS-Companion-0.1.apk) |
 | 4 | [Mega Man Battle Network](packs/mmbn/README.md) | GBA | All ten games: folders, library, Navis, read live from save and ROM | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/battle-network/MMBN-Companion-0.3.apk) |
 | 5 | Kirby | NES / GB / GBC / GBA | | Planned |
 | 6 | [Final Fantasy](packs/ff/README.md) | NES / SNES / GBA | Nine games: party, collections, story path (ticked by hand) | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy/FF-Companion-0.3.apk) |
@@ -66,7 +66,8 @@ and keep working.
 | 17 | [Digimon World](packs/digimon/README.md) | PS1 | Digimon World, read live: partner stats, bag, recruits, chests, cards, prosperity (Digimon World 2, 3 and Digital Card Battle to come) | In the pack catalog (Retro Companions 0.8 or newer) |
 
 Planned next: more series on PS1, PSP and Nintendo 64, and one app per franchise (Mega Man, Castlevania, Zelda, Final
-Fantasy, Metroid, Kirby), which will replace the per-series apps one at a time.
+Fantasy, Metroid, Kirby), which will replace the per-series apps one at a time. Each is the one app built with only its
+series' packs ([franchises/](franchises/README.md)); none is released yet.
 
 Each name links to its page, with everything it does and what is planned. Release notes and checksums:
 [`downloads/`](downloads/README.md). PS1 games run only in the one app, Retro Companions, from 0.8.

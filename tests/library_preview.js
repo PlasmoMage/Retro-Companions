@@ -1,6 +1,8 @@
 // Shows the one app's pages in a desktop browser with stand-ins for its bridges: the library (window.Lib) and the game
 // page in library mode (window.Native), including the CHEATS screen. Stage the app first (PACK_DIR=app PACK=app
 // tools/stage_pack.sh). Needs Playwright. Writes PNGs into OUTDIR and prints any page errors.
+// Also a franchise app's library (tools/build_app.sh franchises/NAME.json): fewer systems, its tagline, and a checklist
+// game (no ROM) in its own section.
 // usage: node tests/library_preview.js OUTDIR [width] [height]
 const { chromium } = require('playwright');
 const path = require('path');
@@ -24,18 +26,23 @@ const path = require('path');
   }
 
   // ---- the library
-  const libInit = ({ games, romFolder }) => {
+  const libInit = ({ games, romFolder, franchise }) => {
     const st = { v: 2, name: 'Retro Companions', version: '0.8', romFolder, saveFolder: '', boxArt: true, scanning: false, busy: '', msg: '', games,
-      systems: [{ label: 'NES', exts: '.nes' }, { label: 'Genesis', exts: '.md, .gen, .bin' }, { label: 'SNES', exts: '.sfc, .smc' },
-        { label: 'GBA', exts: '.gba' }, { label: 'DS', exts: '.nds' }, { label: 'PS1', exts: '.chd, .cue, .pbp, .m3u' }],
-      bios: [{ code: 'us', region: 'USA', version: 'System ROM Version 4.1 12/16/97 A' }] };
+      systems: [{ sys: 'nes', label: 'NES', exts: '.nes' }, { sys: 'md', label: 'Genesis', exts: '.md, .gen, .bin' }, { sys: 'snes', label: 'SNES', exts: '.sfc, .smc' },
+        { sys: 'gba', label: 'GBA', exts: '.gba' }, { sys: 'nds', label: 'DS', exts: '.nds' }, { sys: 'psx', label: 'PS1', exts: '.chd, .cue, .pbp, .m3u' }],
+      bios: [{ code: 'us', region: 'USA', version: 'System ROM Version 4.1 12/16/97 A' }], lists: [] };
+    if (franchise) {                    // franchises/metroid.json: NES, SNES, GBA and DS, and a checklist game from packs/example
+      Object.assign(st, { name: 'Metroid Companion', version: '0.1', tagline: 'Fan-made and unofficial', franchise: true, bios: null,
+        systems: st.systems.filter(x => ['nes', 'snes', 'gba', 'nds'].includes(x.sys)),
+        lists: [{ pack: 'example', packName: 'Example Companion', game: 2, name: 'Your Newer Game', label: 'Switch', year: 2023 }] });
+    }
     window.calls = [];
     window.Lib = {
       state: v => v === st.v ? '' : JSON.stringify(st),
       play: i => { calls.push('play ' + i); st.busy = 'Loading ' + st.games[i].t + '...'; st.v++; },
       pickRoms: () => calls.push('roms'), pickSaves: () => calls.push('saves'), appSaves: () => calls.push('appsaves'),
       pickBios: () => calls.push('bios'), removeBios: c => { calls.push('removeBios ' + c); st.bios = st.bios.filter(b => b.code !== c); st.v++; },
-      rescan: () => calls.push('rescan'), setBoxArt: on => { st.boxArt = on; st.v++; }, back: () => calls.push('back'), clearMsg: () => { st.msg = ''; st.v++; },
+      openList: i => calls.push('openList ' + i), rescan: () => calls.push('rescan'), setBoxArt: on => { st.boxArt = on; st.v++; }, back: () => calls.push('back'), clearMsg: () => { st.msg = ''; st.v++; },
       packs: () => JSON.stringify(packs), checkPacks: () => { calls.push('checkPacks'); packs.checked = Date.now(); st.v++; },
       installPack: id => { calls.push('install ' + id); const k = packs.list.find(x => x.id === id); k.downloaded = k.playing = k.catalog; k.newer = false;
         st.msg = k.name + ' ' + k.catalog + ' is installed. It opens by itself with its games.'; st.packUpdates = 0; st.v++; },
@@ -97,6 +104,22 @@ const path = require('path');
   await p.pg.waitForTimeout(300);
   await shot(p, 'library-packs-installed');
   console.log('calls', JSON.stringify(await p.pg.evaluate(() => calls)));
+  await p.pg.close();
+
+  // ---- a franchise app: only its systems, its tagline, and the checklist section (tapped: opens game 0 of the list)
+  const few = games.filter(g => ['nes', 'snes', 'gba', 'nds'].includes(g.s)).slice(0, 6).map((g, i) => Object.assign({}, g, { i }));
+  p = await page(libInit, { games: [], romFolder: '', franchise: true }, 'library.html');
+  await shot(p, 'franchise-welcome');
+  await p.pg.close();
+  p = await page(libInit, { games: few, romFolder: 'Roms', franchise: true }, 'library.html');
+  await shot(p, 'franchise-games');
+  await p.pg.click('[data-k="c0"]'); await p.pg.waitForTimeout(200);
+  for (const k of ['pagedown', 'pagedown', 'pagedown', 'a']) await p.pg.evaluate(k => LIB.key(k), k);   // R1 to the last list, then A
+  await p.pg.waitForTimeout(200);
+  console.log('franchise calls', JSON.stringify(await p.pg.evaluate(() => calls)));
+  await p.pg.evaluate(() => LIB.key('menu')); await p.pg.waitForTimeout(400);
+  await p.pg.$eval('main', e => { e.scrollTop = e.scrollHeight; });
+  await shot(p, 'franchise-settings');
   await p.pg.close();
 
   // ---- the game page, library mode, on the CHEATS screen

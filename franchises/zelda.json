@@ -1,0 +1,11 @@
+{
+  "name": "Zelda Companion",
+  "tagline": "Fan-made and unofficial",
+  "appId": "com.plasmomage.zeldacompanion",
+  "version": "0.1",
+  "keystore": "zeldacompanion",
+  "agent": "ZeldaCompanion",
+  "icon": null,
+  "packs": ["zelda"],
+  "systems": ["nes", "snes", "gba", "nds"]
+}

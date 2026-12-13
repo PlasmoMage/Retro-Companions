@@ -1,14 +1,14 @@
-# Digimon World Companion pack
+# Digimon Companion pack
 
-Part of [Retro Companions](../../README.md). A companion pack for **Digimon World** (PS1, USA), for
-[the one app](../../app/README.md) (0.8 or newer: PS1 games run only there). Digimon World 2, Digimon World 3 and
-Digimon Digital Card Battle are not in it yet: there is no checked, licensed map of where they keep things.
+Part of [Retro Companions](../../README.md). A companion pack for **Digimon World** and **Digimon World 2** (PS1,
+USA), for [the one app](../../app/README.md) (0.8 or newer: PS1 games run only there). It shows the pages of whichever
+disc is in. Digimon World 3 and Digimon Digital Card Battle are not in it yet.
 
-**Version 0.2.** The partner, bag, Bits and card addresses were checked on the disc in the same emulator on a
-computer; recruits, chests and prosperity are from DWAP and not yet seen to change in play. Not yet tried on a device:
-[RAM.md](RAM.md#checking-on-a-device).
+**Version 0.3.** Digimon World: the partner, bag, Bits and card addresses were checked on the disc in the same
+emulator on a computer; recruits, chests and prosperity are from DWAP and not yet seen to change in play. Digimon
+World 2: everything was found and checked on the disc. Not yet tried on a device: [RAM.md](RAM.md#checking-on-a-device).
 
-## What it shows
+## What it shows: Digimon World
 
 - **PARTNER** (live): your partner by name (read from the game), HP and MP now and at most, lives, Offense, Defense,
   Speed, Brains, age, weight, happiness and discipline, and the ten slots of the bag with how many of each item.
@@ -21,9 +21,20 @@ computer; recruits, chests and prosperity are from DWAP and not yet seen to chan
 - The game is recognised by the serial on the disc, `SLUS-01032`. The pack only reads memory; it never writes to the
   game.
 
+## What it shows: Digimon World 2
+
+- **TEAM** (live): the Digi-Beetle's HP, EP and Bits and the domain and floor you are on (also in the title bar),
+  then each Digimon in the team: nickname, kind, level, HP and MP now and at most, Attack, Defense, Speed and EXP.
+- **BAG** (live): the items (48 places; the same item in several places is counted together) and the Digi-Beetle's
+  parts.
+- The game is recognised by the serial `SLUS-01193`. Read only, as above.
+- Not shown yet: how far the story has gone (domains cleared), the Digimon kept in the Server, and techniques. Those
+  need a save from later in the game to find.
+
 ## Files
 
-- `pack.json`, `data.js` (where the game keeps things, and the lists), `game.js` (the pages), `style.css`.
+- `pack.json`; `data.js` and `game.js` (Digimon World), `data2.js` and `game2.js` (Digimon World 2); `style.css`.
+  `game.js` hands the pages to `game2.js` when the Digimon World 2 disc is in.
 - [RAM.md](RAM.md): every address, where it comes from, and how sure it is.
 - Test data: `python3 tests/digimon_fixture.py DIR`, then `tests/pack_preview.js` (see [docs/TEMPLATE.md](../../docs/TEMPLATE.md)).
 
@@ -32,5 +43,6 @@ computer; recruits, chests and prosperity are from DWAP and not yet seen to chan
 Addresses and lists come from ArsonAssassin's [DWAP](https://github.com/ArsonAssassin/DWAP), the Archipelago client
 for Digimon World (MIT; [`licenses/DWAP-MIT.txt`](../../licenses/DWAP-MIT.txt)), and from checking the game on the
 disc (the partner's kind, HP and MP now, lives, age, weight, happiness, discipline and the card order). No code is
-copied; the partner's name is read from the game.
+copied; the partner's name is read from the game. Everything for Digimon World 2, the item and Digimon names
+included, was read from the game on the disc ([RAM.md](RAM.md#digimon-world-2-slus-01193)).
 Fan-made, not affiliated with Bandai Namco Entertainment.

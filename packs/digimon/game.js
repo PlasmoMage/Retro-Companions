@@ -1,9 +1,9 @@
 (function () {
-// The Digimon World pack (PS1, USA): the PARTNER, CITY, CHESTS and CARDS pages, read live from the game. GPL-3.0-or-later.
+// The Digimon pack (PS1, USA): Digimon World's PARTNER, CITY, CHESTS and CARDS pages; Digimon World 2's are in game2.js, read live from the game. GPL-3.0-or-later.
 // Addresses and lists are in data.js (DIGIMON).
 'use strict';
 var S = window.SHELL, esc = S.esc, store = S.store, D = DIGIMON;
-var on = false, live = null, hideDone = store('hidedone') === '1';
+var on = false, two = false, live = null, hideDone = store('hidedone') === '1';
 var AREAS = ['Mansion', 'Ice Sanctuary', 'Lava Cave', 'Great Canyon', "Leomon's Cave", 'Toy Mansion', 'Ogre Fortress',
   'Secret Beach Cave', 'Factorial Town', 'Mt. Infinity', 'Tropical Jungle', 'Mt. Panorama', 'Dragon Eye Lake', 'Back Dimension'];
 
@@ -125,18 +125,26 @@ function chestsHtml() {
   return h;
 }
 
+var PAGES1 = [{ id: 'partner', label: 'PARTNER' }, { id: 'city', label: 'CITY' }, { id: 'chests', label: 'CHESTS' }, { id: 'cards', label: 'CARDS' }];
+
 window.PACK = {
-  name: 'Digimon World Companion',
-  pages: [{ id: 'partner', label: 'PARTNER' }, { id: 'city', label: 'CITY' }, { id: 'chests', label: 'CHESTS' }, { id: 'cards', label: 'CARDS' }],
+  name: 'Digimon Companion',
+  pages: PAGES1,
   cover: {
-    norom: 'Choose your Digimon World disc (PS1, USA) to begin.',
-    badrom: 'That disc is not Digimon World (PS1, USA).'
+    norom: 'Choose your Digimon World or Digimon World 2 disc (PS1, USA) to begin.',
+    badrom: 'That disc is not Digimon World or Digimon World 2 (PS1, USA).'
   },
   disclaimer: 'Fan-made and not affiliated with Bandai Namco Entertainment. No game files are included: you use your own.',
-  setGame: function (g) { on = g === 1; live = null; return on ? { title: D.title, short: D.short } : null; },
-  update: function () { live = on ? readLive() : null; return ''; },
-  html: function (p) { return !on ? '' : p === 'partner' ? partnerHtml() : p === 'city' ? cityHtml() : p === 'chests' ? chestsHtml() : p === 'cards' ? cardsHtml() : ''; },
+  setGame: function (g) {
+    on = g === 1; two = g === 2; live = null;
+    if (two) { window.PACK.pages = window.DW2.pages; window.DW2.reset(); return window.DW2.title; }
+    window.PACK.pages = PAGES1;
+    return on ? { title: D.title, short: D.short } : null;
+  },
+  update: function () { if (two) return window.DW2.update(); live = on ? readLive() : null; return ''; },
+  html: function (p) { return two ? window.DW2.html(p) : !on ? '' : p === 'partner' ? partnerHtml() : p === 'city' ? cityHtml() : p === 'chests' ? chestsHtml() : p === 'cards' ? cardsHtml() : ''; },
   click: function (p, e) {
+    if (two) return false;
     if (e.target.id === 'dg-all' || e.target.id === 'dg-left') {
       hideDone = e.target.id === 'dg-left'; store('hidedone', hideDone ? '1' : '0'); return true;
     }

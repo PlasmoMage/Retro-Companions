@@ -63,7 +63,7 @@ and keep working.
 | 9 | Resident Evil | PS1 | Item box, files, keys, things you can miss | Planned |
 | 10 | [Crash Bandicoot](packs/crash/README.md) | PS1 | Crash 1 and 3, read live: gems, keys, crystals, relics, boxes, level by level (Crash 2 to come) | In the pack catalog (Retro Companions 0.8 or newer) |
 | 11 | [Mega Man](packs/mm/README.md) | NES | Mega Man 1-6, read live: weapons, tanks, boss life, stage select | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-nes/MM-Companion-0.3.apk) |
-| 17 | [Digimon World](packs/digimon/README.md) | PS1 | Digimon World, read live: partner stats, bag, recruits, chests, cards, prosperity (Digimon World 2, 3 and Digital Card Battle to come) | In the pack catalog (Retro Companions 0.8 or newer) |
+| 17 | [Digimon World](packs/digimon/README.md) | PS1 | Digimon World, read live: partner stats, bag, recruits, chests, cards, prosperity. Digimon World 2: the Digi-Beetle, the team's stats, items and parts, the floor you are on (Digimon World 3 and Digital Card Battle to come) | In the pack catalog (Retro Companions 0.8 or newer) |
 
 Planned next: 26 more series on PS1, PSP, Nintendo 64 and Dreamcast, from King's Field and Persona to Ogre Battle 64
 and D2: [the list and plan](docs/PLAN_MORE_SYSTEMS.md).
@@ -138,7 +138,8 @@ games by Hecster4, ArsonAssassin and Uroogla (MIT; `licenses/Spyro-Archipelago-M
 The Crash addresses and level lists in `packs/crash/data.js` come from caioaletroca's Archipelago worlds C1AP and C3AP
 (MIT; `licenses/Crash-Archipelago-MIT.txt`).
 The Digimon World addresses and recruit, chest and item lists in `packs/digimon/data.js` come from ArsonAssassin's
-DWAP, the Archipelago client for Digimon World (MIT; `licenses/DWAP-MIT.txt`).
+DWAP, the Archipelago client for Digimon World (MIT; `licenses/DWAP-MIT.txt`). The Digimon World 2 addresses and names in
+`packs/digimon/data2.js` were found here, on the game itself.
 The Golden Sun Djinn and summon facts follow the Golden Sun Universe wiki (goldensunwiki.net); the pages are written by hand.
 The Shining Force addresses come from the Shining Force Central disassemblies (**SF1DISASM** and **SF2DISASM**), used as
 facts only: no code or text is copied from them, and the names the pack shows are read from the player's ROM.

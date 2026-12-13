@@ -1,4 +1,4 @@
-# Digimon World pack: where the game keeps things
+# Digimon pack: where the games keep things
 
 Offsets are into the PS1's 2 MB of main RAM (offset a = address 0x80000000 + a). Halfwords and words are
 little-endian.
@@ -45,8 +45,46 @@ are the game's own, kept in one place for the whole game.
 
 Not shown yet: where you are (the map), the virus bar, and the partner's techniques.
 
+## Digimon World 2 (SLUS-01193)
+
+**Source: found and checked here.** No licensed map of this game was found, so each address was found on the disc
+(USA, SLUS-01193) in PCSX ReARMed on a computer: by comparing RAM dumps taken before and after a change in the game,
+then changing the value in memory and seeing the game's own screen change with it. The save used was the first
+mission (the Boot Domain, with three borrowed Digimon).
+
+Text is the game's own letters: 0-9 are 0x00-0x09, A-Z 0x0A-0x23, a-z 0x24-0x3D, space 0xFD, `-` 0x49, `.` 0x55, and
+0xFF ends a name.
+
+| Offset | Size | What | Source |
+|---|---|---|---|
+| 5E628 | word | Bits | checked (set to 1234, the menu said 1234) |
+| 5E644 | 4 halfwords | Digi-Beetle HP now, HP most, EP now, EP most | checked (set to 3088/3200 and 2592/2800, the Digi-Beetle screen followed) |
+| 5E64C | 20 halfwords | the Digi-Beetle's parts, as item numbers, 0 empty | checked (the 15 parts matched the Digi-Beetle screen, from Titan Body to Map Radar) |
+| 5E686 | 48 halfwords | the items, as item numbers, 0 empty | checked (HP Disk-1, MP Disk-1, Card Game, Fire Blast and WaterArrow matched the item menu; something put in place 47 showed, in place 48 or later did not) |
+| 5E3E1 | byte, then text | where you are: the length, then the domain and floor (`Boot Domain1F`, no space), 0 outside a domain | checked (13 and that text in the domain, 0 on the world map) |
+| 5E704 | 0x5C bytes each | the team, one record per Digimon (three) | checked against each Digimon's status screen |
+| record + 1 | byte | the Digimon's kind | checked (changed, the status screen showed another Digimon) |
+| record + 0D | byte | level | checked (23, 22, 21) |
+| record + 10 | word | EXP | checked (8520) |
+| record + 14 / 16 | halfword | HP most / HP now | checked (set, the screen showed 271/261) |
+| record + 18 / 1A | halfword | MP most / MP now | checked (set, the screen showed 254/6) |
+| record + 1C / 1E / 20 | halfword | Attack, Defense, Speed | checked (105, 87, 59) |
+| record + 4C | text | the nickname | checked (AKAGI, NAOMI, DINOGON) |
+
+**Names (`data2.js`).** The game has no simple table of names, so the names were read from the game itself: for
+each item number, only that item was left in the bag and the item menu opened, and the name the menu pointed to (the
+pointer at 0xAA578) was read; for each Digimon kind, the kind byte of the first Digimon was set and its status screen
+opened, and the name it pointed to (at 0xC04C8) was read. That gave 255 item names and 195 Digimon names; numbers with
+no name in the game are left out.
+
+Not found yet: how far the story has gone, the Digimon kept in the Server, the techniques, and what changes once you
+have your own Digimon after the first mission.
+
 ## Checking on a device
 
-Open the PARTNER page and compare it with the game's partner status screen and the item menu, and the Bits on the
+Digimon World: open the PARTNER page and compare it with the game's partner status screen and the item menu, and the Bits on the
 player screen (the addresses above were checked this way on a computer; this checks the app). Recruit a Digimon or open a chest, and it should tick within a second. A "These numbers
 don't look right" note means the disc is another release.
+
+Digimon World 2: open TEAM and compare it with each Digimon's status screen and the Digi-Beetle screen; open BAG and
+compare it with the item menu and the Digi-Beetle's parts. Walk to another floor and the title bar should follow.

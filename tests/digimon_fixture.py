@@ -1,7 +1,7 @@
-# Makes test data for the Digimon World pack (packs/digimon): a 2 MB main-RAM dump laid out as packs/digimon/data.js
-# says, part way through the game. Nothing here comes from a real disc.
-# usage: python3 tests/digimon_fixture.py OUTDIR   -> OUTDIR/digimon.ram
-# then:  node tests/pack_preview.js packs/digimon 1 OUTDIR/digimon.ram OUT 540 960
+# Makes test data for the Digimon pack (packs/digimon): 2 MB main-RAM dumps laid out as data.js (Digimon World) and
+# data2.js (Digimon World 2) say, part way through each game. Nothing here comes from a real disc.
+# usage: python3 tests/digimon_fixture.py OUTDIR   -> OUTDIR/digimon.ram, OUTDIR/digimon2.ram
+# then:  node tests/pack_preview.js packs/digimon 1 OUTDIR/digimon.ram OUT 540 960   (game 2 with digimon2.ram)
 import os, struct, sys
 
 def setbits(r, at, bits):
@@ -24,4 +24,23 @@ setbits(r, T, [650, 651, 652, 653, 657, 664, 665])               # seven chests:
 r[0x1bdfac] = 0x11; r[0x1bdfb9] = 0x20                           # cards: Player, Phoenixmon, one of the Greymon/Devimon pair
 out = sys.argv[1]; os.makedirs(out, exist_ok=True)
 open(os.path.join(out, 'digimon.ram'), 'wb').write(r)
+
+def dw2text(s):                                                  # the game's letters: 0-9, A-Z, a-z, then 0xFF ends it
+    m = {c: i for i, c in enumerate('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz')}
+    m.update({' ': 0xfd, '-': 0x49, '.': 0x55})
+    return bytes(m[c] for c in s) + b'\xff'
+
+r = bytearray(2 << 20)
+r[0x5e628:0x5e62c] = struct.pack('<I', 2750)                     # Bits
+r[0x5e644:0x5e64c] = struct.pack('<4H', 900, 1400, 610, 1000)    # beetle HP now, most, EP now, most
+place = dw2text('Sky Domain3F')[:-1]; r[0x5e3e1] = len(place); r[0x5e3e2:0x5e3e2 + len(place)] = place
+r[0x5e64c:0x5e654] = struct.pack('<4H', 0xeb, 0x1e, 0x31, 0x55)  # four parts, as item numbers (names come from data2.js)
+r[0x5e686:0x5e690] = struct.pack('<5H', 0x78, 0x78, 0x7b, 0xc1, 0xa6)   # HP Disk-1 x2, MP Disk-1, Card Game, Fire Blast
+for i, (sp, lv, exp, hp, mp, st, nick) in enumerate([(61, 31, 15400, (340, 300), (310, 120), (140, 110, 80), 'RAIN'),
+                                                     (186, 29, 12020, (320, 0), (350, 350), (100, 95, 88), 'PETAL')]):
+    b = 0x5e704 + i * 0x5c
+    r[b + 1] = sp; r[b + 0xd] = lv; r[b + 0x10:b + 0x14] = struct.pack('<I', exp)
+    r[b + 0x14:b + 0x22] = struct.pack('<7H', hp[0], hp[1], mp[0], mp[1], *st)
+    n = dw2text(nick); r[b + 0x4c:b + 0x4c + len(n)] = n
+open(os.path.join(out, 'digimon2.ram'), 'wb').write(r)
 print('wrote', out)

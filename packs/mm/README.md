@@ -7,6 +7,25 @@ A companion for **Mega Man 1, 2, 3, 4, 5 and 6** (NES, USA).
 **Version 0.3**: [download MM-Companion-0.3.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-nes/MM-Companion-0.3.apk) (also in `downloads/mega-man-nes/`). Android 7.0 or newer.
 Test build: checked in the emulator on a computer, not yet on a handheld.
 
+## Screenshots
+<p align="center">
+  <img src="docs/screenshots/mega-man.png" width="32%" alt="Mega Man in Cut Man's stage on the top screen, its INVENTORY page on the bottom">
+  <img src="docs/screenshots/mega-man-2.png" width="32%" alt="Mega Man 2 in Air Man's stage on the top screen, its MAP page (stage select) on the bottom">
+  <img src="docs/screenshots/mega-man-3.png" width="32%" alt="Mega Man 3 in Snake Man's stage on the top screen, its INVENTORY page on the bottom">
+</p>
+<p align="center">
+  <img src="docs/screenshots/mega-man-4.png" width="32%" alt="Mega Man 4 in Dive Man's stage on the top screen, its MAP page (stage select) on the bottom">
+  <img src="docs/screenshots/mega-man-5.png" width="32%" alt="Mega Man 5 in Gravity Man's stage on the top screen, its INVENTORY page on the bottom">
+  <img src="docs/screenshots/mega-man-6.png" width="32%" alt="Mega Man 6 in Wind Man's stage on the top screen, its INVENTORY page on the bottom">
+</p>
+
+Mega Man 1 to 6 on a two-screen handheld (top 1920x1080, bottom 1240x1080, as on a Retroid Pocket Duo). Each is a real
+frame from the app's emulator core (FCEUmm) and the companion page read from that same moment's memory, so both screens
+agree. Each game is a few seconds into a stage picked from the stage select of a new game. The Robot Masters already
+beaten (with their weapons and items) and the tanks were set through memory for the pictures, at the addresses the page
+reads ([RAM.md](RAM.md)); life and lives are the game's own. They are composed on a computer by `tests/dual_screenshot.py`
+(pages by `tests/page_preview.js`), not photographed on a device.
+
 ## What works now
 - **Six games, one app.** The app recognises which one you picked by a checksum of the file (USA releases; Mega Man 4
   is the Rev 1 dump). Each game keeps its own save states.

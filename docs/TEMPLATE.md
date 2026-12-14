@@ -68,10 +68,12 @@ the app packs only the emulators its games need, so an SNES-only pack stays as s
   entry, since the app starts a multi-disc game on the disc that was in last and matches the pack by that disc. Memory is the 2 MB of main RAM, so
   an address 0x80012345 in a RAM map is offset 0x012345 here (the low 21 bits).
 - **Game Boy and Game Boy Color** (one app only; one core, SameBoy): `header` is the title in the cartridge header
-  (0x134, up to 16 characters; 15 on a Color cartridge, whose 0x143 is the Color flag). Newer cartridges end the title
-  with a four-letter game code, which is part of it (`"ZELDA NAYRUAZ8E"`). Optional: `checksum`, the global checksum at
-  0x14E as 4 hex digits (it tells revisions apart), and `cgb`, the Color flag (128 plays on both, 192 Color only, 0
-  neither). The GAME page shows all three when there is no pack. Use `"system": "gb"` for both kinds.
+  (0x134, up to its first zero byte; up to 16 characters, 15 on a Color cartridge, whose 0x143 is the Color flag).
+  Color-era cartridges end the title area with a four-letter game code (0x13F, e.g. `AZ8E`, the last letter the
+  region): the app reads it as `code` and the title as the part before it (`"header": "ZELDA NAYRU", "code": "AZ8E"`).
+  Optional: `code`; `checksum`, the global checksum at 0x14E as 4 hex digits (it tells revisions apart); and `cgb`, the
+  Color flag (128 plays on both, 192 Color only, 0 neither). The GAME page shows them all when there is no pack. Use
+  `"system": "gb"` for both kinds.
 - The ROM's `id` is the number the page gets from `Native.game()`. `Native.system()` says which system it is.
 
 ## game.js: window.PACK
@@ -120,7 +122,7 @@ build ignores them, and the one app ignores `appId`, `keystore` and the rest):
 ```
 
 Games are matched the same way (`games`: SNES by `header` and `region`, GBA and DS by `code` and `header`, NES by
-`crc32`, Genesis by `serial`, Game Boy by `header`, `checksum` and `cgb`; `crc32` also works on any system). Built-in packs are listed in `app/pack.json` `"packs"`.
+`crc32`, Genesis by `serial`, Game Boy by `header`, `code`, `checksum` and `cgb`; `crc32` also works on any system). Built-in packs are listed in `app/pack.json` `"packs"`.
 
 ### Checklist games (no ROM)
 

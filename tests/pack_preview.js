@@ -8,6 +8,7 @@
 // no ROM, Native.checklist() true (RAMDUMP is ignored; give "-").
 // usage: node tests/pack_preview.js PACKDIR GAMEID RAMDUMP|- OUTDIR [width] [height] [--hostile] [--rom=FILE] [--tap=PAGE:SELECTOR ...]
 //   --rom: the file the pack reads as the ROM (first 4 MB); --tap: after PAGE's screenshot, tap SELECTOR in it and screenshot again
+//   PREVIEW_SCALE=2 renders at twice the CSS size (for the dual-screen mock-ups: 620x540 makes a 1240x1080 page)
 //   --hostile: also taps the hostile test pack's buttons (tests/hostile_pack) and checks writes and the 5-second watchdog
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -35,7 +36,7 @@ function cleanPath(p) {
   if (dump !== '-') fs.readFileSync(dump).copy(ram, 0, 0, space);
   fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1 });
+  const ctx = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: +(process.env.PREVIEW_SCALE || 1) });
   const refused = [], errs = [], writes = [];
   await ctx.route('**/*', route => {
     const u = new URL(route.request().url());

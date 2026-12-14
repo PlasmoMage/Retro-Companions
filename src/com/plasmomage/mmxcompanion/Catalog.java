@@ -36,7 +36,7 @@ import java.util.zip.ZipInputStream;
  *                                          { "system": "md", "serial": "GM 00001009-00", "name": "..." },
  *                                          { "system": "snes", "header": "MEGAMAN X", "region": 1, "name": "..." },
  *                                          { "system": "gba", "code": "AREE", "header": "MEGAMAN_BN", "name": "..." },
- *                                          { "system": "gb", "header": "ZELDA", "checksum": "1A2B", "name": "..." } ] } ] }
+ *                                          { "system": "gb", "header": "ZELDA", "code": "AZLE", "name": "..." } ] } ] }
  * tools/catalog.sh writes the entries from packs/ID.
  */
 final class Catalog {
@@ -105,6 +105,7 @@ final class Catalog {
                 if (byHeader) { o2.put("header", header); if (region >= 0 && region < 256) o2.put("region", region); }
                 if (byGb) {
                     o2.put("header", header);
+                    if (code.matches("[0-9A-Z]{4}")) o2.put("code", code);
                     if (sum.matches("[0-9A-Fa-f]{4}")) o2.put("checksum", sum.toUpperCase(Locale.ROOT));
                     if (cgb == 0 || cgb == 0x80 || cgb == 0xC0) o2.put("cgb", cgb);
                 }

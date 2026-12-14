@@ -9,7 +9,7 @@ import java.util.zip.CRC32;
  * Tells the pack's games apart (see Pack and docs/TEMPLATE.md), so one app can play several:
  * SNES by the cartridge header's title and region, NES by the CRC32 of the file without its 16-byte iNES header,
  * GBA by the game code (0xAC) and title (0xA0) in the cartridge header, NDS by the game code (0x0C) and title (0x00).
- * Game Boy (in the one app only) by the header title (0x134), the Color flag (0x143) and the global checksum (0x14E).
+ * Game Boy (in the one app only) by the header title (0x134), game code (0x13F), Color flag (0x143) and global checksum (0x14E).
  */
 final class Rom {
     private Rom() { }
@@ -49,11 +49,18 @@ final class Rom {
         for (int i = 0x134; i <= 0x14C; i++) x = (x - (h[i] & 0xFF) - 1) & 0xFF;
         return x == (h[0x14D] & 0xFF);
     }
-    /** The Game Boy header title: 0x134 to 0x143, or to 0x142 when 0x143 is the Color flag (bit 7). Newer cartridges end it
-     *  with a four-letter game code (0x13F - 0x142: "ZELDA NAYRUAZ8E"); it is kept, as it tells versions apart. */
+    /** The four-letter game code that Color-era cartridges keep at 0x13F - 0x142 ("AZ8E"), or "": only when 0x143 is the
+     *  Color flag (bit 7) and all four are capital letters or digits. */
+    static String gbCode(byte[] h, int n) {
+        if (n < 0x150 || (h[0x143] & 0x80) == 0) return "";
+        String c = text(h, 0x13F, 4);
+        return c.matches("[A-Z0-9]{4}") ? c : "";
+    }
+    /** The Game Boy header title, up to its first 0: 0x134 to 0x143 on an old cartridge, to 0x142 when 0x143 is the Color
+     *  flag, and to 0x13E when a game code follows it ("ZELDA NAYRU" + "AZ8E"). */
     static String gbTitle(byte[] h, int n) {
         if (n < 0x150) return "";
-        int end = (h[0x143] & 0x80) != 0 ? 0x143 : 0x144;
+        int end = !gbCode(h, n).isEmpty() ? 0x13F : (h[0x143] & 0x80) != 0 ? 0x143 : 0x144;
         StringBuilder t = new StringBuilder();
         for (int i = 0x134; i < end; i++) { int c = h[i] & 0xFF; if (c == 0) break; t.append(c >= 0x20 && c < 0x7F ? (char) c : ' '); }
         return t.toString().trim();
@@ -107,7 +114,7 @@ final class Rom {
     /** What the one app knows about a loaded ROM, for matching packs (Packs.plays) and the GAME page. Each is "" (or -1)
      *  when the system has none: crc is the CRC32 in hex (NES: without the iNES header; SNES: without a copier header);
      *  serial the Genesis header serial; code the GBA or DS game code; titles the header titles (SNES: the LoROM and the
-     *  HiROM place, the likelier one first, with its region byte in regions). Game Boy: the header title, cgb the Color flag
+     *  HiROM place, the likelier one first, with its region byte in regions). Game Boy: the header title and game code, cgb the Color flag
      *  (0x80 plays on both, 0xC0 Color only, else 0) and sum the global checksum in hex ("1F2E"). */
     static final class Facts {
         String crc = "", serial = "", code = "", sum = "";
@@ -164,7 +171,7 @@ final class Rom {
         else if (sys == Sys.GBA && n >= 0xC0) { f.code = text(head, 0xAC, 4); f.titles = new String[] { text(head, 0xA0, 12) }; f.regions = new int[] { -1 }; }
         else if (sys == Sys.NDS && n >= 0x200) { f.code = text(head, 0x0C, 4); f.titles = new String[] { text(head, 0x00, 12) }; f.regions = new int[] { -1 }; }
         else if (sys == Sys.GB && n >= 0x150) {
-            f.titles = new String[] { gbTitle(head, n) }; f.regions = new int[] { -1 };
+            f.titles = new String[] { gbTitle(head, n) }; f.regions = new int[] { -1 }; f.code = gbCode(head, n);
             int c = head[0x143] & 0xFF; f.cgb = c == 0x80 || c == 0xC0 ? c : 0;
             f.sum = String.format(java.util.Locale.ROOT, "%02X%02X", head[0x14E] & 0xFF, head[0x14F] & 0xFF);
         }

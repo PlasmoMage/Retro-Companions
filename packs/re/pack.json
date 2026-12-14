@@ -1,0 +1,12 @@
+{
+  "id": "re",
+  "name": "Resident Evil Companion",
+  "about": "Resident Evil 2, Leon's disc (PS1, USA), read live from the game: condition and health, where you are, and the items you carry.",
+  "version": "0.1",
+  "scripts": ["data.js", "game.js"],
+  "tickHz": 2,
+  "writesMemory": false,
+  "games": [
+    { "id": 2, "system": "psx", "serial": "SLUS-00421", "name": "Resident Evil 2, Leon's disc (PS1, USA)" }
+  ]
+}

@@ -79,10 +79,6 @@ Deal, yellow in Plant Food, purple in Bee-Having. Totally Bear and Totally Fly, 
 put Crash at Un-Bearable's and Hangin' Out's portals: the levels with their secret exits. Not mapped yet: Aku Aku masks
 (setting slot 25 shows no mask), which bits hold the ten second gems, and the boxes in each level.
 
-## Resident Evil
-
-Not in the pack: no checked, licensed map of the PS1 Resident Evil games was found.
-
 ## Checking on a device
 
 Play a level with the pack's HERE page open and compare it with the game: in Crash Bandicoot the box counter and lives

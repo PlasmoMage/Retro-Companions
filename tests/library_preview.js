@@ -27,13 +27,13 @@ const path = require('path');
 
   // ---- the library
   const libInit = ({ games, romFolder, franchise }) => {
-    const st = { v: 2, name: 'Retro Companions', version: '0.8', romFolder, saveFolder: '', boxArt: true, scanning: false, busy: '', msg: '', games,
+    const st = { v: 2, name: 'Retro Companions', version: '0.9', romFolder, saveFolder: '', boxArt: true, scanning: false, busy: '', msg: '', games,
       systems: [{ sys: 'nes', label: 'NES', exts: '.nes' }, { sys: 'md', label: 'Genesis', exts: '.md, .gen, .bin' }, { sys: 'snes', label: 'SNES', exts: '.sfc, .smc' },
-        { sys: 'gba', label: 'GBA', exts: '.gba' }, { sys: 'nds', label: 'DS', exts: '.nds' }, { sys: 'psx', label: 'PS1', exts: '.chd, .cue, .pbp, .m3u' }],
+        { sys: 'gba', label: 'GBA', exts: '.gba' }, { sys: 'nds', label: 'DS', exts: '.nds' }, { sys: 'gb', label: 'GB', exts: '.gb, .gbc' }, { sys: 'psx', label: 'PS1', exts: '.chd, .cue, .pbp, .m3u' }],
       bios: [{ code: 'us', region: 'USA', version: 'System ROM Version 4.1 12/16/97 A' }], lists: [] };
-    if (franchise) {                    // franchises/metroid.json: NES, SNES, GBA and DS, and a checklist game from packs/example
+    if (franchise) {                    // franchises/metroid.json: NES, SNES, GBA, DS and Game Boy, and a checklist game from packs/example
       Object.assign(st, { name: 'Metroid Companion', version: '0.1', tagline: 'Fan-made and unofficial', franchise: true, bios: null,
-        systems: st.systems.filter(x => ['nes', 'snes', 'gba', 'nds'].includes(x.sys)),
+        systems: st.systems.filter(x => ['nes', 'snes', 'gba', 'nds', 'gb'].includes(x.sys)),
         lists: [{ pack: 'example', packName: 'Example Companion', game: 2, name: 'Your Newer Game', label: 'Switch', year: 2023 }] });
     }
     window.calls = [];
@@ -68,7 +68,8 @@ const path = require('path');
     .concat(['Sonic The Hedgehog (USA, Europe)', 'Shining Force II (USA)', 'Streets of Rage 2 (USA)'].map((t, k) =>
       ({ i: names.length + k, t, s: 'md', label: 'Genesis', art: '', r: k === 0 ? 2 : -1 })))
     .concat([['Mega Man X (USA)', 'snes', 'SNES'], ['Final Fantasy III (USA)', 'snes', 'SNES'], ['Mega Man Battle Network 3 - Blue (USA)', 'gba', 'GBA'],
-      ['Golden Sun (USA, Europe)', 'gba', 'GBA'], ['Castlevania - Dawn of Sorrow (USA)', 'nds', 'DS'], ['Spyro the Dragon (USA)', 'psx', 'PS1']].map(([t, s, label], k) =>
+      ['Golden Sun (USA, Europe)', 'gba', 'GBA'], ['Castlevania - Dawn of Sorrow (USA)', 'nds', 'DS'], ['Spyro the Dragon (USA)', 'psx', 'PS1'],
+      ['Legend of Zelda, The - Link\'s Awakening DX (USA, Europe) (Rev 2)', 'gb', 'GBC'], ['Kirby\'s Dream Land (USA, Europe)', 'gb', 'GB']].map(([t, s, label], k) =>
       ({ i: names.length + 3 + k, t, s, label, art: '', r: k === 2 ? 3 : -1 })));
 
   let p = await page(libInit, { games: [], romFolder: '' }, 'library.html');
@@ -107,7 +108,7 @@ const path = require('path');
   await p.pg.close();
 
   // ---- a franchise app: only its systems, its tagline, and the checklist section (tapped: opens game 0 of the list)
-  const few = games.filter(g => ['nes', 'snes', 'gba', 'nds'].includes(g.s)).slice(0, 6).map((g, i) => Object.assign({}, g, { i }));
+  const few = games.filter(g => ['nes', 'snes', 'gba', 'nds', 'gb'].includes(g.s)).slice(-6).map((g, i) => Object.assign({}, g, { i }));
   p = await page(libInit, { games: [], romFolder: '', franchise: true }, 'library.html');
   await shot(p, 'franchise-welcome');
   await p.pg.close();

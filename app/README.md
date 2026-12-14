@@ -1,7 +1,8 @@
 # Retro Companions, the one app
 
 Part of [Retro Companions](../README.md). One app for every system instead of one APK per series: **NES**, **SNES**,
-**Game Boy Advance**, **Nintendo DS**, **Sega Genesis / Mega Drive** and **PlayStation**, with a companion pack for each game that has one. It installs as
+**Game Boy** and **Game Boy Color**, **Game Boy Advance**, **Nintendo DS**, **Sega Genesis / Mega Drive** and
+**PlayStation**, with a companion pack for each game that has one. It installs as
 `com.plasmomage.retrocompanions`, next to the per-series apps, which stay as they are.
 
 This folder holds the app's own files (`pack.json`, `AndroidManifest.xml`, the library page, the pack host); it shares
@@ -16,7 +17,7 @@ Test build: checked on a computer, not yet on a handheld.
 ## Features
 
 - **Library:** choose your ROM folder once (Android's folder picker); your games are listed by system with recently
-  played first: NES `.nes`, SNES `.sfc` and `.smc`, GBA `.gba`, DS `.nds`, Genesis `.md`, `.gen` and `.bin`, PS1 `.chd`, `.cue`, `.pbp` and `.m3u`, up to four
+  played first: NES `.nes`, SNES `.sfc` and `.smc`, Game Boy `.gb` and Game Boy Color `.gbc`, GBA `.gba`, DS `.nds`, Genesis `.md`, `.gen` and `.bin`, PS1 `.chd`, `.cue`, `.pbp` and `.m3u`, up to four
   folders down. A `.bin` next to a `.cue` is a CD image and is left out. A PS1 game on several discs (files named
   `Game (Disc 1).chd`, `Game (Disc 2).chd` in one folder, or listed one per line in `Game.m3u`) shows as one game. A SNES copier header is dropped when the game
   starts. A big ROM (a DS game) is copied into the app once and kept until you play another game, so it starts at once
@@ -27,7 +28,9 @@ Test build: checked on a computer, not yet on a handheld.
   kept per game. How: [docs/TEMPLATE.md](../docs/TEMPLATE.md#checklist-games-no-rom).
 - **Playing:** the same game screen as the companions: the companion page slides in from the left edge or with R3 on one
   screen (Retroid Pocket 5), and has the second screen on the Retroid Pocket Duo. Fast-forward, screen filters, button
-  mapping. On the Genesis the left, lower and right face buttons are A, B and C. DS games show both screens (on the
+  mapping. Game Boy and Game Boy Color games run on SameBoy (MIT), which picks the model from the cartridge, with its own
+  boot ROMs; a cartridge's clock (Pokémon Gold, Silver and Crystal, for example) is kept with its battery save
+  (`NAME.rtc` next to `NAME.srm`) and follows the device's clock. On the Genesis the left, lower and right face buttons are A, B and C. DS games show both screens (on the
   Retroid Pocket Duo the touch screen is on the second display; on one display, one above the other or side by side) and
   need no BIOS or firmware files. PS1 games need none either; a BIOS dumped from your own PlayStation can be added in
   the library's settings for the few games that need it (the app ships and downloads none).
@@ -37,7 +40,8 @@ Test build: checked on a computer, not yet on a handheld.
 - **Save states** (8 slots), **RetroAchievements** (softcore), and **typed cheat codes** per game (⚙ → CHEATS), each
   with an on/off switch: Game Genie and raw `AAAA:VV` on the NES; Game Genie `DD32-6DAD` and Pro Action Replay
   `7E0DCF:0F` on the SNES; GameShark, Action Replay and CodeBreaker on the GBA; Action Replay on the DS (the code's
-  lines one after another); Game Genie `ABCD-EFGH` and Pro Action Replay `FF0010:09` on the Genesis. Achievements stay
+  lines one after another); Game Genie `ABCD-EFGH` and Pro Action Replay `FF0010:09` on the Genesis; GameShark
+  `01FF16D0` and Game Genie `ABC-DEF` or `ABC-DEF-GHI` on the Game Boy and Game Boy Color. Achievements stay
   off once a cheat is used, until the game is started again.
 - **Cheat files:** RetroArch `.cht` files. Put one in your ROM folder as `cheats/<ROM name>.cht` and it is found
   when the game starts, or load one from anywhere (⚙ → CHEATS). Cheats the core can't read are listed as not supported.
@@ -65,13 +69,20 @@ Test build: checked on a computer, not yet on a handheld.
 | Spyro | Spyro the Dragon, Spyro 2, Year of the Dragon (PS1, USA) | Live: [packs/spyro](../packs/spyro/README.md) |
 | Crash Bandicoot | Crash Bandicoot, Crash Bandicoot 2: Cortex Strikes Back, Crash Bandicoot 3: Warped (PS1, USA) | Live: [packs/crash](../packs/crash/README.md) |
 | Digimon World | Digimon World 1, 2 and 3, Digimon Digital Card Battle (PS1, USA) | Live: [packs/digimon](../packs/digimon/README.md) |
+| Zelda GBC | Link's Awakening DX, Oracle of Ages, Oracle of Seasons (GBC, USA) | Live, as in the [Zelda GBC Companion](../apps/zelda-gbc/README.md): [packs/zelda](../packs/zelda/README.md) |
 
 ## Versions
 
-- **Next** (franchise step F1): checklist games (no ROM) in the library, opening their pack's pages with no game
+- **0.9** (franchise step F2; not released yet): Game Boy
+  and Game Boy Color games with SameBoy (MIT): `.gb` and `.gbc` files, battery saves and the cartridge clock, save
+  states, RetroAchievements (GB or GBC by the cartridge's Color flag), Game Genie and GameShark codes. Packs match a Game
+  Boy game by its header title and, on Color-era cartridges, its game code (`"system": "gb", "header": "ZELDA NAYRU",
+  "code": "AZ8E"`); memory is the RetroAchievements layout ([docs/TEMPLATE.md](../docs/TEMPLATE.md)). The Zelda GBC
+  pack (Link's Awakening DX and the two Oracles, moved from the Zelda GBC Companion) is built in.
+- **0.9** (franchise step F1): checklist games (no ROM) in the library, opening their pack's pages with no game
   running. The same app can now be built as a franchise app with only one series' packs and systems
   ([franchises/](../franchises/README.md)); the all-in-one app is unchanged by that.
-- **Next** (step 8): PS1 games on several discs: listed as one game (from an `.m3u`, or from files named
+- **0.9** (step 8): PS1 games on several discs: listed as one game (from an `.m3u`, or from files named
   `(Disc 1)`, `(Disc 2)`), with a DISC choice in settings, one memory card for all discs, and the game starting on the
   disc that was in last. Save states bring back their disc. An optional PS1 BIOS file of your own (library settings,
   PS1 BIOS): checked (512 KB, a PlayStation BIOS), kept by region, and used for games of that region.

@@ -11,15 +11,15 @@ Each franchise app has its own application id, so it installs next to Retro Comp
 
 | File | App | App id | Packs | Systems |
 |---|---|---|---|---|
-| [megaman.json](megaman.json) | Mega Man Companion | `com.plasmomage.megamancompanion` | mm, mmx, mmbn | NES, SNES, GBA, DS, PS1 |
-| [castlevania.json](castlevania.json) | Castlevania Companion | `com.plasmomage.castlevaniacompanion` | castlevania | NES, SNES, Genesis, GBA, DS, PS1 |
-| [zelda.json](zelda.json) | Zelda Companion | `com.plasmomage.zeldacompanion` | zelda (not a pack yet) | NES, SNES, GBA, DS |
-| [finalfantasy.json](finalfantasy.json) | Final Fantasy Companion | `com.plasmomage.finalfantasycompanion` | ff | NES, SNES, GBA, DS, PS1 |
-| [metroid.json](metroid.json) | Metroid Companion | `com.plasmomage.metroidcompanion` | metroid (not a pack yet) | NES, SNES, GBA, DS |
-| [kirby.json](kirby.json) | Kirby Companion | `com.plasmomage.kirbycompanion` | kirby (not a pack yet) | NES, SNES, GBA, DS |
+| [megaman.json](megaman.json) | Mega Man Companion | `com.plasmomage.megamancompanion` | mm, mmx, mmbn | NES, SNES, GBA, DS, PS1, GB |
+| [castlevania.json](castlevania.json) | Castlevania Companion | `com.plasmomage.castlevaniacompanion` | castlevania | NES, SNES, Genesis, GBA, DS, PS1, GB |
+| [zelda.json](zelda.json) | Zelda Companion | `com.plasmomage.zeldacompanion` | zelda | NES, SNES, GBA, DS, GB |
+| [finalfantasy.json](finalfantasy.json) | Final Fantasy Companion | `com.plasmomage.finalfantasycompanion` | ff | NES, SNES, GBA, DS, PS1, GB |
+| [metroid.json](metroid.json) | Metroid Companion | `com.plasmomage.metroidcompanion` | metroid (not a pack yet) | NES, SNES, GBA, DS, GB |
+| [kirby.json](kirby.json) | Kirby Companion | `com.plasmomage.kirbycompanion` | kirby (not a pack yet) | NES, SNES, GBA, DS, GB |
 
-None of them has been released yet. The systems are the ones of each series' games that the one app can already play;
-Game Boy and Game Boy Color are added when the one app has them, then N64 and PSP.
+None of them has been released yet. The systems are the ones of each series' games that the one app can already play
+(GB is Game Boy and Game Boy Color, one core: from F2); N64 and PSP are added when the one app has them.
 
 ```jsonc
 {

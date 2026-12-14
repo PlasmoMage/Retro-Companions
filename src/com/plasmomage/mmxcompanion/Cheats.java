@@ -86,6 +86,9 @@ final class Cheats {
      *  whole too. GBA (mGBA) and DS (melonDS) codes are lines of two words: GameShark / Action Replay "XXXXXXXX YYYYYYYY" and, on
      *  the GBA, CodeBreaker "XXXXXXXX YYYY". A cheat goes to those cores whole, so it must be all such lines. */
     static final int MAX_DS_WORDS = 128, MAX_WHOLE = 1160;
+    /** What the Game Boy core (SameBoy) reads: GameShark (01VVLLHH: bank 01 is any bank, value, address low byte then high;
+     *  it shows the value whenever the game reads that address) and Game Genie (ABC-DEF or ABC-DEF-GHI, a ROM patch). */
+    static final String GB = "[0-9A-F]{8}|[0-9A-F]{3}-[0-9A-F]{3}|[0-9A-F]{3}-[0-9A-F]{3}-[0-9A-F]{3}";
     /** A code as the file or the player wrote it, made ready for the core: cleaned; for the NES, Game Genie codes
      *  written with a hyphen (AAEA-ULPA) joined up; for the Genesis, ones written without it (ABCDEFGH) given one. */
     static String normalize(Sys s, String code) {
@@ -95,6 +98,14 @@ final class Cheats {
             for (String part : c.split("\\+")) {
                 if (b.length() > 0) b.append('+');
                 b.append(part.matches("[A-HJ-NPR-TV-Z0-9]{8}") ? part.substring(0, 4) + "-" + part.substring(4) : part);
+            }
+            return b.toString();
+        }
+        if (s == Sys.GB && !c.isEmpty()) {                      // Game Genie codes written without hyphens get them
+            StringBuilder b = new StringBuilder();
+            for (String part : c.split("\\+")) {
+                if (b.length() > 0) b.append('+');
+                b.append(part.matches("[0-9A-F]{6}|[0-9A-F]{9}") ? part.replaceAll("(...)(?=.)", "$1-") : part);
             }
             return b.toString();
         }
@@ -247,6 +258,7 @@ final class Cheats {
 
     static String hint(Sys s) {
         return s == Sys.NES ? "code: SXIOPO or 0075:09" : s == Sys.MD ? "code: ABCD-EFGH or FF0010:09" : s == Sys.SNES ? "code: DD32-6DAD or 7E0DCF:0F"
+            : s == Sys.GB ? "code: 01FF16D0 or 00A-17B-C49"
             : s == Sys.GBA ? "code: lines of XXXXXXXX YYYYYYYY (or YYYY)" : s == Sys.NDS ? "code: lines of XXXXXXXX YYYYYYYY"
             : s == Sys.PSX ? "code: lines of XXXXXXXX YYYY" : "code";
     }
@@ -255,7 +267,7 @@ final class Cheats {
         if (s == Sys.GBA || s == Sys.NDS || s == Sys.PSX) return wholeBad(s, code);
         for (String part : code.split("\\+")) {
             if (part.isEmpty()) continue;
-            String re = s == Sys.NES ? NES : s == Sys.MD ? MD : s == Sys.SNES ? SNES : "[0-9A-F:?\\-]{1,15}";
+            String re = s == Sys.NES ? NES : s == Sys.MD ? MD : s == Sys.SNES ? SNES : s == Sys.GB ? GB : "[0-9A-F:?\\-]{1,15}";
             if (!part.matches(re)) return part;
         }
         return null;

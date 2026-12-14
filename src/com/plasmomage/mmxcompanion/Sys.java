@@ -32,7 +32,10 @@ final class Sys {
     /** PlayStation. Native.read sees the 2 MB of main RAM (80000000-801FFFFF). A disc is a .chd, .pbp, or a .cue with its
      *  .bin tracks (up to 1 GB in all); it keeps its own extension when copied, so ext is only a default. */
     static final Sys PSX = new Sys("psx", ".chd", "PS1", 0x200000, 1 << 30, 3);
-    static final Sys[] ALL = { SNES, NES, GBA, NDS, MD, PSX };
+    /** Game Boy and Game Boy Color (one core, SameBoy, which picks the model from the cartridge header). Native.read sees
+     *  the CPU's 0000-FFFF (its RAM, where the CPU sees it) and the Color's work RAM banks 2-7 at 10000-15FFF. */
+    static final Sys GB = new Sys("gb", ".gb", "GB", 0x16000, 8 << 20, 8);
+    static final Sys[] ALL = { SNES, NES, GBA, NDS, MD, PSX, GB };
     static final int MAX_ROM = 512 << 20;
     boolean dual() { return this == NDS; }
 

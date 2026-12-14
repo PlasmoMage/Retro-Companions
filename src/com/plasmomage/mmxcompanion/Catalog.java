@@ -35,7 +35,8 @@ import java.util.zip.ZipInputStream;
  *                               "games": [ { "system": "nes", "crc32": "0FCFC04D", "name": "Mega Man 2 (NES, USA)" },
  *                                          { "system": "md", "serial": "GM 00001009-00", "name": "..." },
  *                                          { "system": "snes", "header": "MEGAMAN X", "region": 1, "name": "..." },
- *                                          { "system": "gba", "code": "AREE", "header": "MEGAMAN_BN", "name": "..." } ] } ] }
+ *                                          { "system": "gba", "code": "AREE", "header": "MEGAMAN_BN", "name": "..." },
+ *                                          { "system": "gb", "header": "ZELDA", "code": "AZLE", "name": "..." } ] } ] }
  * tools/catalog.sh writes the entries from packs/ID.
  */
 final class Catalog {
@@ -93,12 +94,21 @@ final class Catalog {
                 int region = x.optInt("region", -1);
                 boolean byCrc = crc.matches("[0-9A-Fa-f]{8}"), bySerial = (sys.equals("md") || sys.equals("psx")) && serial.matches("[\\x20-\\x7E]{1,16}");
                 boolean byHeader = sys.equals("snes") && header.matches("[\\x20-\\x7E]{1,21}");
+                boolean byGb = sys.equals("gb") && header.matches("[\\x20-\\x7E]{1,16}");
+                String sum = x.optString("checksum");
+                int cgb = x.optInt("cgb", -1);
                 boolean byCode = (sys.equals("gba") || sys.equals("nds")) && code.matches("[0-9A-Z]{4}");
-                if (!byCrc && !bySerial && !byHeader && !byCode) continue;
+                if (!byCrc && !bySerial && !byHeader && !byCode && !byGb) continue;
                 JSONObject o2 = new JSONObject().put("system", sys).put("name", Packs.clip(x.optString("name", ""), 80));
                 if (byCrc) o2.put("crc32", crc.toUpperCase(Locale.ROOT));
                 if (bySerial) o2.put("serial", serial);
                 if (byHeader) { o2.put("header", header); if (region >= 0 && region < 256) o2.put("region", region); }
+                if (byGb) {
+                    o2.put("header", header);
+                    if (code.matches("[0-9A-Z]{4}")) o2.put("code", code);
+                    if (sum.matches("[0-9A-Fa-f]{4}")) o2.put("checksum", sum.toUpperCase(Locale.ROOT));
+                    if (cgb == 0 || cgb == 0x80 || cgb == 0xC0) o2.put("cgb", cgb);
+                }
                 if (byCode) { o2.put("code", code); if (header.matches("[\\x20-\\x7E]{1,12}")) o2.put("header", header); }
                 e.games.put(o2);
             }

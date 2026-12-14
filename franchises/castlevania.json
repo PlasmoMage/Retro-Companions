@@ -7,5 +7,5 @@
   "agent": "CastlevaniaCompanion",
   "icon": null,
   "packs": ["castlevania"],
-  "systems": ["nes", "snes", "md", "gba", "nds", "psx"]
+  "systems": ["nes", "snes", "md", "gba", "nds", "psx", "gb"]
 }

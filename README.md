@@ -40,20 +40,21 @@ a handheld. If you find something wrong, please open an issue.
 
 ### Retro Companions, the one app (new)
 
-NES, SNES, GBA, DS, Genesis and PS1 games from your ROM folder, each with its companion pack: Mega Man 1-6, Mega Man X,
-Battle Network, Final Fantasy, Castlevania, Golden Sun, Shining Force, Spyro, Crash, Digimon World and Resident Evil are built in, and more install from the pack
+NES, SNES, GBA, DS, Genesis and PS1 games from your ROM folder (Game Boy and Game Boy Color from 0.9), each with its
+companion pack: Mega Man 1-6, Mega Man X, Battle Network, Final Fantasy, Castlevania, Golden Sun, Shining Force, Spyro,
+Crash, Digimon World and Resident Evil are built in (and the Zelda GBC pack from 0.9), and more install from the pack
 catalog. Saves sync through a folder you choose.
 **Version 0.8: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.8.apk)** · [details](app/README.md)
 
 ### Per-series companions
 
-Since 0.7 every pack below except Zelda also plays in the one app, so these APKs get no new versions; they stay here
-and keep working.
+Since 0.7 every pack below also plays in the one app (Zelda from 0.9, as [packs/zelda](packs/zelda/README.md)), so
+these APKs get no new versions; they stay here and keep working.
 
 | # | Companion | System | What it does | Latest |
 |---|---|---|---|---|
 | 1 | [Mega Man X](packs/mmx/README.md) | SNES | X1-X3, read live: tanks, armor, weapons, boss life; stage items on MAP | [1.4](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.4.apk) |
-| 2 | [The Legend of Zelda](apps/zelda-gbc/README.md) | GBC | Link's Awakening DX and the Oracles, read live: items, dungeons, quests | [0.2](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/zelda/Zelda-GBC-Companion-0.2.apk) |
+| 2 | [The Legend of Zelda](apps/zelda-gbc/README.md) | GBC | Link's Awakening DX and the Oracles, read live: items, dungeons, quests (pack: [packs/zelda](packs/zelda/README.md)) | [0.2](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/zelda/Zelda-GBC-Companion-0.2.apk) |
 | 3 | [Golden Sun](packs/gs/README.md) | GBA / NDS | All three games: Djinn, summons, story path (ticked by hand) | Retired, use Retro Companions ([moving saves](packs/gs/README.md#moving-from-gs-companion-to-retro-companions)); last: [0.1](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/golden-sun/GS-Companion-0.1.apk) |
 | 4 | [Mega Man Battle Network](packs/mmbn/README.md) | GBA | All ten games: folders, library, Navis, read live from save and ROM | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/battle-network/MMBN-Companion-0.3.apk) |
 | 5 | Kirby | NES / GB / GBC / GBA | | Planned |
@@ -77,13 +78,14 @@ version installs over the old one and keeps your ROMs, saves and save states. An
 Pocket 5, Retroid Pocket Duo and similar).
 
 **How they are built:** a shared base (emulator, screens, save states, settings, achievements) plus a game pack in
-`packs/`. It runs SNES (bsnes), NES (FCEUmm), GBA (mGBA), DS (melonDS), and in the one app only Genesis (clownmdemu) and PS1 (PCSX ReARMed); each
-app carries only the emulators its games need. Making a pack: [docs/TEMPLATE.md](docs/TEMPLATE.md). The Zelda
-companion is its own app on SameBoy, in [`apps/zelda-gbc`](apps/zelda-gbc).
+`packs/`. It runs SNES (bsnes), NES (FCEUmm), GBA (mGBA), DS (melonDS), and in the one app only Genesis (clownmdemu), PS1 (PCSX ReARMed)
+and Game Boy / Game Boy Color (SameBoy, patched by `native/sameboy_patch.py`); each app carries only the emulators its games need. Making a pack: [docs/TEMPLATE.md](docs/TEMPLATE.md). The Zelda GBC
+Companion is its own app on SameBoy, in [`apps/zelda-gbc`](apps/zelda-gbc); its pages are also the one app's
+[Zelda pack](packs/zelda/README.md).
 
 ## Build
 ```
-tools/setup_toolchain.sh                     # once: sysroot, C++ runtime, patched bsnes, FCEUmm, mGBA, patched melonDS, clownmdemu, PCSX ReARMed (no NDK needed)
+tools/setup_toolchain.sh                     # once: sysroot, C++ runtime, patched bsnes, FCEUmm, mGBA, patched melonDS, clownmdemu, PCSX ReARMed, patched SameBoy and its boot ROMs (no NDK needed)
 tools/build_apk.sh                           # builds packs/mmx; PACK=name for another pack (NEW_KEY=1 for a new pack's first build)
 tools/build_app.sh                           # builds the one app, Retro Companions (app/); signed with tools/retrocompanions.keystore
 tools/catalog.sh packs ID...                  # the one app's pack zips (out/packs/, for the release "packs") and catalog.json entries

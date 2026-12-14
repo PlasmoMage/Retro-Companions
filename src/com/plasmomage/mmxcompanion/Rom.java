@@ -9,6 +9,7 @@ import java.util.zip.CRC32;
  * Tells the pack's games apart (see Pack and docs/TEMPLATE.md), so one app can play several:
  * SNES by the cartridge header's title and region, NES by the CRC32 of the file without its 16-byte iNES header,
  * GBA by the game code (0xAC) and title (0xA0) in the cartridge header, NDS by the game code (0x0C) and title (0x00).
+ * Game Boy (in the one app only) by the header title (0x134), game code (0x13F), Color flag (0x143) and global checksum (0x14E).
  */
 final class Rom {
     private Rom() { }
@@ -40,6 +41,29 @@ final class Rom {
         if (n < 0x200) return false;
         int u = h[0x12] & 0xFF, e = h[0x27] & 0xFF;
         return (u == 0 || u == 2 || u == 3) && e == 0x02 && h[0x15] == 0 && (h[0x0C] & 0xFF) >= 'A' && (h[0x0C] & 0xFF) <= 'Z';
+    }
+    /** The Game Boy header: the 48-byte logo at 0x104 starts CE ED 66 66, and the header checksum at 0x14D matches 0x134-0x14C. */
+    static boolean isGb(byte[] h, int n) {
+        if (n < 0x150 || (h[0x104] & 0xFF) != 0xCE || (h[0x105] & 0xFF) != 0xED || (h[0x106] & 0xFF) != 0x66 || (h[0x107] & 0xFF) != 0x66) return false;
+        int x = 0;
+        for (int i = 0x134; i <= 0x14C; i++) x = (x - (h[i] & 0xFF) - 1) & 0xFF;
+        return x == (h[0x14D] & 0xFF);
+    }
+    /** The four-letter game code that Color-era cartridges keep at 0x13F - 0x142 ("AZ8E"), or "": only when 0x143 is the
+     *  Color flag (bit 7) and all four are capital letters or digits. */
+    static String gbCode(byte[] h, int n) {
+        if (n < 0x150 || (h[0x143] & 0x80) == 0) return "";
+        String c = text(h, 0x13F, 4);
+        return c.matches("[A-Z0-9]{4}") ? c : "";
+    }
+    /** The Game Boy header title, up to its first 0: 0x134 to 0x143 on an old cartridge, to 0x142 when 0x143 is the Color
+     *  flag, and to 0x13E when a game code follows it ("ZELDA NAYRU" + "AZ8E"). */
+    static String gbTitle(byte[] h, int n) {
+        if (n < 0x150) return "";
+        int end = !gbCode(h, n).isEmpty() ? 0x13F : (h[0x143] & 0x80) != 0 ? 0x143 : 0x144;
+        StringBuilder t = new StringBuilder();
+        for (int i = 0x134; i < end; i++) { int c = h[i] & 0xFF; if (c == 0) break; t.append(c >= 0x20 && c < 0x7F ? (char) c : ' '); }
+        return t.toString().trim();
     }
     /** A SNES file whose size is 512 past a multiple of 1 KB starts with a copier's header, which is dropped. */
     static int copierSkip(byte[] h, int n, long total) { return !isNes(h, n) && !isGba(h, n) && !isNds(h, n) && total % 1024 == 512 ? 512 : 0; }
@@ -90,9 +114,11 @@ final class Rom {
     /** What the one app knows about a loaded ROM, for matching packs (Packs.plays) and the GAME page. Each is "" (or -1)
      *  when the system has none: crc is the CRC32 in hex (NES: without the iNES header; SNES: without a copier header);
      *  serial the Genesis header serial; code the GBA or DS game code; titles the header titles (SNES: the LoROM and the
-     *  HiROM place, the likelier one first, with its region byte in regions). */
+     *  HiROM place, the likelier one first, with its region byte in regions). Game Boy: the header title and game code, cgb the Color flag
+     *  (0x80 plays on both, 0xC0 Color only, else 0) and sum the global checksum in hex ("1F2E"). */
     static final class Facts {
-        String crc = "", serial = "", code = "";
+        String crc = "", serial = "", code = "", sum = "";
+        int cgb = -1;
         String[] titles = new String[0];
         int[] regions = new int[0];
         String title() { return titles.length > 0 ? titles[0] : ""; }
@@ -103,6 +129,7 @@ final class Rom {
                 org.json.JSONArray t = new org.json.JSONArray(), r = new org.json.JSONArray();
                 for (int i = 0; i < titles.length; i++) { t.put(titles[i]); r.put(regions[i]); }
                 j.put("titles", t).put("regions", r);
+                if (cgb >= 0) j.put("cgb", cgb).put("sum", sum);
             } catch (Exception ignored) { }
             return j;
         }
@@ -111,6 +138,7 @@ final class Rom {
             try {
                 org.json.JSONObject j = new org.json.JSONObject(json == null ? "{}" : json);
                 f.crc = j.optString("crc"); f.serial = j.optString("serial"); f.code = j.optString("code");
+                f.cgb = j.optInt("cgb", -1); f.sum = j.optString("sum");
                 org.json.JSONArray t = j.optJSONArray("titles"), r = j.optJSONArray("regions");
                 int n = t == null ? 0 : t.length();
                 f.titles = new String[n]; f.regions = new int[n];
@@ -142,6 +170,11 @@ final class Rom {
         if (sys == Sys.MD) f.serial = mdSerial(head, n);
         else if (sys == Sys.GBA && n >= 0xC0) { f.code = text(head, 0xAC, 4); f.titles = new String[] { text(head, 0xA0, 12) }; f.regions = new int[] { -1 }; }
         else if (sys == Sys.NDS && n >= 0x200) { f.code = text(head, 0x0C, 4); f.titles = new String[] { text(head, 0x00, 12) }; f.regions = new int[] { -1 }; }
+        else if (sys == Sys.GB && n >= 0x150) {
+            f.titles = new String[] { gbTitle(head, n) }; f.regions = new int[] { -1 }; f.code = gbCode(head, n);
+            int c = head[0x143] & 0xFF; f.cgb = c == 0x80 || c == 0xC0 ? c : 0;
+            f.sum = String.format(java.util.Locale.ROOT, "%02X%02X", head[0x14E] & 0xFF, head[0x14F] & 0xFF);
+        }
         else if (sys == Sys.SNES) {
             java.util.List<Integer> at = new java.util.ArrayList<Integer>();
             for (int h : HEADERS) if (n >= h + 0x20) { if (snesSum(head, h)) at.add(0, h); else at.add(h); }

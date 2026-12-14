@@ -40,6 +40,7 @@ window.PACK = {
     return err + '<h3>' + esc(info.label || '') + '</h3><div class="card"><div class="top"><b>' + esc(stem(info.file || '')) + '</b></div>' +
       '<div class="dim">' + esc(info.file || '') + '<br>CRC32 ' + esc(info.crc || '?') + (info.system === 'nes' ? ' (without the iNES header, as No-Intro lists it)' : info.system === 'snes' ? ' (without a copier header)' : '') +
       (info.code ? '<br>Game code ' + esc(info.code) : '') + (info.header ? '<br>Header title ' + esc(info.header) : '') +
+      (info.sum ? '<br>Global checksum ' + esc(info.sum) + ', Color flag ' + (info.cgb === 192 ? 'C0 (Color only)' : info.cgb === 128 ? '80 (both)' : '00 (Game Boy)') : '') +
       (info.serial ? '<br>Serial ' + esc(info.serial) + ' (from the ROM\'s header; packs can match on it)' : '') + '</div></div>' +
       (err ? '' : offerHtml()) +
       '<h3>Here now</h3><ul class="dim"><li>STATES (top right): 8 save-state slots.</li><li>&#9881; ACHIEVEMENTS: RetroAchievements.</li>' +

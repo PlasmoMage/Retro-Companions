@@ -22,7 +22,9 @@ import java.util.Locale;
  *                 Genesis by the serial in its header ({ "system": "md", "serial": "GM 00001009-00" }); SNES by the header
  *                 title and region ({ "header": "MEGAMAN X", "region": 1 }; "system" defaults to "snes"); GBA and DS by the
  *                 game code and header title ({ "system": "gba", "code": "AREE", "header": "MEGAMAN_BN" }); PS1 by the disc's
- *                 serial ({ "system": "psx", "serial": "SCUS-94228" }, punctuation ignored); any by "crc32"
+ *                 serial ({ "system": "psx", "serial": "SCUS-94228" }, punctuation ignored); Game Boy and Color by the
+ *                 header title and, if given, the game code, global checksum and Color flag ({ "system": "gb",
+ *                 "header": "ZELDA NAYRU", "code": "AZ8E", "checksum": "1A2B", "cgb": 128 }); any by "crc32"
  *   scripts       its scripts, in load order (they run in a Web Worker: assets/packworker.js)
  *   tickHz        how often update() runs, 1-30 (default 6)
  *   writesMemory  true if it may write to the game's memory (only after the player agrees)
@@ -109,7 +111,8 @@ final class Packs {
 
     /** True if a pack.json games[] entry is this game. The same rules as Rom.identify for the per-series apps: NES by the
      *  CRC32; Genesis by the header serial; SNES by the header title ("header") and, if given, its region byte ("region");
-     *  GBA and DS by the game code ("code") and, if given, the header title. A "crc32" in the entry matches on any system. */
+     *  GBA and DS by the game code ("code") and, if given, the header title; Game Boy by the header title and, if given, the
+     *  game code, the global checksum ("checksum", 4 hex digits) and the Color flag ("cgb"). A "crc32" in the entry matches on any system. */
     static boolean plays(JSONObject e, Sys sys, Rom.Facts f) {
         if (e == null || f == null || !sys.name.equals(e.optString("system", "snes"))) return false;
         String crc = e.optString("crc32");
@@ -122,6 +125,11 @@ final class Packs {
             int region = e.optInt("region", -1);
             for (int i = 0; i < f.titles.length; i++) if (header.equals(f.titles[i]) && (region < 0 || region == f.regions[i])) return true;
             return false;
+        }
+        if (sys == Sys.GB) {
+            String sum = e.optString("checksum");
+            int cgb = e.optInt("cgb", -1);
+            return !header.isEmpty() && header.equals(f.title()) && (code.isEmpty() || code.equals(f.code)) && (sum.isEmpty() || sum.equalsIgnoreCase(f.sum)) && (cgb < 0 || cgb == f.cgb);
         }
         if (sys == Sys.GBA || sys == Sys.NDS) return !code.isEmpty() && code.equals(f.code) && (header.isEmpty() || header.equals(f.title()));
         return false;

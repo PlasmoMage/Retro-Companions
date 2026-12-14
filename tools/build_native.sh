@@ -7,6 +7,7 @@
 #   libcore_nds.so   melonDS (software renderer, ARM64 JIT on the device; no OpenGL)
 #   libcore_md.so    clownmdemu (Genesis / Mega Drive; all its C files come in through its unity.c)
 #   libcore_psx.so   PCSX ReARMed (PlayStation; the ARM64 recompiler and NEON renderer on the device, lightrec on the desktop)
+#   libcore_gb.so    SameBoy (Game Boy and Game Boy Color; its libretro port, with its cheat engine: native/sameboy_patch.py)
 #   libmmxdual.so    the frontend: l2core, the JNI layer, RetroAchievements (android only)
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -65,6 +66,25 @@ PX=(platform=unix HAVE_PHYSICAL_CDROM=0 "CC=$CC" "CXX=$CXX")
 make -C "$O/pcsx_rearmed" -f Makefile.libretro -j"$J" "${PX[@]}" >"$O/pcsx.log" 2>&1 || true
 [ -n "$(find "$O/pcsx_rearmed/obj" -name libretro.o)" ] || { tail -30 "$O/pcsx.log"; exit 1; }
 core_link psx "-Wl,--gc-sections $(find "$O/pcsx_rearmed/obj" -name '*.o' | sort)"
+# SameBoy: its own boot ROMs become C arrays (as its libretro makefile does); built from the checkout, objects in $O/sameboy.
+# Its makefile's flags, without GB_DISABLE_CHEATS, so Core/cheats.c is in (cheat search stays out with the debugger).
+SB=$SRC/sameboy; mkdir -p "$O/sameboy"; GBOBJS=
+for b in dmg mgb cgb0 cgb agb sgb sgb2; do
+  python3 - "$SB/build/bin/BootROMs/${b}_boot.bin" ${b}_boot "$O/sameboy/${b}_boot.c" <<'PY'
+import sys
+d = open(sys.argv[1], 'rb').read(); n = sys.argv[2]
+rows = ',\n  '.join(', '.join('0x%02x' % x for x in d[i:i + 16]) for i in range(0, len(d), 16))
+open(sys.argv[3], 'w').write('const unsigned char %s[] = {\n  %s\n};\nconst unsigned %s_length = sizeof(%s);\n' % (n, rows, n, n))
+PY
+done
+for f in "$SB"/Core/{gb,sgb,apu,memory,mbc,timing,display,camera,sm83_cpu,joypad,save_state,random,rumble,cheats}.c \
+         "$SB/libretro/libretro.c" "$O"/sameboy/*_boot.c; do
+  o="$O/sameboy/$(basename "${f%.c}").o"; GBOBJS="$GBOBJS $o"
+  [ -f "$o" ] && [ "$o" -nt "$f" ] && continue
+  $CC -O2 -fPIC -w -std=gnu11 -D_GNU_SOURCE -D__LIBRETRO__ -DGB_INTERNAL -DGB_VERSION='"1.0.5"' -DGB_COPYRIGHT_YEAR='"2026"' \
+    -DGB_DISABLE_TIMEKEEPING -DGB_DISABLE_REWIND -DGB_DISABLE_DEBUGGER -I"$SB" -I"$SB/libretro" -c "$f" -o "$o"
+done
+core_link gb "$GBOBJS"
 H=$(dirname "$(find "$O/bsnes/bsnes" -name libretro.h | head -1)")
 if [ "$T" = android ]; then
   for f in l2core l2jni; do $CC -O2 -fPIC -fvisibility=hidden -Wall -I"$H" -c "$ROOT/native/$f.c" -o "$O/$f.o"; done

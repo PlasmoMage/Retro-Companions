@@ -8,6 +8,7 @@
 // no ROM, Native.checklist() true (RAMDUMP is ignored; give "-").
 // usage: node tests/pack_preview.js PACKDIR GAMEID RAMDUMP|- OUTDIR [width] [height] [--hostile] [--rom=FILE] [--tap=PAGE:SELECTOR ...]
 //   --rom: the file the pack reads as the ROM (first 4 MB); --tap: after PAGE's screenshot, tap SELECTOR in it and screenshot again
+//   PREVIEW_SCALE=2 renders at twice the CSS size (for the dual-screen mock-ups: 620x540 makes a 1240x1080 page)
 //   --hostile: also taps the hostile test pack's buttons (tests/hostile_pack) and checks writes and the 5-second watchdog
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -29,13 +30,13 @@ function cleanPath(p) {
   const romFile = romArg ? fs.readFileSync(romArg.slice(6)) : Buffer.alloc(0);   // "rom": "all" gets up to 32 MB, else 4 MB
   const rom = romFile.subarray(0, pj.rom === 'all' ? 32 << 20 : 4 << 20).toString('base64');
   const app = path.resolve(__dirname, '../out/stage/app/assets');
-  const SPACE = { snes: 0x20000, nes: 0x10000, gba: 0x48000, nds: 0x400000, md: 0x10000, psx: 0x200000, checklist: 0 };
+  const SPACE = { snes: 0x20000, nes: 0x10000, gba: 0x48000, nds: 0x400000, md: 0x10000, psx: 0x200000, gb: 0x16000, checklist: 0 };
   const g0 = pj.games.find(x => x.id === +game) || pj.games[0], space = SPACE[g0.system || 'snes'];
   const ram = Buffer.alloc(space);                                           // the system's address space, as Sys.space
   if (dump !== '-') fs.readFileSync(dump).copy(ram, 0, 0, space);
   fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1 });
+  const ctx = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: +(process.env.PREVIEW_SCALE || 1) });
   const refused = [], errs = [], writes = [];
   await ctx.route('**/*', route => {
     const u = new URL(route.request().url());

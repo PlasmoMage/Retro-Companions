@@ -7,5 +7,5 @@
   "agent": "MetroidCompanion",
   "icon": null,
   "packs": ["metroid"],
-  "systems": ["nes", "snes", "gba", "nds"]
+  "systems": ["nes", "snes", "gba", "nds", "gb"]
 }

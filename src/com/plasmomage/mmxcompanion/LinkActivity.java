@@ -56,7 +56,7 @@ import java.io.RandomAccessFile;
 public class LinkActivity extends Activity {
     static final int SLOTS = 8;
     static final java.util.Map<String, String> CORES = new java.util.HashMap<String, String>();
-    static { CORES.put("snes", "bsnes"); CORES.put("nes", "FCEUmm"); CORES.put("gba", "mGBA"); CORES.put("nds", "melonDS"); }
+    static { CORES.put("snes", "bsnes"); CORES.put("nes", "FCEUmm"); CORES.put("gba", "mGBA"); CORES.put("nds", "melonDS"); CORES.put("gb", "SameBoy"); }
     /** From the manifest, which tools/build_apk.sh fills in from the pack's pack.json. */
     static String VERSION = "?";
     static final int PICK_ROM = 1, PICK_CHT = 2;

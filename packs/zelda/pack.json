@@ -1,0 +1,14 @@
+{
+  "id": "zelda",
+  "name": "Zelda GBC",
+  "about": "Link's Awakening DX, Oracle of Ages and Oracle of Seasons (Game Boy Color, USA), read live from the game: hearts, items, dungeons, quests, rings and the trading sequence.",
+  "version": "0.3",
+  "scripts": ["data.js", "game.js"],
+  "tickHz": 6,
+  "writesMemory": false,
+  "games": [
+    { "id": 1, "system": "gb", "header": "ZELDA", "code": "AZLE", "name": "The Legend of Zelda: Link's Awakening DX (GBC, USA/Europe)" },
+    { "id": 2, "system": "gb", "header": "ZELDA NAYRU", "code": "AZ8E", "name": "The Legend of Zelda: Oracle of Ages (GBC, USA)" },
+    { "id": 3, "system": "gb", "header": "ZELDA DIN", "code": "AZ7E", "name": "The Legend of Zelda: Oracle of Seasons (GBC, USA)" }
+  ]
+}

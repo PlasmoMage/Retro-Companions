@@ -1,11 +1,11 @@
 {
   "name": "Retro Companions",
   "appId": "com.plasmomage.retrocompanions",
-  "version": "0.8",
+  "version": "0.9",
   "keystore": "retrocompanions",
   "agent": "RetroCompanions",
   "library": true,
-  "systems": ["nes", "md", "snes", "gba", "nds", "psx"],
+  "systems": ["nes", "md", "snes", "gba", "nds", "psx", "gb"],
   "manifest": "AndroidManifest.xml",
   "scripts": ["game.js", "packhost.js"],
   "packs": ["mm", "ff", "sf", "mmx", "mmbn", "castlevania", "gs", "spyro", "crash", "digimon"],

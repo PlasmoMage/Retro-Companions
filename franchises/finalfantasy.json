@@ -7,5 +7,5 @@
   "agent": "FinalFantasyCompanion",
   "icon": null,
   "packs": ["ff"],
-  "systems": ["nes", "snes", "gba", "nds", "psx"]
+  "systems": ["nes", "snes", "gba", "nds", "psx", "gb"]
 }

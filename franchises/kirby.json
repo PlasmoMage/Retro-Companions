@@ -7,5 +7,5 @@
   "agent": "KirbyCompanion",
   "icon": null,
   "packs": ["kirby"],
-  "systems": ["nes", "snes", "gba", "nds"]
+  "systems": ["nes", "snes", "gba", "nds", "gb"]
 }

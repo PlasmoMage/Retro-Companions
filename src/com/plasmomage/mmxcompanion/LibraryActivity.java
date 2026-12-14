@@ -41,7 +41,7 @@ public class LibraryActivity extends Activity {
     static final int PICK_ROMS = 11, PICK_SAVES = 12, PICK_BIOS = 13;
     /** File extensions per system the app has a core for. */
     static final String[][] EXTS = { { "nes", ".nes" }, { "md", ".md", ".gen", ".bin" }, { "snes", ".sfc", ".smc" }, { "gba", ".gba" }, { "nds", ".nds" },
-        { "psx", ".chd", ".cue", ".pbp", ".m3u" } };
+        { "gb", ".gb", ".gbc" }, { "psx", ".chd", ".cue", ".pbp", ".m3u" } };
     /** The disc files an .m3u may list (one per line, in the same folder), and the most discs in a set. */
     static final String[] DISC_EXTS = { ".chd", ".cue", ".pbp", ".iso", ".img", ".bin" };
     static final int MAX_DISCS = 8;
@@ -51,6 +51,7 @@ public class LibraryActivity extends Activity {
         ART_DIRS.put("nes", "Nintendo - Nintendo Entertainment System"); ART_DIRS.put("md", "Sega - Mega Drive - Genesis");
         ART_DIRS.put("snes", "Nintendo - Super Nintendo Entertainment System"); ART_DIRS.put("gba", "Nintendo - Game Boy Advance");
         ART_DIRS.put("nds", "Nintendo - Nintendo DS"); ART_DIRS.put("psx", "Sony - PlayStation");
+        ART_DIRS.put("gb", "Nintendo - Game Boy"); ART_DIRS.put("gbc", "Nintendo - Game Boy Color");
     }
 
     WebView web;
@@ -284,6 +285,9 @@ public class LibraryActivity extends Activity {
 
     // ---------------------------------------------------------------- box art (libretro-thumbnails, no account or key)
     boolean boxArt() { return prefs.getBoolean("boxArt", true); }
+    /** A Game Boy Color game: a .gbc file (the Game Boy core plays both; the library tells them apart by name only). */
+    static boolean gbc(Game g) { return "gb".equals(g.sys) && g.file.toLowerCase(java.util.Locale.ROOT).endsWith(".gbc"); }
+    static String artDir(Game g) { return ART_DIRS.get(gbc(g) ? "gbc" : g.sys); }
     File artFile(Game g) { return new File(new File(new File(getCacheDir(), "art"), g.sys), Folders.gameName(g.file) + ".png"); }
     /** libretro-thumbnails names a picture after the game's No-Intro name, with &*&#47;:`<>?\|" made _. */
     static String artName(String title) { return title.replaceAll("[&*/:`<>?\\\\|\"]", "_"); }
@@ -297,9 +301,9 @@ public class LibraryActivity extends Activity {
                 for (Game g : l) {
                     if (!boxArt()) break;
                     File f = artFile(g), miss = new File(f.getPath() + ".miss");
-                    if (f.exists() || miss.exists() || ART_DIRS.get(g.sys) == null) continue;
+                    if (f.exists() || miss.exists() || artDir(g) == null) continue;
                     f.getParentFile().mkdirs();
-                    String url = ART_HOST + Uri.encode(ART_DIRS.get(g.sys)) + "/Named_Boxarts/" + Uri.encode(artName(g.title())) + ".png";
+                    String url = ART_HOST + Uri.encode(artDir(g)) + "/Named_Boxarts/" + Uri.encode(artName(g.title())) + ".png";
                     int st = download(url, f);
                     if (st == 404) miss.createNewFile();
                     else if (st < 0) break;              // offline: try again next time
@@ -372,6 +376,7 @@ public class LibraryActivity extends Activity {
                 if (sys == Sys.SNES && got[2] < 0x8000) err = g.file + " is too small to be a SNES ROM.";
                 if (sys == Sys.GBA && !Rom.isGba(head, hn)) err = g.file + " is not a GBA ROM (no cartridge header).";
                 if (sys == Sys.NDS && !Rom.isNds(head, hn)) err = g.file + " is not a DS ROM (no cartridge header).";
+                if (sys == Sys.GB && !Rom.isGb(head, hn)) err = g.file + " is not a Game Boy ROM (no cartridge header).";
                 facts = Rom.facts(sys, head, hn, got[0]);
             } catch (Exception e) { err = "Could not read " + g.file + (e.getMessage() != null && e.getMessage().equals("too big") ? ": it is too big for a " + sys.label + " ROM." : ". Is the ROM folder still there?"); }
             if (err == null && tmp.exists() && sys != Sys.PSX) {
@@ -658,7 +663,7 @@ public class LibraryActivity extends Activity {
                 synchronized (games) {
                     for (int i = 0; i < games.size(); i++) {
                         Game g = games.get(i); File art = artFile(g);
-                        l.put(new JSONObject().put("i", i).put("t", g.title()).put("s", g.sys).put("label", Sys.of(g.sys).label)
+                        l.put(new JSONObject().put("i", i).put("t", g.title()).put("s", g.sys).put("label", gbc(g) ? "GBC" : Sys.of(g.sys).label)
                             .put("art", art.exists() ? "file://" + art.getAbsolutePath() : "").put("r", rec.indexOf(g.uri)));
                     }
                 }

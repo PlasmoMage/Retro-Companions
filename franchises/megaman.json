@@ -7,5 +7,5 @@
   "agent": "MegaManCompanion",
   "icon": null,
   "packs": ["mm", "mmx", "mmbn"],
-  "systems": ["nes", "snes", "gba", "nds", "psx"]
+  "systems": ["nes", "snes", "gba", "nds", "psx", "gb"]
 }

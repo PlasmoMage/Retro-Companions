@@ -67,6 +67,11 @@ the app packs only the emulators its games need, so an SNES-only pack stays as s
   punctuation is ignored. Each disc of a multi-disc game has its own serial: give each disc its own `games`
   entry, since the app starts a multi-disc game on the disc that was in last and matches the pack by that disc. Memory is the 2 MB of main RAM, so
   an address 0x80012345 in a RAM map is offset 0x012345 here (the low 21 bits).
+- **Game Boy and Game Boy Color** (one app only; one core, SameBoy): `header` is the title in the cartridge header
+  (0x134, up to 16 characters; 15 on a Color cartridge, whose 0x143 is the Color flag). Newer cartridges end the title
+  with a four-letter game code, which is part of it (`"ZELDA NAYRUAZ8E"`). Optional: `checksum`, the global checksum at
+  0x14E as 4 hex digits (it tells revisions apart), and `cgb`, the Color flag (128 plays on both, 192 Color only, 0
+  neither). The GAME page shows all three when there is no pack. Use `"system": "gb"` for both kinds.
 - The ROM's `id` is the number the page gets from `Native.game()`. `Native.system()` says which system it is.
 
 ## game.js: window.PACK
@@ -115,7 +120,7 @@ build ignores them, and the one app ignores `appId`, `keystore` and the rest):
 ```
 
 Games are matched the same way (`games`: SNES by `header` and `region`, GBA and DS by `code` and `header`, NES by
-`crc32`, Genesis by `serial`; `crc32` also works on any system). Built-in packs are listed in `app/pack.json` `"packs"`.
+`crc32`, Genesis by `serial`, Game Boy by `header`, `checksum` and `cgb`; `crc32` also works on any system). Built-in packs are listed in `app/pack.json` `"packs"`.
 
 ### Checklist games (no ROM)
 
@@ -197,6 +202,7 @@ achievement and the other way round:
 | GBA | 0x00000-0x07FFF IWRAM, 0x08000-0x47FFF EWRAM | 288 KB |
 | NDS | 0x000000-0x3FFFFF main RAM (02000000-023FFFFF) | 4 MB |
 | Genesis | 0x0000-0xFFFF the 68000's work RAM (FF0000-FFFFFF), in the 68000's own byte order | 64 KB |
+| Game Boy / Color | the CPU's address space: 0x8000 video RAM, 0xA000 cartridge RAM (bank 0), 0xC000 work RAM bank 0, 0xD000 bank 1, 0xFE00 sprites, 0xFF00 I/O, 0xFF80 high RAM; 0x10000-0x15FFF the Color's work RAM banks 2-7 (bank n at 0x10000 + (n-2) * 0x1000); ROM reads 0 | 88 KB |
 
 **Genesis byte order.** Offset `a` is the 68000's byte `FF0000 + a`, and `mem.u16`/`mem.u32` read big-endian, as the
 68000 does. RetroAchievements lays Genesis RAM out the way the emulators keep it, in 16-bit words with their bytes
@@ -210,7 +216,7 @@ and its 16-bit values read the other way round. A Genesis game is matched by the
 
 SAVE DUMP TO DOWNLOADS writes all of it to a file for a closer look. `docs/RAM_X1.md` shows how the Mega Man X addresses were found and written down.
 
-On a computer, `tools/build_native.sh host` builds `out/host/probe`. It runs the same cores from a script (the system follows the ROM's extension: .sfc/.smc, .nes, .gba, .nds, .md/.gen/.bin; `touch` and `drag` work the DS lower screen): press buttons, peek and poke memory, read cartridge save RAM (`speek`), and take screenshots.
+On a computer, `tools/build_native.sh host` builds `out/host/probe`. It runs the same cores from a script (the system follows the ROM's extension: .sfc/.smc, .nes, .gba, .nds, .md/.gen/.bin, .gb/.gbc; `touch` and `drag` work the DS lower screen): press buttons, peek and poke memory, read cartridge save RAM (`speek`), and take screenshots.
 
 ## Building
 

@@ -50,7 +50,7 @@ for pid in ids:
             z.writestr(i, open(os.path.join(src, r), 'rb').read())
     data = open(zpath, 'rb').read()
     if len(data) > 8 << 20: sys.exit('%s is over 8 MB, the most the app downloads' % zname)
-    keys = ('crc32', 'serial', 'code', 'header', 'region')               # as Packs.plays matches them
+    keys = ('crc32', 'serial', 'code', 'header', 'region', 'checksum', 'cgb')               # as Packs.plays matches them
     games = [dict([('system', g.get('system', 'snes'))] + [(k, g[k]) for k in keys if k in g and g[k] != ''] + [('name', g.get('name', ''))])
              for g in p['games'] if g.get('crc32') or g.get('serial') or g.get('header') or g.get('code')]
     if p.get('checklist'):                                               # games with no ROM (Packs.listGame)

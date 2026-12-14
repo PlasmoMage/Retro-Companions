@@ -14,6 +14,7 @@ the parts below, each under its own licence.
 | libchdr, Zstandard, LZMA SDK, miniz, libretro-common, built into PCSX ReARMed | Reading .chd disc images, and libretro glue | BSD-3-Clause, BSD, public domain, MIT | [`PCSX-ReARMed-libraries.txt`](PCSX-ReARMed-libraries.txt) |
 | clownmdemu (Clownacy), libretro port | Genesis / Mega Drive emulator of the one app (Retro Companions) | AGPL-3.0 (combined with this GPL-3.0 app under GPL-3.0 section 13 and AGPL-3.0 section 13) | [`clownmdemu-AGPL-3.0.txt`](clownmdemu-AGPL-3.0.txt) |
 | clowncd, clowncommon, clownresampler, libchdr, Zstandard, LZMA SDK, miniz, dr_libs, stb_vorbis, libretro-common, built into clownmdemu | Its disc-image and audio-file support (compiled in, not used by the app) and libretro glue | ISC, BSD-3-Clause, BSD, public domain, MIT | [`clownmdemu-libraries.txt`](clownmdemu-libraries.txt) |
+| SameBoy (Lior Halphon), its libretro port and its own boot ROMs | Game Boy and Game Boy Color emulator of the one app | MIT (Expat) | [`SameBoy-MIT.txt`](SameBoy-MIT.txt) |
 | FreeBIOS (Gilead Kutnick), built into melonDS | DS BIOS replacement, so no BIOS files are needed | BSD-2-Clause | [`FreeBIOS-BSD-2-Clause.txt`](FreeBIOS-BSD-2-Clause.txt) |
 | rcheevos | RetroAchievements | MIT | [`../native/rcheevos/LICENSE`](../native/rcheevos/LICENSE) |
 | LLVM libc++, libc++abi, libunwind, compiler-rt builtins | C++ runtime in the native libraries | Apache-2.0 with LLVM exception | [`LLVM-Apache-2.0-with-LLVM-exception.txt`](LLVM-Apache-2.0-with-LLVM-exception.txt) |
@@ -36,5 +37,8 @@ forbid commercial use and are not GPL-compatible.
 Source of the emulators: each is fetched by `tools/setup_toolchain.sh` at the commit it pins. FCEUmm, mGBA,
 PCSX ReARMed (github.com/libretro/pcsx_rearmed at 7392607) and clownmdemu are used unmodified (clownmdemu: github.com/Clownacy/clownmdemu-libretro at a4e557c, with its submodules); bsnes gets the small additions in `native/bsnes_patch.py`, and melonDS those in `native/melonds_patch.py`
 (a build fix for Android, and a fuller made-up firmware taken from melonDS 0.9.5), which `tools/setup_toolchain.sh` applies after fetching them.
+SameBoy (github.com/LIJI32/SameBoy at ea667ad, the commit the Zelda GBC Companion uses) gets `native/sameboy_patch.py`:
+its own cheat engine wired to the libretro cheat calls, and the cartridge RAM's memory map entry sized to the RAM. Its boot
+ROMs are its own (assembled from its source with RGBDS, MIT), not Nintendo's.
 
 The Zelda GBC Companion APK in `downloads/zelda/` is built from [`apps/zelda-gbc`](../apps/zelda-gbc); its licences (SameBoy, MIT, and the rest) are in [`apps/zelda-gbc/docs/licenses/`](../apps/zelda-gbc/docs/licenses/).

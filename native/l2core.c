@@ -113,7 +113,8 @@ static int open_core(void) {
 struct region { uint32_t off, size; unsigned id; uint64_t addr; };
 /* swap16: the core keeps RAM as 16-bit words in the host's byte order (the 68000 is big-endian), so l2_read and l2_write
  * swap each pair of bytes: offset a is the 68000's byte FF0000 + a. RetroAchievements reads the core's own order (ra.c). */
-struct sysdesc { const char *name; uint32_t space; struct region r[4]; int swap16; };
+#define NREGION 10
+struct sysdesc { const char *name; uint32_t space; struct region r[NREGION]; int swap16; };
 static const struct sysdesc SYSTEMS[] = {
   { "snes", 0x20000, { { 0x00000, 0x20000, RETRO_MEMORY_SYSTEM_RAM, 0 } } },           /* work RAM, 7E0000 - 7FFFFF */
   { "nes",  0x10000, { { 0x0000, 0x0800, RETRO_MEMORY_SYSTEM_RAM, 0 },                  /* the CPU's address space */
@@ -123,6 +124,17 @@ static const struct sysdesc SYSTEMS[] = {
   { "nds",  0x400000, { { 0x000000, 0x400000, RETRO_MEMORY_SYSTEM_RAM, 0 } } },          /* main RAM, 02000000 - 023FFFFF */
   { "md",   0x10000, { { 0x0000, 0x10000, RETRO_MEMORY_SYSTEM_RAM, 0 } }, 1 },           /* 68000 work RAM, FF0000 - FFFFFF */
   { "psx",  0x200000, { { 0x000000, 0x200000, RETRO_MEMORY_SYSTEM_RAM, 0 } } },          /* main RAM, 80000000 - 801FFFFF */
+  /* Game Boy and Game Boy Color (SameBoy): the CPU's address space, its RAM where the CPU sees it (cartridge RAM bank 0 at
+   * A000, work RAM bank 0 at C000 and bank 1 at D000), and the Color's work RAM banks 2 - 7 at 10000 - 15FFF */
+  { "gb",   0x16000, { { 0x8000, 0x2000, MAPPED, 0x8000 },                               /* video RAM */
+                       { 0xA000, 0x2000, MAPPED, 0xA000 },                               /* cartridge RAM, bank 0 */
+                       { 0xC000, 0x1000, MAPPED, 0xC000 },                               /* work RAM, bank 0 */
+                       { 0xD000, 0x1000, MAPPED, 0xD000 },                               /* work RAM, bank 1 */
+                       { 0xFE00, 0x00A0, MAPPED, 0xFE00 },                               /* sprite RAM */
+                       { 0xFF00, 0x0080, MAPPED, 0xFF00 },                               /* I/O ports */
+                       { 0xFF80, 0x007F, MAPPED, 0xFF80 },                               /* high RAM */
+                       { 0xFFFF, 0x0001, MAPPED, 0xFFFF },                               /* interrupt enable */
+                       { 0x10000, 0x6000, MAPPED, 0x10000 } } },                         /* Color: work RAM banks 2 - 7 */
 };
 static const struct sysdesc *sys = &SYSTEMS[0];
 static int is_snes(void) { return sys == &SYSTEMS[0]; }
@@ -170,7 +182,7 @@ const char *l2_system(void) { return sys->name; }
 uint32_t l2_mem_space(void) { return sys->space; }
 int l2_regions(uint32_t *out, int max) {
   int n = 0;
-  for (unsigned i = 0; i < 4 && sys->r[i].size && n < max; i++, n++) { out[2 * n] = sys->r[i].off; out[2 * n + 1] = sys->r[i].size; }
+  for (unsigned i = 0; i < NREGION && sys->r[i].size && n < max; i++, n++) { out[2 * n] = sys->r[i].off; out[2 * n + 1] = sys->r[i].size; }
   return n;
 }
 
@@ -213,6 +225,9 @@ static const char *OPTIONS[][2] = {
   { "melonds_console_mode", "DS" }, { "melonds_boot_directly", "enabled" }, { "melonds_use_fw_settings", "disabled" },
   { "melonds_language", "English" }, { "melonds_jit_enable", "enabled" }, { "melonds_jit_fast_memory", "disabled" },
   { "melonds_threaded_renderer", "enabled" }, { "melonds_audio_interpolation", "None" }, { "melonds_mic_input", "Blow Noise" },
+  /* SameBoy: a Game Boy game on a Game Boy, a Color game on a Color (no Super Game Boy border); the cartridge clock follows
+   * the phone's */
+  { "sameboy_model", "Auto" }, { "sameboy_rtc", "sync to system clock" },
 };
 static bool fe_env(unsigned cmd, void *d) {
   switch (cmd) {
@@ -235,6 +250,8 @@ static bool fe_env(unsigned cmd, void *d) {
     return v->value != NULL;
   }
   case RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE: *(bool *)d = false; return true;
+  /* the sound rate the frontend plays at: SameBoy otherwise makes half its clock rate (about 1 MHz) */
+  case 81 | RETRO_ENVIRONMENT_EXPERIMENTAL: *(unsigned *)d = 48000; return true;   /* GET_TARGET_SAMPLE_RATE */
   case RETRO_ENVIRONMENT_GET_CURRENT_SOFTWARE_FRAMEBUFFER: {
     /* Genesis only (clownmdemu): it draws straight into this 0RGB1555 buffer. Otherwise it would turn the colours it was
      * given before its first frame in one format and draw them in another (a wrong palette until the game changes it). */
@@ -332,20 +349,37 @@ static void srm_path(const char *rom) {
   const char *dot = strrchr(b, '.'); int n = dot ? (int)(dot - b) : (int)strlen(b);
   snprintf(fe_srm, sizeof fe_srm, "%s/%.*s.srm", fe_savedir, n, b);
 }
-static void read_srm(void) {
-  size_t n; uint8_t *s = sram(&n);
-  FILE *f = s && n ? fopen(fe_srm, "rb") : NULL;
+/* A cartridge clock (Game Boy MBC3 and others; RETRO_MEMORY_RTC) goes beside it in <rom name>.rtc, written with the save.
+ * SameBoy keeps the clock's last real time in it, so a clock read back from an older file still catches up to now. */
+static void rtc_path(char *out, size_t n) {
+  int k = (int)strlen(fe_srm); if (k > 4) k -= 4;
+  snprintf(out, n, "%.*s.rtc", k, fe_srm);
+}
+static void read_file_into(const char *path, uint8_t *s, size_t n) {
+  FILE *f = s && n ? fopen(path, "rb") : NULL;
   if (!f) return;
   size_t got = fread(s, 1, n, f); (void)got;
   fclose(f);
 }
-static int write_srm(void) {
-  size_t n; uint8_t *s = sram(&n);
+static int write_file_from(const char *path, const uint8_t *s, size_t n) {
   if (!s || !n) return 0;
-  char tmp[1300]; snprintf(tmp, sizeof tmp, "%s.tmp", fe_srm);
+  char tmp[1300]; snprintf(tmp, sizeof tmp, "%s.tmp", path);
   FILE *f = fopen(tmp, "wb"); if (!f) return 0;
   int ok = fwrite(s, 1, n, f) == n; ok = !fclose(f) && ok;
-  return ok && !rename(tmp, fe_srm);
+  return ok && !rename(tmp, path);
+}
+static void read_srm(void) {
+  size_t n; uint8_t *s = sram(&n);
+  read_file_into(fe_srm, s, n);
+  char rtc[1210]; rtc_path(rtc, sizeof rtc);
+  read_file_into(rtc, retro_get_memory_data(RETRO_MEMORY_RTC), retro_get_memory_size(RETRO_MEMORY_RTC));
+}
+static int write_srm(void) {
+  size_t n; uint8_t *s = sram(&n);
+  if (!write_file_from(fe_srm, s, n)) return 0;
+  char rtc[1210]; rtc_path(rtc, sizeof rtc);
+  write_file_from(rtc, retro_get_memory_data(RETRO_MEMORY_RTC), retro_get_memory_size(RETRO_MEMORY_RTC));
+  return 1;
 }
 static uint8_t *read_file(const char *path, size_t *n) {
   FILE *f = fopen(path, "rb"); if (!f) return NULL;
@@ -396,7 +430,7 @@ void l2_run(void) { if (loaded) { l2_apu_divider(music_div); retro_run(); l2_aud
 static void mem_io(uint32_t off, uint8_t *buf, size_t n, int write) {
   if (!write) memset(buf, 0, n);
   if (!loaded) return;
-  for (unsigned i = 0; i < 4 && sys->r[i].size; i++) {
+  for (unsigned i = 0; i < NREGION && sys->r[i].size; i++) {
     const struct region *r = &sys->r[i];
     uint32_t len; uint8_t *p = region_ptr(r, &len);
     if (!p) continue;

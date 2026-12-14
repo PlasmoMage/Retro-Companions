@@ -1,7 +1,7 @@
 #!/bin/bash
 # Android (API 24, Android 7.0, arm64) sysroot without the NDK, a static libc++, and the patched bsnes, all under $SRC (default ~/src/l2).
 # The sysroot part is Jack's tools/setup_toolchain.sh (SMBA-Dual-Screen-Mods, GPL-2.0-or-later).
-# Needs: clang lld llvm git cmake ninja python3.
+# Needs: clang lld llvm git cmake ninja python3, and for RGBDS (SameBoy's boot ROMs) bison, pkg-config and libpng-dev.
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SRC=${SRC:-$HOME/src/l2}
@@ -50,6 +50,14 @@ fi
 # Genesis core: clownmdemu (AGPL-3.0; its CD and helper libraries ISC, libchdr BSD-3), the libretro port with its submodules
 [ -d "$SRC/clownmdemu" ] || { git clone -q https://github.com/Clownacy/clownmdemu-libretro "$SRC/clownmdemu" && git -C "$SRC/clownmdemu" checkout -q a4e557c73258e890fd94542d88c6249d8d98ed75
   git -C "$SRC/clownmdemu" submodule -q update --init --recursive; }
+# Game Boy / Game Boy Color core: SameBoy (MIT), its own libretro port, the commit apps/zelda-gbc uses. Its boot ROMs are
+# its own (assembled from its source with RGBDS, MIT), not Nintendo's.
+[ -d "$SRC/sameboy" ] || { git clone -q https://github.com/LIJI32/SameBoy "$SRC/sameboy" && git -C "$SRC/sameboy" checkout -q ea667ad79aa28409f034b1fd6da7304e1844750d
+  python3 "$ROOT/native/sameboy_patch.py" "$SRC/sameboy"; }
+if [ ! -f "$SRC/sameboy/build/bin/BootROMs/sgb2_boot.bin" ]; then
+  [ -x "$SRC/rgbds/rgbasm" ] || { rm -rf "$SRC/rgbds"; git clone -q --depth 1 --branch v0.9.4 https://github.com/gbdev/rgbds "$SRC/rgbds"; make -C "$SRC/rgbds" -j"$(nproc)" >/dev/null 2>&1; }
+  make -C "$SRC/sameboy" bootroms RGBDS="$SRC/rgbds/" >/dev/null
+fi
 [ -f "$SRC/android-33/android.jar" ] || { git clone -q --depth 1 --filter=blob:none --sparse https://github.com/Sable/android-platforms "$SRC/android-platforms"
   (cd "$SRC/android-platforms" && git sparse-checkout set android-33); mkdir -p "$SRC/android-33"; cp "$SRC/android-platforms/android-33/android.jar" "$SRC/android-33/"; }
 echo "toolchain ready in $SRC"

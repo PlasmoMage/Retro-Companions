@@ -36,14 +36,14 @@ EXPORT jint J(memSize)(JNIEnv *e, jclass c) { return (jint)l2_mem_space(); }
 EXPORT jdouble J(aspect)(JNIEnv *e, jclass c) { return l2_aspect(); }
 /* The RAM regions of the address space as (offset, size) pairs. */
 EXPORT jintArray J(regions)(JNIEnv *e, jclass c) {
-  uint32_t r[16]; int n = l2_regions(r, 8);
+  uint32_t r[32]; int n = l2_regions(r, 16);
   jintArray a = (*e)->NewIntArray(e, 2 * n);
   if (a) (*e)->SetIntArrayRegion(e, a, 0, 2 * n, (const jint *)r);
   return a;
 }
 /* Copies every RAM region into out at its own offset (out holds the whole address space); the gaps are left alone. */
 EXPORT void J(readRegions)(JNIEnv *e, jclass c, jbyteArray out) {
-  uint32_t r[16]; int n = l2_regions(r, 8); jsize len = (*e)->GetArrayLength(e, out);
+  uint32_t r[32]; int n = l2_regions(r, 16); jsize len = (*e)->GetArrayLength(e, out);
   jbyte *b = (*e)->GetByteArrayElements(e, out, 0); if (!b) return;
   for (int i = 0; i < n; i++) {
     uint32_t off = r[2 * i], sz = r[2 * i + 1];

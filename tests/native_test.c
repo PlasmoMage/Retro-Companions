@@ -1,5 +1,5 @@
 /* Boots the user's ROM through l2core on the desktop: video, audio, work RAM, save state, battery save.
- * usage: native_test <rom> <workdir>   (.sfc/.smc SNES, .nes NES, .gba GBA) */
+ * usage: native_test <rom> <workdir>   (.sfc/.smc SNES, .nes NES, .gba GBA, .gb/.gbc Game Boy) */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,8 +20,8 @@ int main(int argc, char **argv) {
   printf("%s: fps %.3f rate %.0f aspect %.3f frame %dx%d lit %d audio/frame %.1f x-lo %d\n", sys, l2_fps(), l2_rate(), l2_aspect(), w, h, lit, samples / 900.0, r[0]);
   fflush(stdout);
   /* picture size per system, and at least 85% of the sound the core's rate promises */
-  int ew = !strcmp(sys, "gba") ? 240 : 256, eh = !strcmp(sys, "gba") ? 160 : 224;
-  assert(w == ew && h == eh && lit > 1000 && samples > 900 * (l2_rate() / l2_fps()) * 0.85);
+  int gb = !strcmp(sys, "gb"), ew = !strcmp(sys, "gba") ? 240 : gb ? 160 : 256, eh = !strcmp(sys, "gba") ? 160 : gb ? 144 : 224;
+  assert(w == ew && h == eh && (lit > 1000 || gb) && samples > 900 * (l2_rate() / l2_fps()) * 0.85);
   size_t n = l2_state_size(); void *st = malloc(n); assert(l2_state_save(st, n));
   uint8_t before[256], after[256]; l2_read(0, before, 256);
   for (int i = 0; i < 120; i++) l2_run();

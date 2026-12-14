@@ -5,6 +5,7 @@
 #include <unistd.h>
 static const char *use_core(const char *rom) {
   const char *x = strrchr(rom, '.'), *s = x && !strcasecmp(x, ".nes") ? "nes" : x && !strcasecmp(x, ".gba") ? "gba" : x && !strcasecmp(x, ".nds") ? "nds" :
+                  x && (!strcasecmp(x, ".gb") || !strcasecmp(x, ".gbc")) ? "gb" :
                   x && (!strcasecmp(x, ".exe") || !strcasecmp(x, ".cue") || !strcasecmp(x, ".chd") || !strcasecmp(x, ".pbp") || !strcasecmp(x, ".iso") || !strcasecmp(x, ".m3u")) ? "psx" :
                   x && (!strcasecmp(x, ".md") || !strcasecmp(x, ".gen") || !strcasecmp(x, ".bin")) ? "md" : "snes";
   l2_use_system(s);

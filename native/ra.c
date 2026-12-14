@@ -56,7 +56,9 @@ static size_t jesc(char *o, size_t cap, const char *s) {       /* JSON string bo
  *   PS1   0x000000 - 0x1FFFFF main RAM (80000000 - 801FFFFF); the 1K scratchpad after it is not read (reads 0)
  *   MD    0x00000 - 0x0FFFF 68000 work RAM (FF0000 - FFFFFF), 0x10000 - 0x1FFFF cartridge RAM. RA's Genesis addresses are
  *         the cores' own layout, 16-bit words in little-endian order (as Genesis Plus GX, BlastEm and clownmdemu keep it),
- *         so RA's byte a is the 68000's byte a ^ 1; l2_read gives the 68000's order, and this swaps it back. */
+ *         so RA's byte a is the 68000's byte a ^ 1; l2_read gives the 68000's order, and this swaps it back.
+ *   GB/GBC 0x0000 - 0xFFFF the CPU's address space (l2_read has its RAM; ROM reads 0), E000 - FDFF echoing C000 - DDFF,
+ *         0x10000 - 0x15FFF the Color's work RAM banks 2 - 7, 0x16000 - 0x33FFF cartridge RAM banks 1 - 15 */
 static uint32_t ra_read(uint32_t a, uint8_t *buf, uint32_t n, rc_client_t *c) {
   switch (want_console) {
   case RC_CONSOLE_NINTENDO:
@@ -84,6 +86,15 @@ static uint32_t ra_read(uint32_t a, uint8_t *buf, uint32_t n, rc_client_t *c) {
     if (a >= 0x20000) return 0;
     if (n > 0x20000 - a) n = 0x20000 - a;
     return l2_read_sram(a - 0x10000, buf, n);
+  case RC_CONSOLE_GAMEBOY: case RC_CONSOLE_GAMEBOY_COLOR:
+    if (a >= 0x34000) return 0;
+    if (n > 0x34000 - a) n = 0x34000 - a;
+    if (a >= 0x16000) return l2_read_sram(a - 0x16000 + 0x2000, buf, n);
+    for (uint32_t i = 0; i < n; i++) {
+      uint32_t x = a + i;
+      l2_read(x >= 0xE000 && x < 0xFE00 ? x - 0x2000 : x, buf + i, 1);
+    }
+    return n;
   case RC_CONSOLE_PLAYSTATION:
     if (a >= 0x200000) { memset(buf, 0, n); return n; }
     if (n > 0x200000 - a) n = 0x200000 - a;
@@ -106,7 +117,13 @@ static uint32_t ra_read(uint32_t a, uint8_t *buf, uint32_t n, rc_client_t *c) {
 static int console_of(const char *sys) {
   return !strcmp(sys, "nes") ? RC_CONSOLE_NINTENDO : !strcmp(sys, "gba") ? RC_CONSOLE_GAMEBOY_ADVANCE
        : !strcmp(sys, "nds") ? RC_CONSOLE_NINTENDO_DS : !strcmp(sys, "md") ? RC_CONSOLE_MEGA_DRIVE
-       : !strcmp(sys, "psx") ? RC_CONSOLE_PLAYSTATION : RC_CONSOLE_SUPER_NINTENDO;
+       : !strcmp(sys, "psx") ? RC_CONSOLE_PLAYSTATION : !strcmp(sys, "gb") ? RC_CONSOLE_GAMEBOY : RC_CONSOLE_SUPER_NINTENDO;
+}
+/* A Game Boy cartridge made for the Color (header byte 0x143: 0x80 works on both, 0xC0 Color only) is a GBC game to RA. */
+static int gb_console(const char *path) {
+  FILE *f = fopen(path, "rb"); int c = -1;
+  if (f) { if (!fseek(f, 0x143, SEEK_SET)) c = fgetc(f); fclose(f); }
+  return c >= 0 && (c & 0x80) ? RC_CONSOLE_GAMEBOY_COLOR : RC_CONSOLE_GAMEBOY;
 }
 
 static void server_call(const rc_api_request_t *r, rc_client_server_callback_t cb, void *ud, rc_client_t *c) {
@@ -207,6 +224,7 @@ EXPORT void J(raLoadGame)(JNIEnv *e, jclass c, jstring path) {
   LOCK;
   if (cl && game_st) rc_client_unload_game(cl);
   game_st = 0; want_console = console_of(l2_system());
+  if (want_console == RC_CONSOLE_GAMEBOY && ok) want_console = gb_console(p);
   snprintf(want_path, sizeof want_path, "%s", p); want_load = ok;
   try_load();
   UNLOCK;

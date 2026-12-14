@@ -36,7 +36,9 @@ int l2_disc_start(int i, const char *path);   /* before l2_load: start on disc i
 double l2_rate(void);
 /* The system's address space, laid out as RetroAchievements does it; bytes outside its RAM read as 0.
  * SNES: work RAM 0 - 1FFFF (7E0000 - 7FFFFF). NES: the CPU's 0000 - 07FF RAM and 6000 - 7FFF cartridge RAM.
- * GBA: IWRAM 00000 - 07FFF, EWRAM 08000 - 47FFF. NDS: main RAM 000000 - 3FFFFF (02000000 - 023FFFFF). */
+ * GBA: IWRAM 00000 - 07FFF, EWRAM 08000 - 47FFF. NDS: main RAM 000000 - 3FFFFF (02000000 - 023FFFFF).
+ * GB/GBC: the CPU's 0000 - FFFF (video RAM, cartridge RAM bank 0, work RAM banks 0 and 1, sprite RAM, I/O, high RAM),
+ * and the Color's work RAM banks 2 - 7 at 10000 - 15FFF. */
 void l2_read(uint32_t off, uint8_t *out, size_t n);
 /* video RAM (0 - FFFF) followed by the palette (10000 - 101FF) and 16 bytes of screen settings (10200), for the map */
 #define L2_VIDEO_SIZE 0x10210

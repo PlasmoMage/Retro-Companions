@@ -1,6 +1,6 @@
 #!/bin/bash
 # build_native.sh android|host : one library per emulator core (each built in a copy of its checkout from
-# tools/setup_toolchain.sh) + the app's glue. l2core.c opens the core a game needs with dlopen (docs/PLAN_NES_GBA.md).
+# tools/setup_toolchain.sh) + the app's glue. l2core.c opens the core a game needs with dlopen.
 #   libcore_snes.so  bsnes (patched by native/bsnes_patch.py)
 #   libcore_nes.so   FCEUmm
 #   libcore_gba.so   mGBA (its libretro target, without optional libraries; the GB core stays in, as its glue needs it)

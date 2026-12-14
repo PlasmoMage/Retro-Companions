@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The one app (docs/PLAN_ONE_APP.md): the library is the launcher and starts LinkActivity with the game picked.
+<!-- The one app: the library is the launcher and starts LinkActivity with the game picked.
      The application id, version and app name come from app/pack.json through tools/build_apk.sh (tools/build_app.sh). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.plasmomage.mmxcompanion">

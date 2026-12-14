@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img alt="release" src="https://img.shields.io/badge/release-Retro%20Companions%200.7%20%7C%20MMX%201.4%20%7C%20Zelda%200.2%20%7C%20MMBN%200.2%20%7C%20FF%200.3%20%7C%20MM%200.3%20%7C%20CV%200.3-brightgreen">
+  <img alt="release" src="https://img.shields.io/badge/release-Retro%20Companions%200.7%20%7C%20MMX%201.4%20%7C%20Zelda%200.2%20%7C%20MMBN%200.3%20%7C%20FF%200.3%20%7C%20MM%200.3%20%7C%20CV%200.3-brightgreen">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-Android%207.0%2B%20%28arm64%29-green">
 </p>
@@ -54,8 +54,8 @@ and keep working.
 |---|---|---|---|---|
 | 1 | [Mega Man X](packs/mmx/README.md) | SNES | X1-X3, read live: tanks, armor, weapons, boss life; stage items on MAP | [1.4](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.4.apk) |
 | 2 | [The Legend of Zelda](apps/zelda-gbc/README.md) | GBC | Link's Awakening DX and the Oracles, read live: items, dungeons, quests | [0.2](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/zelda/Zelda-GBC-Companion-0.2.apk) |
-| 3 | [Golden Sun](packs/gs/README.md) | GBA / NDS | All three games: Djinn, summons, story path (ticked by hand) | [0.1](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/golden-sun/GS-Companion-0.1.apk) |
-| 4 | [Mega Man Battle Network](packs/mmbn/README.md) | GBA | All ten games: folders, library, Navis, read live from save and ROM | [0.2](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/battle-network/MMBN-Companion-0.2.apk) |
+| 3 | [Golden Sun](packs/gs/README.md) | GBA / NDS | All three games: Djinn, summons, story path (ticked by hand) | Retired, use Retro Companions ([moving saves](packs/gs/README.md#moving-from-gs-companion-to-retro-companions)); last: [0.1](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/golden-sun/GS-Companion-0.1.apk) |
+| 4 | [Mega Man Battle Network](packs/mmbn/README.md) | GBA | All ten games: folders, library, Navis, read live from save and ROM | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/battle-network/MMBN-Companion-0.3.apk) |
 | 5 | Kirby | NES / GB / GBC / GBA | | Planned |
 | 6 | [Final Fantasy](packs/ff/README.md) | NES / SNES / GBA | Nine games: party, collections, story path (ticked by hand) | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy/FF-Companion-0.3.apk) |
 | 7 | [Castlevania](packs/castlevania/README.md) | GBA / NDS | Six games, read live: status, souls, glyphs, relics, quests | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania/CV-Companion-0.3.apk) |
@@ -65,11 +65,12 @@ and keep working.
 | 11 | [Mega Man](packs/mm/README.md) | NES | Mega Man 1-6, read live: weapons, tanks, boss life, stage select | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-nes/MM-Companion-0.3.apk) |
 | 17 | [Digimon World](packs/digimon/README.md) | PS1 | Digimon World, read live: partner stats, bag, recruits, chests, cards, prosperity. Digimon World 2: the Digi-Beetle, the team's stats, items and parts, the floor you are on. Digimon World 3: the party's stats, Bits, place and story, items, cards. Digital Card Battle: ranks, completion, wins and losses, partners, cards | In the pack catalog (Retro Companions 0.8 or newer) |
 
-Planned next: 26 more series on PS1, PSP, Nintendo 64 and Dreamcast, from King's Field and Persona to Ogre Battle 64
-and D2: [the list and plan](docs/PLAN_MORE_SYSTEMS.md).
+Planned next: more series on PS1, PSP and Nintendo 64, and one app per franchise (Mega Man, Castlevania, Zelda, Final
+Fantasy, Metroid, Kirby), which will replace the per-series apps one at a time. Each is the one app built with only its
+series' packs ([franchises/](franchises/README.md)); none is released yet.
 
 Each name links to its page, with everything it does and what is planned. Release notes and checksums:
-[`downloads/`](downloads/README.md). PS1 games run only in the one app, Retro Companions, from 0.8 ([plan](docs/PLAN_PS1_DS.md)).
+[`downloads/`](downloads/README.md). PS1 games run only in the one app, Retro Companions, from 0.8.
 
 **To install:** download the `.apk` on the device and open it (allow installs from that app if Android asks). A new
 version installs over the old one and keeps your ROMs, saves and save states. Android 7.0 or newer, arm64 (Retroid

@@ -1,0 +1,11 @@
+{
+  "name": "Final Fantasy Companion",
+  "tagline": "Fan-made and unofficial",
+  "appId": "com.plasmomage.finalfantasycompanion",
+  "version": "0.1",
+  "keystore": "finalfantasycompanion",
+  "agent": "FinalFantasyCompanion",
+  "icon": null,
+  "packs": ["ff"],
+  "systems": ["nes", "snes", "gba", "nds", "psx"]
+}

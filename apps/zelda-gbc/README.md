@@ -14,6 +14,18 @@ Nothing from the games ships: you pick your own ROMs.
 A new version installs over the old one and keeps your ROMs, saves and save states. Release notes and the file's
 checksum are in [`downloads/README.md`](../../downloads/README.md).
 
+## Screenshots
+<p align="center">
+  <img src="docs/screenshots/links-awakening-dx.png" width="32%" alt="Link's Awakening DX on the top screen, its STATUS page on the bottom">
+  <img src="docs/screenshots/oracle-of-ages.png" width="32%" alt="Oracle of Ages on the top screen, its DUNGEONS page on the bottom">
+  <img src="docs/screenshots/oracle-of-seasons.png" width="32%" alt="Oracle of Seasons on the top screen, its STATUS page on the bottom">
+</p>
+
+Link's Awakening DX, Oracle of Ages and Oracle of Seasons on a two-screen handheld (top 1920x1080, bottom 1240x1080, as
+on a Retroid Pocket Duo). Each is a real frame from the app's emulator and the companion page read from that same moment's
+memory, so both screens agree. The save progress was set through memory for the pictures. They are composed on a computer
+by `tests/dual_screenshot.py`, not photographed on a device.
+
 ## Games
 The game is recognised from the cartridge header. Each game keeps its own battery save and save states, and the
 settings page switches between the games you have added.

@@ -4,6 +4,8 @@
 // Screenshots each of the pack's pages, and fails if any request left the page's origin, if anything ran as script from
 // the pack's HTML, or if the page had errors. Stage the app first (tools/build_app.sh, or PACK_DIR=app PACK=app
 // tools/stage_pack.sh). Needs Playwright.
+// A checklist game (pack.json "checklist": true, "system": "checklist") runs as LinkActivity runs it: no game, no memory,
+// no ROM, Native.checklist() true (RAMDUMP is ignored; give "-").
 // usage: node tests/pack_preview.js PACKDIR GAMEID RAMDUMP|- OUTDIR [width] [height] [--hostile] [--rom=FILE] [--tap=PAGE:SELECTOR ...]
 //   --rom: the file the pack reads as the ROM (first 4 MB); --tap: after PAGE's screenshot, tap SELECTOR in it and screenshot again
 //   --hostile: also taps the hostile test pack's buttons (tests/hostile_pack) and checks writes and the 5-second watchdog
@@ -27,7 +29,7 @@ function cleanPath(p) {
   const romFile = romArg ? fs.readFileSync(romArg.slice(6)) : Buffer.alloc(0);   // "rom": "all" gets up to 32 MB, else 4 MB
   const rom = romFile.subarray(0, pj.rom === 'all' ? 32 << 20 : 4 << 20).toString('base64');
   const app = path.resolve(__dirname, '../out/stage/app/assets');
-  const SPACE = { snes: 0x20000, nes: 0x10000, gba: 0x48000, nds: 0x400000, md: 0x10000, psx: 0x200000 };
+  const SPACE = { snes: 0x20000, nes: 0x10000, gba: 0x48000, nds: 0x400000, md: 0x10000, psx: 0x200000, checklist: 0 };
   const g0 = pj.games.find(x => x.id === +game) || pj.games[0], space = SPACE[g0.system || 'snes'];
   const ram = Buffer.alloc(space);                                           // the system's address space, as Sys.space
   if (dump !== '-') fs.readFileSync(dump).copy(ram, 0, 0, space);
@@ -56,24 +58,25 @@ function cleanPath(p) {
   pj.style = fs.existsSync(path.join(packDir, 'style.css'));                 // as Packs.java: the file's presence
   await pg.addInitScript(({ pj, game, ramB64, rom }) => {
     const f = () => false, z = () => 0, nop = () => {};
-    const store = {};
+    const store = window.__store = {};
     let allow = true;
     const g = pj.games.find(x => x.id === game) || pj.games[0];               // the chosen game's entry
-    const sys = g.system || 'snes', label = { md: 'Genesis', nds: 'DS', psx: 'PS1' }[sys] || sys.toUpperCase();
+    const sys = g.system || 'snes', list = sys === 'checklist', label = list ? g.label || '' : { md: 'Genesis', nds: 'DS', psx: 'PS1' }[sys] || sys.toUpperCase();
     const ramBin = atob(ramB64), romBin = atob(rom);
     const b64 = (bin, off, len) => btoa(bin.substr(off, len));
     window.__pageReads = [];
     const disc = { in: 0, list: ['Test (USA) (Disc 1)', 'Test (USA) (Disc 2)'] };
     window.Native = {
       problem: () => '', game: () => game, system: () => sys, systemLabel: () => label, memSize: () => ramBin.length, library: () => true,
+      checklist: () => list, appName: () => 'Retro Companions',
       gameInfo: () => JSON.stringify({ file: 'Test (USA).' + sys, name: 'Test (USA)', crc: g.crc32 || '', serial: g.serial || '', code: g.code || '',
         header: g.header || '', system: sys, label }),
       packInfo: () => JSON.stringify({ id: pj.id, name: pj.name, version: pj.version || '', game, tickHz: pj.tickHz || 6, writes: !!pj.writesMemory,
         writeOk: allow, builtIn: true, scripts: pj.scripts || ['game.js'], style: !!pj.style, system: sys, romAll: pj.rom === 'all',
-        romSize: romBin.length, space: ramBin.length }),
+        romSize: list ? 0 : romBin.length, space: ramBin.length, checklist: list }),
       packStore: () => JSON.stringify(store), packStorePut: (k, v) => { if (v === null) delete store[k]; else store[k] = v; },
       packWrite: s => { window.__write(s); return pj.writesMemory && allow; }, packSetWrites: v => { allow = v; }, openPage: nop,
-      memB64: () => ramB64, romB64: () => b64(romBin, 0, 4 << 20),
+      memB64: () => list ? '' : ramB64, romB64: () => list ? '' : b64(romBin, 0, 4 << 20),
       memPagesB64: l => { const p = l ? l.split(',').map(Number) : []; window.__pageReads.push(p.length); return btoa(p.map(i => ramBin.substr(i * 4096, 4096)).join('')); },
       romPartB64: (off, len) => pj.rom === 'all' ? b64(romBin, off, Math.min(len, 1 << 20)) : '',
       cheatList: () => '[]', cheated: f, cheatPrompt: nop, version: () => '0.1', romName: () => 'Test (USA).nes', diag: () => 'preview',
@@ -115,6 +118,9 @@ function cleanPath(p) {
   }
   await pg.click('nav [data-p="gear"]'); await pg.waitForTimeout(300);
   await pg.screenshot({ path: path.join(out, 'gear.png') });
+  const shown = await pg.$$eval('#top button, #g-main > button, #g-main > .emu, #g-main [data-g="debug"]',
+    bs => bs.filter(b => b.offsetParent !== null).map(b => b.id || b.getAttribute('data-g') || b.className));
+  console.log('game controls shown:', shown.length ? shown.join(' ') : 'none');
   if (await pg.$('#discset:not([hidden])')) {                 // PS1: swap to disc 2
     await pg.click('#discs button[data-v="1"]'); await pg.waitForTimeout(700);
     console.log('discs:', await pg.$$eval('#discs button', bs => bs.map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join(' ')));
@@ -123,6 +129,7 @@ function cleanPath(p) {
   const pwned = await pg.evaluate(() => window.__pwned || 0);
   const pr = await pg.evaluate(() => window.__pageReads);
   if (pr.length) console.log('Page copies per tick (DS, PS1):', pr.slice(0, 12).join(' '), '(' + pr.length + ' ticks)');
+  console.log('pack settings kept:', JSON.stringify(await pg.evaluate(() => window.__store)));
   console.log('writes asked:', JSON.stringify(writes));
   console.log('refused requests to other hosts:', refused.length ? refused : 'none');
   console.log('page errors:', errs.length ? errs : 'none', '| script ran from pack HTML:', pwned ? 'YES ' + pwned : 'no');

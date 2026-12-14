@@ -206,11 +206,11 @@
     {
       "id": "mmbn",
       "name": "MMBN Companion",
-      "version": "0.2",
+      "version": "0.3",
       "about": "Every Mega Man Battle Network game on the GBA (USA): folder, chip library, Navis and guide, with chip names and Program Advances read from your ROM.",
-      "url": "https://github.com/PlasmoMage/Retro-Companions/releases/download/packs/pack-mmbn-0.2.zip",
-      "size": 13311,
-      "sha256": "3c5de7e3a7fd3e1b3b7146978c8a5903b71e60bd150eec5297426e4ab4ff0eac",
+      "url": "https://github.com/PlasmoMage/Retro-Companions/releases/download/packs/pack-mmbn-0.3.zip",
+      "size": 13725,
+      "sha256": "01b28b1f5d29024db0c5953955923f0f115985ed7d8184581bbb1b31dcce9ee7",
       "minApp": 7,
       "writesMemory": false,
       "games": [

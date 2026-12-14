@@ -23,7 +23,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /**
- * The one app's pack catalog (docs/PLAN_ONE_APP.md, step 4): catalog.json in the repo lists the packs, and each pack's
+ * The one app's pack catalog: catalog.json in the repo lists the packs, and each pack's
  * zip is attached to a GitHub release. The catalog is read over HTTPS from Pack.catalog; a zip is downloaded only from
  * under Pack.catalogFiles, must have the catalog's size and sha256 before anything in it is unpacked, and is unpacked
  * only into the pack's own folder, files/packs/ID: every path is checked (Packs.cleanPath: no "..", no absolute paths),
@@ -72,6 +72,7 @@ final class Catalog {
             e.sha256 = o.optString("sha256").toLowerCase(Locale.ROOT);
             e.size = o.optLong("size", -1);
             if (!e.id.matches("[a-z0-9\\-]{1,32}") || !e.version.matches("[0-9]{1,4}(\\.[0-9]{1,4}){0,3}") || !seen.add(e.id)) continue;
+            if (!Pack.packAllowed(e.id)) continue;                         // a franchise app lists only its own packs
             if (filesPrefix.isEmpty() || !e.url.startsWith(filesPrefix) || !e.url.substring(filesPrefix.length()).matches("[A-Za-z0-9._\\-]{1,64}/[A-Za-z0-9._\\-]{1,64}\\.zip")) continue;
             if (!e.sha256.matches("[0-9a-f]{64}") || e.size <= 0 || e.size > MAX_ZIP) continue;
             e.name = Packs.clip(o.optString("name", e.id), 60);
@@ -81,6 +82,11 @@ final class Catalog {
             JSONArray g = o.optJSONArray("games");
             if (g != null) for (int k = 0; k < g.length() && k < 200; k++) {
                 JSONObject x = g.optJSONObject(k);
+                if (Packs.listGame(o, x)) {                                // a checklist game: no ROM, any app can show it
+                    e.games.put(new JSONObject().put("system", "checklist").put("name", Packs.clip(x.optString("name", ""), 80))
+                        .put("label", Packs.clip(x.optString("label", ""), 24)));
+                    continue;
+                }
                 if (x == null || !has(systems, x.optString("system"))) continue;
                 String sys = x.optString("system"), crc = x.optString("crc32"), serial = x.optString("serial").trim(),
                     header = x.optString("header"), code = x.optString("code");
@@ -294,7 +300,7 @@ final class Catalog {
         File[] dl = packsDir(c).listFiles();
         if (dl != null) for (File d : dl) if (d.isDirectory()) ids.add(d.getName());
         for (String id : ids) {
-            if (!id.matches("[a-z0-9\\-]{1,32}")) continue;
+            if (!id.matches("[a-z0-9\\-]{1,32}") || !Pack.packAllowed(id)) continue;
             Entry e = null;
             for (Entry x : cat) if (x.id.equals(id)) e = x;
             String d = downloaded(c, id), b = builtIn(c, id);
@@ -304,7 +310,11 @@ final class Catalog {
             if (e != null) {
                 o.put("catalog", e.version).put("about", e.about).put("size", e.size).put("newer", newer(c, e)).put("tooOld", appTooOld(c, e));
                 StringBuilder g = new StringBuilder();
-                for (int i = 0; i < e.games.length(); i++) { if (i > 0) g.append(", "); g.append(e.games.getJSONObject(i).optString("name")); }
+                for (int i = 0; i < e.games.length(); i++) {
+                    JSONObject x = e.games.getJSONObject(i);
+                    if (i > 0) g.append(", ");
+                    g.append(x.optString("name")).append("checklist".equals(x.optString("system")) ? " (checklist)" : "");
+                }
                 o.put("games", g.toString());
             }
             boolean w = e != null ? e.writes : writesOf(c, id, d != null);

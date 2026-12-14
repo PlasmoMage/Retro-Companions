@@ -1,4 +1,4 @@
-// The one app's own page while no game pack is loaded (docs/PLAN_ONE_APP.md, step 1): which game runs, and that it
+// The one app's own page while no game pack is loaded: which game runs, and that it
 // has no companion pack yet, or that the catalog has one to install. A game's pack replaces it. GPL-3.0-or-later.
 (function () {
 'use strict';

@@ -5,9 +5,25 @@ Part of [Retro Companions](../../README.md). Game pack: this folder.
 A companion for **every Mega Man Battle Network game on the GBA** (USA): BN1, BN2, BN3 White and Blue, BN4 Red Sun and
 Blue Moon, BN5 Team ProtoMan and Team Colonel, BN6 Cybeast Gregar and Falzar.
 
-**Version 0.2**: [download MMBN-Companion-0.2.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/battle-network/MMBN-Companion-0.2.apk) (also in `downloads/battle-network/`). Android 7.0 or newer.
-It installs over 0.1 and keeps your saves. Test build: the pages were checked on a computer against each ROM and a new
+**Version 0.3**: [download MMBN-Companion-0.3.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/battle-network/MMBN-Companion-0.3.apk) (also in `downloads/battle-network/`). Android 7.0 or newer.
+It installs over 0.1 and 0.2 and keeps your saves. Test build: the pages were checked on a computer against each ROM and a new
 game's memory, not yet on a handheld.
+
+**New in 0.3** (this APK, and pack 0.3 in the Retro Companions app's pack catalog): BN4 Red Sun and Blue Moon keep reading your folder, library,
+HP and Zenny after the game moves its save data in memory (0.2 stopped reading them part-way through play). BN5 and BN6
+find their save data the same way.
+
+## Screenshots
+<p align="center">
+  <img src="docs/screenshots/battle-network-1.png" width="32%" alt="Mega Man Battle Network on the top screen, its FOLDER page on the bottom">
+  <img src="docs/screenshots/battle-network-3-white.png" width="32%" alt="Mega Man Battle Network 3 White on the top screen, its GUIDE page (mystery data) on the bottom">
+  <img src="docs/screenshots/battle-network-6-cybeast-gregar.png" width="32%" alt="Mega Man Battle Network 6 Cybeast Gregar on the top screen, its FOLDER page on the bottom">
+</p>
+
+Battle Network 1, 3 White and 6 Cybeast Gregar on a two-screen handheld (top 1920x1080, bottom 1240x1080, as on a
+Retroid Pocket Duo). Each is a real frame from the app's emulator core and the companion page read from that same
+moment's memory, so both screens agree. They are early in a new game; no progress was set through memory. They are
+composed on a computer by `tests/dual_screenshot.py` (pages by `tests/page_preview.js`), not photographed on a device.
 
 ## What works now
 - One app for all ten games, recognised from the game code; each keeps its own saves and save states.

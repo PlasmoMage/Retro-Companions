@@ -37,7 +37,7 @@ from those dumps in a desktop browser.
 - Name strings end in 0xE5 (BN4) or 0xE6 (BN5, BN6). Navi chip versions are spelt into the name (BN4 `RollSP`) or are
   one glyph (BN5 SP/DS, BN6 EX/SP).
 - Program Advances are records of class 4, but their recipes are not in a plain table (packed, as in BN3).
-- The player record: BN4 at r10 entry 16 (Zenny +0x74, BugFrags +0x78, HP +0x20, max HP +0x22); BN5/BN6 at entry 15
+- The player record: BN4 at r10 entry 16 (the table is at `0x02009E70`; BN5 `0x0200A440`, BN6 `0x020093B0`) (Zenny +0x74, BugFrags +0x78, HP +0x20, max HP +0x22); BN5/BN6 at entry 15
   (Zenny +0x5C, BugFrags +0x60). BN4-BN6 keep an inverted copy of Zenny and BugFrags and flag a mismatch, so a poke
   shows 0 on the PET; the pack only reads them. BN5/BN6 HP is in MegaMan's Navi stats (checked by poking it and
   opening the PET).
@@ -57,15 +57,25 @@ from those dumps in a desktop browser.
 | Zenny (u32) | `0x8284` | `0x8E34` | `0x98F4` |
 | BugFrags (u16) | - | - | `0x98F8` |
 
-| | BN4 Red Sun | BN4 Blue Moon | BN5 (both) | BN6 (both) |
-|---|---|---|---|---|
-| Folder 1 (30 x u16: id in the low 9 bits, code above) | `0xA820` | `0xA6A4` | `0xADF4` | `0xA178` |
-| More folders | +0x3C, +0x78 | +0x3C, +0x78 | +0x3C, +0x78 | +0x3C, +0x78 |
-| Library (bit per chip id, high bit first) | `0xA714` | `0xA598` | `0xACC8` | `0xA04C` |
-| Chips owned (count per code, folder included) | `0xA8D8`, 0x0C per chip | `0xA75C` | `0xAEAC` | `0xA230` |
-| HP / max HP (u16) | `0xA344` / `0xA346` | `0xA1C8` / `0xA1CA` | `0xD2E8` / `0xD2EA` | `0xC80C` / `0xC80E` |
-| Zenny (u32) | `0xA398` | `0xA21C` | `0xA99C` | `0x9BDC` |
-| BugFrags (u32) | `0xA39C` | `0xA220` | `0xA9A0` | `0x9BE0` |
+| | BN4 (both) | BN5 (both) | BN6 (both) |
+|---|---|---|---|
+| Pointer table entry for the save block (u32) | `0x11E70` + 16 x 4 | `0x12440` + 15 x 4 | `0x113B0` + 15 x 4 |
+| Save block (player record) when at rest | `0xA324` | `0xA940` | `0x9B80` |
+| Folder 1 (30 x u16: id in the low 9 bits, code above) | `0xA820` | `0xADF4` | `0xA178` |
+| More folders | +0x3C, +0x78 | +0x3C, +0x78 | +0x3C, +0x78 |
+| Library (bit per chip id, high bit first) | `0xA714` | `0xACC8` | `0xA04C` |
+| Chips owned (count per code, folder included), 0x0C per chip | `0xA8D8` | `0xAEAC` | `0xA230` |
+| HP / max HP (u16) | `0xA344` / `0xA346` | `0xD2E8` / `0xD2EA` (fixed) | `0xC80C` / `0xC80E` (fixed) |
+| Zenny (u32) | `0xA398` | `0xA99C` | `0x9BDC` |
+| BugFrags (u32) | `0xA39C` | `0xA9A0` | `0x9BE0` |
+
+**The save block moves.** The games reach their save data through a pointer table in work RAM (the table itself stays
+put). BN4 moves the whole block while you play: the same game had its record at `0x02002324`, later at `0x02002208`,
+and Blue Moon at `0x020021A8` and later `0x020022A0`, with the folder always 0x4FC after it. The addresses above are
+for the block at rest; the page reads the table entry and shifts every address by the difference (BN5/BN6 HP is in
+MegaMan's Navi stats, outside the block, and is not shifted). BN5 and BN6 were not seen moving, but are read the same
+way. (0.2 used fixed addresses and a separate Blue Moon offset, which was this same move: BN4 pages stopped reading
+once the block moved.)
 
 BN3's mystery data, jobs and other one-time rewards (`bn3quests.js`) use the save flags from the Archipelago MMBN3
 world (MIT; see `licenses/`). It was written for Blue; White's save uses the same layout (folders, library, HP and Zenny

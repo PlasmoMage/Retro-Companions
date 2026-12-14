@@ -1,4 +1,4 @@
-// The one app's pack host, in the page (docs/PLAN_ONE_APP.md, step 2). The companion pack for the loaded game runs in a
+// The one app's pack host, in the page. The companion pack for the loaded game runs in a
 // Web Worker (packworker.js); this file is the only thing that talks to it. Each tick (pack.json tickHz) it hands the
 // worker one copy of the game's memory, and shows the HTML it sends back once it has been cleaned: only plain elements
 // and attributes survive, so nothing the pack writes can run as script in the page, load anything from outside the

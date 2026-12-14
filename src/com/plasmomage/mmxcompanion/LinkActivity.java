@@ -66,6 +66,13 @@ public class LinkActivity extends Activity {
     static final String EXTRA_ROM = "com.plasmomage.mmxcompanion.ROM", EXTRA_NAME = "com.plasmomage.mmxcompanion.NAME",
         EXTRA_FILE = "com.plasmomage.mmxcompanion.FILE", EXTRA_SYSTEM = "com.plasmomage.mmxcompanion.SYSTEM",
         EXTRA_FACTS = "com.plasmomage.mmxcompanion.FACTS";
+    /** The one app, a checklist game (Packs.checklist): the id of the pack (EXTRA_CHECKLIST) and its game number
+     *  (EXTRA_GAME); EXTRA_FILE is the game's name and EXTRA_SYSTEM its system label. The pack's pages open with no game
+     *  running: no emulator, no memory, no ROM, nothing to save but the pack's own ticks (kept per game, as always). */
+    static final String EXTRA_CHECKLIST = "com.plasmomage.mmxcompanion.CHECKLIST", EXTRA_GAME = "com.plasmomage.mmxcompanion.GAME";
+    /** A checklist game is open (EXTRA_CHECKLIST): the page alone fills the screen. */
+    boolean checklist;
+    String listPack = "", listLabel = "";
     /** The one app: the game's name for its save files, and the CRC32 shown on the GAME page. */
     /** The one app's game: its save name, its CRC32 (NES: without the iNES header) and its header serial (Genesis). */
     String libName = "";
@@ -138,13 +145,24 @@ public class LinkActivity extends Activity {
         if (Pack.library) {                                   // the one app: the game LibraryActivity picked
             Intent in = getIntent();
             String rom = in == null ? null : in.getStringExtra(EXTRA_ROM);
-            if (rom == null || in.getStringExtra(EXTRA_NAME) == null) { moving = true; finish(); return; }
-            Pack.libSys = Sys.of(in.getStringExtra(EXTRA_SYSTEM));
-            libName = in.getStringExtra(EXTRA_NAME);
-            libFacts = Rom.Facts.of(in.getStringExtra(EXTRA_FACTS));
-            romName = in.getStringExtra(EXTRA_FILE) == null ? libName : in.getStringExtra(EXTRA_FILE);
-            romFile = new File(rom);
-            gameId = 1; go = true;                            // just picked in the library: no START screen
+            listPack = in == null ? null : in.getStringExtra(EXTRA_CHECKLIST);
+            checklist = listPack != null;
+            if (checklist) {                                  // a checklist game: the pack's pages and nothing else
+                gameId = in.getIntExtra(EXTRA_GAME, 0);
+                romName = in.getStringExtra(EXTRA_FILE) == null ? "" : in.getStringExtra(EXTRA_FILE);
+                listLabel = in.getStringExtra(EXTRA_SYSTEM) == null ? "" : in.getStringExtra(EXTRA_SYSTEM);
+                libName = "checklist-" + listPack + "-" + gameId;
+                romFile = new File(getFilesDir(), "no-rom");
+                go = true;                                    // romState stays 0, so startEmu never runs
+            } else {
+                if (rom == null || in.getStringExtra(EXTRA_NAME) == null) { moving = true; finish(); return; }
+                Pack.libSys = Sys.of(in.getStringExtra(EXTRA_SYSTEM));
+                libName = in.getStringExtra(EXTRA_NAME);
+                libFacts = Rom.Facts.of(in.getStringExtra(EXTRA_FACTS));
+                romName = in.getStringExtra(EXTRA_FILE) == null ? libName : in.getStringExtra(EXTRA_FILE);
+                romFile = new File(rom);
+                gameId = 1; go = true;                        // just picked in the library: no START screen
+            }
         }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
@@ -204,6 +222,16 @@ public class LinkActivity extends Activity {
                 if (r - l != or - ol || b - t != ob - ot) ui.post(new Runnable() { public void run() { arrange(); } });
             }
         });
+        if (checklist) {                                       // no game: the checklist's pack alone, or back to the library
+            new Thread(new Runnable() { public void run() {
+                pack = Packs.checklist(LinkActivity.this, listPack, gameId);
+                ui.post(new Runnable() { public void run() {
+                    if (pack == null) { finish(); return; }
+                    web.loadUrl(ORIGIN + "/app/index.html");
+                } });
+            } }, "checklist").start();
+            return;
+        }
         new Thread(new Runnable() { public void run() {
             checkRom();
             raStart();
@@ -236,7 +264,7 @@ public class LinkActivity extends Activity {
     }
 
     /**
-     * The one app's page server (docs/PLAN_ONE_APP.md, "Downloaded packs are untrusted"). The page is served from ORIGIN:
+     * The one app's page server. The page is served from ORIGIN:
      *   /app/NAME        the app's own page files (assets/, top level only)
      *   /pack/PATH       the loaded game's pack's files, nothing else
      *   /ra/PATH         RetroAchievements badges, fetched by the app from media.retroachievements.org
@@ -313,7 +341,7 @@ public class LinkActivity extends Activity {
             .show();
     }
 
-    // ---- cheat files (docs/PLAN_ONE_APP.md, "Cheats"): RetroArch .cht, found in the ROM folder or picked
+    // ---- cheat files: RetroArch .cht, found in the ROM folder or picked
     /** The ROM's file name without its extension: the cheat file is looked for as cheats/THAT.cht in the ROM folder. */
     String romTitle() { int d = romName.lastIndexOf('.'); return d > 0 ? romName.substring(0, d) : romName; }
     /** At game start (not on the UI thread): <ROM folder>/cheats/<ROM name>.cht, read again each time, unless the player
@@ -452,7 +480,7 @@ public class LinkActivity extends Activity {
     }
     @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); if (!moving) arrange(); }
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f && !moving) immersive(); }
-    @Override public void onBackPressed() { if (drawerOn && drawerX > -drawerW) slideDrawer(false); else moveTaskToBack(true); }
+    @Override public void onBackPressed() { if (checklist) finish(); else if (drawerOn && drawerX > -drawerW) slideDrawer(false); else moveTaskToBack(true); }
 
     void immersive() { immersive(getWindow().getDecorView()); }
     static void immersive(View v) {
@@ -468,6 +496,13 @@ public class LinkActivity extends Activity {
         boolean wide = root.getWidth() > 0 ? root.getWidth() >= root.getHeight()
             : getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         root.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+        if (checklist) {                                    // no game: the page fills the screen
+            layoutDrawer(false);
+            game.setVisibility(View.GONE);
+            linkPane.setVisibility(View.VISIBLE);
+            linkPane.setLayoutParams(new LinearLayout.LayoutParams(-1, -1, 1));
+            return;
+        }
         boolean own = presentation != null && !presDs;      // the page has a screen of its own
         if (layoutDrawer(presDs || (!own && split == 3))) return;
         linkPane.setVisibility(own ? View.GONE : View.VISIBLE);
@@ -674,6 +709,7 @@ public class LinkActivity extends Activity {
      * drawer on the main screen. Called again when screens come and go and when the game changes.
      */
     void updatePresentation() {
+        if (checklist) { dismissPresentation(); arrange(); return; }     // the page stays on this screen
         Display mine = getWindowManager().getDefaultDisplay();
         Display target = secondDisplay(displays, mine.getDisplayId());
         boolean ds = dsGame();
@@ -761,6 +797,12 @@ public class LinkActivity extends Activity {
         if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN || code == KeyEvent.KEYCODE_VOLUME_MUTE
             || code == KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(e);
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN, first = e.getRepeatCount() == 0;
+        if (checklist) {                                   // no game: the D-pad scrolls the page, B goes back to the library
+            if (code == KeyEvent.KEYCODE_BUTTON_B) { if (down && first) finish(); return true; }
+            int dy = code == KeyEvent.KEYCODE_DPAD_UP ? -1 : code == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : 0;
+            if (dy != 0 && down) js("(function(){var s=document.querySelector('section.page.on');if(s)s.scrollBy(0," + dy * dp(120) + ");})()");
+            return true;
+        }
         if (!go) {                                         // the start screen: START or A continues
             if (down && first && romState == 2 && (code == KeyEvent.KEYCODE_BUTTON_START || code == KeyEvent.KEYCODE_BUTTON_A
                 || code == KeyEvent.KEYCODE_ENTER)) begin();
@@ -904,6 +946,7 @@ public class LinkActivity extends Activity {
     }
 
     String problem() {
+        if (checklist) return "";                           // nothing to wait for: the page is all there is
         if (importPct >= 0) return "importing";
         if (romState == 0) return "norom";
         if (romState == 1) return "badrom";
@@ -1114,9 +1157,15 @@ public class LinkActivity extends Activity {
         // ---- the one app ----
         /** This is the one app: games come from the library, and the settings have CHEATS and LIBRARY. */
         @JavascriptInterface public boolean library() { return Pack.library; }
+        /** A checklist game is open: no emulator, so the page hides STATES, FF, achievements, cheats and the screen settings. */
+        @JavascriptInterface public boolean checklist() { return checklist; }
+        /** The app's name ("Retro Companions", "Mega Man Companion" ...). */
+        @JavascriptInterface public String appName() { return Pack.name; }
         /** The loaded game for the GAME page: {"file", "name", "system", "label"} and Rom.Facts ("crc", "serial", "code", "header" ...). */
         @JavascriptInterface public String gameInfo() {
             try {
+                if (checklist) return new org.json.JSONObject().put("file", romName).put("name", libName).put("system", "checklist")
+                    .put("label", listLabel).put("checklist", true).toString();
                 return libFacts.json().put("file", romName).put("name", libName)
                     .put("system", Pack.system(gameId).name).put("label", Pack.system(gameId).label).toString();
             } catch (Exception e) { return "{}"; }
@@ -1176,8 +1225,9 @@ public class LinkActivity extends Activity {
                 Boolean ok = Packs.writeAllowed(LinkActivity.this, p.id);
                 return new org.json.JSONObject().put("id", p.id).put("name", p.name).put("version", p.version).put("game", p.game)
                     .put("tickHz", p.tickHz).put("writes", p.writes).put("writeOk", ok != null && ok).put("builtIn", p.builtIn)
-                    .put("scripts", new org.json.JSONArray(p.scripts)).put("style", p.style).put("system", Pack.libSys.name)
-                    .put("romAll", p.romAll).put("romSize", romState == 2 ? romFile.length() : 0).put("space", Pack.libSys.space).toString();
+                    .put("scripts", new org.json.JSONArray(p.scripts)).put("style", p.style).put("system", checklist ? "checklist" : Pack.libSys.name)
+                    .put("romAll", p.romAll).put("romSize", romState == 2 ? romFile.length() : 0).put("space", checklist ? 0 : Pack.libSys.space)
+                    .put("checklist", checklist).toString();
             } catch (Exception e) { return ""; }
         }
         /** The pack's own saved settings, as a JSON object of strings. */

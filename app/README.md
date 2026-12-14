@@ -2,8 +2,7 @@
 
 Part of [Retro Companions](../README.md). One app for every system instead of one APK per series: **NES**, **SNES**,
 **Game Boy Advance**, **Nintendo DS**, **Sega Genesis / Mega Drive** and **PlayStation**, with a companion pack for each game that has one. It installs as
-`com.plasmomage.retrocompanions`, next to the per-series apps, which stay as they are. The plan:
-[docs/PLAN_ONE_APP.md](../docs/PLAN_ONE_APP.md).
+`com.plasmomage.retrocompanions`, next to the per-series apps, which stay as they are.
 
 This folder holds the app's own files (`pack.json`, `AndroidManifest.xml`, the library page, the pack host); it shares
 the emulators, the game screen and the companion page with the per-series apps. Build: `tools/build_app.sh`.
@@ -23,6 +22,9 @@ Test build: checked on a computer, not yet on a handheld.
   starts. A big ROM (a DS game) is copied into the app once and kept until you play another game, so it starts at once
   the next time. Box art comes from libretro-thumbnails (thumbnails.libretro.com) by the ROM's file name, and
   can be switched off. Touch, or the D-pad and A; START for settings.
+- **Checklist games:** a pack can also list games that need no ROM (newer games, played on a console or a PC). The
+  library shows them in their own section; opening one shows the pack's pages with no game running, with your ticks
+  kept per game. How: [docs/TEMPLATE.md](../docs/TEMPLATE.md#checklist-games-no-rom).
 - **Playing:** the same game screen as the companions: the companion page slides in from the left edge or with R3 on one
   screen (Retroid Pocket 5), and has the second screen on the Retroid Pocket Duo. Fast-forward, screen filters, button
   mapping. On the Genesis the left, lower and right face buttons are A, B and C. DS games show both screens (on the
@@ -67,6 +69,9 @@ Test build: checked on a computer, not yet on a handheld.
 
 ## Versions
 
+- **Next** (franchise step F1): checklist games (no ROM) in the library, opening their pack's pages with no game
+  running. The same app can now be built as a franchise app with only one series' packs and systems
+  ([franchises/](../franchises/README.md)); the all-in-one app is unchanged by that.
 - **Next** (step 8): PS1 games on several discs: listed as one game (from an `.m3u`, or from files named
   `(Disc 1)`, `(Disc 2)`), with a DISC choice in settings, one memory card for all discs, and the game starting on the
   disc that was in last. Save states bring back their disc. An optional PS1 BIOS file of your own (library settings,
@@ -82,7 +87,8 @@ Test build: checked on a computer, not yet on a handheld.
   a pack can ask for the whole ROM (`"rom": "all"`, up to 32 MB). Cheats for the three systems.
 - **0.6** (plan step 6; the first release): the Shining Force pack, and the new app icon.
 - **0.5** (step 5): Genesis games with the clownmdemu emulator (AGPL-3.0); packs match a Genesis game by the serial in
-  its header. Why clownmdemu and not BlastEm: [docs/PLAN_ONE_APP.md](../docs/PLAN_ONE_APP.md).
+  its header. clownmdemu was chosen over BlastEm because it builds for arm64
+  in seconds, is small and exposes work RAM (see [licenses/README.md](../licenses/README.md)).
 - **0.4** (step 4): the pack catalog. **0.3**: cheat files. **0.2**: companion packs, untrusted. **0.1**: the app shell,
   NES only. None of these was released on its own.
 

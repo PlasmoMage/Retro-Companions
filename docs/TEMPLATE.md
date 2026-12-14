@@ -102,7 +102,7 @@ The shell's CSS has a small set of building blocks: `card` (with `.top`), `pill`
 
 ## The same pack in the one app (Retro Companions)
 
-The one app (docs/PLAN_ONE_APP.md) runs the same pack folder, with a few fields added to `pack.json` (the per-series
+The one app runs the same pack folder, with a few fields added to `pack.json` (the per-series
 build ignores them, and the one app ignores `appId`, `keystore` and the rest):
 
 ```jsonc
@@ -110,11 +110,33 @@ build ignores them, and the one app ignores `appId`, `keystore` and the rest):
   "about": "...",          // one line for the PACKS screen
   "tickHz": 7,             // how often update() runs, 1-30 (default 6)
   "writesMemory": false,   // true only if the pack writes to the game (the player is asked once)
-  "rom": "all"             // optional: the pack reads the whole ROM (up to 32 MB), not just its first 4 MB
+  "rom": "all",            // optional: the pack reads the whole ROM (up to 32 MB), not just its first 4 MB
+  "checklist": true        // optional: some of its games need no ROM (below)
 ```
 
 Games are matched the same way (`games`: SNES by `header` and `region`, GBA and DS by `code` and `header`, NES by
 `crc32`, Genesis by `serial`; `crc32` also works on any system). Built-in packs are listed in `app/pack.json` `"packs"`.
+
+### Checklist games (no ROM)
+
+For a game the app doesn't emulate (one played on a console or a PC), a pack can list it with no ROM. The pack sets
+`"checklist": true`, and the game's `games` entry has `"system": "checklist"`, its name, a system label and a year:
+
+```jsonc
+  "checklist": true,
+  "games": [
+    { "id": 1, "header": "YOUR GAME TITLE", "region": 1, "name": "Your Game (USA)" },
+    { "id": 2, "system": "checklist", "name": "Your Newer Game", "label": "Switch", "year": 2023 }
+  ]
+```
+
+- The library lists checklist games in their own section ("Checklists, no ROM needed"), whatever is in the ROM folder.
+- Opening one shows the pack's pages with no game running: no emulator, no memory (`mem` is empty and `update()` is
+  not called), no ROM, and no STATES, fast-forward, achievements, cheats or screen settings. `setGame(id)` and
+  `html()` run as usual, so hand-ticked pages work as they are. B or Back returns to the library.
+- Ticks (`tickBtn`) are kept per game, as always, under the game's own `id`: give checklist games ids of their own.
+- A pack can mix both kinds (`packs/example` has one game of each) or hold checklist games only. The per-series
+  build ignores checklist games, and the catalog lists them (`tools/catalog.sh`); app versions before them skip them.
 
 A pack there is treated as untrusted, so it runs differently:
 
@@ -199,8 +221,10 @@ PACK=example tools/build_apk.sh             # every build after that
 ```
 
 - The APK is written to `out/<name> <version>.apk`.
-- The one app (docs/PLAN_ONE_APP.md) is built the same way from `app/` with `tools/build_app.sh`: its `app/pack.json` has
+- The one app is built the same way from `app/` with `tools/build_app.sh`: its `app/pack.json` has
   `"library": true` and `"systems"` instead of games, and `"manifest"` names its own `AndroidManifest.xml`.
+- A franchise app (Mega Man Companion and the like) is the one app with fewer packs and systems:
+  `tools/build_app.sh franchises/megaman.json`. See [franchises/README.md](../franchises/README.md).
 - `tools/stage_pack.sh` puts the shell and the pack together in `out/stage/NAME/`. Open `out/stage/NAME/assets/index.html` in a desktop browser with a fake `window.Native` to work on the pages without a phone: `node tests/page_preview.js PACK GAME RAMDUMP out.png [page]` does this with a memory dump from `probe` (`ram FILE`).
 
 Keep the keystore safe and out of git. Every later version of that app must be signed with the same key, or Android will refuse to install it over the old one.
@@ -209,7 +233,7 @@ Keep the keystore safe and out of git. Every later version of that app must be s
 
 - **SNES, NES and GBA.** Each emulator is its own library (`libcore_<system>.so`). Another system needs its core built in
   `tools/build_native.sh`, a row in `SYSTEMS` (`native/l2core.c`) and in `Sys.java`, a way to recognise its ROMs in
-  `Rom.java`, and its RetroAchievements console in `native/ra.c`. `docs/PLAN_NES_GBA.md` shows how NES and GBA were added.
+  `Rom.java`, and its RetroAchievements console in `native/ra.c`.
 - **Some features are SNES only:** music at normal speed during fast-forward, cheat codes that write work RAM every frame
   (7E/7F Action Replay codes; NES and GBA codes go to the emulator as they are), and the video memory read for drawn maps.
 - **ROMs up to 32 MB** (8 MB SNES, 4 MB NES).

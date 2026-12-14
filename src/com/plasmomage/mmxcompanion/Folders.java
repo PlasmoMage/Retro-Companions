@@ -19,7 +19,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * The one app's folders (docs/PLAN_ONE_APP.md), all through the Storage Access Framework, which works on Android 7:
+ * The one app's folders, all through the Storage Access Framework, which works on Android 7:
  * the ROM folder the library lists, and the save folder that battery saves and save states are copied to, so Syncthing
  * or the like can sync them between devices.
  *

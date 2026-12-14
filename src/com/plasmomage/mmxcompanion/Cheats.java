@@ -13,7 +13,6 @@ import java.util.Locale;
  * The one app's cheat codes, kept per game (by its save name) in the app's settings: [{"d": what it does, "c": code,
  * "on": switched on}]. The switched-on codes go to the core as they are (Native.setCheats; see native/l2core.c), and once
  * one is used achievements stay off until the game is started again (Emu). Codes joined with + are one cheat.
- * docs/PLAN_ONE_APP.md, "Cheats".
  */
 final class Cheats {
     private Cheats() { }

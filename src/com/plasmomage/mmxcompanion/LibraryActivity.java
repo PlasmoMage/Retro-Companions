@@ -32,7 +32,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * The one app's start screen (docs/PLAN_ONE_APP.md): the games in the player's ROM folder, by system, with box art from
+ * The one app's start screen: the games in the player's ROM folder, by system, with box art from
  * libretro-thumbnails when that is switched on, and the ROM and save folders. Picking a game copies it into the app's
  * storage, brings in its saves from the save folder (Folders.pull) and starts LinkActivity, which plays it as the
  * per-series apps do. The page is assets/library.html; a controller drives it through key() calls.
@@ -392,6 +392,18 @@ public class LibraryActivity extends Activity {
             ui.post(new Runnable() { public void run() { startActivity(i); } });
         } }, "play").start();
     }
+    /** Checklist games (Packs.checklists), as last shown: the page opens them by their place in this list. */
+    volatile JSONArray lists = new JSONArray();
+    /** Opens a checklist game: its pack's pages with no game running (LinkActivity, EXTRA_CHECKLIST). */
+    void openList(int i) {
+        if (!busy.isEmpty()) return;
+        JSONObject o = lists.optJSONObject(i);
+        if (o == null) return;
+        msg = "";
+        startActivity(new Intent(this, LinkActivity.class).putExtra(LinkActivity.EXTRA_CHECKLIST, o.optString("pack"))
+            .putExtra(LinkActivity.EXTRA_GAME, o.optInt("game")).putExtra(LinkActivity.EXTRA_FILE, o.optString("name"))
+            .putExtra(LinkActivity.EXTRA_SYSTEM, o.optString("label")));
+    }
     static String extOf(String file) { int d = file.lastIndexOf('.'); return d > 0 ? file.substring(d).toLowerCase(java.util.Locale.ROOT) : ""; }
 
     /** A PS1 disc: a .chd or .pbp is one file; a .cue names its track files (FILE "Game (Track 1).bin" BINARY), which must
@@ -628,12 +640,13 @@ public class LibraryActivity extends Activity {
             if (v == version) return "";
             try {
                 JSONObject o = new JSONObject();
-                o.put("v", version).put("name", Pack.name).put("version", LinkActivity.appVersion(LibraryActivity.this));
+                o.put("v", version).put("name", Pack.name).put("tagline", Pack.tagline).put("version", LinkActivity.appVersion(LibraryActivity.this))
+                 .put("franchise", Pack.onlyPacks != null);
                 JSONArray sy = new JSONArray();                       // what the app plays: [{"label": "NES", "exts": ".nes"}]
                 for (String[] e : EXTS) if (hasCore(e[0])) {
                     StringBuilder x = new StringBuilder();
                     for (int k = 1; k < e.length; k++) x.append(k > 1 ? ", " : "").append(e[k]);
-                    sy.put(new JSONObject().put("label", Sys.of(e[0]).label).put("exts", x.toString()));
+                    sy.put(new JSONObject().put("sys", e[0]).put("label", Sys.of(e[0]).label).put("exts", x.toString()));
                 }
                 o.put("systems", sy);
                 Uri rt = Folders.tree(LibraryActivity.this, Folders.ROM_TREE), st = Folders.tree(LibraryActivity.this, Folders.SAVE_TREE);
@@ -650,6 +663,8 @@ public class LibraryActivity extends Activity {
                     }
                 }
                 o.put("games", l);
+                lists = Packs.checklists(LibraryActivity.this);
+                o.put("lists", lists);
                 return o.toString();
             } catch (Exception e) { return ""; }
         }
@@ -659,6 +674,7 @@ public class LibraryActivity extends Activity {
                 if (g != null) LibraryActivity.this.play(g);
             } });
         }
+        @JavascriptInterface public void openList(final int i) { ui.post(new Runnable() { public void run() { LibraryActivity.this.openList(i); } }); }
         @JavascriptInterface public void pickRoms() { ui.post(new Runnable() { public void run() { pickTree(PICK_ROMS); } }); }
         @JavascriptInterface public void pickBios() { ui.post(new Runnable() { public void run() {
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");

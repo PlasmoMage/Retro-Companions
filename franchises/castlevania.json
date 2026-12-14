@@ -1,0 +1,11 @@
+{
+  "name": "Castlevania Companion",
+  "tagline": "Fan-made and unofficial",
+  "appId": "com.plasmomage.castlevaniacompanion",
+  "version": "0.1",
+  "keystore": "castlevaniacompanion",
+  "agent": "CastlevaniaCompanion",
+  "icon": null,
+  "packs": ["castlevania"],
+  "systems": ["nes", "snes", "md", "gba", "nds", "psx"]
+}

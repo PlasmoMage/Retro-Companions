@@ -1,6 +1,7 @@
 // Shows the companion page in a desktop browser with a stand-in for the app's Native bridge, fed from a memory dump made by
 // tests/probe.c (ram:FILE). Needs Playwright.
 // usage: node tests/page_preview.js <game 1|2|3> <ram dump> <out.png> [tab] [width] [height] [poke OFF:HEX ...]
+// PREVIEW_SCALE=2 renders at twice the CSS size (a phone-like pixel density).
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 (async () => {
@@ -8,7 +9,7 @@ const fs = require('fs'), path = require('path');
   const ram = Array.from(fs.readFileSync(dump));
   for (const p of pokes) { const [o, hex] = p.split(':'); for (let i = 0; i < hex.length / 2; i++) ram[parseInt(o, 16) + i] = parseInt(hex.substr(2 * i, 2), 16); }
   const b = await chromium.launch();
-  const pg = await b.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1 });
+  const pg = await b.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: +(process.env.PREVIEW_SCALE || 1) });
   const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await pg.addInitScript(({ game, ram }) => {
     const hx = v => (v < 16 ? '0' : '') + v.toString(16);

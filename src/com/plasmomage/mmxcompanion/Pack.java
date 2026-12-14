@@ -21,7 +21,7 @@ final class Pack {
     static Sys[] systems = new Sys[0];
     static String[] titles = new String[0], codes = new String[0];
     static long[] crcs = new long[0];
-    /** The one app (app/pack.json, docs/PLAN_ONE_APP.md): no fixed games; LibraryActivity lists the player's ROM folder and
+    /** The one app (app/pack.json): no fixed games; LibraryActivity lists the player's ROM folder and
      *  starts LinkActivity with one of them. Its system is libSys. */
     static boolean library;
     static Sys libSys = Sys.NES;
@@ -29,6 +29,11 @@ final class Pack {
     static String[] librarySystems = new String[0];
     /** The one app's pack catalog (catalog.json) and the only place its zips may come from (Catalog). */
     static String catalog = "", catalogFiles = "";
+    /** A franchise app (tools/build_app.sh franchises/NAME.json, docs/TEMPLATE.md): the only pack ids it plays, lists and
+     *  installs, built in or from the catalog. null in the all-in-one app: every pack. */
+    static String[] onlyPacks;
+    /** A line under the app's name: "Fan-made and unofficial" for a franchise app; "" for none. */
+    static String tagline = "";
 
     static void load(Context c) {
         try {
@@ -44,10 +49,14 @@ final class Pack {
             library = j.optBoolean("library", false);
             catalog = j.optString("catalog", "");
             catalogFiles = j.optString("catalogFiles", "");
+            tagline = j.optString("tagline", "");
+            JSONArray op = j.optJSONArray("onlyPacks");
+            if (op != null) { onlyPacks = new String[op.length()]; for (int i = 0; i < op.length(); i++) onlyPacks[i] = op.getString(i); }
             JSONArray ls = j.optJSONArray("systems");
             if (ls != null) { librarySystems = new String[ls.length()]; for (int i = 0; i < ls.length(); i++) librarySystems[i] = ls.getString(i); }
-            JSONArray g = j.optJSONArray("games");
-            if (g == null) g = new JSONArray();
+            JSONArray all = j.optJSONArray("games"), g = new JSONArray();
+            if (all != null) for (int i = 0; i < all.length(); i++)          // checklist games (no ROM) are the one app's alone
+                if (!"checklist".equals(all.getJSONObject(i).optString("system"))) g.put(all.getJSONObject(i));
             int n = g.length();
             ids = new int[n]; regions = new int[n]; systems = new Sys[n]; titles = new String[n]; codes = new String[n]; crcs = new long[n];
             for (int i = 0; i < n; i++) {
@@ -63,6 +72,13 @@ final class Pack {
         } catch (Exception e) {
             android.util.Log.e("Companion", "assets/pack.json: " + e);
         }
+    }
+
+    /** True if this app plays the pack with this id: any in the all-in-one app, only its own in a franchise app. */
+    static boolean packAllowed(String id) {
+        if (onlyPacks == null) return true;
+        for (String s : onlyPacks) if (s.equals(id)) return true;
+        return false;
     }
 
     /** The system of the pack's game number id (SNES if there is no such game). */

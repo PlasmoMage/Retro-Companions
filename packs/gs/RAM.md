@@ -17,8 +17,8 @@ All three are in `games` in `pack.json`; Dark Dawn has `"system": "nds"`.
 ## Where the memory will come from
 
 - **GBA** (Golden Sun, The Lost Age): mGBA, with offsets in the RetroAchievements layout: 0x00000-0x07FFF IWRAM,
-  0x08000-0x47FFF EWRAM (see `docs/PLAN_NES_GBA.md` and the table in `docs/TEMPLATE.md`).
-- **DS** (Dark Dawn): melonDS (see `docs/PLAN_PS1_DS.md`, "DS core (done)"). Main RAM is 4 MB at
+  0x08000-0x47FFF EWRAM (see the table in `docs/TEMPLATE.md`).
+- **DS** (Dark Dawn): melonDS. Main RAM is 4 MB at
   0x02000000.
 
 ## What to look for first

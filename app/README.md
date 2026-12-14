@@ -65,6 +65,7 @@ Test build: checked on a computer, not yet on a handheld.
 | Spyro | Spyro the Dragon, Spyro 2, Year of the Dragon (PS1, USA) | Live: [packs/spyro](../packs/spyro/README.md) |
 | Crash Bandicoot | Crash Bandicoot, Crash Bandicoot 2: Cortex Strikes Back, Crash Bandicoot 3: Warped (PS1, USA) | Live: [packs/crash](../packs/crash/README.md) |
 | Digimon World | Digimon World 1, 2 and 3, Digimon Digital Card Battle (PS1, USA) | Live: [packs/digimon](../packs/digimon/README.md) |
+| Resident Evil | Resident Evil 2, Leon's disc (PS1, USA) | Live: [packs/re](../packs/re/README.md) |
 
 ## Versions
 
@@ -76,7 +77,7 @@ Test build: checked on a computer, not yet on a handheld.
   disc that was in last. Save states bring back their disc. An optional PS1 BIOS file of your own (library settings,
   PS1 BIOS): checked (512 KB, a PlayStation BIOS), kept by region, and used for games of that region.
   RetroAchievements now find PS1 games in .chd files too (and multi-disc sets by their first disc); .pbp files are
-  still not recognised by RetroAchievements. The Crash pack (Crash Bandicoot and Crash 3) and the Digimon World pack are built in.
+  still not recognised by RetroAchievements. The Crash pack (Crash Bandicoot and Crash 3), the Digimon World pack and the Resident Evil pack (Resident Evil 2, Leon's disc) are built in.
 - **0.8** (step 7, PS1): PS1 games with PCSX ReARMed (GPL-2.0-or-later) and its built-in BIOS, so no BIOS file is
   needed. Discs as .chd, .cue with its .bin tracks, or .pbp; packs match a PS1 game by the serial on its disc
   (`"serial": "SCUS-94228"`). L2 and R2 work on PS1; GameShark cheats. The Spyro pack, the first for PS1. The new character-free app icon.

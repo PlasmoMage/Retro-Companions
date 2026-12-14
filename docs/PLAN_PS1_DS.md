@@ -11,8 +11,8 @@ Goal: the shared base can also play PlayStation 1 and Nintendo DS games, so thes
 
 **Status:** the DS core is built and in use (Castlevania Companion 0.1, the DS games of packs/castlevania); the PS1 core is
 built and in the one app (Retro Companions 0.8; see below), with the Spyro pack (`packs/spyro`) as its first and the Crash pack (`packs/crash`: all three games; Crash 2 mapped on its disc) next.
-The Resident Evil games wait for a memory map that is both checked and under a licence the project can use: the
-research found (MeganGrass's RE2 projects, a BizHawk RE3 tool) has no licence. `docs/PLAN_NES_GBA.md` shows how the NES and GBA cores were added. Follow the
+No memory map of the Resident Evil games under a usable licence was found (MeganGrass's RE2 projects and a BizHawk RE3
+tool have none), so they are mapped on their discs: the Resident Evil pack (`packs/re`) has Resident Evil 2, Leon's disc; Claire's disc, RE1 and RE3 are next. `docs/PLAN_NES_GBA.md` shows how the NES and GBA cores were added. Follow the
 same pattern: one shared library per core, opened with dlopen, and each app carries only the cores its pack's games need.
 
 ## Order

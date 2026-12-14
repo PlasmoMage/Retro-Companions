@@ -308,6 +308,24 @@
       ]
     },
     {
+      "id": "re",
+      "name": "Resident Evil Companion",
+      "version": "0.1",
+      "about": "Resident Evil 2, Leon's disc (PS1, USA), read live from the game: condition and health, where you are, and the items you carry.",
+      "url": "https://github.com/PlasmoMage/Retro-Companions/releases/download/packs/pack-re-0.1.zip",
+      "size": 4905,
+      "sha256": "1c8f4e71b75109346548104100335c6ee59ddabea73e6921a4353bddac15b732",
+      "minApp": 8,
+      "writesMemory": false,
+      "games": [
+        {
+          "system": "psx",
+          "serial": "SLUS-00421",
+          "name": "Resident Evil 2, Leon's disc (PS1, USA)"
+        }
+      ]
+    },
+    {
       "id": "sf",
       "name": "Shining Force Companion",
       "version": "0.1",

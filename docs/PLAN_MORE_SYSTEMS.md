@@ -4,7 +4,7 @@ Goal: companion packs for the series below, in the one app (Retro Companions). T
 already has (0.8); PSP, Nintendo 64 and Dreamcast each need a new core, and all three need 3D rendering in the app first.
 
 **Status:** Spyro, Crash (all three games) and Digimon World 1, 2 and 3 and Digimon Digital Card Battle on PS1 are done; Resident Evil
-(`docs/PLAN_PS1_DS.md`) waits for a checked, licensed memory map, and so do most of the PS1 series below (see "Sources
+(`docs/PLAN_PS1_DS.md`) has Resident Evil 2 (Leon's disc), mapped on the disc, with the rest to follow the same way; most of the PS1 series below wait for a checked, licensed memory map (see "Sources
 for the PS1 series"). Numbers continue the list in the main README.
 
 ## The list
@@ -113,7 +113,7 @@ A pack is built only from a memory map with a usable licence, and only for the E
 
 8. **PS1, the rest:** disc swapping (.m3u playlists and a swap button; done), a BIOS file you pick (optional; done), and
    RetroAchievements for .chd (done). Then the Resident Evil and Crash Bandicoot packs (Crash 1, 2 and 3 done,
-   Crash 2 mapped on its disc; Resident Evil waits for a checked, licensed memory map), then the PS1 series above (the four Digimon games done;
+   Crash 2 mapped on its disc; Resident Evil 2's Leon disc done, mapped on the disc; Claire's disc, RE1 and RE3 next), then the PS1 series above (the four Digimon games done;
    the rest wait for sources, below).
 9. **3D rendering in the app** (OpenGL ES for cores that need it), tested with one core.
 10. **Nintendo 64:** core test (licence, speed, memory), add the core, first pack.

@@ -41,7 +41,7 @@ a handheld. If you find something wrong, please open an issue.
 ### Retro Companions, the one app (new)
 
 NES, SNES, GBA, DS, Genesis and PS1 games from your ROM folder, each with its companion pack: Mega Man 1-6, Mega Man X,
-Battle Network, Final Fantasy, Castlevania, Golden Sun, Shining Force, Spyro, Crash and Digimon World are built in, and more install from the pack
+Battle Network, Final Fantasy, Castlevania, Golden Sun, Shining Force, Spyro, Crash, Digimon World and Resident Evil are built in, and more install from the pack
 catalog. Saves sync through a folder you choose.
 **Version 0.8: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.8.apk)** · [details](app/README.md)
 
@@ -60,7 +60,7 @@ and keep working.
 | 6 | [Final Fantasy](packs/ff/README.md) | NES / SNES / GBA | Nine games: party, collections, story path (ticked by hand) | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy/FF-Companion-0.3.apk) |
 | 7 | [Castlevania](packs/castlevania/README.md) | GBA / NDS | Six games, read live: status, souls, glyphs, relics, quests | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania/CV-Companion-0.3.apk) |
 | 8 | [Spyro](packs/spyro/README.md) | PS1 | All three games, read live: gems, dragons, orbs, talismans, eggs, level by level | In Retro Companions 0.8 |
-| 9 | Resident Evil | PS1 | Item box, files, keys, things you can miss | Planned |
+| 9 | [Resident Evil](packs/re/README.md) | PS1 | Resident Evil 2 (Leon's disc), read live: condition and health, area and room, the items you carry. Next: the item box, files, Claire's disc, RE1 and RE3 | In the pack catalog (Retro Companions 0.8 or newer) |
 | 10 | [Crash Bandicoot](packs/crash/README.md) | PS1 | Crash 1, 2 and 3, read live: gems, keys, crystals, relics, boxes, level by level | In the pack catalog (Retro Companions 0.8 or newer) |
 | 11 | [Mega Man](packs/mm/README.md) | NES | Mega Man 1-6, read live: weapons, tanks, boss life, stage select | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-nes/MM-Companion-0.3.apk) |
 | 17 | [Digimon World](packs/digimon/README.md) | PS1 | Digimon World, read live: partner stats, bag, recruits, chests, cards, prosperity. Digimon World 2: the Digi-Beetle, the team's stats, items and parts, the floor you are on. Digimon World 3: the party's stats, Bits, place and story, items, cards. Digital Card Battle: ranks, completion, wins and losses, partners, cards | In the pack catalog (Retro Companions 0.8 or newer) |
@@ -98,7 +98,7 @@ Copyright © 2026 PlasmoMage and contributors. Retro Companions is free software
 it under the terms of the GNU General Public License, version 3 or (at your option) any later version. It comes with
 **no warranty**; see `LICENSE`.
 
-**Trademarks and game content.** Mega Man, Mega Man X and Mega Man Battle Network are trademarks of Capcom; Golden Sun of Nintendo; Shining Force of Sega; Castlevania
+**Trademarks and game content.** Mega Man, Mega Man X, Mega Man Battle Network and Resident Evil are trademarks of Capcom; Golden Sun of Nintendo; Shining Force of Sega; Castlevania
 of Konami; Spyro the Dragon and Crash Bandicoot of Activision; Digimon of Bandai; The Legend of Zelda of Nintendo; Final Fantasy of Square Enix. They are used only to say which games each
 companion works with. No game code, graphics, music or text is included: every app needs the player's own ROM, and the
 companion pages are written by hand. The app icons are AI-generated fan art, made with ChatGPT and supplied by the project owner.
@@ -143,6 +143,7 @@ DWAP, the Archipelago client for Digimon World (MIT; `licenses/DWAP-MIT.txt`). T
 `packs/digimon/data2.js` were found here, on the game itself. The Digimon World 3 and Digital Card Battle layouts in
 `packs/digimon/data3.js` and `data4.js` come from ReGame Labs' decompilations dw3_decomp and dcb_decomp (MIT;
 `licenses/ReGame-Labs-decomps-MIT.txt`); their names were read from the games on the disc.
+The Resident Evil 2 addresses and item names in `packs/re/data.js` were found here, on the game itself; no outside map was used.
 The Golden Sun Djinn and summon facts follow the Golden Sun Universe wiki (goldensunwiki.net); the pages are written by hand.
 The Shining Force addresses come from the Shining Force Central disassemblies (**SF1DISASM** and **SF2DISASM**), used as
 facts only: no code or text is copied from them, and the names the pack shows are read from the player's ROM.

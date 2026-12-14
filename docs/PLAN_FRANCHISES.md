@@ -51,7 +51,7 @@ app's README row says "Retired, use ...", and its last download and release stay
 
 ## The games
 
-Status: **done** (a pack exists), **now** (its system is in the app), **GB** (needs the Game Boy step), **N64**, **PSP**
+Status: **done** (a pack exists), **now** (its system is in the app; Game Boy and Game Boy Color since F2), **N64**, **PSP**
 (wait for that core), **checklist** (not emulated: GameCube, Wii and 3DS for now, and everything newer).
 
 ### Mega Man
@@ -63,7 +63,7 @@ Status: **done** (a pack exists), **now** (its system is in the app), **GB** (ne
 | Battle Network 1-6 (both versions of 3-6) | GBA | done (live) |
 | Mega Man 7 | SNES | now |
 | Mega Man & Bass | GBA | now |
-| Mega Man I-V (Game Boy) | GB | GB |
+| Mega Man I-V (Game Boy) | GB | now |
 | Mega Man 8; X4, X5, X6 | PS1 | now |
 | Mega Man Legends, Legends 2, The Misadventures of Tron Bonne | PS1 | now |
 | Mega Man Zero 1-4 | GBA | now |
@@ -83,7 +83,7 @@ Status: **done** (a pack exists), **now** (its system is in the app), **GB** (ne
 | Castlevania, II: Simon's Quest, III: Dracula's Curse | NES | now |
 | Super Castlevania IV, Dracula X | SNES | now |
 | Bloodlines | Genesis | now |
-| The Castlevania Adventure, II: Belmont's Revenge, Legends | GB | GB |
+| The Castlevania Adventure, II: Belmont's Revenge, Legends | GB | now |
 | Symphony of the Night, Chronicles | PS1 | now |
 | Castlevania (64), Legacy of Darkness | N64 | N64 |
 | Dracula X Chronicles (Rondo of Blood, Symphony of the Night) | PSP | PSP |
@@ -95,10 +95,10 @@ Status: **done** (a pack exists), **now** (its system is in the app), **GB** (ne
 
 | Games | System | Status |
 |---|---|---|
-| Link's Awakening DX, Oracle of Seasons, Oracle of Ages | GBC | done (live, in `apps/zelda-gbc`; moves into a pack) |
+| Link's Awakening DX, Oracle of Seasons, Oracle of Ages | GBC | done (live: `packs/zelda` in the one app, and `apps/zelda-gbc` until Z-4) |
 | The Legend of Zelda, Zelda II | NES | now |
 | A Link to the Past | SNES | now |
-| Link's Awakening (Game Boy) | GB | GB |
+| Link's Awakening (Game Boy) | GB | now |
 | A Link to the Past & Four Swords, The Minish Cap | GBA | now |
 | Phantom Hourglass, Spirit Tracks | DS | now |
 | Ocarina of Time, Majora's Mask | N64 | N64 |
@@ -126,7 +126,7 @@ Status: **done** (a pack exists), **now** (its system is in the app), **GB** (ne
 | Games | System | Status |
 |---|---|---|
 | Metroid | NES | now |
-| Metroid II: Return of Samus | GB | GB |
+| Metroid II: Return of Samus | GB | now |
 | Super Metroid | SNES | now |
 | Metroid Fusion, Zero Mission | GBA | now |
 | Metroid Prime Hunters | DS | now |
@@ -139,7 +139,7 @@ Status: **done** (a pack exists), **now** (its system is in the app), **GB** (ne
 
 | Games | System | Status |
 |---|---|---|
-| Kirby's Dream Land, Dream Land 2 | GB | GB |
+| Kirby's Dream Land, Dream Land 2 | GB | now |
 | Kirby's Adventure | NES | now |
 | Kirby Super Star, Kirby's Dream Land 3 | SNES | now |
 | Nightmare in Dream Land, The Amazing Mirror | GBA | now |

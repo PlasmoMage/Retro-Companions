@@ -43,7 +43,8 @@ a handheld. If you find something wrong, please open an issue.
 NES, SNES, GBA, DS, Genesis and PS1 games from your ROM folder (Game Boy and Game Boy Color from 0.9), each with its
 companion pack: Mega Man 1-6, Mega Man X, Battle Network, Final Fantasy, Castlevania, Golden Sun, Shining Force, Spyro,
 Crash, Digimon World and Resident Evil are built in (and the Zelda GBC pack from 0.9), and more install from the pack
-catalog. Saves sync through a folder you choose.
+catalog. Saves sync through a folder you choose. Five themes (from 0.9): Gothic Classic, Retro Pixel, Arcade Neon,
+Arcane Grimoire and Modern Slate.
 **Version 0.8: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.8.apk)** · [details](app/README.md)
 
 ### Per-series companions

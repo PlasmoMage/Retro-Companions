@@ -28,6 +28,10 @@ displays for its own two screens, so on the DS games (bottom row) the page is th
 over the DS upper screen. All are early in a new game; no progress was set through memory. They are composed on a
 computer by `tests/dual_screenshot.py` (pages by `tests/page_preview.js`), not photographed on a device.
 
+In the one app (Retro Companions 0.9 on) the page follows the player's theme; pack 0.4 gives the tabs icons (a star,
+a chest, a book and a question mark). `tests/fixture.py` makes test memory for Aria of Sorrow, set by hand (no ROM or
+save), for trying the page in every theme: `tests/theme_matrix.sh` in the repository root.
+
 ## What works now
 - **Six games, one app.** GBA games are recognised by the game code, DS games by the game code at 0x0C of the cartridge header.
   Each game keeps its own saves and save states.

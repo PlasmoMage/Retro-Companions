@@ -9,14 +9,14 @@ Each franchise app has its own application id, so it installs next to Retro Comp
 
 ## The files
 
-| File | App | App id | Packs | Systems |
-|---|---|---|---|---|
-| [megaman.json](megaman.json) | Mega Man Companion | `com.plasmomage.megamancompanion` | mm, mmx, mmbn | NES, SNES, GBA, DS, PS1, GB |
-| [castlevania.json](castlevania.json) | Castlevania Companion | `com.plasmomage.castlevaniacompanion` | castlevania | NES, SNES, Genesis, GBA, DS, PS1, GB |
-| [zelda.json](zelda.json) | Zelda Companion | `com.plasmomage.zeldacompanion` | zelda | NES, SNES, GBA, DS, GB |
-| [finalfantasy.json](finalfantasy.json) | Final Fantasy Companion | `com.plasmomage.finalfantasycompanion` | ff | NES, SNES, GBA, DS, PS1, GB |
-| [metroid.json](metroid.json) | Metroid Companion | `com.plasmomage.metroidcompanion` | metroid (not a pack yet) | NES, SNES, GBA, DS, GB |
-| [kirby.json](kirby.json) | Kirby Companion | `com.plasmomage.kirbycompanion` | kirby (not a pack yet) | NES, SNES, GBA, DS, GB |
+| File | App | App id | Packs | Systems | Theme |
+|---|---|---|---|---|---|
+| [megaman.json](megaman.json) | Mega Man Companion | `com.plasmomage.megamancompanion` | mm, mmx, mmbn | NES, SNES, GBA, DS, PS1, GB | Arcade Neon |
+| [castlevania.json](castlevania.json) | Castlevania Companion | `com.plasmomage.castlevaniacompanion` | castlevania | NES, SNES, Genesis, GBA, DS, PS1, GB | Gothic Classic |
+| [zelda.json](zelda.json) | Zelda Companion | `com.plasmomage.zeldacompanion` | zelda | NES, SNES, GBA, DS, GB | Arcane Grimoire |
+| [finalfantasy.json](finalfantasy.json) | Final Fantasy Companion | `com.plasmomage.finalfantasycompanion` | ff | NES, SNES, GBA, DS, PS1, GB | Arcane Grimoire |
+| [metroid.json](metroid.json) | Metroid Companion | `com.plasmomage.metroidcompanion` | metroid (not a pack yet) | NES, SNES, GBA, DS, GB | Arcade Neon |
+| [kirby.json](kirby.json) | Kirby Companion | `com.plasmomage.kirbycompanion` | kirby (not a pack yet) | NES, SNES, GBA, DS, GB | Retro Pixel |
 
 None of them has been released yet. The systems are the ones of each series' games that the one app can already play
 (GB is Game Boy and Game Boy Color, one core: from F2); N64 and PSP are added when the one app has them.
@@ -31,14 +31,16 @@ None of them has been released yet. The systems are the ones of each series' gam
   "agent": "MegaManCompanion",                  // RetroAchievements user agent
   "icon": null,                                 // a folder next to this file with mipmap-*/ic_launcher.png; null: the one app's icon
   "packs": ["mm", "mmx", "mmbn"],               // the only packs it plays: built in if packs/ID exists, otherwise from the catalog later
-  "systems": ["nes", "snes", "gba", "nds", "psx"]   // the only cores it carries and the only ROMs its library lists
+  "systems": ["nes", "snes", "gba", "nds", "psx"],  // the only cores it carries and the only ROMs its library lists
+  "theme": "neon"                               // the theme it starts in: gothic, pixel, neon, grimoire or slate (default)
 }
 ```
 
 Everything else (the catalog address, the page, the pack host) comes from [`app/pack.json`](../app/pack.json). A pack
 listed in `packs` that has no folder in `packs/` yet is left out of the APK, but the app installs it from the catalog
 once it is there. The build stops if a pack has games on a system the file doesn't list, or if the one app has no core
-for a system.
+for a system. `theme` is only where the app starts: the player's own choice (⚙ → THEME, or the library's settings)
+always wins. The all-in-one app starts in Modern Slate.
 
 Icons: the project owner supplies each app's icon (no publisher logos or character art). Until then the build uses the
 one app's icon.

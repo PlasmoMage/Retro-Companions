@@ -93,6 +93,9 @@ window.PACK = {
 
 - Page ids become element ids, so don't use `gear`, `ra`, `debug`, `states`, `toast`, `cover` or `map-label`.
 - `short` is the label used on very narrow panes.
+- `icon` (optional) puts a small icon before the tab's label: `status` (a star), `items` (a chest), `guide` (a book),
+  `help` (a question mark), `map` or `list` (a checklist). The icons are the app's own, drawn in the player's theme; any
+  other name is ignored, and a page with no `icon` looks as before. The Castlevania pack uses them.
 
 `window.SHELL` gives the pack these helpers:
 
@@ -105,7 +108,29 @@ window.PACK = {
 | `render(force)` | Redraw the current page |
 | `hex(v, n)`, `N` | Hex formatting; the raw Android bridge |
 
-The shell's CSS has a small set of building blocks: `card` (with `.top`), `pill` (`.on`), `meter` (`<i class="meter"><b style="width:40%">`), `wrow`, `ticks`, `list`, `row`, `dim`, `warn`, and `h3` headings. The mmx pack shows each in use.
+The shell's CSS has a small set of building blocks: `card` (with `.top`), `pill` (`.on`), `meter` (`<i class="meter"><b style="width:40%">`), `wrow`, `ticks`, `list`, `row`, `dim`, `warn`, `bad`, and `h3` headings. The mmx pack shows each in use.
+
+### Themes
+
+The player picks how the page looks (⚙ → THEME, and the library's settings): Gothic Classic, Retro Pixel, Arcade Neon,
+Arcane Grimoire (dark text on light parchment) or Modern Slate. The building blocks above follow the theme by
+themselves. A pack's own `style.css` should take its colours from the theme's variables (`assets/themes.css`) rather than
+write them out, or its text may vanish in one of the themes:
+
+| Variable | For |
+|---|---|
+| `--fg`, `--dim`, `--mute` | Text: normal, secondary, off (a thing not yet got) |
+| `--accent`, `--head` | Names and titles; headings |
+| `--panel`, `--line`, `--bg`, `--track` | A card's background and border; the page; a meter's empty part |
+| `--on`, `--on-fg` | A button or pill that is on, and its text |
+| `--warn`, `--bad`, `--good` | Warnings, errors, a meter's fill |
+| `--red`, `--orange`, `--yellow`, `--green`, `--blue`, `--purple`, `--pink` | Coloured text that reads on `--bg` and `--panel` in every theme |
+| `--on-hue` | Text on a background of one of those hues |
+
+For example `.mine { color: var(--green); border-color: var(--line); }`. Colours that are a picture rather than text (a gem
+dot, a heart) can stay as they are. Every theme's text colours pass WCAG AA (`python3 tests/theme_contrast.py` lists the
+ratios). A pack can't choose or change the theme. `PREVIEW_THEME=grimoire node tests/pack_preview.js ...` shows a pack in
+one theme, and `tests/theme_matrix.sh OUTDIR` runs every built-in pack in every theme.
 
 ## The same pack in the one app (Retro Companions)
 

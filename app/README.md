@@ -34,6 +34,12 @@ Test build: checked on a computer, not yet on a handheld.
   Retroid Pocket Duo the touch screen is on the second display; on one display, one above the other or side by side) and
   need no BIOS or firmware files. PS1 games need none either; a BIOS dumped from your own PlayStation can be added in
   the library's settings for the few games that need it (the app ships and downloads none).
+- **Themes:** five looks for the library and the companion page, picked in either one's settings (⚙ → THEME) and kept
+  for both: Gothic Classic, Retro Pixel, Arcade Neon, Arcane Grimoire and Modern Slate (the default). Text and numbers
+  stay in a plain face in every theme; the theme's own face is for headings and tab labels only, and every text colour
+  passes WCAG AA contrast. Packs follow the theme by themselves and can't change it; a pack may give its tabs small icons
+  drawn in the theme's style. Headings use Cinzel and Oxanium (SIL Open Font License), alongside the fonts already in the
+  app.
 - **Saves in a folder you choose:** battery saves (`NAME.srm`, the file RetroArch uses too) and save states
   (`states/NAME/`) are copied there as they are made, and the newer copy is used when a game starts, so Syncthing or
   similar can sync them between devices. Without a save folder they stay inside the app.
@@ -74,7 +80,11 @@ Test build: checked on a computer, not yet on a handheld.
 
 ## Versions
 
-- **0.9** (franchise step F2; not released yet): Game Boy
+- **0.9** (themes, step T1; not released yet): five themes for the library and the companion page (see Features), one
+  choice for both, kept by the app; the edge tab and shade of the sliding page follow it. A franchise app names the theme
+  it starts in. Tab icons for packs (`"icon"`; the Castlevania pack 0.4 uses them). The packs' own styles now take their
+  colours from the theme.
+- **0.9** (franchise step F2): Game Boy
   and Game Boy Color games with SameBoy (MIT): `.gb` and `.gbc` files, battery saves and the cartridge clock, save
   states, RetroAchievements (GB or GBC by the cartridge's Color flag), Game Genie and GameShark codes. Packs match a Game
   Boy game by its header title and, on Color-era cartridges, its game code (`"system": "gb", "header": "ZELDA NAYRU",

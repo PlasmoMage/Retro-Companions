@@ -3,44 +3,46 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Companion</title>
 <link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="themes.css">
 <style>
-/* The shell's look and its small kit (card, pill, meter, wrow, ticks, list, row) for packs to use. A pack can add style.css. */
+/* The shell's look and its small kit (card, pill, meter, wrow, ticks, list, row) for packs to use. A pack can add style.css.
+   Colours come from the theme (themes.css: the variables, and each theme's frame details). */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{margin:0;height:100%;background:#111827;color:#f3f6fa;font:16px/1.45 Roboto,"Noto Sans","Segoe UI",system-ui,sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;font:16px/1.45 Roboto,"Noto Sans","Segoe UI",system-ui,sans-serif;overflow:hidden}
 body{display:flex;flex-direction:column}
-button{font:500 14px Roboto,"Noto Sans","Segoe UI",system-ui,sans-serif;letter-spacing:.02em;color:#f3f6fa;background:#283548;border:1px solid #3d4b63;border-radius:6px;padding:7px 9px;min-height:34px}
-button.on{background:#38c8f0;border-color:#38c8f0;color:#04121f}
-#top{display:flex;gap:6px;align-items:center;padding:5px 8px;background:#1c2536;border-bottom:2px solid #3d4b63;flex:none}
-#top b{flex:1;color:#38c8f0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{font:500 14px Roboto,"Noto Sans","Segoe UI",system-ui,sans-serif;letter-spacing:.02em;color:var(--btn-fg);background:var(--btn);border:1px solid var(--btn-line);border-radius:calc(var(--r) * .75);padding:7px 9px;min-height:34px}
+button.on{background:var(--on);border-color:var(--on);color:var(--on-fg)}
+#top{display:flex;gap:6px;align-items:center;padding:5px 8px;background:var(--bar);color:var(--bar-fg);border-bottom:2px solid var(--bar-line);flex:none}
+#top b{flex:1;color:var(--bar-title);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 main{flex:1;min-height:0;position:relative}
 .page{position:absolute;inset:0;overflow:auto;padding:8px;display:none}.page.on{display:block}
-nav{display:flex;gap:4px;padding:5px;background:#1c2536;border-top:2px solid #3d4b63;flex:none}
+nav{display:flex;gap:4px;padding:5px;background:var(--bar);border-top:2px solid var(--bar-line);flex:none}
 nav button{flex:1;min-height:42px;font-size:14px}
-h3{font-size:13px;letter-spacing:.08em;color:#c3cfdd;margin:14px 0 6px;text-transform:uppercase}
-.card{background:#1c2536;border:1px solid #334155;border-radius:8px;padding:8px 10px;margin-bottom:8px}
-.card .top{display:flex;gap:10px;align-items:baseline}.card .top b{font-size:16px;color:#38c8f0}.card .top span:last-child{margin-left:auto;color:#c3cfdd}
-.dim{color:#c3cfdd;font-size:13px}.warn{color:#ffd36a;font-size:13px}
+h3{font-size:13px;letter-spacing:.08em;margin:14px 0 6px;text-transform:uppercase}
+.card{background-color:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;margin-bottom:8px}
+.card .top{display:flex;gap:10px;align-items:baseline}.card .top b{font-size:16px;color:var(--accent)}.card .top span:last-child{margin-left:auto;color:var(--dim)}
+.dim{color:var(--dim);font-size:13px}.warn{color:var(--warn);font-size:13px}.bad{color:var(--bad)}
 .ticks{display:flex;flex-wrap:wrap;gap:6px}
 .ticks button{min-width:44px}
 .list button{display:block;width:100%;text-align:left;margin-bottom:6px}
 .list button small{display:block;font-weight:400;opacity:.8}
-.card.boss{border-color:#e0584f}.card.boss .top b{color:#ff8f86}.card.boss .meter b{background:#e0584f}
-.pill{display:inline-block;padding:6px 10px;border-radius:6px;border:1px solid #334155;background:#1c2536;color:#8d9aab;font-weight:600;font-size:13px}
-.pill.on{background:#38c8f0;border-color:#38c8f0;color:#04121f}
-.meter{display:block;flex:1;height:9px;background:#283548;border-radius:5px;overflow:hidden;margin-top:4px}.meter b{display:block;height:100%;background:#58d68d}
+.card.boss{border-color:var(--bad)}.card.boss .top b{color:var(--red)}.card.boss .meter b{background:var(--bad)}
+.pill{display:inline-block;padding:6px 10px;border-radius:calc(var(--r) * .75);border:1px solid var(--line);background:var(--panel);color:var(--mute);font-weight:600;font-size:13px}
+.pill.on{background:var(--on);border-color:var(--on);color:var(--on-fg)}
+.meter{display:block;flex:1;height:9px;background:var(--track);border-radius:5px;overflow:hidden;margin-top:4px}.meter b{display:block;height:100%;background-color:var(--good)}
 .wrow{display:flex;gap:10px;align-items:center;font-size:14px;margin-bottom:5px}.wrow span{width:9.5em;flex:none}.wrow .meter{margin-top:0}
-.wrow.off{color:#8d9aab}.wrow em{font-style:normal;font-size:12px}
-.weak{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:14px}.weak em{font-style:normal;color:#ffd36a}
+.wrow.off{color:var(--mute)}.wrow em{font-style:normal;font-size:12px}
+.weak{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:14px}.weak em{font-style:normal;color:var(--warn)}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
 button.wide{display:block;width:100%;text-align:left;margin-bottom:6px;font-size:14px}button.wide small{display:block;font-weight:400;opacity:.8}
 pre{font:12px/1.35 monospace;white-space:pre-wrap;word-break:break-all;margin:6px 0}
-input{font:14px monospace;width:7em;background:#1c2536;color:#fff;border:1px solid #3d4b63;border-radius:6px;padding:7px}
+input{font:14px monospace;width:7em;background:var(--panel);color:var(--fg);border:1px solid var(--btn-line);border-radius:6px;padding:7px}
 ul{margin:4px 0;padding-left:18px}li{margin-bottom:4px}
-#toast{position:fixed;left:8px;right:8px;bottom:60px;display:none;gap:10px;align-items:center;background:#1f2a3d;border:2px solid #38c8f0;border-radius:8px;padding:8px;z-index:6}
+#toast{position:fixed;left:8px;right:8px;bottom:60px;display:none;gap:10px;align-items:center;background:var(--panel);color:var(--fg);border:2px solid var(--accent);border-radius:var(--r);padding:8px;z-index:6}
 #toast.show{display:flex}#toast img,.ra img{width:44px;height:44px;flex:none}
 .ra{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ra.lk{opacity:.55}.ra div{flex:1;font-size:13px}.ra b{font-size:14px;display:block}
 #top .short,nav .short{display:none}
-@media (max-width:230px){nav .full,#top button .full{display:none}nav .short,#top button .short{display:inline}nav button{min-width:0;font-size:10px;padding:2px}#top b{font-size:12px}}
+@media (max-width:230px){nav .full,#top button .full,nav button .ic:not(:only-child){display:none}nav .short,#top button .short{display:inline}nav button{min-width:0;font-size:10px;padding:2px}#top b{font-size:12px}}
 /* small panes: one screen split with the game (Retroid Pocket 5 and the like) */
 @media (max-height:520px),(max-width:340px){
 html,body{font-size:14px}
@@ -57,13 +59,14 @@ h3{font-size:11px;margin:8px 0 4px}
 .list button{padding:4px 7px;min-height:28px;font-size:12px;margin-bottom:4px}.list button small{font-size:11px}
 .dim,.warn{font-size:12px}li{margin-bottom:2px}.card ul{font-size:12px}
 }
-#cover{position:fixed;inset:0;background:#111827;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;z-index:5}
-#cover h1{margin:0;font-size:28px;color:#38c8f0}#cover button{min-width:190px;font-size:16px;padding:12px}
-#states{position:fixed;inset:0;background:#111827;display:none;overflow:auto;padding:10px;z-index:4}
-.cht{display:flex;gap:8px;align-items:center;margin-bottom:5px}.cht button{min-width:54px;flex:none}.cht span{flex:1;min-width:0;font-size:13px}.cht small{display:block;color:#8d9aab;word-break:break-all}
+#cover{position:fixed;inset:0;background-color:var(--bg);background-image:var(--bg-img);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;z-index:5}
+#cover h1{margin:0;font-size:28px;color:var(--accent)}#cover button{min-width:190px;font-size:16px;padding:12px}
+#states{position:fixed;inset:0;background-color:var(--bg);background-image:var(--bg-img);display:none;overflow:auto;padding:10px;z-index:4}
+.cht{display:flex;gap:8px;align-items:center;margin-bottom:5px}.cht button{min-width:54px;flex:none}.cht span{flex:1;min-width:0;font-size:13px}.cht small{display:block;color:var(--mute);word-break:break-all}
 .slot{display:flex;gap:6px;align-items:center;margin-bottom:6px}.slot span{flex:1;min-width:0;font-size:13px}
-.slot img,.slot .nopic{width:80px;height:70px;flex:none;border:1px solid #334155;border-radius:4px;background:#000;image-rendering:pixelated}
+.slot img,.slot .nopic{width:80px;height:70px;flex:none;border:1px solid var(--line);border-radius:4px;background:#000;image-rendering:pixelated}
 body.checklist .emu,body.checklist #ff,body.checklist #stbtn{display:none!important}
+#themeset button{min-width:9.5em;text-align:left}.sw{display:block;height:8px;border-radius:2px;margin:1px 0 5px;border:1px solid rgba(128,128,128,.6)}
 html.f-pixel body,html.f-pixel button,html.f-pixel input{font-family:"Num","Pixelify Sans",system-ui,sans-serif!important}
 </style></head><body>
 <div id="top"><b id="gname"></b><button id="ff">FF</button><button id="stbtn"><span class="full">STATES</span><span class="short">SAVE</span></button></div>
@@ -79,6 +82,7 @@ html.f-pixel body,html.f-pixel button,html.f-pixel input{font-family:"Num","Pixe
       <div class="dim">Click the left stick (L3) for fast-forward. L2 saves state 1, R2 loads it.</div>
       <h3>One screen</h3><div class="row" id="split"><button data-v="3">FULL GAME, SWIPE FOR PAGE</button><button data-v="0">GAME BIGGER</button><button data-v="1">EVEN</button><button data-v="2">PAGE BIGGER</button></div>
       <div class="dim">How the screen is shared when there is no second screen. FULL GAME: swipe right from the left edge (or press R3) to slide this page over the game; swipe it back, tap the game or press R3 to hide it.</div></div>
+      <h3>Theme</h3><div class="row" id="themeset"></div>
       <h3>Text</h3><div class="row" id="fontset"><button data-f="">CLEAR</button><button data-f="f-pixel">PIXEL</button></div>
       <div class="emu"><div id="discset" hidden><h3>Disc</h3><div class="row" id="discs"></div>
         <p class="dim">When the game asks for another disc, choose it here. The memory card is the same for every disc.</p></div>
@@ -102,10 +106,10 @@ html.f-pixel body,html.f-pixel button,html.f-pixel input{font-family:"Num","Pixe
     </div>
   </section>
 </main>
-<nav><button data-p="gear">&#9881;</button></nav>
+<nav><button data-p="gear" aria-label="Settings" title="Settings"><i class="ic ic-gear"></i></button></nav>
 <div id="states"></div>
 <div id="toast"></div>
-<div id="cover"><h1 id="cover-name"></h1><div id="msg"></div><button id="go">CONTINUE</button><button id="pick">CHOOSE ROM</button><div id="ver" style="color:#c3cfdd;font-size:12px"></div></div>
+<div id="cover"><h1 id="cover-name"></h1><div id="msg"></div><button id="go">CONTINUE</button><button id="pick">CHOOSE ROM</button><div id="ver" class="dim" style="font-size:12px"></div></div>
 <script src="shell.js"></script>
 <!--PACK-->
 <script>SHELL.start();</script>

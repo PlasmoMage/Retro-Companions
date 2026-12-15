@@ -19,6 +19,8 @@ the parts below, each under its own licence.
 | rcheevos | RetroAchievements | MIT | [`../native/rcheevos/LICENSE`](../native/rcheevos/LICENSE) |
 | LLVM libc++, libc++abi, libunwind, compiler-rt builtins | C++ runtime in the native libraries | Apache-2.0 with LLVM exception | [`LLVM-Apache-2.0-with-LLVM-exception.txt`](LLVM-Apache-2.0-with-LLVM-exception.txt) |
 | Pixelify Sans, Lora, Belleza | Fonts on the companion page | SIL OFL 1.1 | [`Fonts-OFL-1.1.txt`](Fonts-OFL-1.1.txt) |
+| Cinzel (The Cinzel Project Authors), cut to Latin | Headings in the Gothic Classic theme | SIL OFL 1.1 | [`Cinzel-OFL-1.1.txt`](Cinzel-OFL-1.1.txt) |
+| Oxanium (The Oxanium Project Authors), cut to Latin | Headings in the Arcade Neon theme | SIL OFL 1.1 | [`Oxanium-OFL-1.1.txt`](Oxanium-OFL-1.1.txt) |
 | Roboto (digits only) | Numbers on the companion page | Apache-2.0 | [`Roboto-Apache-2.0.txt`](Roboto-Apache-2.0.txt) |
 | DSVEdit (RAM maps, read as documentation) | The Castlevania addresses in `packs/castlevania/data.js` | MIT | [`DSVEdit-MIT.txt`](DSVEdit-MIT.txt) |
 | Castlevania-PoR-Dual by Jack (Nihilspire); the Harmony of Dissonance save editor | More Castlevania addresses and names in `packs/castlevania/data.js`, credited in the main README | Addresses and item names, used as facts; no code copied | — |

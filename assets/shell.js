@@ -83,11 +83,11 @@ function raHtml() {
   if (!s) return '<p class="dim">RetroAchievements is not available.</p>';
   if (s.login === 1) return '<p class="dim">Signing in...</p>';
   if (s.login !== 2) return '<p class="dim">Sign in with your retroachievements.org account. Softcore only, since save states stay available. Your password is sent once and not kept; only a login token is stored on this device.</p>' +
-    (s.lerr ? '<p style="color:#ff8f86">' + esc(s.lerr) + '</p>' : '') + '<button data-ra="login">SIGN IN</button>';
+    (s.lerr ? '<p class="bad">' + esc(s.lerr) + '</p>' : '') + '<button data-ra="login">SIGN IN</button>';
   var h = '<div class="row"><b>' + esc(s.name || s.user) + '</b><button data-ra="logout">SIGN OUT</button></div>';
   if (s.game === 0) return h + '<p class="dim">No game loaded yet.</p>';
   if (s.game === 1) return h + '<p class="dim">Loading achievements...</p>';
-  if (s.game === 3) return h + '<p style="color:#ff8f86">' + esc(s.gerr || 'Could not load this game.') + '</p>';
+  if (s.game === 3) return h + '<p class="bad">' + esc(s.gerr || 'Could not load this game.') + '</p>';
   h += '<h3>' + esc(s.title) + '</h3><div class="dim">' + s.unlocked + ' / ' + s.count + ' achievements &middot; ' + s.ptsu + ' / ' + s.pts + ' points</div>';
   (raList || []).forEach(function (b) {
     h += '<h3>' + esc(b.b) + '</h3>';
@@ -200,6 +200,21 @@ function raEvents() {
 // ---------------------------------------------------------------- settings and debug
 function applyFont() { document.documentElement.className = store('font') || ''; }   // '' = clear (Roboto), f-pixel = the old pixel font
 applyFont();
+/** The themes (themes.css): id, name, and the colours of its swatch. The app keeps the choice for both the page and the
+ *  library (Native.theme, from the app's pack.json "theme" until the player picks one); a pack can't change it. */
+var THEMES = [['gothic', 'GOTHIC CLASSIC', '#5a0a0e,#151417,#f0d58a,#4b2a6b'], ['pixel', 'RETRO PIXEL', '#1f4fe0,#0b1640,#f7df7a,#1aa34a'],
+  ['neon', 'ARCADE NEON', '#00e5ff,#1a0a2e,#ff2bd6,#ffe14d'], ['grimoire', 'ARCANE GRIMOIRE', '#5a1020,#f3e2bf,#d9a441,#0e3b2a'],
+  ['slate', 'MODERN SLATE', '#0f9e9e,#1b232b,#aebfd0,#19d3c5']];
+function theme() {
+  var t = N.theme ? N.theme() : store('theme');
+  return THEMES.some(function (x) { return x[0] === t; }) ? t : 'slate';
+}
+function applyTheme() { document.documentElement.setAttribute('data-theme', theme()); }
+applyTheme();
+function swatch(c) {
+  var l = c.split(','), g = l.map(function (x, i) { return x + ' ' + (i * 100 / l.length) + '% ' + ((i + 1) * 100 / l.length) + '%'; });
+  return '<span class="sw" style="background:linear-gradient(90deg,' + g.join(',') + ')"></span>';
+}
 function gear() {
   each('#p-gear > div', function (d) { d.hidden = d.id !== 'g-' + sub; });
   if (sub === 'ra') { raPull(true); setHtml($('ra'), raHtml()); return; }
@@ -222,6 +237,9 @@ function gear() {
     setHtml($('discs'), dk.list.map(function (n, i) { return '<button data-v="' + i + '" title="' + esc(n) + '">DISC ' + (i + 1) + '</button>'; }).join(''));
     each('#discs button', function (b) { var v = +b.getAttribute('data-v'); b.classList.toggle('on', v === dk.in); b.onclick = function () { if (v !== dk.in) { N.setDisc(v); setTimeout(gear, 400); } }; });
   }
+  var th = theme();
+  setHtml($('themeset'), THEMES.map(function (x) { return '<button data-th="' + x[0] + '"' + (x[0] === th ? ' class="on"' : '') + '>' + swatch(x[2]) + x[1] + '</button>'; }).join(''));
+  each('#themeset button', function (b) { b.onclick = function () { var t = b.getAttribute('data-th'); if (N.setTheme) N.setTheme(t); else store('theme', t); applyTheme(); gear(); }; });
   each('#fontset button', function (b) { var f = b.getAttribute('data-f'); b.classList.toggle('on', f === (store('font') || '')); b.onclick = function () { store('font', f); applyFont(); gear(); }; });
   if (N.systemLabel) $('map-pos').textContent = 'MATCH ' + N.systemLabel() + ' POSITIONS';
   var md = !!(N.system && N.system() === 'md');                         // the Genesis is always mapped by position
@@ -347,6 +365,8 @@ function tick() {
   }
 }
 /** Called by index.html once the pack's scripts have run: builds the pack's tabs, then starts the loop. */
+/** The tab icons a pack may name per page ({"icon": "status"}); drawn by the theme (themes.css, tools/theme_icons.py). */
+var ICONS = ['status', 'items', 'guide', 'help', 'map', 'list'];
 function start() {
   P = window.PACK;
   document.title = $('cover-name').textContent = P.name;
@@ -359,7 +379,8 @@ function start() {
     sec.onclick = function (e) { if (P.click && P.click(pg.id, e)) render(true); };
     gearSec.parentNode.insertBefore(sec, gearSec);
     var b = document.createElement('button'); b.setAttribute('data-p', pg.id);
-    b.innerHTML = pg.short ? '<span class="full">' + esc(pg.label) + '</span><span class="short">' + esc(pg.short) + '</span>' : esc(pg.label);
+    var ic = ICONS.indexOf(pg.icon) >= 0 ? '<i class="ic ic-' + pg.icon + '"></i>' : '';  // optional, from the built-in set
+    b.innerHTML = ic + (pg.short ? '<span class="full">' + esc(pg.label) + '</span><span class="short">' + esc(pg.short) + '</span>' : '<span>' + esc(pg.label) + '</span>');
     gearBtn.parentNode.insertBefore(b, gearBtn);
   });
   each('nav [data-p]', function (b) { b.onclick = function () { show(b.getAttribute('data-p')); }; });

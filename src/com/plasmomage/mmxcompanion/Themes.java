@@ -1,0 +1,34 @@
+package com.plasmomage.mmxcompanion;
+
+import android.content.Context;
+
+/**
+ * The page's themes (assets/themes.css): one choice for the whole app, the library and the companion page alike, kept in
+ * the app's preferences. Until the player picks one, the app's own default (pack.json "theme", Pack.theme). Packs can't
+ * read or change it. The colours here are the parts Android draws itself: the edge tab of the sliding page and the
+ * shade over the game behind it.
+ */
+final class Themes {
+    private Themes() { }
+
+    static final String[] IDS = { "gothic", "pixel", "neon", "grimoire", "slate" };
+    /** Per theme, in IDS order: the edge tab's colour and the shade's colour (ARGB, drawn at half strength). */
+    private static final int[] HANDLE = { 0xFFF0D58A, 0xFFF7DF7A, 0xFF00E5FF, 0xFFD9A441, 0xFF19D3C5 };
+    private static final int[] SCRIM = { 0xFF000000, 0xFF0B1640, 0xFF12061F, 0xFF2A170C, 0xFF000000 };
+
+    static boolean valid(String t) {
+        for (String s : IDS) if (s.equals(t)) return true;
+        return false;
+    }
+
+    static String get(Context c) {
+        String t = Folders.prefs(c).getString("theme", Pack.theme);
+        return valid(t) ? t : "slate";
+    }
+
+    static void set(Context c, String t) { if (valid(t)) Folders.prefs(c).edit().putString("theme", t).apply(); }
+
+    private static int at(String t) { for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(t)) return i; return IDS.length - 1; }
+    static int handle(String t) { return HANDLE[at(t)]; }
+    static int scrim(String t) { return SCRIM[at(t)]; }
+}

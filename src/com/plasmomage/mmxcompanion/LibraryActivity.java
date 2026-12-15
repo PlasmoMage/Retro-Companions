@@ -697,6 +697,9 @@ public class LibraryActivity extends Activity {
             if (sub != null) for (File d : sub) { File[] fs = d.listFiles(); if (fs != null) for (File f : fs) if (f.getName().endsWith(".miss")) f.delete(); }
             ui.post(new Runnable() { public void run() { LibraryActivity.this.rescan(); } });
         }
+        /** The theme (Themes): the same choice as the companion page's. */
+        @JavascriptInterface public String theme() { return Themes.get(LibraryActivity.this); }
+        @JavascriptInterface public void setTheme(String t) { Themes.set(LibraryActivity.this, t); }
         @JavascriptInterface public void setBoxArt(boolean on) { prefs.edit().putBoolean("boxArt", on).apply(); changed(); if (on) fetchArt(); }
         @JavascriptInterface public void back() { ui.post(new Runnable() { public void run() { LibraryActivity.this.back(); } }); }
         @JavascriptInterface public void clearMsg() { msg = ""; changed(); }

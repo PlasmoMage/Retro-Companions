@@ -34,6 +34,8 @@ final class Pack {
     static String[] onlyPacks;
     /** A line under the app's name: "Fan-made and unofficial" for a franchise app; "" for none. */
     static String tagline = "";
+    /** The theme the app starts in until the player picks one (Themes; pack.json "theme"): slate unless it says. */
+    static String theme = "slate";
 
     static void load(Context c) {
         try {
@@ -50,6 +52,7 @@ final class Pack {
             catalog = j.optString("catalog", "");
             catalogFiles = j.optString("catalogFiles", "");
             tagline = j.optString("tagline", "");
+            theme = Themes.valid(j.optString("theme", "")) ? j.optString("theme") : "slate";
             JSONArray op = j.optJSONArray("onlyPacks");
             if (op != null) { onlyPacks = new String[op.length()]; for (int i = 0; i < op.length(); i++) onlyPacks[i] = op.getString(i); }
             JSONArray ls = j.optJSONArray("systems");

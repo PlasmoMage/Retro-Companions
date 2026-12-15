@@ -5,6 +5,7 @@
   "keystore": "retrocompanions",
   "agent": "RetroCompanions",
   "library": true,
+  "theme": "slate",
   "systems": ["nes", "md", "snes", "gba", "nds", "psx", "gb"],
   "manifest": "AndroidManifest.xml",
   "scripts": ["game.js", "packhost.js"],

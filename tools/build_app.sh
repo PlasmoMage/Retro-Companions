@@ -27,6 +27,8 @@ if not re.fullmatch(r'[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+', f['appId']) or f['ap
 if not re.fullmatch(r'[0-9]+\.[0-9]+', f['version']): sys.exit('%s: "version" is MAJOR.MINOR' % ffile)
 if not re.fullmatch(r'[a-z0-9]+', f['keystore']) or f['keystore'] == app['keystore']:
     sys.exit('%s: "keystore" must be its own (a-z 0-9), not %s' % (ffile, app['keystore']))
+if f.get('theme', 'slate') not in ('gothic', 'pixel', 'neon', 'grimoire', 'slate'):
+    sys.exit('%s: "theme" is gothic, pixel, neon, grimoire or slate (assets/themes.css)' % ffile)
 bad = [s for s in f['systems'] if s not in app['systems']]
 if bad: sys.exit('%s: the one app has no core for %s' % (ffile, bad))
 ids = f['packs']
@@ -47,7 +49,7 @@ shutil.copytree(os.path.join(os.path.dirname(ffile), icon) if icon else os.path.
 out = dict(app)
 out.update({'name': f['name'], 'appId': f['appId'], 'version': f['version'], 'keystore': f['keystore'],
             'agent': f.get('agent', re.sub(r'[^A-Za-z0-9]', '', f['name'])), 'tagline': f.get('tagline', 'Fan-made and unofficial'),
-            'systems': f['systems'], 'packs': built, 'onlyPacks': ids})
+            'systems': f['systems'], 'packs': built, 'onlyPacks': ids, 'theme': f.get('theme', app.get('theme', 'slate'))})
 json.dump(out, open(os.path.join(d, 'pack.json'), 'w'), indent=2)
 print('%s %s (%s): packs %s, systems %s' % (f['name'], f['version'], f['appId'], ' '.join(built) or '(none built in)', ' '.join(f['systems'])), file=sys.stderr)
 PY

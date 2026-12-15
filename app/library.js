@@ -5,6 +5,22 @@
 var L = window.Lib, $ = function (id) { return document.getElementById(id); };
 var st = null, v = 0, view = 'games', selKey = null;
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+/** The themes, as in shell.js (THEMES): the same choice for the library and the companion page, kept by the app. */
+var THEMES = [['gothic', 'GOTHIC CLASSIC', '#5a0a0e,#151417,#f0d58a,#4b2a6b'], ['pixel', 'RETRO PIXEL', '#1f4fe0,#0b1640,#f7df7a,#1aa34a'],
+  ['neon', 'ARCADE NEON', '#00e5ff,#1a0a2e,#ff2bd6,#ffe14d'], ['grimoire', 'ARCANE GRIMOIRE', '#5a1020,#f3e2bf,#d9a441,#0e3b2a'],
+  ['slate', 'MODERN SLATE', '#0f9e9e,#1b232b,#aebfd0,#19d3c5']];
+function theme() { var t = L.theme ? L.theme() : ''; return THEMES.some(function (x) { return x[0] === t; }) ? t : 'slate'; }
+function applyTheme() { document.documentElement.setAttribute('data-theme', theme()); }
+applyTheme();
+function swatch(c) {
+  var l = c.split(','), g = l.map(function (x, i) { return x + ' ' + (i * 100 / l.length) + '% ' + ((i + 1) * 100 / l.length) + '%'; });
+  return '<span class="sw" style="background:linear-gradient(90deg,' + g.join(',') + ')"></span>';
+}
+function themesHtml() {
+  var th = theme();
+  return '<h3>Theme</h3><div class="card"><div class="row" id="themes">' + THEMES.map(function (x) { return btn('th:' + x[0], swatch(x[2]) + x[1], x[0] === th ? ' on' : ''); }).join('') +
+    '</div><p class="dim">How the library and the companion page look. Text and numbers stay in a plain face in every theme.</p></div>';
+}
 function btn(k, label, extra) { return '<button class="nav' + (extra || '') + '" data-k="' + k + '">' + label + '</button>'; }
 function tile(g) {
   return '<button class="tile nav" data-k="g' + g.i + '" data-i="' + g.i + '"><div class="art">' +
@@ -82,7 +98,7 @@ function settingsHtml() {
     '<p class="dim">Each game\'s battery save (NAME.srm, the same file RetroArch uses) and its save states (states/NAME/) are copied to this ' +
     'folder as soon as they are made. When a game starts, whichever copy is newer, the folder\'s or the app\'s, is used. ' +
     'So a folder synced with Syncthing or the like carries your saves between devices. NAME is the ROM\'s file name.</p></div>' +
-    biosHtml() +
+    biosHtml() + themesHtml() +
     '<h3>Box art</h3><div class="card"><div class="row">' + btn('art', st.boxArt ? 'ON' : 'OFF', st.boxArt ? ' on' : '') + '</div>' +
     '<p class="dim">Pictures come from thumbnails.libretro.com (the libretro-thumbnails project), found by the ROM\'s file name, so No-Intro names ' +
     'such as "Mega Man 2 (USA).nes" work best. Only the game names are sent, and only while this is on.</p></div>' +
@@ -193,6 +209,7 @@ function act(k, el) {
   if (k === 'set') { view = 'settings'; selKey = null; $('main').scrollTop = 0; render(); }
   else if (k === 'close') { view = view === 'packs' ? 'settings' : 'games'; selKey = view === 'settings' ? 'packs' : null; $('main').scrollTop = 0; render(); }
   else if (k === 'packs') { view = 'packs'; selKey = null; packArmed = ''; $('main').scrollTop = 0; render(); }
+  else if (k.indexOf('th:') === 0) { L.setTheme(k.slice(3)); applyTheme(); render(); }
   else if (k === 'pcheck') L.checkPacks();
   else if (k === 'pauto') L.setPackAuto(!/ON$/.test(el.textContent));
   else if (k.indexOf('pget:') === 0) L.installPack(k.slice(5));

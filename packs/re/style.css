@@ -1,15 +1,15 @@
-/* Resident Evil pack: condition colours and the item grid. GPL-3.0-or-later. */
-.re-fine, .card .top span.re-fine { color: #46a758; }
-.re-caution, .card .top span.re-caution { color: #d8c33a; }
-.re-caution2, .card .top span.re-caution2 { color: #f38d32; }
-.re-danger, .card .top span.re-danger { color: #e5484d; }
-.re-m-fine b { background: #46a758; }
-.re-m-caution b { background: #d8c33a; }
-.re-m-caution2 b { background: #f38d32; }
-.re-m-danger b { background: #e5484d; }
+/* Resident Evil pack: condition colours and the item grid. Colours are the page theme's hues (assets/themes.css). GPL-3.0-or-later. */
+.re-fine, .card .top span.re-fine { color: var(--green); }
+.re-caution, .card .top span.re-caution { color: var(--yellow); }
+.re-caution2, .card .top span.re-caution2 { color: var(--orange); }
+.re-danger, .card .top span.re-danger { color: var(--red); }
+.re-m-fine b { background: var(--green); }
+.re-m-caution b { background: var(--yellow); }
+.re-m-caution2 b { background: var(--orange); }
+.re-m-danger b { background: var(--red); }
 .re-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
-.re-slot { border: 1px solid #2c3a4c; border-radius: 6px; padding: 6px 8px; min-height: 2.6em; position: relative; }
+.re-slot { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-height: 2.6em; position: relative; }
 .re-slot b { display: block; }
-.re-slot.re-empty b { color: #8d9aab; font-weight: normal; }
-.re-k { font-size: 0.8em; color: #8d9aab; }
-.re-n { position: absolute; right: 8px; top: 6px; color: #46a758; }
+.re-slot.re-empty b { color: var(--mute); font-weight: normal; }
+.re-k { font-size: 0.8em; color: var(--mute); }
+.re-n { position: absolute; right: 8px; top: 6px; color: var(--green); }

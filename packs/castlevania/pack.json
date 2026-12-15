@@ -3,7 +3,7 @@
   "name": "Castlevania Companion",
   "about": "Six Castlevania games (USA): Harmony of Dissonance, Circle of the Moon and Aria of Sorrow (GBA); Dawn of Sorrow, Portrait of Ruin and Order of Ecclesia (DS). Status, souls and other collections, bosses and quests read live.",
   "appId": "com.plasmomage.cvcompanion",
-  "version": "0.3",
+  "version": "0.4",
   "keystore": "cvcompanion",
   "agent": "CVCompanion",
   "filePrefix": "c",

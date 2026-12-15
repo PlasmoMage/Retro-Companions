@@ -163,8 +163,8 @@ function helpHtml() {
 
 window.PACK = {
   name: 'Castlevania Companion',
-  pages: [{ id: 'status', label: 'STATUS', short: 'STAT' }, { id: 'collect', label: 'COLLECT', short: 'ITEMS' },
-          { id: 'extras', label: 'EXTRAS', short: 'MORE' }, { id: 'help', label: 'HELP' }],
+  pages: [{ id: 'status', label: 'STATUS', short: 'STAT', icon: 'status' }, { id: 'collect', label: 'COLLECT', short: 'ITEMS', icon: 'items' },
+          { id: 'extras', label: 'EXTRAS', short: 'MORE', icon: 'guide' }, { id: 'help', label: 'HELP', icon: 'help' }],
   cover: {
     norom: 'Choose your Castlevania ROM to begin: Harmony of Dissonance, Circle of the Moon or Aria of Sorrow (GBA), or Dawn of Sorrow, Portrait of Ruin or Order of Ecclesia (DS). USA releases.',
     badrom: 'That file is not one of the six Castlevania games this app knows (USA releases).'

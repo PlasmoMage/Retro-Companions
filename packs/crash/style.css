@@ -1,13 +1,14 @@
-/* Crash pack: level cards, checklists and gem dots. GPL-3.0-or-later. */
+/* Crash pack: level cards, checklists and gem dots. Text colours come from the page's theme (assets/themes.css); the
+   dots keep each gem's and relic's own colour. GPL-3.0-or-later. */
 .cr-l { cursor: pointer; }
-.cr-here { border-color: #38c8f0; }
+.cr-here { border-color: var(--accent); }
 .cr-locked { opacity: 0.55; }
 .cr-got { list-style: none; margin: 6px 0 2px; padding: 0; font-size: 0.95em; }
 .cr-got li { margin: 2px 0; }
-.cr-yes { color: #8d9aab; }
-.cr-no { color: #e6edf5; }
-.cr-dot { display: inline-block; width: 10px; height: 10px; margin: 4px 4px 0 0; border-radius: 50%; border: 1px solid #8d9aab; }
-.cr-dot.on { background: #e6edf5; border-color: #e6edf5; }
+.cr-yes { color: var(--mute); }
+.cr-no { color: var(--fg); }
+.cr-dot { display: inline-block; width: 10px; height: 10px; margin: 4px 4px 0 0; border-radius: 50%; border: 1px solid var(--mute); }
+.cr-dot.on { background: var(--fg); border-color: var(--fg); }
 .cr-dot.unk { border-style: dashed; }
 .cr-dot.on.cr-gem-Red { background: #e5484d; border-color: #e5484d; }
 .cr-dot.on.cr-gem-Green { background: #46a758; border-color: #46a758; }

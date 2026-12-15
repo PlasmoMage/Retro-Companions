@@ -26,7 +26,8 @@ const path = require('path');
   }
 
   // ---- the library
-  const libInit = ({ games, romFolder, franchise }) => {
+  const libInit = ({ games, romFolder, franchise, theme }) => {
+    window.__theme = theme || 'slate';
     const st = { v: 2, name: 'Retro Companions', version: '0.9', romFolder, saveFolder: '', boxArt: true, scanning: false, busy: '', msg: '', games,
       systems: [{ sys: 'nes', label: 'NES', exts: '.nes' }, { sys: 'md', label: 'Genesis', exts: '.md, .gen, .bin' }, { sys: 'snes', label: 'SNES', exts: '.sfc, .smc' },
         { sys: 'gba', label: 'GBA', exts: '.gba' }, { sys: 'nds', label: 'DS', exts: '.nds' }, { sys: 'gb', label: 'GB', exts: '.gb, .gbc' }, { sys: 'psx', label: 'PS1', exts: '.chd, .cue, .pbp, .m3u' }],
@@ -42,6 +43,7 @@ const path = require('path');
       play: i => { calls.push('play ' + i); st.busy = 'Loading ' + st.games[i].t + '...'; st.v++; },
       pickRoms: () => calls.push('roms'), pickSaves: () => calls.push('saves'), appSaves: () => calls.push('appsaves'),
       pickBios: () => calls.push('bios'), removeBios: c => { calls.push('removeBios ' + c); st.bios = st.bios.filter(b => b.code !== c); st.v++; },
+      theme: () => window.__theme, setTheme: t => { window.__theme = t; calls.push('theme ' + t); },
       openList: i => calls.push('openList ' + i), rescan: () => calls.push('rescan'), setBoxArt: on => { st.boxArt = on; st.v++; }, back: () => calls.push('back'), clearMsg: () => { st.msg = ''; st.v++; },
       packs: () => JSON.stringify(packs), checkPacks: () => { calls.push('checkPacks'); packs.checked = Date.now(); st.v++; },
       installPack: id => { calls.push('install ' + id); const k = packs.list.find(x => x.id === id); k.downloaded = k.playing = k.catalog; k.newer = false;
@@ -106,6 +108,21 @@ const path = require('path');
   await shot(p, 'library-packs-installed');
   console.log('calls', JSON.stringify(await p.pg.evaluate(() => calls)));
   await p.pg.close();
+
+  // ---- each theme (assets/themes.css): the games and the settings' THEME row, where a tap changes the theme at once
+  for (const t of ['gothic', 'pixel', 'neon', 'grimoire', 'slate']) {
+    p = await page(libInit, { games, romFolder: 'Roms/NES', theme: t }, 'library.html');
+    await shot(p, 'theme-' + t + '-games');
+    await p.pg.evaluate(() => LIB.key('menu')); await p.pg.waitForTimeout(300);
+    await p.pg.$eval('#themes', e => e.scrollIntoView({ block: 'center' }));
+    await shot(p, 'theme-' + t + '-settings');
+    const other = t === 'neon' ? 'gothic' : 'neon';
+    await p.pg.click('[data-k="th:' + other + '"]'); await p.pg.waitForTimeout(200);
+    const now = await p.pg.evaluate(() => [document.documentElement.getAttribute('data-theme'), document.querySelector('#themes .on').getAttribute('data-k')]);
+    console.log('theme', t, '| tap', other, '->', now.join(' '));
+    if (now[0] !== other || now[1] !== 'th:' + other) { console.log('the theme did not change'); bad++; }
+    await p.pg.close();
+  }
 
   // ---- a franchise app: only its systems, its tagline, and the checklist section (tapped: opens game 0 of the list)
   const few = games.filter(g => ['nes', 'snes', 'gba', 'nds', 'gb'].includes(g.s)).slice(-6).map((g, i) => Object.assign({}, g, { i }));

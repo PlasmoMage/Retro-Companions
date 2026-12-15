@@ -9,11 +9,13 @@
 // usage: node tests/pack_preview.js PACKDIR GAMEID RAMDUMP|- OUTDIR [width] [height] [--hostile] [--rom=FILE] [--tap=PAGE:SELECTOR ...]
 //   --rom: the file the pack reads as the ROM (first 4 MB); --tap: after PAGE's screenshot, tap SELECTOR in it and screenshot again
 //   PREVIEW_SCALE=2 renders at twice the CSS size (for the dual-screen mock-ups: 620x540 makes a 1240x1080 page)
+//   PREVIEW_THEME=gothic|pixel|neon|grimoire|slate: the page's theme (assets/themes.css; default slate). Every page is also
+//   checked for text or boxes cut off (wider than their box, unless they end in "..." on purpose) and the tab labels.
 //   --hostile: also taps the hostile test pack's buttons (tests/hostile_pack) and checks writes and the 5-second watchdog
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const ORIGIN = 'https://appassets.androidplatform.net';
-const APP_FILES = ['index.html', 'shell.js', 'fonts.css', 'game.js', 'packhost.js', 'packworker.js'];
+const APP_FILES = ['index.html', 'shell.js', 'fonts.css', 'themes.css', 'game.js', 'packhost.js', 'packworker.js'];
 const CSP = "default-src 'none'; script-src 'self'; worker-src 'self'; child-src 'self'; style-src 'self' 'unsafe-inline'; " +
   "img-src 'self' data:; font-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; media-src 'none'; " +
   "manifest-src 'none'; base-uri 'none'; form-action 'none'";
@@ -54,10 +56,11 @@ function cleanPath(p) {
   });
   const pg = await ctx.newPage();
   pg.on('pageerror', e => errs.push(e.message));
+  pg.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
   pg.on('websocket', ws => refused.push('websocket ' + ws.url()));
   await pg.exposeFunction('__write', s => writes.push(s));
   pj.style = fs.existsSync(path.join(packDir, 'style.css'));                 // as Packs.java: the file's presence
-  await pg.addInitScript(({ pj, game, ramB64, rom }) => {
+  await pg.addInitScript(({ pj, game, ramB64, rom, theme }) => {
     const f = () => false, z = () => 0, nop = () => {};
     const store = window.__store = {};
     let allow = true;
@@ -84,16 +87,30 @@ function cleanPath(p) {
       importProgress: z, mem: () => '', fastForward: f, toggleFastForward: f, ffSpeed: () => 4, ffMusic: f, ambient: f, split: () => 3,
       filter: z, labelButtons: f, raStatus: () => '{"login":0,"game":0}', raPoll: () => '', raList: () => '[]', slots: () => '0,0,0,0,0,0,0,0',
       discs: () => sys === 'psx' ? JSON.stringify(disc) : '', setDisc: i => { disc.in = i; },   // PS1: a two-disc set
+      theme: () => theme, setTheme: t => { theme = t; },
       cover: nop, setFilter: nop, setFfSpeed: nop, setFfMusic: nop, setAmbient: nop, setSplit: nop, setLabelButtons: nop, begin: nop, pickRom: nop
     };
-  }, { pj, game: +game, ramB64: ram.toString('base64'), rom });
+  }, { pj, game: +game, ramB64: ram.toString('base64'), rom, theme: process.env.PREVIEW_THEME || 'slate' });
   await pg.goto(ORIGIN + '/app/index.html');
   await pg.waitForTimeout(1500);
   const tabs = await pg.$$eval('nav [data-p]', bs => bs.map(x => x.getAttribute('data-p')).filter(p => p !== 'gear'));
+  const cut = [];
+  const cutOff = sel => pg.$$eval(sel, roots => {                 // boxes whose content is wider than they are, but not "..." on purpose
+    const o = [];
+    roots.forEach(r => [r].concat(Array.from(r.querySelectorAll('*'))).forEach(e => {
+      if (!e.offsetParent && e !== r) return;
+      const cs = getComputedStyle(e);
+      if (cs.display === 'inline' || cs.textOverflow === 'ellipsis' || e.closest('pre')) return;
+      if (e.scrollWidth > e.clientWidth + 1) o.push((e.id ? '#' + e.id : e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ').join('.') : '')) +
+        ' "' + (e.textContent || '').trim().slice(0, 30) + '" ' + e.scrollWidth + '>' + e.clientWidth);
+    }));
+    return o;
+  });
   for (const t of tabs) {
     await pg.click(`nav [data-p="${t}"]`);
     await pg.waitForTimeout(700);
     await pg.screenshot({ path: path.join(out, t + '.png') });
+    for (const c of await cutOff('#p-' + t)) cut.push(t + ': ' + c);
     for (const [i, tp] of taps.filter(x => x.split(':')[0] === t).entries()) {
       await pg.click(`#${t} ${tp.slice(t.length + 1)}`); await pg.waitForTimeout(500);
       await pg.screenshot({ path: path.join(out, t + '-tap' + (i + 1) + '.png') });
@@ -119,6 +136,21 @@ function cleanPath(p) {
   }
   await pg.click('nav [data-p="gear"]'); await pg.waitForTimeout(300);
   await pg.screenshot({ path: path.join(out, 'gear.png') });
+  for (const c of await cutOff('#p-gear')) cut.push('gear: ' + c);
+  if (await pg.$('#themeset button')) {                         // the THEME row: shown, and a tap applies the theme at once
+    await pg.$eval('#themeset', e => e.scrollIntoView({ block: 'center' })); await pg.waitForTimeout(200);
+    await pg.screenshot({ path: path.join(out, 'gear-theme.png') });
+    const before = await pg.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    const other = before === 'gothic' ? 'neon' : 'gothic';
+    await pg.click(`#themeset [data-th="${other}"]`); await pg.waitForTimeout(200);
+    const after = await pg.evaluate(() => [document.documentElement.getAttribute('data-theme'), document.querySelector('#themeset .on').getAttribute('data-th'), Native.theme()]);
+    console.log('theme row:', (await pg.$$eval('#themeset button', bs => bs.map(b => b.textContent))).join(', '), '| tap', other, '->', after.join(' '));
+    if (after.some(x => x !== other)) errs.push('the theme did not change on a tap');
+    await pg.click(`#themeset [data-th="${before}"]`); await pg.waitForTimeout(200);
+  }
+  for (const c of await cutOff('nav')) cut.push('tabs: ' + c);
+  console.log('theme', JSON.stringify(await pg.evaluate(() => document.documentElement.getAttribute('data-theme'))),
+    '| cut off:', cut.length ? '\n  ' + cut.slice(0, 20).join('\n  ') + (cut.length > 20 ? '\n  (' + cut.length + ' in all)' : '') : 'none');
   const shown = await pg.$$eval('#top button, #g-main > button, #g-main > .emu, #g-main [data-g="debug"]',
     bs => bs.filter(b => b.offsetParent !== null).map(b => b.id || b.getAttribute('data-g') || b.className));
   console.log('game controls shown:', shown.length ? shown.join(' ') : 'none');

@@ -9,7 +9,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const ORIGIN = 'https://appassets.androidplatform.net';
-const APP_FILES = ['index.html', 'shell.js', 'fonts.css', 'game.js', 'packhost.js', 'packworker.js'];
+const APP_FILES = ['index.html', 'shell.js', 'fonts.css', 'themes.css', 'game.js', 'packhost.js', 'packworker.js'];
 const CSP = "default-src 'none'; script-src 'self'; worker-src 'self'; child-src 'self'; style-src 'self' 'unsafe-inline'; " +
   "img-src 'self' data:; font-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; media-src 'none'; " +
   "manifest-src 'none'; base-uri 'none'; form-action 'none'";

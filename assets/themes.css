@@ -1,0 +1,140 @@
+/* The five themes of the companion page and the library (docs/PLAN_THEMES.md on the plans branch). GPL-3.0-or-later.
+   A theme is a set of variables on <html data-theme="..."> plus a few frame details below; the page's kit (card, pill,
+   meter, wrow, h3, the tab bar) uses only the variables, so a pack that uses the kit, or these variables in its
+   style.css, is themed with no change. Packs can't choose the theme. Every text colour passes WCAG AA on the
+   backgrounds it is used on (tests/theme_contrast.py lists the ratios).
+   Body text, numbers and lists stay in the plain face (Roboto) in every theme; --hfont is for headings and tab labels.
+   Variables:
+     --bg --bg-img     page background (colour and an optional CSS image: the Grimoire's parchment)
+     --panel --line    cards and their border           --bar --bar-fg --bar-line   the title bar and the tab bar
+     --btn --btn-fg --btn-line   buttons                 --on --on-fg   a button or pill that is on
+     --fg --dim --mute text: normal, secondary, off       --accent   names and titles (a card's title)
+     --bar-title       the name in the title bar
+     --head --hfont    section headings (h3) and the heading face
+     --warn --bad --good --track   warnings, errors, a meter's fill and its track
+     --red --orange --yellow --green --blue --purple --pink   readable coloured text, for packs (on --bg and --panel)
+     --on-hue          text on a background of one of those hues
+     --art             behind box art and pictures       --r   corner radius */
+
+:root,[data-theme=slate]{
+  --bg:#1b232b;--bg-img:none;--panel:#232e38;--line:#3a4856;--bar:#141b21;--bar-fg:#eef3f7;--bar-line:#3a4856;
+  --btn:#2c3945;--btn-fg:#eef3f7;--btn-line:#4a5b6d;--on:#19d3c5;--on-fg:#06211f;
+  --fg:#eef3f7;--dim:#aebfd0;--mute:#93a4b6;--accent:#19d3c5;--head:#aebfd0;
+  --hfont:Roboto,"Noto Sans","Segoe UI",system-ui,sans-serif;
+  --warn:#ffd36a;--bad:#ff8a80;--good:#19d3c5;--track:#2c3945;
+  --red:#ff8a80;--orange:#ffa860;--yellow:#ffd36a;--green:#6fdc8c;--blue:#7cb7ff;--purple:#c4a0ff;--pink:#ff9de0;--on-hue:#10161b;
+  --art:#10161b;--r:8px;--bar-title:var(--accent);
+}
+[data-theme=gothic]{
+  --bg:#151417;--bg-img:none;--panel:#1d191e;--line:#7a1a20;--bar:#0e0d0f;--bar-fg:#ece6da;--bar-line:#5a0a0e;
+  --btn:#252026;--btn-fg:#ece6da;--btn-line:#5c4a55;--on:#5a0a0e;--on-fg:#f0d58a;
+  --fg:#ece6da;--dim:#bcb7cc;--mute:#9a96ad;--accent:#f0d58a;--head:#f0d58a;
+  --hfont:"Cinzel",Georgia,serif;
+  --warn:#f5c26b;--bad:#ff8585;--good:#c9343c;--track:#2c2328;
+  --red:#ff8585;--orange:#f2a066;--yellow:#f0d58a;--green:#9fd49a;--blue:#a3b4ea;--purple:#c9a6ec;--pink:#f0a3d2;--on-hue:#151417;
+  --art:#0e0d0f;--r:3px;
+}
+[data-theme=pixel]{
+  --bg:#0b1640;--bg-img:none;--panel:#12236b;--line:#3a64ff;--bar:#1f4fe0;--bar-fg:#ffffff;--bar-line:#0b1640;
+  --btn:#1f3a9e;--btn-fg:#ffffff;--btn-line:#5c82ff;--on:#f7df7a;--on-fg:#0b1640;
+  --fg:#ffffff;--dim:#c7d3ff;--mute:#a3b4f0;--accent:#f7df7a;--head:#f7df7a;
+  --hfont:"Pixelify Sans",system-ui,sans-serif;
+  --warn:#ffb08f;--bad:#ff9c86;--good:#1aa34a;--track:#0b1640;
+  --red:#ff9c86;--orange:#ffb08f;--yellow:#f7df7a;--green:#6ee58f;--blue:#9cc2ff;--purple:#d0b0ff;--pink:#ffa8e6;--on-hue:#0b1640;
+  --art:#0b1640;--r:0;
+}
+[data-theme=neon]{
+  --bg:#1a0a2e;--bg-img:none;--panel:#22103c;--line:#00b8cc;--bar:#12061f;--bar-fg:#f4eeff;--bar-line:#9b30ff;
+  --btn:#2a1449;--btn-fg:#f4eeff;--btn-line:#9b30ff;--on:#00e5ff;--on-fg:#12061f;
+  --fg:#f4eeff;--dim:#cbbcf0;--mute:#a593cf;--accent:#00e5ff;--head:#ff4fdc;
+  --hfont:"Oxanium",system-ui,sans-serif;
+  --warn:#ffe14d;--bad:#ff7aa2;--good:#00e5ff;--track:#2a1449;
+  --red:#ff7aa2;--orange:#ffa45c;--yellow:#ffe14d;--green:#5cffb0;--blue:#5cc8ff;--purple:#c48bff;--pink:#ff7ae6;--on-hue:#12061f;
+  --art:#12061f;--r:6px;
+}
+[data-theme=grimoire]{
+  --bg:#f3e2bf;
+  --bg-img:radial-gradient(ellipse at 20% 10%,rgba(255,250,235,.55),transparent 55%),radial-gradient(ellipse at 85% 90%,rgba(176,128,64,.22),transparent 60%),linear-gradient(90deg,rgba(120,80,30,.13),transparent 6%,transparent 94%,rgba(120,80,30,.13));
+  --panel:#f9efd8;--line:#a9845a;--bar:#4a2a18;--bar-fg:#f3e2bf;--bar-line:#2a170c;
+  --btn:#ecd8b0;--btn-fg:#2b1a10;--btn-line:#a07a4a;--on:#5a1020;--on-fg:#f9efd8;
+  --fg:#2b1a10;--dim:#4f3828;--mute:#5d4535;--accent:#5a1020;--head:#0e3b2a;
+  --hfont:"Lora",Georgia,serif;
+  --warn:#663800;--bad:#8b1a1a;--good:#1d5b63;--track:#e2cb9e;
+  --red:#8f1d1d;--orange:#713a00;--yellow:#574600;--green:#1a5026;--blue:#1d4a8a;--purple:#5b2a86;--pink:#8a1f5e;--on-hue:#f9efd8;
+  --art:#e8d3a8;--r:4px;--bar-title:#f0c868;
+}
+
+/* the page itself */
+html,body{background-color:var(--bg);background-image:var(--bg-img);background-attachment:fixed;color:var(--fg)}
+h3{font-family:var(--hfont);color:var(--head)}
+#top b,#cover h1{font-family:var(--hfont)}
+nav button{font-family:var(--hfont)}
+
+/* tab icons: a pack page's "icon" (status, items, guide, help, map, list) and the settings gear */
+.ic{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.28em;background:currentColor;
+  -webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+nav button .ic+span{margin-left:.35em}
+nav button .ic:only-child{width:1.45em;height:1.45em}
+
+/* Gothic Classic: red borders with small gold corners, a thin gold rule under headings */
+[data-theme=gothic] h3{letter-spacing:.1em;padding-bottom:3px;border-bottom:1px solid #8a7440;text-transform:none;font-weight:700}
+[data-theme=gothic] .card{position:relative;border-width:1px;
+  background-image:linear-gradient(#c9a85a,#c9a85a),linear-gradient(#c9a85a,#c9a85a),linear-gradient(#c9a85a,#c9a85a),linear-gradient(#c9a85a,#c9a85a),
+    linear-gradient(#c9a85a,#c9a85a),linear-gradient(#c9a85a,#c9a85a),linear-gradient(#c9a85a,#c9a85a),linear-gradient(#c9a85a,#c9a85a);
+  background-size:9px 1px,1px 9px,9px 1px,1px 9px,9px 1px,1px 9px,9px 1px,1px 9px;background-repeat:no-repeat;
+  background-position:2px 2px,2px 2px,calc(100% - 2px) 2px,calc(100% - 2px) 2px,2px calc(100% - 2px),2px calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) calc(100% - 2px)}
+[data-theme=gothic] .card::before,[data-theme=gothic] .card::after{content:"";position:absolute;top:-4px;width:6px;height:6px;background:#c9a85a;transform:rotate(45deg);pointer-events:none}
+[data-theme=gothic] .card::before{left:14px}[data-theme=gothic] .card::after{right:14px}
+[data-theme=gothic] #top{border-bottom:2px solid var(--bar-line);box-shadow:0 1px 0 #8a7440}
+[data-theme=gothic] nav{border-top:2px solid var(--bar-line);box-shadow:0 -1px 0 #8a7440}
+[data-theme=gothic] button.on,[data-theme=gothic] .pill.on{border-color:#c9a85a}
+
+/* Retro Pixel: stepped corners, hard 2px borders, no blur or glow */
+[data-theme=pixel] .card,[data-theme=pixel] .pill,[data-theme=pixel] button:not(.tile),[data-theme=pixel] .meter{border-width:2px;border-radius:0;
+  clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
+[data-theme=pixel] .meter{clip-path:none;border:2px solid var(--line);height:12px}
+[data-theme=pixel] .meter b{background-image:repeating-linear-gradient(90deg,transparent 0 6px,rgba(0,0,0,.25) 6px 8px)}
+[data-theme=pixel] #top{border-bottom:4px solid var(--bar-line)}[data-theme=pixel] nav{border-top:4px solid var(--bar-line)}
+[data-theme=pixel] *{box-shadow:none!important;text-shadow:none!important}
+[data-theme=pixel] .sel{outline:3px solid #f7df7a;outline-offset:-3px}
+[data-theme=pixel] h3{letter-spacing:.06em}
+
+/* Arcade Neon: glowing borders and meters */
+[data-theme=neon] .card{border-color:var(--line);box-shadow:0 0 8px rgba(0,229,255,.35),inset 0 0 10px rgba(0,229,255,.08)}
+[data-theme=neon] h3{text-shadow:0 0 8px rgba(255,79,220,.6)}
+[data-theme=neon] #top b,[data-theme=neon] #cover h1{text-shadow:0 0 8px rgba(0,229,255,.7)}
+[data-theme=neon] #top{border-bottom:2px solid var(--bar-line);box-shadow:0 2px 12px rgba(155,48,255,.55)}
+[data-theme=neon] nav{border-top:2px solid var(--bar-line);box-shadow:0 -2px 12px rgba(155,48,255,.55)}
+[data-theme=neon] button.on,[data-theme=neon] .pill.on{box-shadow:0 0 10px rgba(0,229,255,.75)}
+[data-theme=neon] .meter b{background-image:linear-gradient(90deg,#00e5ff,#ff2bd6);box-shadow:0 0 8px rgba(255,43,214,.7)}
+[data-theme=neon] nav .ic{filter:drop-shadow(0 0 3px currentColor)}
+
+/* Arcane Grimoire: a parchment page, a leather frame with stitching, a ribbon bookmark on the header (kept inside the
+   page's 8px margin, so it covers no text) */
+[data-theme=grimoire] #top,[data-theme=grimoire] nav{background:linear-gradient(#5a3620,#3e2414);color:var(--bar-fg);
+  outline:1px dashed rgba(217,164,65,.55);outline-offset:-4px}
+[data-theme=grimoire] #top{position:relative;overflow:visible;border-bottom:3px solid var(--bar-line)}
+[data-theme=grimoire] nav{border-top:3px solid var(--bar-line)}
+[data-theme=grimoire] #top::after{content:"";position:absolute;right:0;top:100%;width:7px;height:24px;background:#5a1020;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);pointer-events:none;z-index:3}
+[data-theme=grimoire] #top button,[data-theme=grimoire] nav button{background:#6b4428;border-color:#2a170c;color:#f3e2bf}
+[data-theme=grimoire] #top button.on,[data-theme=grimoire] nav button.on{background:#d9a441;border-color:#d9a441;color:#2a170c}
+[data-theme=grimoire] .card{box-shadow:0 1px 2px rgba(74,42,24,.25)}
+[data-theme=grimoire] h3{letter-spacing:.06em;font-weight:700;border-bottom:1px solid rgba(14,59,42,.35);padding-bottom:2px}
+
+/* icons: written by tools/theme_icons.py from its drawings; edit there, not here */
+.ic-status{--ic:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M12 2.5l2.9 6.2 6.6.7-5 4.6 1.4 6.6L12 17.3l-5.9 3.3 1.4-6.6-5-4.6 6.6-.7z%22/></svg>")}
+.ic-items{--ic:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path fill-rule=%22evenodd%22 d=%22M4 9.5C4 5.8 7 4 12 4s8 1.8 8 5.5zM3 11h18v9.5H3zM10.4 12.5v4h3.2v-4z%22/></svg>")}
+.ic-guide{--ic:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M2 5.5c3.2-1.3 6.2-1 9 1.2v13.6c-2.8-2-5.8-2.4-9-1.2zM22 5.5c-3.2-1.3-6.2-1-9 1.2v13.6c2.8-2 5.8-2.4 9-1.2z%22/></svg>")}
+.ic-help{--ic:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><circle cx=%2212%22 cy=%2212%22 r=%229.6%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><path d=%22M9.2 9.4a2.9 2.9 0 1 1 4.1 2.7c-.9.4-1.3 1-1.3 1.9v.4%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><circle cx=%2212%22 cy=%2217.6%22 r=%221.4%22/></svg>")}
+.ic-map{--ic:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M3 6.2l6-2.2 6 2.2 6-2.2v13.8l-6 2.2-6-2.2-6 2.2zM9 4v13.8M15 6.2V20%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>")}
+.ic-list{--ic:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M3.5 6.5l1.6 1.6 3-3.2M3.5 12.5l1.6 1.6 3-3.2M3.5 18.5l1.6 1.6 3-3.2M11 7h9.5M11 13h9.5M11 19h9.5%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>")}
+.ic-gear{--ic:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><g transform=%22translate%2812 12%29%22><rect x=%22-1.9%22 y=%22-11%22 width=%223.8%22 height=%225%22 rx=%22.6%22 transform=%22rotate%280%29%22/><rect x=%22-1.9%22 y=%22-11%22 width=%223.8%22 height=%225%22 rx=%22.6%22 transform=%22rotate%2845%29%22/><rect x=%22-1.9%22 y=%22-11%22 width=%223.8%22 height=%225%22 rx=%22.6%22 transform=%22rotate%2890%29%22/><rect x=%22-1.9%22 y=%22-11%22 width=%223.8%22 height=%225%22 rx=%22.6%22 transform=%22rotate%28135%29%22/><rect x=%22-1.9%22 y=%22-11%22 width=%223.8%22 height=%225%22 rx=%22.6%22 transform=%22rotate%28180%29%22/><rect x=%22-1.9%22 y=%22-11%22 width=%223.8%22 height=%225%22 rx=%22.6%22 transform=%22rotate%28225%29%22/><rect x=%22-1.9%22 y=%22-11%22 width=%223.8%22 height=%225%22 rx=%22.6%22 transform=%22rotate%28270%29%22/><rect x=%22-1.9%22 y=%22-11%22 width=%223.8%22 height=%225%22 rx=%22.6%22 transform=%22rotate%28315%29%22/><circle r=%226.6%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%223.2%22/><circle r=%222.2%22/></g></svg>")}
+[data-theme=pixel] .ic-status{--ic:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 12 12%22 shape-rendering=%22crispEdges%22><path d=%22M5 0h2v1h-2zM5 1h2v1h-2zM4 2h4v1h-4zM0 3h12v1h-12zM1 4h10v1h-10zM2 5h8v1h-8zM3 6h6v1h-6zM3 7h6v1h-6zM2 8h3v1h-3zM7 8h3v1h-3zM2 9h2v1h-2zM8 9h2v1h-2zM1 10h2v1h-2zM9 10h2v1h-2z%22/></svg>")}
+[data-theme=pixel] .ic-items{--ic:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 12 12%22 shape-rendering=%22crispEdges%22><path d=%22M2 1h8v1h-8zM1 2h10v1h-10zM0 3h12v1h-12zM0 4h12v1h-12zM5 5h2v1h-2zM0 6h5v1h-5zM7 6h5v1h-5zM0 7h5v1h-5zM7 7h5v1h-5zM0 8h12v1h-12zM0 9h12v1h-12zM0 10h12v1h-12z%22/></svg>")}
+[data-theme=pixel] .ic-guide{--ic:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 12 12%22 shape-rendering=%22crispEdges%22><path d=%22M0 1h3v1h-3zM9 1h3v1h-3zM0 2h4v1h-4zM8 2h4v1h-4zM0 3h5v1h-5zM7 3h5v1h-5zM0 4h5v1h-5zM7 4h5v1h-5zM0 5h5v1h-5zM7 5h5v1h-5zM0 6h5v1h-5zM7 6h5v1h-5zM0 7h5v1h-5zM7 7h5v1h-5zM0 8h5v1h-5zM7 8h5v1h-5zM1 9h4v1h-4zM7 9h4v1h-4zM3 10h2v1h-2zM7 10h2v1h-2z%22/></svg>")}
+[data-theme=pixel] .ic-help{--ic:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 12 12%22 shape-rendering=%22crispEdges%22><path d=%22M3 0h6v1h-6zM2 1h2v1h-2zM8 1h2v1h-2zM2 2h2v1h-2zM8 2h2v1h-2zM8 3h2v1h-2zM7 4h2v1h-2zM5 5h3v1h-3zM5 6h2v1h-2zM5 7h2v1h-2zM5 9h2v1h-2zM5 10h2v1h-2z%22/></svg>")}
+[data-theme=pixel] .ic-map{--ic:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 12 12%22 shape-rendering=%22crispEdges%22><path d=%22M0 1h3v1h-3zM6 1h2v1h-2zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h3v1h-3zM0 3h1v1h-1zM4 3h3v1h-3zM10 3h2v1h-2zM0 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM10 4h2v1h-2zM0 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM10 5h2v1h-2zM0 6h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM10 6h2v1h-2zM0 7h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM10 7h2v1h-2zM0 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM10 8h2v1h-2zM0 9h3v1h-3zM4 9h1v1h-1zM6 9h3v1h-3zM10 9h2v1h-2zM2 10h3v1h-3zM8 10h4v1h-4z%22/></svg>")}
+[data-theme=pixel] .ic-list{--ic:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 12 12%22 shape-rendering=%22crispEdges%22><path d=%22M7 1h5v1h-5zM0 2h2v1h-2zM1 3h2v1h-2zM5 3h7v1h-7zM2 4h1v1h-1zM7 5h5v1h-5zM0 6h2v1h-2zM1 7h2v1h-2zM5 7h7v1h-7zM2 8h1v1h-1zM7 9h5v1h-5z%22/></svg>")}
+[data-theme=pixel] .ic-gear{--ic:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 12 12%22 shape-rendering=%22crispEdges%22><path d=%22M5 0h2v1h-2zM2 1h1v1h-1zM4 1h4v1h-4zM9 1h1v1h-1zM1 2h10v1h-10zM2 3h3v1h-3zM7 3h3v1h-3zM1 4h3v1h-3zM8 4h3v1h-3zM0 5h4v1h-4zM8 5h4v1h-4zM0 6h4v1h-4zM8 6h4v1h-4zM1 7h3v1h-3zM8 7h3v1h-3zM2 8h3v1h-3zM7 8h3v1h-3zM1 9h10v1h-10zM2 10h1v1h-1zM4 10h4v1h-4zM9 10h1v1h-1zM5 11h2v1h-2z%22/></svg>")}
+/* icons: end */

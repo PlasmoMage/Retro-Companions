@@ -7,5 +7,6 @@
   "agent": "MegaManCompanion",
   "icon": null,
   "packs": ["mm", "mmx", "mmbn"],
-  "systems": ["nes", "snes", "gba", "nds", "psx", "gb"]
+  "systems": ["nes", "snes", "gba", "nds", "psx", "gb"],
+  "theme": "neon"
 }

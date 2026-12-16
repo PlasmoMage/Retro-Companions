@@ -201,11 +201,11 @@ public class LinkActivity extends Activity {
         root.addView(linkPane, new LinearLayout.LayoutParams(0, -1, 1));
         frame = new FrameLayout(this);
         frame.addView(root, new FrameLayout.LayoutParams(-1, -1));
-        scrim = new View(this); scrim.setBackgroundColor(0xFF000000); scrim.setVisibility(View.GONE);
+        scrim = new View(this); scrim.setVisibility(View.GONE);
         frame.addView(scrim, new FrameLayout.LayoutParams(-1, -1));
         handle = new View(this);                               // a faint tab on the left edge: swipe (or tap) it for the page
-        GradientDrawable hd = new GradientDrawable(); hd.setColor(0xFF38C8F0); hd.setCornerRadius(dp(3));
-        handle.setBackground(hd); handle.setAlpha(0.45f); handle.setVisibility(View.GONE);
+        handle.setAlpha(0.45f); handle.setVisibility(View.GONE);
+        themeEdge();
         frame.addView(handle, new FrameLayout.LayoutParams(dp(5), dp(56), Gravity.LEFT | Gravity.CENTER_VERTICAL));
         setContentView(frame);
         immersive();
@@ -275,7 +275,7 @@ public class LinkActivity extends Activity {
     static final String CSP = "default-src 'none'; script-src 'self'; worker-src 'self'; child-src 'self'; style-src 'self' 'unsafe-inline'; "
         + "img-src 'self' data:; font-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; media-src 'none'; "
         + "manifest-src 'none'; base-uri 'none'; form-action 'none'";
-    static final String[] APP_FILES = { "index.html", "shell.js", "fonts.css", "game.js", "packhost.js", "packworker.js" };
+    static final String[] APP_FILES = { "index.html", "shell.js", "fonts.css", "themes.css", "game.js", "packhost.js", "packworker.js" };
     final class PageServer extends WebViewClient {
         @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return true; }
         @Override public boolean shouldOverrideUrlLoading(WebView v, android.webkit.WebResourceRequest r) { return true; }
@@ -959,6 +959,14 @@ public class LinkActivity extends Activity {
     static final int MEM_PAGE = 4096, ROM_ALL = 32 << 20;
 
     /** window.Native for the page. */
+    /** The sliding page's edge tab and the shade behind it, in the theme's colours (Themes). */
+    void themeEdge() {
+        String t = Themes.get(this);
+        GradientDrawable hd = new GradientDrawable(); hd.setColor(Themes.handle(t)); hd.setCornerRadius(dp(3));
+        handle.setBackground(hd);
+        scrim.setBackgroundColor(Themes.scrim(t));
+    }
+
     final class Bridge {
         @JavascriptInterface public String version() { return VERSION; }
         @JavascriptInterface public String problem() { return LinkActivity.this.problem(); }
@@ -1089,6 +1097,12 @@ public class LinkActivity extends Activity {
         @JavascriptInterface public void saveSlot(int n) { Emu e = emu; if (e != null && n >= 1 && n <= SLOTS) e.saveState(n); }
         @JavascriptInterface public void loadSlot(int n) { Emu e = emu; if (e != null && n >= 1 && n <= SLOTS && stateFile(n).isFile()) e.loadState(n); }
         @JavascriptInterface public boolean ambient() { return ambient; }
+        /** The page's theme (Themes), the same in the library; the page applies it, the edge tab and shade follow here. */
+        @JavascriptInterface public String theme() { return Themes.get(LinkActivity.this); }
+        @JavascriptInterface public void setTheme(String t) {
+            Themes.set(LinkActivity.this, t);
+            ui.post(new Runnable() { public void run() { themeEdge(); } });
+        }
         @JavascriptInterface public int split() { return split; }
         @JavascriptInterface public void setSplit(int v) { split = Math.max(0, Math.min(3, v)); prefs.edit().putInt("split", split).apply(); ui.post(new Runnable() { public void run() { arrange(); } }); }
         @JavascriptInterface public void setAmbient(final boolean v) { ambient = v; prefs.edit().putBoolean("ambient", v).apply(); ui.post(new Runnable() { public void run() { game.setAmbient(v); } }); }

@@ -5,29 +5,32 @@ the old one and keeps your ROM, saves and save states. No game files are include
 
 | Companion | Folder | Latest |
 |---|---|---|
-| Retro Companions, the one app (NES, SNES, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.8.apk](retro-companions/Retro-Companions-0.8.apk) |
+| Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
-| 2. The Legend of Zelda (GBC) | `zelda/` | [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
+| 2. The Legend of Zelda (GBC) | `zelda/` | [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk); also in Retro Companions 0.9 ([pack](../packs/zelda/README.md)) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
 | 4. Mega Man Battle Network (GBA) | `battle-network/` | [MMBN-Companion-0.3.apk](battle-network/MMBN-Companion-0.3.apk) |
 | 5. Kirby (NES/GB/GBC/GBA) | `kirby/` | Planned |
 | 6. Final Fantasy (NES/SNES/GBA) | `final-fantasy/` | [FF-Companion-0.3.apk](final-fantasy/FF-Companion-0.3.apk) |
 | 7. Castlevania (GBA/NDS) | `castlevania/` | [CV-Companion-0.3.apk](castlevania/CV-Companion-0.3.apk) |
 | 8. Spyro the Dragon (PS1) | in the one app | Retro Companions 0.8 ([pack](../packs/spyro/README.md)) |
-| 9. Resident Evil (PS1) | `resident-evil/` | Planned |
-| 10. Crash Bandicoot (PS1) | `crash/` | Planned |
+| 9. Resident Evil (PS1) | in the one app | Retro Companions 0.9 ([pack](../packs/re/README.md)) |
+| 10. Crash Bandicoot (PS1) | in the one app | Retro Companions 0.9 ([pack](../packs/crash/README.md)) |
 | 11. Mega Man (NES) | `mega-man-nes/` | [MM-Companion-0.3.apk](mega-man-nes/MM-Companion-0.3.apk) |
 
-## Retro Companions: version 0.8
-The one app: your NES, SNES, GBA, DS, Genesis and PS1 games from a ROM folder, with a companion pack for each game that
-has one. Built in: Mega Man 1-6 (NES), Mega Man X1-X3 (SNES), all ten Battle Network games (GBA), nine Final Fantasy
-games (NES, SNES, GBA), six Castlevania games (GBA, DS), Golden Sun 1-3 (GBA, DS), Shining Force I and II (Genesis) and
-Spyro 1-3 (PS1); more come from the pack catalog. New in 0.8: PS1 games (PCSX ReARMed, no BIOS file needed; .chd,
-.cue/.bin or .pbp), the Spyro pack, and a new character-free app icon. Android 7.0 or newer, arm64. Installs over 0.7
-and next to the per-series apps. Test build: checked on a computer, not yet on a handheld. See the
-[app page](../app/README.md). Version 0.7 stays on its release, `retro-companions-v0.7`.
+## Retro Companions: version 0.9
+The one app: your NES, SNES, Game Boy, Game Boy Color, GBA, DS, Genesis and PS1 games from a ROM folder, with a
+companion pack for each game that has one. Built in: Mega Man 1-6 (NES), Mega Man X1-X3 (SNES), all ten Battle Network
+games (GBA), nine Final Fantasy games (NES, SNES, GBA), six Castlevania games (GBA, DS), Golden Sun 1-3 (GBA, DS),
+Shining Force I and II (Genesis), Spyro 1-3, Crash 1-3, four Digimon games and Resident Evil 2 (PS1), and Link's Awakening DX and the two
+Oracles (GBC); more come from the pack catalog. New in 0.9: five themes (Gothic Classic, Retro Pixel, Arcade Neon,
+Arcane Grimoire, Modern Slate), Game Boy and Game Boy Color (SameBoy: battery saves and the
+cartridge clock, save states, achievements, Game Genie and GameShark codes), the Zelda GBC pack, multi-disc PS1 games,
+an optional PS1 BIOS of your own, achievements for .chd discs, and checklist games. Android 7.0 or newer, arm64.
+Installs over 0.8 and next to the per-series apps. Test build: checked on a computer, not yet on a handheld. See the
+[app page](../app/README.md). Version 0.8 stays on its release, `retro-companions-v0.8`.
 
-SHA-256 of Retro-Companions-0.8.apk: `81d094f358e8ffffa9de7cccf6e33332c8ce85fcacbd42ac18d7321283e06588`
+SHA-256 of Retro-Companions-0.9.apk: `7fcc2e777d1e5bf3107655c0c9a38cd04df8ce455de376c3a9fdeb0007f30b1c`
 
 ## Mega Man X: version 1.4
 Mega Man X, X2 and X3 (SNES, USA). Android 7.0 or newer, arm64 (Retroid Pocket 5, Retroid Pocket Duo and similar).

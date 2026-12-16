@@ -40,12 +40,11 @@ a handheld. If you find something wrong, please open an issue.
 
 ### Retro Companions, the one app (new)
 
-NES, SNES, GBA, DS, Genesis and PS1 games from your ROM folder (Game Boy and Game Boy Color from 0.9), each with its
-companion pack: Mega Man 1-6, Mega Man X, Battle Network, Final Fantasy, Castlevania, Golden Sun, Shining Force, Spyro,
-Crash, Digimon World and Resident Evil are built in (and the Zelda GBC pack from 0.9), and more install from the pack
-catalog. Saves sync through a folder you choose. Five themes (from 0.9): Gothic Classic, Retro Pixel, Arcade Neon,
-Arcane Grimoire and Modern Slate.
-**Version 0.8: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.8.apk)** · [details](app/README.md)
+NES, SNES, Game Boy, Game Boy Color, GBA, DS, Genesis and PS1 games from your ROM folder, each with its companion pack:
+Mega Man 1-6, Mega Man X, Battle Network, Final Fantasy, Castlevania, Golden Sun, Shining Force, Spyro, Crash, Digimon
+World, Resident Evil and Zelda GBC are built in, and more install from the pack catalog. Saves sync through a folder you
+choose. Five themes: Gothic Classic, Retro Pixel, Arcade Neon, Arcane Grimoire and Modern Slate.
+**Version 0.9: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.9.apk)** · [details](app/README.md)
 
 ### Per-series companions
 
@@ -61,11 +60,11 @@ these APKs get no new versions; they stay here and keep working.
 | 5 | Kirby | NES / GB / GBC / GBA | | Planned |
 | 6 | [Final Fantasy](packs/ff/README.md) | NES / SNES / GBA | Nine games: party, collections, story path (ticked by hand) | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy/FF-Companion-0.3.apk) |
 | 7 | [Castlevania](packs/castlevania/README.md) | GBA / NDS | Six games, read live: status, souls, glyphs, relics, quests | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania/CV-Companion-0.3.apk) |
-| 8 | [Spyro](packs/spyro/README.md) | PS1 | All three games, read live: gems, dragons, orbs, talismans, eggs, level by level | In Retro Companions 0.8 |
-| 9 | [Resident Evil](packs/re/README.md) | PS1 | Resident Evil 2 (Leon's disc), read live: condition and health, area and room, the items you carry. Next: the item box, files, Claire's disc, RE1 and RE3 | In the pack catalog (Retro Companions 0.8 or newer) |
-| 10 | [Crash Bandicoot](packs/crash/README.md) | PS1 | Crash 1, 2 and 3, read live: gems, keys, crystals, relics, boxes, level by level | In the pack catalog (Retro Companions 0.8 or newer) |
+| 8 | [Spyro](packs/spyro/README.md) | PS1 | All three games, read live: gems, dragons, orbs, talismans, eggs, level by level | In Retro Companions 0.8 and newer |
+| 9 | [Resident Evil](packs/re/README.md) | PS1 | Resident Evil 2 (Leon's disc), read live: condition and health, area and room, the items you carry. Next: the item box, files, Claire's disc, RE1 and RE3 | Built into Retro Companions 0.9 (pack catalog for 0.8) |
+| 10 | [Crash Bandicoot](packs/crash/README.md) | PS1 | Crash 1, 2 and 3, read live: gems, keys, crystals, relics, boxes, level by level | Built into Retro Companions 0.9 (pack catalog for 0.8) |
 | 11 | [Mega Man](packs/mm/README.md) | NES | Mega Man 1-6, read live: weapons, tanks, boss life, stage select | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-nes/MM-Companion-0.3.apk) |
-| 17 | [Digimon World](packs/digimon/README.md) | PS1 | Digimon World, read live: partner stats, bag, recruits, chests, cards, prosperity. Digimon World 2: the Digi-Beetle, the team's stats, items and parts, the floor you are on. Digimon World 3: the party's stats, Bits, place and story, items, cards. Digital Card Battle: ranks, completion, wins and losses, partners, cards | In the pack catalog (Retro Companions 0.8 or newer) |
+| 17 | [Digimon World](packs/digimon/README.md) | PS1 | Digimon World, read live: partner stats, bag, recruits, chests, cards, prosperity. Digimon World 2: the Digi-Beetle, the team's stats, items and parts, the floor you are on. Digimon World 3: the party's stats, Bits, place and story, items, cards. Digital Card Battle: ranks, completion, wins and losses, partners, cards | Built into Retro Companions 0.9 (pack catalog for 0.8) |
 
 Planned next: more series on PS1, PSP and Nintendo 64, and one app per franchise (Mega Man, Castlevania, Zelda, Final
 Fantasy, Metroid, Kirby), which will replace the per-series apps one at a time. Each is the one app built with only its

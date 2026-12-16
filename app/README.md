@@ -10,8 +10,8 @@ the emulators, the game screen and the companion page with the per-series apps. 
 
 ## Download
 
-**[Download Retro-Companions-0.8.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.8.apk)**
-(also in `downloads/retro-companions/` and on the release `retro-companions-v0.8`). Android 7.0 or newer, arm64.
+**[Download Retro-Companions-0.9.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.9.apk)**
+(also in `downloads/retro-companions/` and on the release `retro-companions-v0.9`; 0.8 stays on `retro-companions-v0.8`). Android 7.0 or newer, arm64.
 Test build: checked on a computer, not yet on a handheld.
 
 ## Features
@@ -80,7 +80,7 @@ Test build: checked on a computer, not yet on a handheld.
 
 ## Versions
 
-- **0.9** (themes, step T1; not released yet): five themes for the library and the companion page (see Features), one
+- **0.9** (themes, step T1): five themes for the library and the companion page (see Features), one
   choice for both, kept by the app; the edge tab and shade of the sliding page follow it. A franchise app names the theme
   it starts in. Tab icons for packs (`"icon"`; the Castlevania pack 0.4 uses them). The packs' own styles now take their
   colours from the theme.

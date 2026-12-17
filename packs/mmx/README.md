@@ -1,6 +1,6 @@
 # Mega Man X Companion
 
-Part of [Retro Companions](../../README.md). Game pack: this folder; build with `PACK=mmx tools/build_apk.sh`.
+Part of [Retro Companions](../../README.md). Game pack: this folder; build with `PACK=mmx tools/build_apk.sh`. Also built into Mega Man Companion 0.1 ([downloads](../../downloads/README.md#mega-man-companion-version-01)), the Mega Man franchise app, with the same pages.
 
 A companion for **Mega Man X, X2 and X3** (SNES, USA).
 

@@ -6,6 +6,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Companion | Folder | Latest |
 |---|---|---|
 | Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
+| Mega Man Companion (NES, SNES, GBA; Mega Man, X and Battle Network) | `mega-man/` | [Mega-Man-Companion-0.1.apk](mega-man/Mega-Man-Companion-0.1.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk); also in Retro Companions 0.9 ([pack](../packs/zelda/README.md)) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
@@ -31,6 +32,23 @@ Installs over 0.8 and next to the per-series apps. Test build: checked on a comp
 [app page](../app/README.md). Version 0.8 stays on its release, `retro-companions-v0.8`.
 
 SHA-256 of Retro-Companions-0.9.apk: `7fcc2e777d1e5bf3107655c0c9a38cd04df8ce455de376c3a9fdeb0007f30b1c`
+
+## Mega Man Companion: version 0.1
+The first franchise app: the one app (Retro Companions 0.9) with only the Mega Man packs built in, the emulators the
+series needs, a library that lists only those systems, and a pack catalog that shows only Mega Man packs. Fan-made and
+unofficial. Android 7.0 or newer, arm64. It has its own app id, so it installs next to Retro Companions and next to
+MM, MMX and MMBN Companion, which stay until Mega Man Companion covers the rest of the series.
+
+- Mega Man 1-6 (NES), Mega Man X, X2 and X3 (SNES) and all ten Battle Network games (GBA), read live: the same pages as
+  MM Companion 0.3, MMX Companion 1.4 and MMBN Companion 0.3.
+- Starts in the Arcade Neon theme; the other four are in ⚙ → THEME.
+- Everything else as in Retro Companions 0.9: ROM folder, save sync folder, save states, achievements, cheats.
+- Saves and states are not carried over from the old apps yet: each app keeps its own. How to move them comes with the
+  step that retires the old apps.
+- Test build: checked on a computer, not yet on a handheld. Uses the one app's icon until it has its own.
+
+SHA-256 of Mega-Man-Companion-0.1.apk: `d2eee436ae4a0fb808c80e526f577ce62d2c3a1dee015d28eed2a17a2de50ed3`
+(signing certificate SHA-256: `406d75d08b36487903688ead62585f47daefaafb5987d7e44aeef833e1b04ad5`)
 
 ## Mega Man X: version 1.4
 Mega Man X, X2 and X3 (SNES, USA). Android 7.0 or newer, arm64 (Retroid Pocket 5, Retroid Pocket Duo and similar).

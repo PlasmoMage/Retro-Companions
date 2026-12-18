@@ -1,6 +1,6 @@
 # Mega Man Companion (NES, Game Boy, SNES, GBA and PS1)
 
-Part of [Retro Companions](../../README.md). Game pack: this folder. In the one app this pack is built in. Also built into Mega Man Companion 0.2 ([downloads](../../downloads/README.md#mega-man-companion-version-02)), the Mega Man franchise app, with the same pages.
+Part of [Retro Companions](../../README.md). Game pack: this folder. In the one app this pack is built in. Also built into Mega Man Companion 0.3 ([downloads](../../downloads/README.md#mega-man-companion-version-03)), the Mega Man franchise app, with the same pages.
 
 A companion for **Mega Man 1, 2, 3, 4, 5 and 6** (NES, USA) and, from pack 0.4, **Mega Man I, II, III, IV and V**
 (Game Boy, USA), and from pack 0.5 **Mega Man 7** (SNES, USA) and **Mega Man & Bass** (GBA, USA), and from pack 0.6 **Mega Man 8** (PS1, USA).

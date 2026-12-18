@@ -327,5 +327,62 @@ var MM = (function () {
     })
   };
 
-  return { GAMES: { 1: MM1, 2: MM2, 3: MM3, 4: MM4, 5: MM5, 6: MM6, 7: GB1, 8: GB2, 9: GB3, 10: GB4, 11: GB5 } };
+  // ---------------------------------------------------------------- Mega Man 7 (SNES, USA)
+  // SNES offsets count from 7E0000 (work RAM). Weapon bytes as in Mega Man 3-5: bit 7 owned, the low 5 bits energy (0x1C
+  // full), every other byte from 0B83. Found with tests/poke_scan.c on the pause screen (page 2: the R button).
+  var MM7 = {
+    title: 'Mega Man 7', short: 'MM7', moreLabel: 'Rush, Beat and more', groups: HALVES, platesLabel: 'RUSH letters',
+    bosses: [
+      ['Freeze Man', 'Freeze Cracker', null], ['Junk Man', 'Junk Shield', null], ['Burst Man', 'Danger Wrap', null], ['Cloud Man', 'Thunder Bolt', null],
+      ['Spring Man', 'Wild Coil', null], ['Slash Man', 'Slash Claw', null], ['Shade Man', 'Noise Crush', null], ['Turbo Man', 'Scorch Wheel', null]
+    ],
+    tips: [
+      'Freeze Man, Junk Man, Burst Man and Cloud Man come first. Spring, Slash, Shade and Turbo Man open after the Robot Museum.',
+      'Bolts picked up in the stages buy items from Auto in Dr. Light\'s lab.',
+      'The tanks, items, bolts and lives are on the second page of the pause screen (the R button).',
+      'The game gives a password; save states keep your place too.'
+    ],
+    ram: {
+      ranges: [[0x0B81, 0x27], [0x0C2E, 1]],
+      hp: 0x0C2E, lives: 0x0B81, livesShown: 0,
+      tanks: [['E-Tanks', 0x0BA0], ['W-Tanks', 0x0BA1], ['S-Tanks', 0x0BA2]],
+      flags: [['EX', 0x0BA4, 0x20], ['PU', 0x0BA4, 0x40], ['EB', 0x0BA4, 0x80]],
+      counts: [['Bolts', 0x0BA6, 0x0BA7]],
+      weapons: [[0x0B85, 0x0B85, 0x80], [0x0B89, 0x0B89, 0x80], [0x0B91, 0x0B91, 0x80], [0x0B87, 0x0B87, 0x80],
+                [0x0B93, 0x0B93, 0x80], [0x0B8D, 0x0B8D, 0x80], [0x0B8F, 0x0B8F, 0x80], [0x0B8B, 0x0B8B, 0x80]],
+      more: [['Rush Coil', 0x0B9B, 0x0B9B, 0x80], ['Rush Jet', 0x0B99, 0x0B99, 0x80], ['Rush Search', 0x0B97, 0x0B97, 0x80],
+             ['Super Adaptor', 0x0B9F, 0x0B9F, 0x80], ['Proto Shield', 0x0B95, 0x0B95, 0x80], ['Beat', 0x0B9D, 0x0B9D, 0x80]],
+      plates: [0x0BA4, 'RUSH']                            // 01 R, 02 U, 04 S, 08 H
+    }
+  };
+
+  // Mega Man & Bass (GBA, USA). Progress is one block of EWRAM at 02016300 (1E300 here: EWRAM starts at 0x8000 in the
+  // pack's address space): the character, lives, eleven weapon slots and the bolts. Life is in IWRAM. See RAM.md.
+  var MMB = {
+    title: 'Mega Man & Bass', short: 'MM&B', moreLabel: 'Helpers',
+    bosses: [
+      ['Cold Man', 'Ice Wall', null], ['Astro Man', 'Copy Vision', null], ['Ground Man', 'Spread Drill', null], ['Pirate Man', 'Remote Mine', null],
+      ['Burner Man', 'Wave Burner', null], ['Magic Man', 'Magic Card', null], ['Tengu Man', 'Tengu Blade', null], ['Dynamo Man', 'Lightning Bolt', null]
+    ],
+    tips: [
+      'You pick Mega Man or Bass when you start; the page follows whichever you are playing.',
+      'A Robot Master\'s weapon is yours once you beat them, so the weapons list is also the bosses beaten.',
+      'Bolts buy parts from Auto in the lab. The pause screen\'s second page (R) shows lives, bolts and CDs.',
+      'Mega Man has Rush Search, Beat and Eddie; Bass has Treble Boost instead.'
+    ],
+    ram: {
+      ranges: [[0x4F8C, 1], [0x1E300, 0x30]],
+      mask: 0x7F, hp: 0x4F8C, lives: 0x1E30C, livesShown: 0,
+      who: [0x1E304, ['Mega Man', 'Bass']],
+      tanks: [],
+      counts: [['Bolts', 0x1E32E, 0x1E32F]],
+      // each slot: bit 0x80 owned, the low 7 bits the energy (28 full)
+      weapons: [[0x1E31A, 0x1E31A, 0x80], [0x1E31E, 0x1E31E, 0x80], [0x1E310, 0x1E310, 0x80], [0x1E314, 0x1E314, 0x80],
+                [0x1E316, 0x1E316, 0x80], [0x1E318, 0x1E318, 0x80], [0x1E31C, 0x1E31C, 0x80], [0x1E312, 0x1E312, 0x80]],
+      more: [[['Rush Search', 'Treble Boost'], 0x1E320, 0x1E320, 0x80], [['Beat', null], 0x1E322, 0x1E322, 0x80],
+             [['Eddie', null], 0x1E324, 0x1E324, 0x80]]
+    }
+  };
+
+  return { GAMES: { 1: MM1, 2: MM2, 3: MM3, 4: MM4, 5: MM5, 6: MM6, 7: GB1, 8: GB2, 9: GB3, 10: GB4, 11: GB5, 12: MM7, 13: MMB } };
 })();

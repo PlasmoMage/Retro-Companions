@@ -39,6 +39,7 @@ int main(int argc, char **argv) {
   if (argc < 7) { fputs("usage: poke_scan ROM STATE FROM TO VALUE \"SCRIPT\" [X0 Y0 X1 Y1]\n", stderr); return 2; }
   use_core(argv[1]);
   if (l2_init("/tmp", "/tmp") || l2_load(argv[1])) { fputs("load failed\n", stderr); return 1; }
+  run(10, 0);                  /* some cores (mGBA) report their memory map and state size only after their first frames */
   FILE *f = fopen(argv[2], "rb"); size_t n = l2_state_size(); void *st = malloc(n);
   if (!f || fread(st, 1, n, f) != n) { fputs("bad state\n", stderr); return 1; }
   fclose(f);

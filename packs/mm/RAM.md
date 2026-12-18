@@ -1,4 +1,4 @@
-# Mega Man 1-6 (NES, USA) and Mega Man I-V (Game Boy, USA) RAM map
+# Mega Man 1-6 (NES), I-V (Game Boy), 7 (SNES) and Mega Man & Bass (GBA) RAM map (USA)
 
 Offsets are the NES CPU's address space (RAM 0000-07FF), the same as RetroAchievements uses. Everything here was checked
 in the desktop harness (`tests/probe.c`, FCEUmm) on these ROMs (CRC32 of the file without its 16-byte header):
@@ -248,3 +248,40 @@ The same layout as IV, 16 bytes lower for the weapons, and the same second page.
 | `DF83` | Nonzero adds NEXT to the second page (a third page; not looked at) | screen |
 
 The page calls EA "Spark Chaser", the weapon of Terra, who is not one of the eight.
+
+# Mega Man 7 (SNES, USA)
+
+Offsets are into the SNES work RAM (7E0000 = 0), as the pack reads it. Found with `tests/poke_scan.c` on the pause screen
+(page 1: weapons and Rush; page 2, the R button: tanks, items, bolts, lives, the RUSH letters), then each byte and bit
+written by hand and read back off the screen.
+
+| Offset | What | Checked |
+|---|---|---|
+| `0B81` | Lives (shown as is) | page 2 |
+| `0B85`, `0B87`, `0B89`, `0B8B`, `0B8D`, `0B8F`, `0B91`, `0B93` | Freeze Cracker, Thunder Bolt, Junk Shield, Scorch Wheel, Slash Claw, Noise Crush, Danger Wrap, Wild Coil: bit 80 owned, low 5 bits energy (28 full) | page 1, each byte |
+| `0B95`, `0B97`, `0B99`, `0B9B`, `0B9D`, `0B9F` | Proto Shield, Rush Search, Rush Jet, Rush Coil, Beat, Super Adaptor: the same | page 1 |
+| `0BA0`, `0BA1`, `0BA2` | E-tanks, W-tanks, S-tanks | page 2 |
+| `0BA4` | 01 R, 02 U, 04 S, 08 H (the RUSH letters); 20 EX, 40 PU, 80 EB | page 2, each bit |
+| `0BA6`-`0BA7` | Bolts, low and high byte (2C 01 shows 300) | page 2 |
+| `0C2E` | Life (28 full) | HUD bar, written by hand |
+
+# Mega Man & Bass (GBA, USA)
+
+The pack reads the GBA's memory as IWRAM at 0 and EWRAM at 0x8000, so EWRAM 02016300 is `1E300` here. The progress block
+there was found from the ROM's own pointers (02016300 is one of the most used EWRAM addresses in the code) and the one
+byte that differs between a Mega Man and a Bass game; then `tests/poke_scan.c` on both pause pages (page 2 with R).
+
+| Offset | What | Checked |
+|---|---|---|
+| `4F8C` (IWRAM) | Life (28 full) | HUD: 28 to 24 on a hit |
+| `1E304` | Character: 00 Mega Man, 01 Bass | the two games differ only here in the block; the pause screens follow it |
+| `1E30C` | Lives (shown as is) | page 2 |
+| `1E310` | Spread Drill: bit 80 owned, low 7 bits energy (28 full) | page 1 |
+| `1E312`, `1E314`, `1E316`, `1E318`, `1E31A`, `1E31C`, `1E31E` | Lightning Bolt, Remote Mine, Wave Burner, Magic Card, Ice Wall, Tengu Blade, Copy Vision: the same | page 1, each byte (80 empty bar, 8E half, 9C full; 1C alone not owned) |
+| `1E320` | Rush Search (Mega Man) or Treble Boost (Bass): the same | page 1, both characters |
+| `1E322`, `1E324` | Beat, Eddie (Mega Man only): the same | page 1 |
+| `1E325`-`1E328` | Parts bought from Auto, one bit each (not read by the page: the grid lists owned parts packed together, and Mega Man and Bass have different sets) | page 2 |
+| `1E32E`-`1E32F` | Bolts, low and high byte (the screen shows three digits) | page 2 |
+
+Not found: the CDs. Page 2 shows a CD count, but writing every byte within 16 of each RAM address the ROM points at, and
+whole blocks around the busiest ones, never changed it; it is likely counted from data stored elsewhere. Not read yet.

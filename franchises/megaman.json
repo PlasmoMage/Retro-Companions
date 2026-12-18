@@ -2,7 +2,7 @@
   "name": "Mega Man Companion",
   "tagline": "Fan-made and unofficial",
   "appId": "com.plasmomage.megamancompanion",
-  "version": "0.1",
+  "version": "0.2",
   "keystore": "megamancompanion",
   "agent": "MegaManCompanion",
   "icon": null,

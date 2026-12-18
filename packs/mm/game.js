@@ -40,6 +40,7 @@ function readLive() {
     else { L.plates = 0; R.plates[0].forEach(function (p, i) { if (at(p[0]) & p[1]) L.plates |= 1 << i; }); }
   }
   if (R.phase !== undefined) { L.phase = at(R.phase); L.done = at(R.done); }
+  L.who = R.who ? (at(R.who[0]) ? 1 : 0) : 0;                                // Mega Man & Bass: 0 Mega Man, 1 Bass
   return L;
 }
 function beaten(k) { return !!(live && live.weapons[k] && live.weapons[k].own); }
@@ -64,6 +65,8 @@ function full() { return G.ram.full || 28; }                             // a fu
 // how a bar reads: points (NES), or a percentage where the game's own scale isn't one the player sees (Game Boy)
 function pts(v) { return G.ram.percent ? Math.round(Math.max(0, Math.min(v, full())) * 100 / full()) + '%' : v + ' / ' + full(); }
 function meter(cur, max) { var pct = max ? Math.max(0, Math.min(100, Math.round(cur * 100 / max))) : 0; return '<i class="meter"><b style="width:' + pct + '%"></b></i>'; }
+// a helper's name, or [name as Mega Man, name as Bass] (null: that character has none)
+function moreName(x) { return typeof x[0] === 'string' ? x[0] : x[0][live ? live.who : 0]; }
 function wrow(name, w) { return '<div class="wrow' + (w.own ? '' : ' off') + '"><span>' + esc(name) + '</span>' + (!w.own ? '<em>not yet</em>' : w.energy < 0 ? '<em>got it</em>' : meter(w.energy, full())) + '</div>'; }
 
 // ---------------------------------------------------------------- INVENTORY
@@ -75,8 +78,8 @@ function invHtml() {
     h += '<div class="card boss"><div class="top"><b>' + esc(k >= 0 ? G.bosses[k][0] : 'Boss') + ' ' + L.bossHp + ' / ' + full() + '</b>' +
       (k >= 0 && showWeak && weak(k) ? '<span>weak to ' + esc(weak(k)) + '</span>' : '<span></span>') + '</div>' + meter(L.bossHp, full()) + '</div>';
   }
-  h += '<div class="card"><div class="top"><b>Life ' + pts(L.hp) + '</b><span>Lives ' + L.lives + '</span></div>' + meter(L.hp, full()) + '</div>';
-  if (R.tanks.length) {
+  h += '<div class="card"><div class="top"><b>Life ' + pts(L.hp) + '</b><span>' + (R.who ? esc(R.who[1][L.who]) + ' · ' : '') + 'Lives ' + L.lives + '</span></div>' + meter(L.hp, full()) + '</div>';
+  if (R.tanks.length || (R.counts || []).length) {
     h += '<div class="ticks">';
     R.tanks.forEach(function (t, i) { h += '<span class="pill' + (L.tanks[i] ? ' on' : '') + '">' + esc(t[0]) + ' ' + L.tanks[i] + '</span>'; });
     (R.flags || []).forEach(function (f, i) { h += '<span class="pill' + (L.flags[i] ? ' on' : '') + '">' + esc(f[0]) + '</span>'; });
@@ -86,7 +89,7 @@ function invHtml() {
   h += '<h3>Weapons ' + nBeaten() + ' / ' + G.bosses.length + '</h3>';
   G.bosses.forEach(function (b, k) { h += wrow(b[1], L.weapons[k]); });
   h += '<h3>' + esc(G.moreLabel || 'Helpers') + '</h3>';
-  R.more.forEach(function (x, i) { h += wrow(x[0], L.more[i]); });
+  R.more.forEach(function (x, i) { var n = moreName(x); if (n) h += wrow(n, L.more[i]); });
   if (R.plates) {
     var nl = R.plates[1].length, n = 0; for (var i = 0; i < nl; i++) if (L.plates & (1 << i)) n++;
     h += '<h3>' + esc(G.platesLabel || 'Beat plates') + ' ' + n + ' / ' + nl + '</h3><div class="ticks">';
@@ -147,8 +150,8 @@ window.PACK = {
   name: 'Mega Man Companion',
   pages: [{ id: 'inv', label: 'INVENTORY', short: 'ITEMS' }, { id: 'map', label: 'MAP' }, { id: 'help', label: 'HELP' }],
   cover: {
-    norom: 'Choose your Mega Man ROM (Mega Man 1-6 for the NES, or Mega Man I-V for the Game Boy, USA) to begin.',
-    badrom: 'That file is not Mega Man 1-6 for the NES or Mega Man I-V for the Game Boy (USA).'
+    norom: 'Choose your Mega Man ROM (USA: Mega Man 1-6 for the NES, I-V for the Game Boy, 7 for the SNES, or Mega Man & Bass for the GBA) to begin.',
+    badrom: 'That file is not one of the Mega Man games this page knows (USA: 1-6 NES, I-V Game Boy, 7 SNES, Mega Man & Bass GBA).'
   },
   disclaimer: 'Fan-made and not affiliated with Capcom or Nintendo. No game files are included: you use your own.',
   setGame: function (g) { G = MM.GAMES[g] || null; live = null; openStage = -1; return G ? { title: G.title, short: G.short } : null; },

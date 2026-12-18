@@ -284,7 +284,45 @@ var MMX = (function () {
     }
   };
 
-  var GAMES = { 1: X1, 2: X2, 3: X3, 4: X4, 5: X5 };
+  // Mega Man X6 (PS1, USA, Rev 1): bosses in the order of their bit; weapon names as the pause screen shows them. Zero has
+  // to be unlocked in play and his technique names were not checked in the game, so the page names them by boss.
+  var X6 = {
+    title: 'Mega Man X6', short: 'X6', psx: true,
+    bosses: [
+      ['Commander Yammark', 'Yammar Option', null, null],
+      ['Blizzard Wolfang', 'Ice Burst', null, null],
+      ['Blaze Heatnix', 'Magma Blade', null, null],
+      ['Metal Shark Player', 'Metal Anchor', null, null],
+      ['Ground Scaravich', 'Ground Dash', null, null],
+      ['Rainy Turtloid', 'Meteor Rain', null, null],
+      ['Shield Sheldon', 'Guard Shell', null, null],
+      ['Infinity Mijinion', 'Ray Arrow', null, null]
+    ],
+    hearts: 8, subtanks: 2,
+    armor: [], extras: ['Weapon Tank', 'EX Tank'],
+    tips: [
+      'Reploids to rescue are spread through every stage; the Nightmare can infect them before you reach them.',
+      'Nightmare Souls, dropped by Nightmare enemies, raise your rank, and rescued Reploids can give you parts.',
+      'Save to a memory card at Hunter Base between stages.'
+    ],
+    // PS1 main RAM (80000000 = 0), checked with tests/probe.c on the USA Rev 1 disc (SLUS-01395): see docs/RAM_X6.md.
+    ram: {
+      layout: 'psx',
+      block: [0x0CCED0, 0xE0],                              // the progress the game saves
+      obj: [0x0970A0, 0x100],                               // the player
+      hp: 0x0970FC, maxHp: [0x0CCF2B, 0x0CCF2C], lives: 0x0CCF09,
+      who: [0x0CCF08, ['X', 'Zero']],
+      hearts: [0x0CCF3C, 0xFF],
+      beaten: 0x097169,               // in the player (the block's copy was not found)
+      beatenBits: [0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80],
+      energy: 0x09714A, energyStep: 2, weaponFull: 288,
+      subtanks: [[0x0CCF3B, 0x10], [0x0CCF3B, 0x20]],       // fills not found
+      extrasLive: [[0x0CCF3B, 0x40], [0x0CCF3B, 0x80]],
+      counts: [['Nightmare Souls', 0x0CCFA2, 0x0CCFA3]]
+    }
+  };
+
+  var GAMES = { 1: X1, 2: X2, 3: X3, 4: X4, 5: X5, 6: X6 };
 
   return { GAMES: GAMES };
 })();

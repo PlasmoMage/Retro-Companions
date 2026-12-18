@@ -1,8 +1,9 @@
 # Mega Man X Companion
 
-Part of [Retro Companions](../../README.md). Game pack: this folder; build with `PACK=mmx tools/build_apk.sh`. Also built into Mega Man Companion 0.2 ([downloads](../../downloads/README.md#mega-man-companion-version-02)), the Mega Man franchise app, with the same pages.
+Part of [Retro Companions](../../README.md). Game pack: this folder; build with `PACK=mmx tools/build_apk.sh`. Also built into Mega Man Companion ([downloads](../../downloads/README.md#mega-man-companion-version-03)), the Mega Man franchise app, with the same pages.
 
-A companion for **Mega Man X, X2 and X3** (SNES, USA).
+A companion for **Mega Man X, X2 and X3** (SNES, USA) and, from pack 1.5, **Mega Man X4, X5 and X6** (PS1, USA). The PS1
+games play in Mega Man Companion 0.3 and the one app, not in the SNES app below (which stays at 1.4).
 
 **Version 1.4**: [download MMX-Companion-1.4.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.4.apk) (also in `downloads/mega-man-x/`). Android 7.0 or newer;
 installs over 1.2 and 1.3 and keeps your ROM, saves and save states. 1.4 has the new app icon. Since 1.3 it runs on the new shared
@@ -23,7 +24,23 @@ memory for the pictures, at the addresses the page reads ([RAM_X1](../../docs/RA
 a game over then brought each game to its stage select with that progress. Life and lives are the game's own. They are
 composed on a computer by `tests/dual_screenshot.py` (pages by `tests/page_preview.js`), not photographed on a device.
 
+<p align="center">
+  <img src="docs/screenshots/mega-man-x4.png" width="32%" alt="Mega Man X4 in Sky Lagoon on the top screen, its INVENTORY page on the bottom">
+  <img src="docs/screenshots/mega-man-x5.png" width="32%" alt="Mega Man X5 in the opening stage on the top screen, its INVENTORY page on the bottom">
+  <img src="docs/screenshots/mega-man-x6.png" width="32%" alt="Mega Man X6 in the opening stage on the top screen, its INVENTORY page on the bottom">
+</p>
+
+X4, X5 and X6 the same way, from the probe's PS1 core (Beetle PSX, shown at 4:3), in each game's opening stage as X.
+Weapons, tanks, Heart Tanks (and X4's armor) were set through memory at the addresses the page reads; life and lives
+are the game's own.
+
 ## What works now
+- **X4, X5, X6 (pack 1.5, PS1):** whether you play X or Zero, life, lives, Heart Tanks, Sub Tanks (with their fill in
+  X4 and X5), the Weapon and EX Tanks, each boss's weapon with its energy (or, as Zero, the technique he learned; named
+  by boss in X6), X4's armor parts, the Fourth Armor in X5, X6's Nightmare Souls. MAP ticks off the eight bosses.
+  Recognised by the disc's serial. Memory maps: [RAM_X4](docs/RAM_X4.md), [RAM_X5](docs/RAM_X5.md), [RAM_X6](docs/RAM_X6.md).
+  Not yet: weaknesses and stage names for X5 and X6 (not written up rather than guessed), rescued Reploids and their
+  parts (X5, X6), X5's Falcon and Gaea armor, the current stage and boss life on PS1.
 - One app for all three games. The game is recognised from the cartridge header (USA releases; X1 revision 0 or 1).
   Each game keeps its own save states.
 - X2 and X3's Cx4 chip runs on bsnes's built-in substitute (HLE), so no firmware file is needed.

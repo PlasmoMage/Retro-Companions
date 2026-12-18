@@ -19,7 +19,8 @@ function readPsx(R) {
     who: R.who ? (R.who[1][at(R.who[0])] || R.who[1][0]) : '', stage: -1, bossHp: -1, boss: -1, found: {}, more: [], hunters: null, story: [] };
   L.suit = R.suit && !zero ? (R.suit[1][at(R.suit[0])] || '') : '';
   L.armor = zero || !R.armorBits ? [] : R.armorBits.map(function (m) { return !!(at(R.armor) & m); });
-  L.subs = R.subtanks.map(function (t) { var own = !!(at(t[0]) & t[1]); return { own: own, fill: own ? Math.max(0, at(t[2]) - 0x80) : 0 }; });
+  L.subs = R.subtanks.map(function (t) { var own = !!(at(t[0]) & t[1]); return { own: own, fill: own && t[2] ? Math.max(0, at(t[2]) - 0x80) : null }; });
+  L.counts = (R.counts || []).map(function (c) { return at(c[1]) + (c[2] ? at(c[2]) * 256 : 0); });
   L.extras = (R.extrasLive || []).map(function (e) { return !!(at(e[0]) & e[1]); });
   L.weapons = R.beatenBits.map(function (m, k) {
     var bar = !zero || (R.zeroEnergy || []).indexOf(k) >= 0;
@@ -68,7 +69,7 @@ function liveInvHtml(L) {
   if (G.ram.found) G.bosses.forEach(function (b) { var f = L.found[b[0]]; h += '<span class="pill' + (f && f[0] ? ' on' : '') + '">\u2665 ' + esc(b[0].split(' ').pop()) + '</span>'; });
   else for (var i = 0; i < G.hearts; i++) h += '<span class="pill' + (i < L.hearts ? ' on' : '') + '">\u2665</span>';
   h += '</div><h3>Sub Tanks ' + L.subs.filter(function (t) { return t.own; }).length + ' / ' + G.subtanks + '</h3><div class="ticks">';
-  L.subs.forEach(function (t, k) { h += '<span class="pill' + (t.own ? ' on' : '') + '">S' + (k + 1) + (t.own ? ' ' + t.fill + (G.ram.subFull ? '/' + G.ram.subFull : '') : '') + '</span>'; });
+  L.subs.forEach(function (t, k) { h += '<span class="pill' + (t.own ? ' on' : '') + '">S' + (k + 1) + (t.own && t.fill !== null ? ' ' + t.fill + (G.ram.subFull ? '/' + G.ram.subFull : '') : '') + '</span>'; });
   h += '</div>';
   if (L.suit) h += '<h3>Armor</h3><div class="ticks"><span class="pill on">' + esc(L.suit) + '</span></div>';
   if (!L.zero && G.armor.length) {
@@ -78,13 +79,16 @@ function liveInvHtml(L) {
   }
   h += '<h3>' + (L.zero ? 'Techniques' : 'Weapons') + '</h3>';
   G.bosses.forEach(function (b, k) {
-    var w = L.weapons[k], name = L.zero && b[4] ? b[4] : b[1];
+    var w = L.weapons[k], name = L.zero ? (b[4] || 'From ' + b[0]) : b[1];
     h += '<div class="wrow' + (w && w.own ? '' : ' off') + '"><span>' + esc(name) + '</span>' + (w && w.own ? (w.bar === false ? '<em>learned</em>' : meter(w.energy, G.ram.weaponFull)) : '<em>not yet</em>') + '</div>';
   });
   (G.ram.moreWeapons || []).forEach(function (m, k) {
     var w = L.more[k];
     h += '<div class="wrow' + (w.own ? '' : ' off') + '"><span>' + esc(m[0]) + '</span>' + (w.own ? meter(w.energy, G.ram.weaponFull) : '<em>not yet</em>') + '</div>';
   });
+  if (L.counts && L.counts.length) {
+    h += '<div class="ticks">' + G.ram.counts.map(function (c, k) { return '<span class="pill on">' + esc(c[0]) + ' ' + L.counts[k] + '</span>'; }).join('') + '</div>';
+  }
   if (L.story.length) {
     h += '<h3>Story</h3>';
     G.ram.story.forEach(function (e, k) {
@@ -173,8 +177,8 @@ window.PACK = {
   name: 'MMX Companion',
   pages: [{ id: 'inv', label: 'INVENTORY', short: 'ITEMS' }, { id: 'map', label: 'MAP' }, { id: 'help', label: 'HELP' }],
   cover: {
-    norom: 'Choose your Mega Man X, X2 or X3 ROM (SNES, USA) or your Mega Man X4 or X5 disc (PS1, USA) to begin.',
-    badrom: 'That file is not Mega Man X, X2 or X3 for the SNES (USA) or Mega Man X4 or X5 for the PS1 (USA).'
+    norom: 'Choose your Mega Man X, X2 or X3 ROM (SNES, USA) or your Mega Man X4, X5 or X6 disc (PS1, USA) to begin.',
+    badrom: 'That file is not Mega Man X, X2 or X3 for the SNES (USA) or Mega Man X4, X5 or X6 for the PS1 (USA).'
   },
   disclaimer: 'Fan-made and not affiliated with Capcom or Nintendo. No game files are included: you use your own.',
   setGame: function (g) { G = MMX.GAMES[g] || null; live = null; openStage = -1; return G ? { title: G.title, short: G.short } : null; },

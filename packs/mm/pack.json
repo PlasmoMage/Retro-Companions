@@ -1,9 +1,9 @@
 {
   "id": "mm",
   "name": "Mega Man Companion",
-  "about": "Mega Man 1-6 (NES, USA), read live from the game: life, lives, E-Tanks, weapons and energy, boss health; MAP and HELP.",
+  "about": "Mega Man 1-6 (NES, USA) and Mega Man I-V (Game Boy, USA), read live from the game: life, lives, tanks, weapons and energy, bosses beaten, boss health (NES), P-chips (IV, V); MAP and HELP.",
   "appId": "com.plasmomage.mmnescompanion",
-  "version": "0.3",
+  "version": "0.4",
   "keystore": "mmnescompanion",
   "agent": "MMNESCompanion",
   "filePrefix": "n",
@@ -15,6 +15,11 @@
     { "id": 3, "system": "nes", "crc32": "603AAA57", "name": "Mega Man 3 (NES, USA)" },
     { "id": 4, "system": "nes", "crc32": "18A2E74F", "name": "Mega Man 4 (NES, USA, Rev 1)" },
     { "id": 5, "system": "nes", "crc32": "3EDCF7E8", "name": "Mega Man 5 (NES, USA)" },
-    { "id": 6, "system": "nes", "crc32": "988798A8", "name": "Mega Man 6 (NES, USA)" }
+    { "id": 6, "system": "nes", "crc32": "988798A8", "name": "Mega Man 6 (NES, USA)" },
+    { "id": 7, "system": "gb", "header": "MEGAMAN", "checksum": "C25B", "name": "Mega Man: Dr. Wily's Revenge (Game Boy, USA)" },
+    { "id": 8, "system": "gb", "header": "MEGA MAN 2", "checksum": "E6C4", "name": "Mega Man II (Game Boy, USA)" },
+    { "id": 9, "system": "gb", "header": "MEGAMAN3", "checksum": "4AD3", "name": "Mega Man III (Game Boy, USA)" },
+    { "id": 10, "system": "gb", "header": "MEGAMAN4", "checksum": "8CD1", "name": "Mega Man IV (Game Boy, USA)" },
+    { "id": 11, "system": "gb", "header": "MEGAMAN5", "checksum": "108E", "name": "Mega Man V (Game Boy, USA)" }
   ]
 }

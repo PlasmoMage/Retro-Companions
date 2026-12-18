@@ -244,6 +244,9 @@ and its 16-bit values read the other way round. A Genesis game is matched by the
 SAVE DUMP TO DOWNLOADS writes all of it to a file for a closer look. `docs/RAM_X1.md` shows how the Mega Man X addresses were found and written down.
 
 On a computer, `tools/build_native.sh host` builds `out/host/probe`. It runs the same cores from a script (the system follows the ROM's extension: .sfc/.smc, .nes, .gba, .nds, .md/.gen/.bin, .gb/.gbc; `touch` and `drag` work the DS lower screen): press buttons, peek and poke memory, read cartridge save RAM (`speek`), and take screenshots.
+`out/host/poke_scan` (`tests/poke_scan.c`, built with it) finds what a screen is drawn from: from a save state it writes
+each byte of a range in turn, runs a few frames (to open the pause screen, say) and lists the bytes that changed the
+picture. `packs/mm/RAM.md` shows it used on the Game Boy Mega Man games.
 
 ## Building
 

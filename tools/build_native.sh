@@ -105,7 +105,7 @@ if [ "$T" = android ]; then
     -L"$SYS/usr/lib" -lbuiltins -llog -lm -ldl -lc -o "$O/libmmxdual.so"
 else
   $CC -O2 -g -Wall -DL2_TEST_OPTIONS -I"$H" -I"$ROOT/native" -c "$ROOT/native/l2core.c" -o "$O/l2core.o"
-  for t in native_test probe; do
+  for t in native_test probe poke_scan; do
     $CC -O2 -g -Wall -I"$ROOT/native" -I"$ROOT/tests" -c "$ROOT/tests/$t.c" -o "$O/$t.o"
     $CC "$O/$t.o" "$O/l2core.o" -ldl -lm -o "$O/$t"
   done

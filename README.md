@@ -144,6 +144,7 @@ HLE BIOS; `licenses/PCSX-ReARMed-GPL-2.0.txt`, and the libraries built into it i
 Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1; `licenses/Fonts-OFL-1.1.txt`), and a digits-only subset of Roboto
 (Apache-2.0; `licenses/Roboto-Apache-2.0.txt`).
 Mega Man X Companion's launcher icon (1.4 on), Zelda GBC Companion's (0.2 on), MMBN Companion's, Castlevania Companion's (0.3 on), Mega Man Companion's (0.3 on), FF Companion's (0.3 on) and GS Companion's were generated with ChatGPT (OpenAI) and supplied by the project owner.
+The Mega Man Companion franchise app's launcher icon (0.2 on) is drawn from plain shapes by `tools/megaman_icon.py` (no character art).
 Retro Companions' launcher icon (0.6 on; the current one from 0.8 on) was generated with ChatGPT (OpenAI) and supplied by the project owner.
 The BN3 mystery data and job flags in `packs/mmbn/bn3quests.js` come from the Archipelago MMBN3 world (MIT; `licenses/Archipelago-MIT.txt`).
 The Spyro addresses and level, orb, egg and skill point lists in `packs/spyro/data.js` come from the Archipelago worlds for the three

@@ -44,11 +44,12 @@ over 0.1 (same signing key) and keeps your ROM folder, saves and save states.
 - Mega Man & Bass: whether you play Mega Man or Bass, life, lives, the eight weapons with their energy, Rush Search,
   Beat and Eddie or Treble Boost, and bolts. Not yet: the CDs and the parts bought from Auto.
 - MAP ticks off the bosses beaten in each game, from the weapons you own.
+- Its own launcher icon (a life bar and a charged shot), in place of the one app's.
 - Mega Man 1-6, X1-X3 and Battle Network: the same pages as in 0.1 (and as MM Companion 0.3, MMX Companion 1.4 and
   MMBN Companion 0.3).
 - Test build: checked on a computer, not yet on a handheld.
 
-SHA-256 of Mega-Man-Companion-0.2.apk: `7ac754aadd72b3a8bc28a578f5a75f0d84a1f3bbefecf41ff9229bf7f7ee17d3`
+SHA-256 of Mega-Man-Companion-0.2.apk: `f1579d98367c724bca315123a92dd4071003ab1d2239cf9fa6eecf389791ab90`
 (signing certificate SHA-256: `406d75d08b36487903688ead62585f47daefaafb5987d7e44aeef833e1b04ad5`)
 
 ### Version 0.1
@@ -63,7 +64,7 @@ MM, MMX and MMBN Companion, which stay until Mega Man Companion covers the rest 
 - Everything else as in Retro Companions 0.9: ROM folder, save sync folder, save states, achievements, cheats.
 - Saves and states are not carried over from the old apps yet: each app keeps its own. How to move them comes with the
   step that retires the old apps.
-- Test build: checked on a computer, not yet on a handheld. Uses the one app's icon until it has its own.
+- Test build: checked on a computer, not yet on a handheld. Uses the one app's icon (0.2 has its own).
 
 0.1 is replaced by 0.2 and no longer in this folder.
 

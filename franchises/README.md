@@ -43,7 +43,8 @@ for a system. `theme` is only where the app starts: the player's own choice (⚙
 always wins. The all-in-one app starts in Modern Slate.
 
 Icons: the project owner supplies each app's icon (no publisher logos or character art). Until then the build uses the
-one app's icon.
+one app's icon. Mega Man Companion's (0.2 on) is `megaman-icon/`, drawn from plain shapes (a life bar, a charged shot,
+a bolt) by `tools/megaman_icon.py`; replace that folder to change it.
 
 ## Building
 

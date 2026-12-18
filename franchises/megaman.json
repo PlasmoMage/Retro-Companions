@@ -5,7 +5,7 @@
   "version": "0.2",
   "keystore": "megamancompanion",
   "agent": "MegaManCompanion",
-  "icon": null,
+  "icon": "megaman-icon",
   "packs": ["mm", "mmx", "mmbn"],
   "systems": ["nes", "snes", "gba", "nds", "psx", "gb"],
   "theme": "neon"

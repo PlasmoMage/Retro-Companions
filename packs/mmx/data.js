@@ -246,7 +246,45 @@ var MMX = (function () {
     }
   };
 
-  var GAMES = { 1: X1, 2: X2, 3: X3, 4: X4 };
+  // Mega Man X5 (PS1, USA): bosses in the order of their bit; weapon and Zero technique names as the pause screen shows
+  // them. Weaknesses and stage names are not written up yet (null): they are left out rather than guessed.
+  var X5 = {
+    title: 'Mega Man X5', short: 'X5', psx: true,
+    bosses: [
+      ['Grizzly Slash', 'C-Shot', null, null, 'C-Sword'],
+      ['Dark Dizzy', 'Dark Hold', null, null, 'Dark Hold'],
+      ['Duff McWhalen', 'Goo Shaver', null, null, 'F-Splasher'],
+      ['Mattrex', 'Ground Fire', null, null, 'Quake Blazer'],
+      ['Squid Adler', 'Tri-Thunder', null, null, 'E-Blade'],
+      ['Izzy Glow', 'F-Laser', null, null, 'C-Flasher'],
+      ['Axle the Red', 'Spike Ball', null, null, 'Twin Dream'],
+      ['The Skiver', 'Wing Spiral', null, null, 'W-Shredder']
+    ],
+    hearts: 8, subtanks: 2,
+    armor: [], extras: ['Weapon Tank', 'EX Tank'],
+    tips: [
+      'You choose X or Zero at the start and can switch between stages. Zero learns a technique from each boss instead of a weapon.',
+      'Rescued Reploids can give you parts; ones left behind can be lost to the Sigma virus.',
+      'Save to a memory card at Hunter Base between stages.'
+    ],
+    // PS1 main RAM (80000000 = 0), checked with tests/probe.c on the USA disc (SLUS-01334): see docs/RAM_X5.md.
+    ram: {
+      layout: 'psx',
+      block: [0x0D1C00, 0xC0],                              // the progress the game saves
+      obj: [0x09A0A0, 0x100],                               // the player
+      hp: 0x09A0FC, maxHp: [0x0D1C47, 0x0D1C48], lives: 0x0D1C45,   // max life: X's, Zero's
+      who: [0x0D1C44, ['X', 'Zero']],
+      hearts: [0x0D1C80, 0xFF],
+      suit: [0x0D1C49, { 0: 'No armor', 1: 'Fourth Armor' }], // X: the armor worn (other values not identified yet)
+      beaten: 0x0D1C4C, beatenBits: [0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80],
+      energy: 0x09A14A, energyStep: 2, weaponFull: 288,     // halfwords in the player, by bit number
+      zeroEnergy: [1, 5, 6],                                // Zero: Dark Hold, C-Flasher, Twin Dream
+      subtanks: [[0x0D1C7F, 0x10, 0x0D1C76], [0x0D1C7F, 0x20, 0x0D1C77]], subFull: 32,
+      extrasLive: [[0x0D1C7F, 0x40], [0x0D1C7F, 0x80]]
+    }
+  };
+
+  var GAMES = { 1: X1, 2: X2, 3: X3, 4: X4, 5: X5 };
 
   return { GAMES: GAMES };
 })();

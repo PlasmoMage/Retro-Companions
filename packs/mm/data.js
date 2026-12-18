@@ -384,5 +384,30 @@ var MM = (function () {
     }
   };
 
-  return { GAMES: { 1: MM1, 2: MM2, 3: MM3, 4: MM4, 5: MM5, 6: MM6, 7: GB1, 8: GB2, 9: GB3, 10: GB4, 11: GB5, 12: MM7, 13: MMB } };
+  // Mega Man 8 (PS1, USA, SLUS-00453). Offsets into the PS1's main RAM (0x80000000 = 0). See RAM.md.
+  var MM8 = {
+    title: 'Mega Man 8', short: 'MM8', moreLabel: 'From Dr. Light', groups: HALVES,
+    bosses: [
+      ['Tengu Man', 'Tornado Hold', null], ['Frost Man', 'Ice Wave', null], ['Clown Man', 'Thunder Claw', null], ['Grenade Man', 'Flash Bomb', null],
+      ['Sword Man', 'Flame Sword', null], ['Search Man', 'Homing Sniper', null], ['Astro Man', 'Astro Crush', null], ['Aqua Man', 'Water Balloon', null]
+    ],
+    tips: [
+      'Bolts are hidden in the stages; spend them on parts in Dr. Light\'s lab between stages.',
+      'The pause screen\'s ITEM page shows the Rush adaptors and the parts you have.',
+      'The game saves to a memory card; save states keep your place too.'
+    ],
+    ram: {
+      ranges: [[0x15E283, 1], [0x16D2F0, 2], [0x1B1EAC, 0x28], [0x1C3370, 1]],
+      mask: 0x7F, full: 40, hp: 0x15E283, lives: 0x1C3370, livesShown: 0,
+      tanks: [],
+      counts: [['Bolts', 0x16D2F0, 0x16D2F1]],
+      // one 4-byte entry per weapon from 1B1EAC: Mega Buster, Mega Ball, Flash Bomb, Thunder Claw, Ice Wave, Tornado Hold, Water
+      // Balloon, Flame Sword, Homing Sniper, Astro Crush: byte 0 nonzero when owned, byte 3 the energy (40 full)
+      weapons: [[0x1B1EC3, 0x1B1EC0, 0xFF], [0x1B1EBF, 0x1B1EBC, 0xFF], [0x1B1EBB, 0x1B1EB8, 0xFF], [0x1B1EB7, 0x1B1EB4, 0xFF],
+                [0x1B1ECB, 0x1B1EC8, 0xFF], [0x1B1ECF, 0x1B1ECC, 0xFF], [0x1B1ED3, 0x1B1ED0, 0xFF], [0x1B1EC7, 0x1B1EC4, 0xFF]],
+      more: [['Mega Ball', 0x1B1EB3, 0x1B1EB0, 0xFF]]
+    }
+  };
+
+  return { GAMES: { 1: MM1, 2: MM2, 3: MM3, 4: MM4, 5: MM5, 6: MM6, 7: GB1, 8: GB2, 9: GB3, 10: GB4, 11: GB5, 12: MM7, 13: MMB, 14: MM8 } };
 })();

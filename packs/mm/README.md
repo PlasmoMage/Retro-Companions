@@ -1,10 +1,10 @@
-# Mega Man Companion (NES, Game Boy, SNES and GBA)
+# Mega Man Companion (NES, Game Boy, SNES, GBA and PS1)
 
 Part of [Retro Companions](../../README.md). Game pack: this folder. In the one app this pack is built in. Also built into Mega Man Companion 0.2 ([downloads](../../downloads/README.md#mega-man-companion-version-02)), the Mega Man franchise app, with the same pages.
 
 A companion for **Mega Man 1, 2, 3, 4, 5 and 6** (NES, USA) and, from pack 0.4, **Mega Man I, II, III, IV and V**
-(Game Boy, USA), and from pack 0.5 **Mega Man 7** (SNES, USA) and **Mega Man & Bass** (GBA, USA). The Game Boy, SNES
-and GBA games play in the one app and in Mega Man Companion, not in the NES app below.
+(Game Boy, USA), and from pack 0.5 **Mega Man 7** (SNES, USA) and **Mega Man & Bass** (GBA, USA), and from pack 0.6 **Mega Man 8** (PS1, USA).
+The Game Boy, SNES, GBA and PS1 games play in the one app and in Mega Man Companion, not in the NES app below.
 
 **NES app, version 0.3**: [download MM-Companion-0.3.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-nes/MM-Companion-0.3.apk) (also in `downloads/mega-man-nes/`). Android 7.0 or newer.
 Test build: checked in the emulator on a computer, not yet on a handheld.
@@ -45,9 +45,10 @@ memory for the pictures at the addresses the page reads; life and lives are the 
 <p align="center">
   <img src="docs/screenshots/mega-man-7.png" width="32%" alt="Mega Man 7 in its opening stage on the top screen, its INVENTORY page on the bottom">
   <img src="docs/screenshots/mega-man-and-bass.png" width="32%" alt="Mega Man & Bass, playing as Bass, in the first stage on the top screen, its INVENTORY page on the bottom">
+  <img src="docs/screenshots/mega-man-8.png" width="32%" alt="Mega Man 8 in the intro stage on the top screen, its INVENTORY page on the bottom">
 </p>
 
-Mega Man 7 (bsnes) and Mega Man & Bass (mGBA, playing as Bass) the same way: weapons, tanks and bolts set through memory
+Mega Man 7 (bsnes), Mega Man & Bass (mGBA, playing as Bass) and Mega Man 8 (Beetle PSX, shown at 4:3) the same way: weapons, tanks and bolts set through memory
 at the addresses the page reads; life, lives and the character are the game's own.
 
 ## What works now
@@ -72,6 +73,8 @@ at the addresses the page reads; life, lives and the character are the game's ow
   both sets of four Robot Masters.
 - **Mega Man & Bass (pack 0.5, GBA):** which character you play, life, lives, the eight weapons with their energy, Rush
   Search, Beat and Eddie (Mega Man) or Treble Boost (Bass), and bolts. MAP ticks off the eight Robot Masters.
+- **Mega Man 8 (pack 0.6, PS1):** life, lives, the eight weapons with their energy, the Mega Ball and bolts. MAP ticks
+  off the eight Robot Masters. Recognised by the disc's serial (SLUS-00453).
 - Memory map, with how each address was found: [packs/mm/RAM.md](RAM.md).
 - From the base app: 8 save-state slots, fast-forward, screen filters, RetroAchievements (softcore), button mapping.
 - Build: `PACK=mm tools/build_apk.sh` (signed with `tools/mmnescompanion.keystore`, kept out of git).
@@ -80,4 +83,5 @@ at the addresses the page reads; life, lives and the character are the game's ow
 - The Game Boy games: the current stage, boss life, weaknesses, Mega Man V's MH, CL and PG items.
 - Mega Man 7 and Mega Man & Bass: the current stage, boss life, weaknesses; Mega Man & Bass's CDs (the count isn't
   stored where it could be found yet, see RAM.md) and the parts bought from Auto.
+- Mega Man 8: the current stage, boss life, the parts bought from Dr. Light and Rush's adaptors (see RAM.md).
 - Boss life in Mega Man 5 and 6; where Mega Man 4's Wire and Balloon, Mega Man 5's plates and Mega Man 6's Energy Balancer are found.

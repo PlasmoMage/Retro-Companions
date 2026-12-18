@@ -1,4 +1,4 @@
-# Mega Man 1-6 (NES), I-V (Game Boy), 7 (SNES) and Mega Man & Bass (GBA) RAM map (USA)
+# Mega Man 1-6 (NES), I-V (Game Boy), 7 (SNES), Mega Man & Bass (GBA) and 8 (PS1) RAM map (USA)
 
 Offsets are the NES CPU's address space (RAM 0000-07FF), the same as RetroAchievements uses. Everything here was checked
 in the desktop harness (`tests/probe.c`, FCEUmm) on these ROMs (CRC32 of the file without its 16-byte header):
@@ -285,3 +285,23 @@ byte that differs between a Mega Man and a Bass game; then `tests/poke_scan.c` o
 
 Not found: the CDs. Page 2 shows a CD count, but writing every byte within 16 of each RAM address the ROM points at, and
 whole blocks around the busiest ones, never changed it; it is likely counted from data stored elsewhere. Not read yet.
+
+# Mega Man 8 (PS1, USA)
+
+Disc: Mega Man 8 (USA), serial SLUS-00453, played in the probe's PS1 core (Beetle PSX, Lightrec). The pack reads the PS1's
+2 MB of main RAM from 80000000 at offset 0, so 801B1EAC is `1B1EAC` here. Found in our own probing: life by taking real
+hits in the intro stage and comparing RAM, the rest from the new-game code (it clears the progress bytes, at 80100984)
+and then `tests/poke_scan.c` over those bytes with the pause screen open. Pokes into code (below about `115000`) crash
+the recompiler, so the scans kept to data.
+
+| Offset | What | Checked |
+|---|---|---|
+| `15E283` | Life (40 full), in the player object at `15E200` | HUD: 40 to 37 to 33 on two hits; writing 0A sets the HUD and pause bars |
+| `1C3370` | Lives (shown as is; the stage-start code at 80100B7C tops it up) | HUD and pause screen |
+| `16D2F0`-`16D2F1` | Bolts, low and high byte | pause ITEM page: 0F shows 15, 01 shows 01 |
+| `1B1EAC` | Weapon table: 16 entries of 4 bytes; byte 0 owned (cleared by the new-game code), byte 3 energy (40 full) | pause weapon page, one entry at a time |
+| entries 0-9 | Mega Buster, Mega Ball, Flash Bomb, Thunder Claw, Ice Wave, Tornado Hold, Water Balloon, Flame Sword, Homing Sniper, Astro Crush | as above; entries 10-15 show nothing |
+
+Not read: the parts bought from Dr. Light and Rush's adaptors. `16D2F2` onward lists the bought part item ids (the ITEM
+page's POWER UP row follows it) and the stage-start code at 80101700 rebuilds a 24-byte table at `1C3340` from it (poking
+that table shows the Rush icons), but which id is which part was not worked out.

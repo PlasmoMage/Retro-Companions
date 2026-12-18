@@ -150,8 +150,8 @@ window.PACK = {
   name: 'Mega Man Companion',
   pages: [{ id: 'inv', label: 'INVENTORY', short: 'ITEMS' }, { id: 'map', label: 'MAP' }, { id: 'help', label: 'HELP' }],
   cover: {
-    norom: 'Choose your Mega Man ROM (USA: Mega Man 1-6 for the NES, I-V for the Game Boy, 7 for the SNES, or Mega Man & Bass for the GBA) to begin.',
-    badrom: 'That file is not one of the Mega Man games this page knows (USA: 1-6 NES, I-V Game Boy, 7 SNES, Mega Man & Bass GBA).'
+    norom: 'Choose your Mega Man ROM (USA: Mega Man 1-6 for the NES, I-V for the Game Boy, 7 for the SNES, Mega Man & Bass for the GBA, or the Mega Man 8 disc for the PS1) to begin.',
+    badrom: 'That file is not one of the Mega Man games this page knows (USA: 1-6 NES, I-V Game Boy, 7 SNES, Mega Man & Bass GBA, 8 PS1).'
   },
   disclaimer: 'Fan-made and not affiliated with Capcom or Nintendo. No game files are included: you use your own.',
   setGame: function (g) { G = MM.GAMES[g] || null; live = null; openStage = -1; return G ? { title: G.title, short: G.short } : null; },

@@ -4,10 +4,13 @@
  * Used to map the Game Boy Mega Man games (packs/mm/RAM.md): a save state in a stage, then "t:START r60" to open the pause
  * screen, where each weapon, tank and counter is drawn from memory.
  *   usage: poke_scan ROM STATE FROM TO VALUE "SCRIPT" [X0 Y0 X1 Y1]
- *   FROM, TO: hex, TO not included. VALUE: a hex byte, or "x" (the byte xor FF), "inc" or "dec" (the byte +1 / -1).
+ *   FROM, TO: hex, TO not included; or FROM "@FILE", a file of hex addresses one per line (TO is then ignored), to scan
+ *   only some bytes, e.g. those that hold a value the screen shows. VALUE: a hex byte, or "x" (the byte xor FF), "inc" or "dec" (the byte +1 / -1).
  *   SCRIPT: space-separated steps: rN run N frames; hN:BUTTONS hold buttons N frames; t:BUTTONS tap (4 frames held, 12 not);
  *   buttons as in probe.c (B Y SELECT START UP DOWN LEFT RIGHT A X L R, joined with +).
- * A write can stop a game from drawing at all; give each run a time limit (timeout) and scan in pieces. */
+ * A write can stop a game from drawing at all; give each run a time limit (timeout) and scan in pieces. A write into code can
+ * also end the process (the PS1 core's recompiler gives up): with POKE_SCAN_TRACE=1 each address is printed to stderr
+ * ("@ADDR") before it is written, so a wrapper can start again after the last one. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -44,15 +47,25 @@ int main(int argc, char **argv) {
   if (!f || fread(st, 1, n, f) != n) { fputs("bad state\n", stderr); return 1; }
   fclose(f);
   uint32_t from = strtoul(argv[3], 0, 16), to = strtoul(argv[4], 0, 16);
+  static uint32_t list[1 << 21]; size_t nl = 0;
+  if (argv[3][0] == '@') {
+    FILE *lf = fopen(argv[3] + 1, "r"); char ln[64];
+    if (!lf) { fputs("bad list\n", stderr); return 1; }
+    while (nl < sizeof list / sizeof list[0] && fgets(ln, sizeof ln, lf)) if (ln[0] > ' ') list[nl++] = strtoul(ln, 0, 16);
+    fclose(lf); from = 0; to = (uint32_t)nl;
+  }
   const char *val = argv[5], *sc = argv[6];
   int x0 = 0, y0 = 0, x1 = 1 << 20, y1 = 1 << 20;
   if (argc >= 11) { x0 = atoi(argv[7]); y0 = atoi(argv[8]); x1 = atoi(argv[9]); y1 = atoi(argv[10]); }
+  int trace = getenv("POKE_SCAN_TRACE") != NULL;
   l2_state_load(st, n); script(sc); grab(base);
-  for (uint32_t a = from; a < to; a++) {
+  for (uint32_t i = from; i < to; i++) {
+    uint32_t a = nl ? list[i] : i;
     l2_state_load(st, n);
     uint8_t v, w; l2_read(a, &v, 1);
     w = !strcmp(val, "inc") ? v + 1 : !strcmp(val, "dec") ? v - 1 : !strcmp(val, "x") ? v ^ 0xFF : (uint8_t)strtoul(val, 0, 16);
     if (w == v) continue;
+    if (trace) { fprintf(stderr, "@%X\n", a); fflush(stderr); }
     l2_write(a, &w, 1); script(sc); grab(cur);
     int c = 0, bx0 = 1 << 20, by0 = 1 << 20, bx1 = -1, by1 = -1;
     for (int y = y0; y < H && y <= y1; y++)

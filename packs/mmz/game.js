@@ -1,0 +1,143 @@
+(function () {
+// The Mega Man Zero pack (Mega Man Zero 1-4, GBA, USA): the STATUS and GEAR pages. GPL-3.0-or-later.
+// What each game keeps where is in data.js (MMZ); the shell (assets/shell.js) does everything else; see docs/TEMPLATE.md.
+'use strict';
+var S = window.SHELL, esc = S.esc, mem = S.mem;
+var G = null, live = null;
+
+// ---------------------------------------------------------------- live reading
+// Each game's addresses lie within a few KB of EWRAM: read that span once per update.
+function span(R) {
+  var a = [];
+  Object.keys(R).forEach(function (k) {
+    var v = R[k];
+    if (typeof v === 'number') a.push(v);
+    else if (Array.isArray(v)) a.push(v[0], v[0] + (v[1] || 1));
+    else if (v && typeof v === 'object') Object.keys(v).forEach(function (j) { a.push(v[j]); });
+  });
+  var lo = Math.min.apply(null, a), hi = Math.max.apply(null, a) + 4;
+  return [lo, hi - lo];
+}
+function readLive() {
+  var R = G && G.ram;
+  if (!R) return null;
+  if (!G.span) G.span = span(R);
+  var lo = G.span[0], b = mem(lo, G.span[1]);
+  if (b.length < G.span[1]) return null;
+  var u8 = function (a) { return b[a - lo]; };
+  var u16 = function (a) { return b[a - lo] | b[a - lo + 1] << 8; };
+  var u32 = function (a) { return (u16(a) + u16(a + 2) * 65536) >>> 0; };
+  var bits = function (a, n) { var v = 0; for (var i = 0; i < n; i++) v += b[a - lo + i] * Math.pow(256, i); return v; };
+  var L = { life: u8(R.life), lives: u8(R.lives), rank: u8(R.rank), crystals: u16(R.crystals), time: u32(R.time) };
+  L.maxLife = R.maxLife ? u8(R.maxLife) : 0;
+  L.tanks = [];
+  // Zero 1: a count, then a fill byte per tank; Zero 3 and 4: a fill byte per tank, 0xFF for one not found
+  if (R.tanks !== undefined) for (var k = 0; k < 4; k++) {
+    var f = u8(R.tanks + k);
+    L.tanks.push(R.tankCount !== undefined ? (k < u8(R.tankCount) ? f : -2) : f === 0xFF ? -2 : f);
+  }
+  if (R.weapons) {
+    var own = u8(R.weapons.own);
+    L.weapons = G.weapons.map(function (w, i) { return { own: !!(own & 1 << i), lv: Math.min(w[1], u8(R.weapons.lv + i) + 1) }; });
+  }
+  if (R.ex) L.ex = bits(R.ex[0], R.ex[1]);
+  // Cyber-elves as one list, each 0 (not found), 1 (found) or 3 (found and used): Zero 1 keeps two bit fields,
+  // Zero 3 a byte per elf (bit 0 found, bit 1 used)
+  var nElves = G.elves ? G.elves.reduce(function (n, t) { return n + t[1].length; }, 0) : 0;
+  if (R.elfBits) {
+    var half = R.elfBits[1] / 2;
+    L.elfList = [];
+    for (var e = 0; e < nElves; e++) {
+      var bit = e + 1, f = u8(R.elfBits[0] + (bit >> 3)) >> (bit & 7) & 1, a = u8(R.elfBits[0] + half + (bit >> 3)) >> (bit & 7) & 1;
+      L.elfList.push(f ? (a ? 1 : 3) : 0);
+    }
+  }
+  if (R.elfList) { L.elfList = []; for (var q = 0; q < R.elfList[1]; q++) L.elfList.push(u8(R.elfList[0] + q)); }
+  if (R.elf) L.elf = { carried: u8(R.elf.carried) !== 0xFF, lv: [0, 1, 2].map(function (i) { return u8(R.elf.lv + i); }), max: u8(R.elf.max) };
+  return L;
+}
+
+function meter(cur, max) { var pct = max ? Math.max(0, Math.min(100, Math.round(cur * 100 / max))) : 0; return '<i class="meter"><b style="width:' + pct + '%"></b></i>'; }
+function clock(f) {
+  var s = Math.floor(f / 60), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  return h + ':' + (m < 10 ? '0' : '') + m + '\'' + (s % 60 < 10 ? '0' : '') + s % 60;
+}
+function rank(v) { return MMZ.RANKS[v] || '?'; }
+function stars(n, max) { var s = ''; for (var i = 0; i < max; i++) s += i < n ? '\u2605' : '\u2606'; return s; }
+
+// ---------------------------------------------------------------- STATUS
+function statusHtml() {
+  var L = live, h = '';
+  if (!L) return '<div class="dim">Waiting for the game...</div>';
+  var max = L.maxLife || 32;
+  h += '<div class="card"><div class="top"><b>Life ' + L.life + (L.maxLife ? ' / ' + L.maxLife : '') + '</b><span>Zero \u00d7' + L.lives + '</span></div>' +
+    meter(L.life, max) + '</div>';
+  h += '<div class="zstats">' +
+    '<div><em>Level</em><b class="rank">' + rank(L.rank) + '</b></div>' +
+    '<div><em>E-Crystals</em><b>' + L.crystals + '</b></div>' +
+    '<div><em>Play time</em><b>' + clock(L.time) + '</b></div></div>';
+  h += '<h3>Sub Tanks</h3>';
+  var got = L.tanks.filter(function (t) { return t !== -2; }).length;
+  if (!got) h += '<div class="dim">None found yet.</div>';
+  else h += L.tanks.map(function (t, i) {
+    if (t === -2) return '<div class="wrow off"><span>Sub Tank ' + (i + 1) + '</span><em>not yet</em></div>';
+    return '<div class="wrow"><span>Sub Tank ' + (i + 1) + '</span>' + meter(t, 32) + '</div>';
+  }).join('');
+  return h;
+}
+
+// ---------------------------------------------------------------- GEAR
+function gearHtml() {
+  var L = live, h = '';
+  if (!L) return '<div class="dim">Waiting for the game...</div>';
+  if (L.weapons) {
+    h += '<h3>Weapons</h3>';
+    h += L.weapons.map(function (w, i) {
+      var name = G.weapons[i][0];
+      return '<div class="wrow' + (w.own ? '' : ' off') + '"><span>' + esc(name) + '</span><em>' +
+        (w.own ? '<span class="stars" title="Level ' + w.lv + ' of ' + G.weapons[i][1] + '">' + stars(w.lv, G.weapons[i][1]) + '</span> Lv ' + w.lv : 'not yet') + '</em></div>';
+    }).join('');
+  }
+  if (G.ex) {
+    var n = 0; G.ex.forEach(function (x, i) { if (L.ex & Math.pow(2, i)) n++; });
+    h += '<h3>EX skills <span class="dim">' + n + ' / ' + G.ex.length + '</span></h3><div class="ticks">';
+    h += G.ex.map(function (x, i) { return '<span class="pill' + (L.ex & Math.pow(2, i) ? ' on' : '') + '">' + esc(x) + '</span>'; }).join('');
+    h += '</div>';
+  }
+  if (L.elfList) {
+    var have = L.elfList.filter(function (v) { return v & 1; }).length, used = L.elfList.filter(function (v) { return (v & 3) === 3; }).length;
+    h += '<h3>Cyber-elves <span class="dim">' + have + ' / ' + L.elfList.length + (used ? ', ' + used + ' used' : '') + '</span></h3>';
+    var at = 0;
+    G.elves.forEach(function (t) {
+      var part = L.elfList.slice(at, at + t[1].length), got = part.filter(function (v) { return v & 1; }).length;
+      h += '<div class="dim">' + t[0] + ' ' + got + ' / ' + t[1].length + '</div><div class="ticks">' + t[1].map(function (x, i) {
+        var v = part[i];
+        return '<span class="pill' + (v & 1 ? (v & 2 ? ' used' : ' on') : '') + '"' + ((v & 3) === 3 ? ' title="used"' : '') + '>' + esc(x) + '</span>';
+      }).join('') + '</div>';
+      at += t[1].length;
+    });
+  }
+  if (L.elf) {
+    h += '<h3>Cyber-elf</h3>';
+    if (!L.elf.carried) h += '<div class="dim">No elf carried yet.</div>';
+    else h += ['Nurse', 'Animal', 'Hacker'].map(function (t, i) { return '<div class="wrow"><span>' + t + '</span><em>Lv ' + L.elf.lv[i] + '</em></div>'; }).join('') +
+      '<div class="dim">Total ' + (L.elf.lv[0] + L.elf.lv[1] + L.elf.lv[2]) + ' of ' + L.elf.max + '.</div>';
+  }
+  if (G.notYet) h += '<h3>Not read yet</h3><div class="dim">' + esc(G.notYet) + '</div>';
+  return h;
+}
+
+window.PACK = {
+  name: 'Mega Man Zero',
+  pages: [{ id: 'status', label: 'STATUS', short: 'ZERO', icon: 'status' }, { id: 'gear', label: 'GEAR', icon: 'items' }],
+  cover: {
+    norom: 'Choose your Mega Man Zero ROM (GBA, USA: Zero, Zero 2, Zero 3 or Zero 4) to begin.',
+    badrom: 'That file is not one of the Mega Man Zero games this page knows (GBA, USA: Zero 1-4).'
+  },
+  disclaimer: 'Fan-made and not affiliated with Capcom or Nintendo. No game files are included: you use your own.',
+  setGame: function (g) { G = MMZ.GAMES[g] || null; live = null; return G ? { title: G.title, short: G.short } : null; },
+  update: function () { live = readLive(); return live ? 'Level ' + rank(live.rank) : ''; },
+  html: function (p) { return !G ? '' : p === 'status' ? statusHtml() : p === 'gear' ? gearHtml() : ''; },
+  click: function () { return false; }
+};
+})();

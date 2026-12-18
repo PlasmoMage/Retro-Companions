@@ -1,9 +1,9 @@
 # Mega Man X Companion
 
-Part of [Retro Companions](../../README.md). Game pack: this folder; build with `PACK=mmx tools/build_apk.sh`. Also built into Mega Man Companion 0.3 ([downloads](../../downloads/README.md#mega-man-companion-version-03)), the Mega Man franchise app, with the same pages.
+Part of [Retro Companions](../../README.md). Game pack: this folder; build with `PACK=mmx tools/build_apk.sh`. Also built into Mega Man Companion 0.4 ([downloads](../../downloads/README.md#mega-man-companion-version-04)), the Mega Man franchise app, with the same pages.
 
 A companion for **Mega Man X, X2 and X3** (SNES, USA) and, from pack 1.5, **Mega Man X4, X5 and X6** (PS1, USA). The PS1
-games play in Mega Man Companion 0.3 and the one app, not in the SNES app below (which stays at 1.4).
+games play in Mega Man Companion (0.3 on) and the one app, not in the SNES app below (which stays at 1.4).
 
 **Version 1.4**: [download MMX-Companion-1.4.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.4.apk) (also in `downloads/mega-man-x/`). Android 7.0 or newer;
 installs over 1.2 and 1.3 and keeps your ROM, saves and save states. 1.4 has the new app icon. Since 1.3 it runs on the new shared

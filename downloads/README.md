@@ -6,7 +6,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Companion | Folder | Latest |
 |---|---|---|
 | Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
-| Mega Man Companion (NES, SNES, GB, GBA, PS1; Mega Man, X and Battle Network) | `mega-man/` | [Mega-Man-Companion-0.3.apk](mega-man/Mega-Man-Companion-0.3.apk) |
+| Mega Man Companion (NES, SNES, GB, GBA, PS1; Mega Man, X, Zero and Battle Network) | `mega-man/` | [Mega-Man-Companion-0.4.apk](mega-man/Mega-Man-Companion-0.4.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk); also in Retro Companions 0.9 ([pack](../packs/zelda/README.md)) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
@@ -33,10 +33,27 @@ Installs over 0.8 and next to the per-series apps. Test build: checked on a comp
 
 SHA-256 of Retro-Companions-0.9.apk: `7fcc2e777d1e5bf3107655c0c9a38cd04df8ce455de376c3a9fdeb0007f30b1c`
 
-## Mega Man Companion: version 0.3
-Adds the PlayStation games: **Mega Man 8** and **Mega Man X4, X5 and X6** (PS1, USA), read live. Installs over 0.1 and
-0.2 (same signing key) and keeps your ROM folder, saves and save states. Use your own disc images (.cue/.bin or .chd);
-the PS1 runs without a BIOS file, or with your own.
+## Mega Man Companion: version 0.4
+Adds **Mega Man Zero, Zero 2, Zero 3 and Zero 4** (GBA, USA; Zero 1 is the USA/Europe cartridge), read live, with a
+STATUS and a GEAR page ([mmz pack](../packs/mmz/README.md)). Installs over 0.1 to 0.3 (same signing key) and keeps your
+ROM folder, saves and save states.
+
+- All four: life, lives, level (the rank letter), E-Crystals and play time; Sub Tanks with their fill (Zero 1, 3, 4);
+  max life (Zero 1, 2).
+- Zero 1 and 2: each weapon you have with its level in stars, as on the pause screen.
+- Zero 3 and 4: the EX skills you have learned. Zero 1 and 3: every Cyber-elf by name, found or not, and the ones
+  used up. Zero 4: the Cyber-elf's Nurse, Animal and Hacker levels.
+- Not yet: mission ranks, code names, Zero 2's Sub Tanks, EX skills and Cyber-elves, chips (Zero 3, 4), max life
+  (Zero 3, 4).
+- Everything from 0.3 unchanged.
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Mega-Man-Companion-0.4.apk: `35d4ab89c15cdc929557bb5caf5761b159da67da967fc113a8c6d3505309f156`
+(signing certificate SHA-256: `406d75d08b36487903688ead62585f47daefaafb5987d7e44aeef833e1b04ad5`)
+
+### Version 0.3
+Adds the PlayStation games: **Mega Man 8** and **Mega Man X4, X5 and X6** (PS1, USA), read live. Use your own disc images (.cue/.bin or .chd); the PS1 runs
+without a BIOS file, or with your own.
 
 - Mega Man 8: life, lives, the eight weapons with their energy, the Mega Ball and bolts. Not yet: the parts bought from
   Dr. Light and Rush's adaptors.
@@ -52,7 +69,6 @@ the PS1 runs without a BIOS file, or with your own.
 - Test build: checked on a computer, not yet on a handheld.
 
 SHA-256 of Mega-Man-Companion-0.3.apk: `743eadbf65a4a2dd35a731d7bee6a33a3cea081a42bce5065e75407083b515b2`
-(signing certificate SHA-256: `406d75d08b36487903688ead62585f47daefaafb5987d7e44aeef833e1b04ad5`)
 
 ### Version 0.2
 Adds **Mega Man I-V** (Game Boy), **Mega Man 7** (SNES) and **Mega Man & Bass** (GBA), all USA and read live.

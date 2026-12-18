@@ -1,0 +1,43 @@
+# Mega Man Zero (GBA)
+
+Part of [Retro Companions](../../README.md). Game pack: this folder. Built into Mega Man Companion 0.4
+([downloads](../../downloads/README.md#mega-man-companion-version-04)), the Mega Man franchise app. It has no app of its own.
+
+A companion for **Mega Man Zero, Zero 2, Zero 3 and Zero 4** (GBA, USA; Zero 1 is the USA/Europe cartridge). The game
+is recognised from the cartridge header. Everything is read live from the game's memory; the pack never writes to it.
+
+## Screenshots
+<p align="center">
+  <img src="docs/screenshots/mega-man-zero.png" width="24%" alt="Mega Man Zero in a stage on the top screen, its STATUS page on the bottom">
+  <img src="docs/screenshots/mega-man-zero-2.png" width="24%" alt="Mega Man Zero 2 in a stage on the top screen, its GEAR page on the bottom">
+  <img src="docs/screenshots/mega-man-zero-3.png" width="24%" alt="Mega Man Zero 3 in a stage on the top screen, its GEAR page with EX skills on the bottom">
+  <img src="docs/screenshots/mega-man-zero-4.png" width="24%" alt="Mega Man Zero 4 in a stage on the top screen, its GEAR page with EX skills and the Cyber-elf on the bottom">
+</p>
+
+Each game on a two-screen handheld (top 1920x1080, bottom 1240x1080, as on a Retroid Pocket Duo). Each is a real frame
+from the probe's GBA core (mGBA) and the companion page read from that same moment's memory, so both screens agree. Rank,
+E-Crystals, weapons and their levels, Sub Tanks, EX skills and Cyber-elves were set through memory for the
+pictures, at the addresses the page reads ([RAM.md](RAM.md)); life, lives and play time are the game's own. They are
+composed on a computer by `tests/dual_screenshot.py` (pages by `tests/pack_preview.js` with `PREVIEW_SCALE=2` at 620x540),
+not photographed on a device.
+
+## What works now
+- **STATUS**: life (with max life in Zero 1 and 2), lives, level (the rank letter F to S), E-Crystals, play time and the
+  Sub Tanks with how full each is (Zero 1, 3 and 4).
+- **GEAR**: Zero 1 and 2: each weapon you have with its level in stars, as the pause screen draws them. Zero 3 and 4:
+  which EX skills you have learned. Zero 1 and 3: every Cyber-elf by name and type, found or not, and the ones used
+  up. Zero 4: the Cyber-elf's
+  Nurse, Animal and Hacker levels against its maximum. Each game lists what it does not read yet.
+- Memory map: [RAM.md](RAM.md), my own mapping with `tests/probe.c`; how each address was checked is written there.
+
+## Not read yet
+- Mission ranks and scores, and the code name (the byte is known in Zero 1 and 3, the list of names is not).
+- Zero 2: Sub Tanks, EX skills and Cyber-elves. Zero 3: chips. Zero 4: chips and parts. Zero 3 and 4: max life.
+
+## Checking
+- `node tests/pack_preview.js packs/mmz GAME RAMDUMP OUTDIR` renders both pages from a `tests/probe.c` dump (stage the app
+  first with `PACK_DIR=app PACK=app tools/stage_pack.sh`); it fails on page errors, requests off the page's origin and
+  text cut off, in every theme (`PREVIEW_THEME`).
+- Each page was compared with the game's own pause screen at the same moment, for all four games.
+
+Fan-made and unofficial; not affiliated with Capcom or Nintendo. No ROM, art or text from the games is included.

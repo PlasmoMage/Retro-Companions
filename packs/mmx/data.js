@@ -205,7 +205,48 @@ var MMX = (function () {
     }
   };
 
-  var GAMES = { 1: X1, 2: X2, 3: X3 };
+
+  // Mega Man X4 (PS1, USA). Bosses in the order of their bit in the game's "beaten" byte; the fifth entry is the technique
+  // Zero learns from them (the names as the game's own pause screen shows them).
+  var X4 = {
+    title: 'Mega Man X4', short: 'X4', psx: true,
+    bosses: [
+      ['Web Spider', 'Lightning Web', 'Twin Slasher', 'Jungle', 'Raijingeki'],
+      ['Frost Walrus', 'Frost Tower', 'Rising Fire', 'Snow Base', 'Hyouretsuzan'],
+      ['Split Mushroom', 'Soul Body', 'Ground Hunter', 'Biolaboratory', 'Kuuenbu'],
+      ['Magma Dragoon', 'Rising Fire', 'Double Cyclone', 'Volcano', 'Ryuenjin'],
+      ['Jet Stingray', 'Ground Hunter', 'Lightning Web', 'Marine Base', 'Hienkyaku'],
+      ['Cyber Peacock', 'Aiming Laser', 'Soul Body', 'Cyber Space', 'Rakuhouha'],
+      ['Storm Owl', 'Double Cyclone', 'Aiming Laser', 'Air Force', 'Tenkuuha'],
+      ['Slash Beast', 'Twin Slasher', 'Frost Tower', 'Military Train', 'Shippuuga']
+    ],
+    hearts: 8, subtanks: 2,
+    armor: ['Helmet', 'Body (Nova Strike)', 'Arms', 'Legs'],
+    extras: ['Weapon Tank', 'EX Tank'],
+    tips: [
+      'You choose X or Zero when you start a game and keep them to the end. Zero learns a technique from each boss instead of a weapon, and has no armor.',
+      'Dr. Light\'s capsules hold X\'s four armor parts; Zero can find the same Heart and Sub Tanks.',
+      'The Weapon Tank refills a weapon; the EX Tank raises the lives you start a stage with.',
+      'Save to a memory card at Hunter Base between stages.'
+    ],
+    // PS1 main RAM (80000000 = 0), checked with tests/probe.c on the USA disc (SLUS-00561): see RAM_X4.md.
+    ram: {
+      layout: 'psx',
+      block: [0x1721C0, 0x80],                              // the progress the game saves to the memory card
+      obj: [0x1418C8, 0xD0],                                // the player
+      hp: 0x141924, maxHp: 0x172206, lives: 0x172204,
+      who: [0x172203, ['X', 'Zero']],
+      hearts: [0x17221A, 0xFF],                             // one bit per Heart Tank; each adds 2 to max life
+      armor: 0x172207, armorBits: [0x01, 0x02, 0x04, 0x08], // helmet, body, arms, legs
+      beaten: 0x172219, beatenBits: [0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80],
+      energy: 0x141971, weaponFull: 48,                     // in the player: one byte per weapon, by bit number
+      zeroEnergy: [5],                                      // the Zero techniques with an energy bar (Rakuhouha)
+      subtanks: [[0x17221B, 0x10, 0x17221C], [0x17221B, 0x20, 0x17221D]], subFull: 32,   // fill = byte - 0x80
+      extrasLive: [[0x17221B, 0x40], [0x17221B, 0x80]]
+    }
+  };
+
+  var GAMES = { 1: X1, 2: X2, 3: X3, 4: X4 };
 
   return { GAMES: GAMES };
 })();

@@ -19,6 +19,11 @@ import json, sys, html, shlex, os
 p = json.load(open(sys.argv[1])); s = sys.argv[2]; root = sys.argv[3]; pdir = sys.argv[4]
 for k in ('name', 'appId', 'version', 'games'):
     if k not in p: sys.exit('pack.json needs "%s"' % k)
+if not p.get('library') and any(g.get('system') == 'gb' for g in p['games']):
+    # Game Boy games play in the one app only (Rom.identify has no GB): a per-series app is built without them
+    p['games'] = [g for g in p['games'] if g.get('system') != 'gb']
+    json.dump(p, open(s + '/assets/pack.json', 'w'), indent=2)
+    print('note: the Game Boy games are left out of this per-series app (one app only)', file=sys.stderr)
 idx = s + '/assets/index.html'
 tags = ''.join('<script src="%s"></script>\n' % html.escape(f) for f in p.get('scripts', ['game.js']))
 import os

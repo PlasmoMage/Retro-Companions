@@ -1,4 +1,4 @@
-// Mega Man Companion pack: game data for Mega Man 1-6 (NES, USA). GPL-3.0-or-later.
+// Mega Man Companion pack: game data for Mega Man 1-6 (NES, USA) and Mega Man I-V (Game Boy, USA). GPL-3.0-or-later.
 // Boss names, weapons and weaknesses are general game knowledge written by hand. Every RAM address below was checked
 // against the USA ROMs in the desktop harness (tests/probe.c): by writing it and watching the pause screen change, and
 // by reading the game's own code that sets it. How each was found: packs/mm/RAM.md.
@@ -198,5 +198,216 @@ var MM = (function () {
     }
   };
 
-  return { GAMES: { 1: MM1, 2: MM2, 3: MM3, 4: MM4, 5: MM5, 6: MM6 } };
+  // ---------------------------------------------------------------- the Game Boy games (Mega Man I-V, USA)
+  // Game Boy offsets are the CPU's address space (0xC000-0xDFFF work RAM); ranges are the pieces read each update. All
+  // found in the desktop harness (tests/probe.c, SameBoy) on the USA ROMs: see packs/mm/RAM.md. The pause screen lists
+  // weapons as two-letter labels; each has an owned bit and an energy byte (0x98 = full, and 0x98 is a full life bar too).
+  // Bosses are beaten when their weapon is owned. Weaknesses are not listed (null) for these games.
+  // Each game has two sets of four bosses: the first from the stage select, the second after the first fortress.
+  var GB = { full: 0x98, mask: 0xFF, percent: true };
+  function gb(o) { for (var k in GB) if (o[k] === undefined) o[k] = GB[k]; return o; }
+  var HALVES = [['The first four', [0, 1, 2, 3]], ['The second four', [4, 5, 6, 7]]];
+
+  var GB1 = {
+    title: 'Mega Man: Dr. Wily\'s Revenge', short: 'MM I', moreLabel: 'Items and extra weapons', groups: HALVES,
+    bosses: [
+      ['Cut Man', 'Rolling Cutter', null], ['Ice Man', 'Ice Slasher', null], ['Elec Man', 'Thunder Beam', null], ['Fire Man', 'Fire Storm', null],
+      ['Heat Man', 'Atomic Fire', null], ['Flash Man', 'Time Stopper', null], ['Quick Man', 'Quick Boomerang', null], ['Bubble Man', 'Bubble Lead', null]
+    ],
+    tips: [
+      'The stage select has Cut Man, Ice Man, Elec Man and Fire Man. The other four come later.',
+      'Enker, a Mega Man Killer, gives the Mirror Buster.',
+      'The cartridge has no save: the game gives a password, and save states (the SAVE button) keep your place too.',
+      'Pause with START to switch weapons.'
+    ],
+    ram: gb({
+      ranges: [[0xC108, 1], [0xDFA1, 0x0D]],
+      hp: 0xDFA3, lives: 0xC108, livesShown: -1,          // the HUD shows C108 - 1
+      tanks: [],
+      // energy DFA3-DFAD in pause-screen order P, CU, EL, IC, FI, CA, HE, FL, QU, BU, EN; owned bits DFA1 (P..FL) and DFA2 (QU, BU, EN)
+      weapons: [[0xDFA4, 0xDFA1, 0x02], [0xDFA6, 0xDFA1, 0x08], [0xDFA5, 0xDFA1, 0x04], [0xDFA7, 0xDFA1, 0x10],
+                [0xDFA9, 0xDFA1, 0x40], [0xDFAA, 0xDFA1, 0x80], [0xDFAB, 0xDFA2, 0x01], [0xDFAC, 0xDFA2, 0x02]],
+      more: [['Carry', 0xDFA8, 0xDFA1, 0x20], ['Mirror Buster (Enker)', 0xDFAD, 0xDFA2, 0x04]]
+    })
+  };
+
+  var GB2 = {
+    title: 'Mega Man II', short: 'MM II', moreLabel: 'Rush and extra weapons', groups: HALVES,
+    bosses: [
+      ['Crash Man', 'Crash Bomber', null], ['Metal Man', 'Metal Blade', null], ['Air Man', 'Air Shooter', null], ['Wood Man', 'Leaf Shield', null],
+      ['Needle Man', 'Needle Cannon', null], ['Magnet Man', 'Magnet Missile', null], ['Hard Man', 'Hard Knuckle', null], ['Top Man', 'Top Spin', null]
+    ],
+    tips: [
+      'The stage select has Crash Man, Metal Man, Air Man and Wood Man. Needle, Magnet, Hard and Top Man come later.',
+      'Quint, a Mega Man Killer, gives the Sakugarne.',
+      'The cartridge has no save: the game gives a password, and save states keep your place too.'
+    ],
+    ram: gb({
+      ranges: [[0xCFD0, 0x1A]],
+      hp: 0xCFD0, lives: 0xCFE8, livesShown: 0,
+      tanks: [['E-Tanks', 0xCFE9]],
+      // energy CFD0-CFDC: P, RC, RM, RJ, TP, AR, WD, ME, CL, NE, HA, MG, SG; owned bits CFDE (TP AR WD ME CL NE HA MG) and CFDD (RC RM RJ SG)
+      weapons: [[0xCFD8, 0xCFDE, 0x10], [0xCFD7, 0xCFDE, 0x08], [0xCFD5, 0xCFDE, 0x02], [0xCFD6, 0xCFDE, 0x04],
+                [0xCFD9, 0xCFDE, 0x20], [0xCFDB, 0xCFDE, 0x80], [0xCFDA, 0xCFDE, 0x40], [0xCFD4, 0xCFDE, 0x01]],
+      more: [['Rush Coil', 0xCFD1, 0xCFDD, 0x01], ['Rush Marine', 0xCFD2, 0xCFDD, 0x02], ['Rush Jet', 0xCFD3, 0xCFDD, 0x04], ['Sakugarne (Quint)', 0xCFDC, 0xCFDD, 0x08]]
+    })
+  };
+
+  var GB3 = {
+    title: 'Mega Man III', short: 'MM III', moreLabel: 'Rush and extra weapons', groups: HALVES,
+    bosses: [
+      ['Spark Man', 'Spark Shock', null], ['Snake Man', 'Search Snake', null], ['Gemini Man', 'Gemini Laser', null], ['Shadow Man', 'Shadow Blade', null],
+      ['Dive Man', 'Dive Missile', null], ['Skull Man', 'Skull Barrier', null], ['Drill Man', 'Drill Bomb', null], ['Dust Man', 'Dust Crusher', null]
+    ],
+    tips: [
+      'The stage select has Spark Man, Snake Man, Gemini Man and Shadow Man. Dive, Skull, Drill and Dust Man come later.',
+      'Punk, a Mega Man Killer, gives the Screw Crusher.',
+      'The cartridge has no save: the game gives a password, and save states keep your place too.'
+    ],
+    ram: gb({
+      ranges: [[0xDD08, 1], [0xDE9A, 0x0E]],
+      hp: 0xDE9C, lives: 0xDD08, livesShown: -1,
+      tanks: [],
+      // energy DE9C-DEA7: P, RC, SP, GE, SN, SH, PU, RJ, DI, SK, DR, DU; owned bits DE9A (P..RJ) and DE9B (DI SK DR DU)
+      weapons: [[0xDE9E, 0xDE9A, 0x04], [0xDEA0, 0xDE9A, 0x10], [0xDE9F, 0xDE9A, 0x08], [0xDEA1, 0xDE9A, 0x20],
+                [0xDEA4, 0xDE9B, 0x01], [0xDEA5, 0xDE9B, 0x02], [0xDEA6, 0xDE9B, 0x04], [0xDEA7, 0xDE9B, 0x08]],
+      more: [['Rush Coil', 0xDE9D, 0xDE9A, 0x02], ['Rush Jet', 0xDEA3, 0xDE9A, 0x80], ['Screw Crusher (Punk)', 0xDEA2, 0xDE9A, 0x40]]
+    })
+  };
+
+  // Mega Man IV and V: a second pause page (NEXT) with the tanks, two items and the P-chips, the same in both games
+  var GB45 = { lives: 0xDF34, livesShown: -1, tanks: [['E-Tanks', 0xDF38], ['W-Tanks', 0xDF3A]], flags: [['SP', 0xDF3B, 0xFF], ['EB', 0xDF3C, 0xFF]], counts: [['P-chips', 0xDF3D, 0xDF3E]] };
+  function gb45(o) { for (var k in GB45) o[k] = GB45[k]; return gb(o); }
+
+  var GB4 = {
+    title: 'Mega Man IV', short: 'MM IV', moreLabel: 'Helpers and extra weapons', groups: HALVES, platesLabel: 'BEAT letters',
+    bosses: [
+      ['Toad Man', 'Rain Flush', null], ['Bright Man', 'Flash Stopper', null], ['Pharaoh Man', 'Pharaoh Shot', null], ['Ring Man', 'Ring Boomerang', null],
+      ['Crystal Man', 'Crystal Eye', null], ['Napalm Man', 'Napalm Bomb', null], ['Stone Man', 'Power Stone', null], ['Charge Man', 'Charge Kick', null]
+    ],
+    tips: [
+      'The stage select has Toad Man, Bright Man, Pharaoh Man and Ring Man. Crystal, Napalm, Stone and Charge Man come later.',
+      'P-chips picked up in the stages buy items in Dr. Light\'s lab.',
+      'Ballade, a Mega Man Killer, gives the Ballade Cracker. The letters B, E, A and T you have found show on the second pause page.',
+      'The tanks, items and P-chips are on the second page of the pause screen (NEXT).',
+      'The cartridge has no save: the game gives a password, and save states keep your place too.'
+    ],
+    ram: gb45({
+      ranges: [[0xDEAC, 0x93]],
+      hp: 0xDEAE,
+      // energy DEAE-DEBA: P, RC, TO, BR, PH, RI, BE, BA, RJ, CR, NA, ST, CH; owned bits DEAC (P..BA) and DEAD (RJ CR NA ST CH)
+      weapons: [[0xDEB0, 0xDEAC, 0x04], [0xDEB1, 0xDEAC, 0x08], [0xDEB2, 0xDEAC, 0x10], [0xDEB3, 0xDEAC, 0x20],
+                [0xDEB7, 0xDEAD, 0x02], [0xDEB8, 0xDEAD, 0x04], [0xDEB9, 0xDEAD, 0x08], [0xDEBA, 0xDEAD, 0x10]],
+      more: [['Rush Coil', 0xDEAF, 0xDEAC, 0x02], ['Rush Jet', 0xDEB6, 0xDEAD, 0x01], ['Beat', 0xDEB4, 0xDEAC, 0x40], ['Ballade Cracker (Ballade)', 0xDEB5, 0xDEAC, 0x80]],
+      plates: [0xDF37, 'BEAT']                            // one bit per letter: 01 B, 02 E, 04 A, 08 T
+    })
+  };
+
+  var GB5 = {
+    title: 'Mega Man V', short: 'MM V', moreLabel: 'Helpers and extra weapons', groups: HALVES, platesLabel: 'Gems', plateNames: ['1', '2', '3', '4'],
+    bosses: [
+      ['Mercury', 'Grab Buster', null], ['Venus', 'Bubble Bomb', null], ['Mars', 'Photon Missile', null], ['Neptune', 'Salt Water', null],
+      ['Jupiter', 'Electric Shock', null], ['Saturn', 'Black Hole', null], ['Uranus', 'Deep Digger', null], ['Pluto', 'Break Dash', null]
+    ],
+    tips: [
+      'The bosses are the Stardroids. Mercury, Venus, Mars and Neptune come first; Jupiter, Saturn, Uranus and Pluto later.',
+      'Mega Man fights with the Mega Arm, a rocket fist (hold B to charge it).',
+      'P-chips picked up in the stages buy items in Dr. Light\'s lab.',
+      'The tanks, items, gems and P-chips are on the second page of the pause screen (NEXT).',
+      'The cartridge has no save: the game gives a password, and save states keep your place too.'
+    ],
+    ram: gb45({
+      ranges: [[0xDE9C, 0xA3]],
+      hp: 0xDE9E,
+      // energy DE9E-DEAA: P, RC, ME, VE, MA, NE, TA, EA, RJ, JU, SA, PL, UR; owned bits DE9C (P..EA) and DE9D (RJ JU SA PL UR)
+      weapons: [[0xDEA0, 0xDE9C, 0x04], [0xDEA1, 0xDE9C, 0x08], [0xDEA2, 0xDE9C, 0x10], [0xDEA3, 0xDE9C, 0x20],
+                [0xDEA7, 0xDE9D, 0x02], [0xDEA8, 0xDE9D, 0x04], [0xDEA9, 0xDE9D, 0x08], [0xDEAA, 0xDE9D, 0x10]],
+      more: [['Rush Coil', 0xDE9F, 0xDE9C, 0x02], ['Rush Jet', 0xDEA6, 0xDE9D, 0x01], ['Tango', 0xDEA4, 0xDE9C, 0x40], ['Spark Chaser (EA)', 0xDEA5, 0xDE9C, 0x80]],
+      plates: [0xDF37, '1234']                            // the four gem icons on the second pause page, one bit each
+    })
+  };
+
+  // ---------------------------------------------------------------- Mega Man 7 (SNES, USA)
+  // SNES offsets count from 7E0000 (work RAM). Weapon bytes as in Mega Man 3-5: bit 7 owned, the low 5 bits energy (0x1C
+  // full), every other byte from 0B83. Found with tests/poke_scan.c on the pause screen (page 2: the R button).
+  var MM7 = {
+    title: 'Mega Man 7', short: 'MM7', moreLabel: 'Rush, Beat and more', groups: HALVES, platesLabel: 'RUSH letters',
+    bosses: [
+      ['Freeze Man', 'Freeze Cracker', null], ['Junk Man', 'Junk Shield', null], ['Burst Man', 'Danger Wrap', null], ['Cloud Man', 'Thunder Bolt', null],
+      ['Spring Man', 'Wild Coil', null], ['Slash Man', 'Slash Claw', null], ['Shade Man', 'Noise Crush', null], ['Turbo Man', 'Scorch Wheel', null]
+    ],
+    tips: [
+      'Freeze Man, Junk Man, Burst Man and Cloud Man come first. Spring, Slash, Shade and Turbo Man open after the Robot Museum.',
+      'Bolts picked up in the stages buy items from Auto in Dr. Light\'s lab.',
+      'The tanks, items, bolts and lives are on the second page of the pause screen (the R button).',
+      'The game gives a password; save states keep your place too.'
+    ],
+    ram: {
+      ranges: [[0x0B81, 0x27], [0x0C2E, 1]],
+      hp: 0x0C2E, lives: 0x0B81, livesShown: 0,
+      tanks: [['E-Tanks', 0x0BA0], ['W-Tanks', 0x0BA1], ['S-Tanks', 0x0BA2]],
+      flags: [['EX', 0x0BA4, 0x20], ['PU', 0x0BA4, 0x40], ['EB', 0x0BA4, 0x80]],
+      counts: [['Bolts', 0x0BA6, 0x0BA7]],
+      weapons: [[0x0B85, 0x0B85, 0x80], [0x0B89, 0x0B89, 0x80], [0x0B91, 0x0B91, 0x80], [0x0B87, 0x0B87, 0x80],
+                [0x0B93, 0x0B93, 0x80], [0x0B8D, 0x0B8D, 0x80], [0x0B8F, 0x0B8F, 0x80], [0x0B8B, 0x0B8B, 0x80]],
+      more: [['Rush Coil', 0x0B9B, 0x0B9B, 0x80], ['Rush Jet', 0x0B99, 0x0B99, 0x80], ['Rush Search', 0x0B97, 0x0B97, 0x80],
+             ['Super Adaptor', 0x0B9F, 0x0B9F, 0x80], ['Proto Shield', 0x0B95, 0x0B95, 0x80], ['Beat', 0x0B9D, 0x0B9D, 0x80]],
+      plates: [0x0BA4, 'RUSH']                            // 01 R, 02 U, 04 S, 08 H
+    }
+  };
+
+  // Mega Man & Bass (GBA, USA). Progress is one block of EWRAM at 02016300 (1E300 here: EWRAM starts at 0x8000 in the
+  // pack's address space): the character, lives, eleven weapon slots and the bolts. Life is in IWRAM. See RAM.md.
+  var MMB = {
+    title: 'Mega Man & Bass', short: 'MM&B', moreLabel: 'Helpers',
+    bosses: [
+      ['Cold Man', 'Ice Wall', null], ['Astro Man', 'Copy Vision', null], ['Ground Man', 'Spread Drill', null], ['Pirate Man', 'Remote Mine', null],
+      ['Burner Man', 'Wave Burner', null], ['Magic Man', 'Magic Card', null], ['Tengu Man', 'Tengu Blade', null], ['Dynamo Man', 'Lightning Bolt', null]
+    ],
+    tips: [
+      'You pick Mega Man or Bass when you start; the page follows whichever you are playing.',
+      'A Robot Master\'s weapon is yours once you beat them, so the weapons list is also the bosses beaten.',
+      'Bolts buy parts from Auto in the lab. The pause screen\'s second page (R) shows lives, bolts and CDs.',
+      'Mega Man has Rush Search, Beat and Eddie; Bass has Treble Boost instead.'
+    ],
+    ram: {
+      ranges: [[0x4F8C, 1], [0x1E300, 0x30]],
+      mask: 0x7F, hp: 0x4F8C, lives: 0x1E30C, livesShown: 0,
+      who: [0x1E304, ['Mega Man', 'Bass']],
+      tanks: [],
+      counts: [['Bolts', 0x1E32E, 0x1E32F]],
+      // each slot: bit 0x80 owned, the low 7 bits the energy (28 full)
+      weapons: [[0x1E31A, 0x1E31A, 0x80], [0x1E31E, 0x1E31E, 0x80], [0x1E310, 0x1E310, 0x80], [0x1E314, 0x1E314, 0x80],
+                [0x1E316, 0x1E316, 0x80], [0x1E318, 0x1E318, 0x80], [0x1E31C, 0x1E31C, 0x80], [0x1E312, 0x1E312, 0x80]],
+      more: [[['Rush Search', 'Treble Boost'], 0x1E320, 0x1E320, 0x80], [['Beat', null], 0x1E322, 0x1E322, 0x80],
+             [['Eddie', null], 0x1E324, 0x1E324, 0x80]]
+    }
+  };
+
+  // Mega Man 8 (PS1, USA, SLUS-00453). Offsets into the PS1's main RAM (0x80000000 = 0). See RAM.md.
+  var MM8 = {
+    title: 'Mega Man 8', short: 'MM8', moreLabel: 'From Dr. Light', groups: HALVES,
+    bosses: [
+      ['Tengu Man', 'Tornado Hold', null], ['Frost Man', 'Ice Wave', null], ['Clown Man', 'Thunder Claw', null], ['Grenade Man', 'Flash Bomb', null],
+      ['Sword Man', 'Flame Sword', null], ['Search Man', 'Homing Sniper', null], ['Astro Man', 'Astro Crush', null], ['Aqua Man', 'Water Balloon', null]
+    ],
+    tips: [
+      'Bolts are hidden in the stages; spend them on parts in Dr. Light\'s lab between stages.',
+      'The pause screen\'s ITEM page shows the Rush adaptors and the parts you have.',
+      'The game saves to a memory card; save states keep your place too.'
+    ],
+    ram: {
+      ranges: [[0x15E283, 1], [0x16D2F0, 2], [0x1B1EAC, 0x28], [0x1C3370, 1]],
+      mask: 0x7F, full: 40, hp: 0x15E283, lives: 0x1C3370, livesShown: 0,
+      tanks: [],
+      counts: [['Bolts', 0x16D2F0, 0x16D2F1]],
+      // one 4-byte entry per weapon from 1B1EAC: Mega Buster, Mega Ball, Flash Bomb, Thunder Claw, Ice Wave, Tornado Hold, Water
+      // Balloon, Flame Sword, Homing Sniper, Astro Crush: byte 0 nonzero when owned, byte 3 the energy (40 full)
+      weapons: [[0x1B1EC3, 0x1B1EC0, 0xFF], [0x1B1EBF, 0x1B1EBC, 0xFF], [0x1B1EBB, 0x1B1EB8, 0xFF], [0x1B1EB7, 0x1B1EB4, 0xFF],
+                [0x1B1ECB, 0x1B1EC8, 0xFF], [0x1B1ECF, 0x1B1ECC, 0xFF], [0x1B1ED3, 0x1B1ED0, 0xFF], [0x1B1EC7, 0x1B1EC4, 0xFF]],
+      more: [['Mega Ball', 0x1B1EB3, 0x1B1EB0, 0xFF]]
+    }
+  };
+
+  return { GAMES: { 1: MM1, 2: MM2, 3: MM3, 4: MM4, 5: MM5, 6: MM6, 7: GB1, 8: GB2, 9: GB3, 10: GB4, 11: GB5, 12: MM7, 13: MMB, 14: MM8 } };
 })();

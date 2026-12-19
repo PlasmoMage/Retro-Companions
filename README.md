@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img alt="release" src="https://img.shields.io/badge/release-Retro%20Companions%200.7%20%7C%20MMX%201.4%20%7C%20Zelda%200.2%20%7C%20MMBN%200.3%20%7C%20FF%200.3%20%7C%20MM%200.3%20%7C%20CV%200.3-brightgreen">
+  <img alt="release" src="https://img.shields.io/badge/release-Retro%20Companions%200.9%20%7C%20Mega%20Man%20Companion%200.6%20%7C%20MMX%201.4%20%7C%20Zelda%200.2%20%7C%20MMBN%200.3%20%7C%20FF%200.3%20%7C%20MM%200.3%20%7C%20CV%200.3-brightgreen">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-Android%207.0%2B%20%28arm64%29-green">
 </p>
@@ -46,6 +46,15 @@ World, Resident Evil and Zelda GBC are built in, and more install from the pack 
 choose. Five themes: Gothic Classic, Retro Pixel, Arcade Neon, Arcane Grimoire and Modern Slate.
 **Version 0.9: [download the APK](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/retro-companions/Retro-Companions-0.9.apk)** · [details](app/README.md)
 
+### Franchise apps (new)
+
+One app per series, made from the one app with only that series' packs and emulators ([franchises/](franchises/README.md)).
+Fan-made and unofficial.
+
+| Companion | Systems | What it does | Latest |
+|---|---|---|---|
+| Mega Man Companion | NES, SNES, GB, GBC, GBA, DS, PS1 | Mega Man 1-8, I-V (Game Boy), Mega Man & Bass, Mega Man X1-X6, Mega Man Zero 1-4, Mega Man ZX and ZX Advent, Mega Man Star Force 1-3 (every version) and all ten Battle Network games, read live, as in the [mm](packs/mm/README.md), [mmx](packs/mmx/README.md), [mmz](packs/mmz/README.md), [mmzx](packs/mmzx/README.md), [mmsf](packs/mmsf/README.md) and [mmbn](packs/mmbn/README.md) packs. Next: the Legends games | [0.6](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man/Mega-Man-Companion-0.6.apk) |
+
 ### Per-series companions
 
 Since 0.7 every pack below also plays in the one app (Zelda from 0.9, as [packs/zelda](packs/zelda/README.md)), so
@@ -68,10 +77,11 @@ these APKs get no new versions; they stay here and keep working.
 
 Planned next: more series on PS1, PSP and Nintendo 64, and one app per franchise (Mega Man, Castlevania, Zelda, Final
 Fantasy, Metroid, Kirby), which will replace the per-series apps one at a time. Each is the one app built with only its
-series' packs ([franchises/](franchises/README.md)); none is released yet.
+series' packs ([franchises/](franchises/README.md)). Mega Man Companion is out (0.6); MM, MMX and MMBN Companion stay
+until it covers the rest of the series.
 
 Each name links to its page, with everything it does and what is planned. Release notes and checksums:
-[`downloads/`](downloads/README.md). PS1 games run only in the one app, Retro Companions, from 0.8.
+[`downloads/`](downloads/README.md). PS1 games run in the one app, Retro Companions, from 0.8, and in Mega Man Companion from 0.3.
 
 **To install:** download the `.apk` on the device and open it (allow installs from that app if Android asks). A new
 version installs over the old one and keeps your ROMs, saves and save states. Android 7.0 or newer, arm64 (Retroid
@@ -134,6 +144,7 @@ HLE BIOS; `licenses/PCSX-ReARMed-GPL-2.0.txt`, and the libraries built into it i
 Fonts: Pixelify Sans, Lora and Belleza (SIL OFL 1.1; `licenses/Fonts-OFL-1.1.txt`), and a digits-only subset of Roboto
 (Apache-2.0; `licenses/Roboto-Apache-2.0.txt`).
 Mega Man X Companion's launcher icon (1.4 on), Zelda GBC Companion's (0.2 on), MMBN Companion's, Castlevania Companion's (0.3 on), Mega Man Companion's (0.3 on), FF Companion's (0.3 on) and GS Companion's were generated with ChatGPT (OpenAI) and supplied by the project owner.
+The Mega Man Companion franchise app's launcher icon (0.2 on) is drawn from plain shapes by `tools/megaman_icon.py` (no character art).
 Retro Companions' launcher icon (0.6 on; the current one from 0.8 on) was generated with ChatGPT (OpenAI) and supplied by the project owner.
 The BN3 mystery data and job flags in `packs/mmbn/bn3quests.js` come from the Archipelago MMBN3 world (MIT; `licenses/Archipelago-MIT.txt`).
 The Spyro addresses and level, orb, egg and skill point lists in `packs/spyro/data.js` come from the Archipelago worlds for the three

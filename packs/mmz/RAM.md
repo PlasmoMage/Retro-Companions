@@ -1,0 +1,128 @@
+# Mega Man Zero 1-4 (GBA, USA) RAM map
+
+My own mapping, made for this pack in the desktop harness (`tests/probe.c`, mGBA core) on these ROMs:
+
+| Game | ROM | Code | CRC32 | Size |
+|---|---|---|---|---|
+| 1 | Mega Man Zero (USA, Europe) | `AZCE` | `9707D2A1` | 8 MB |
+| 2 | Mega Man Zero 2 (USA) | `A62E` | `CE1E37BB` | 8 MB |
+| 3 | Mega Man Zero 3 (USA) | `BZ3E` | `2784F3F2` | 8 MB |
+| 4 | Mega Man Zero 4 (USA) | `B4ZE` | `7EE24793` | 16 MB |
+
+Addresses are GBA bus addresses (EWRAM `02000000`-`0203FFFF`). In `data.js` they are pack offsets: the pack's memory
+space puts IWRAM at 0 and EWRAM at `0x8000`, so EWRAM address `A` is `A - 0x02000000 + 0x8000` (`0202B62C` is `0x3362C`).
+
+How: play to the first save point, dump RAM, then write candidate values and open the pause screen. Each game's pause
+screen shows lives, level (the rank letter), the code name, E-Crystals and play time; Zero 1 and 2 also show each weapon
+with its level in stars, Zero 3 and 4 the EX skills, Sub Tanks and (Zero 4) the Cyber-elf levels. A value counts as found
+only when writing it changed what the game draws. Real play found the rest: picking up crystals and diffing RAM (Zero 1's
+crystal count), dying (lives), getting the Z-Saber in Zero 1 (the owned-weapons bit). Where a whole range was searched
+(`tests/poke_scan.c`: write one value to every byte in turn and compare the screen), the range is given.
+
+States of Zero 2 only load after the core has run about 60 frames, so the probe scripts and `tests/poke_scan.c` run 60
+frames before loading one.
+
+Rank letters are 0-6: F, E, D, C, B, A, S. Play time is a 32-bit frame count (60 a second). Sub Tank fill is 0-32 (`0x20`
+full).
+
+## Mega Man Zero
+
+| Address | What | Checked |
+|---|---|---|
+| `0202B62C` | Life | HUD bar |
+| `0202B723` | Max life (16 at the start; 32 makes the bar twice as long) | HUD bar |
+| `0202A5D0` | Lives | pause screen; went down on a death |
+| `0202A5D8` | Play time, 32 bits | pause screen |
+| `0202B718` | Rank, 0-6 | pause screen, every value |
+| `0202B719` | Code name (3 shows SUPERHERO); the list of names is not mapped | pause screen |
+| `0202B71B` | How many Sub Tanks you have, 0-4 | pause screen (3 draws three, 4 four) |
+| `0202B71C`-`1F` | Fill of each Sub Tank, 0-32 | pause screen (full, half, empty) |
+| `0202B728` | Weapons owned, a bit each: Z Buster, Z Saber, Triple Rod, Shield Boomerang | went 1 to 3 on getting the Z-Saber; 0x0F shows all four |
+| `0202B734`-`37` | Level of each weapon, minus 1 (tops: 3, 6, 4, 2, drawn as 4, 7, 5 and 3 stars) | pause screen, each level; 7 draws garbage |
+| `0202B744`-`4D` | Cyber-elves found, a bit each from bit 1 of the first byte (77 elves, list below) | Elf List: each bit, one at a time, on each of its three tabs |
+| `0202B74E`-`57` | Cyber-elves not yet used, the same bits; clear for a found elf, the game says "This one is resting in peace." | Elf List |
+| `0202B79E` | E-Crystals, 16 bits | real pickups and a RAM diff; pause screen |
+
+`02022884` changes with crystal pickups too but is a countdown timer.
+
+Cyber-elf bits, from bit 1 of `0202B744`, as the Elf List names them. Nurse: Winkie, Nuppie, Mippie, Reppie, Lippie,
+Hapitan, Nutan, Lubtan, Nebitan, Areff, Bireff, Sireff, Dereff, Ereff, Fureff, Greff, Hareff, Ireff, Gireff, Morick,
+Keick, Coswick, Somack, Motolar, Tielar, Muelar, Rohealar. Animal: Shelter, Turbo, Gibber, Ribbid, Buffer, Birsky,
+Birtack, Birdian, Birtross, Birfly, Birrair, Beesus, Beedle, Beenet, Beehoney, Beefive, Beevoize, Sticker, Stickon,
+Stickle, Sticken, Bomga, Bomgu, Bompa, Bompu. Hacker: Totten, Eenite, Kenite, Hafmargo, Hafmarda, Stoccue, Stocchu,
+Stoctto, Stocpie, Stocpoh, Clocka, Clocta, Cloctch, Clocpah, Clocpooh, Itecle, Itemon, Itettle, Itepon, Iteron, M-orell,
+M-oria, M-orque, M-orekka, M-orolli. Bits 78 and 79 show nothing.
+
+## Mega Man Zero 2
+
+| Address | What | Checked |
+|---|---|---|
+| `02036BB4` | Lives | pause screen; showed x0 after deaths |
+| `02036BB5` | Rank, 0-6 | pause screen |
+| `02036BC0` | Play time, 32 bits | pause screen |
+| `02037D94` | Life | HUD bar |
+| `02037EED` | Max life | HUD bar grows |
+| `02037EEE` | E-Crystals, 16 bits | pause screen |
+| `02037F00` | Weapons owned, a bit each: Buster Shot, Z Saber, Chain Rod, Shield Boomerang | 0x0F shows all four |
+| `02037F02`, `03` | Main and sub weapon equipped (7 and 0x0F in the sub byte reset the game) | pause screen |
+| `02037F12`-`15` | Level of each weapon, minus 1 (tops: 2, 4, 2, 2, drawn as 3, 5, 3 and 3 stars) | pause screen, each level |
+
+Not found: Sub Tanks, EX skills and Cyber-elves (with no EX skill learned, R on the pause screen opens Options, so there
+was no screen to check them on).
+
+## Mega Man Zero 3
+
+| Address | What | Checked |
+|---|---|---|
+| `020372B0` | Lives | pause screen |
+| `020372B1` | Rank, 0-6 | pause screen |
+| `020372B2` | Code name (3 shows SAVIOR) | pause screen |
+| `020372BC` | Play time, 32 bits | pause screen |
+| `02038044` | Life | HUD bar |
+| `02038054` | Satellite elf 1 | Elf screen |
+| `0203805A` | E-Crystals, 16 bits | pause screen (1337) |
+| `0203805C`-`5F` | Sub Tanks: fill 0-32, `FF` for one not found | pause screen |
+| `02038060`, `61` | Main and sub weapon equipped | pause screen |
+| `02038068`-`69` | EX skills, 12 bits (see below) | EX Skills screen: each bit lights a skill; the names read by moving the cursor |
+| `0203806B`-`6D` | Chips (not decoded) | Chips screen |
+| `02037218`-`61` | Cyber-elves, a byte each (74, list below): bit 0 found, bit 1 used | Elf List: 01 adds the elf, 03 adds it with a red X; 02 or 80 alone show nothing. Found by writing `FF` to every byte of `02036000`-`0203A000` against the Elf List |
+
+EX skill bits, from bit 0 of `02038068`: Reflect Laser, V-Shot, Burst Shot, Blizzard Arrow, Gale Attack, Saber Smash,
+Split Heavens, Throw Blade, 1000 Slash, Soul Launcher, Shield Sweep, Orbit Shield.
+
+Cyber-elf bytes from `02037218`, as the Elf List names them (one byte at a time, each of the three tabs). Nurse:
+Martina, Milvy, Elphy, Sylphy, Rilphy, Artan, Zictan, Mott, Dott, Curiph, Luriph, Suriph, Tiriph, Yuriph, Beriph, Wiliph,
+Cyliph, Snoq, Mathiq, Miyaq, Ajiq, Dobuq, Mulaq, Mailla, Miulla, Cloppe, Sloppe. Animal: Putite, Balette, Maya, Kwappa,
+Gambul, Biraid, Birleaf, Pitapah, Pitapuh, Beetack, Beenipe, Archim, Archil. Hacker: Byse, Dylphina, Lizetus, Cottus,
+Shuthas, Malthas, Ilethas, Enethas, Busras, Sabras, Roderas, Boomeras, Clokkle, Metoras, Metorika, Metorph, Metella,
+Meterom, Kynite, Surnite, Tenite, Stopalla, Stopina, Stopule, Stopeta, Stoposa, Hanmarga, Hanmarji, Hanmarbo, Aina,
+Acooi, Achoon, Anater, Awarne.
+
+Max life: the candidates found turn the bar blue instead of making it longer, so it is left out.
+
+## Mega Man Zero 4
+
+| Address | What | Checked |
+|---|---|---|
+| `02035910` | Lives | pause screen |
+| `02035911` | Rank, 0-6 | pause screen |
+| `02035918` | Play time, 32 bits | pause screen |
+| `020366A4` | Life | HUD bar |
+| `020366BA` | E-Crystals, 16 bits | pause screen (2020) |
+| `020366BC`-`BF` | Sub Tanks: fill 0-32, `FF` for one not found | pause screen |
+| `020366C0`, `C1` | Main and sub weapon equipped | pause screen |
+| `020366C4`-`C6` | Chips (not decoded) | Chips screen |
+| `020366CA` | EX skills, 8 bits (see below) | pause screen: each bit lights a skill; names by the cursor |
+| `020366F1`-`F3` | Cyber-elf levels: Nurse, Animal, Hacker | Elf screen (3, 2, 1 shows Total Lv 06) |
+| `020366F4` | Cyber-elf max level | Elf screen (15 shows Max Lv 15) |
+| `020366F5` | Cyber-elf carried (1 = yes) | Elf screen (the elf appears) |
+
+EX skill bits, from bit 0: Time Stopper, Tractor Shot, Burning Shot, Ice Javelin, Sky Chaser, Thunder Stab, Flame Fang,
+Ice Blade.
+
+Max life is left out as in Zero 3.
+
+## Not mapped (any game)
+
+Mission ranks and scores, the list of code names, Zero 3 and 4's chips, and Zero 2's Sub Tanks, EX skills and
+Cyber-elves.

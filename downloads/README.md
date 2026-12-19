@@ -6,6 +6,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Companion | Folder | Latest |
 |---|---|---|
 | Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
+| Mega Man Companion (NES, SNES, GB, GBA, DS, PS1; Mega Man, X, Zero, ZX, Star Force and Battle Network) | `mega-man/` | [Mega-Man-Companion-0.6.apk](mega-man/Mega-Man-Companion-0.6.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk); also in Retro Companions 0.9 ([pack](../packs/zelda/README.md)) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
@@ -31,6 +32,104 @@ Installs over 0.8 and next to the per-series apps. Test build: checked on a comp
 [app page](../app/README.md). Version 0.8 stays on its release, `retro-companions-v0.8`.
 
 SHA-256 of Retro-Companions-0.9.apk: `7fcc2e777d1e5bf3107655c0c9a38cd04df8ce455de376c3a9fdeb0007f30b1c`
+
+## Mega Man Companion: version 0.6
+Adds **Mega Man Star Force 2** (Zerker x Ninja, Zerker x Saurian) and **Mega Man Star Force 3** (Black Ace, Red Joker),
+DS, USA, to the [mmsf pack](../packs/mmsf/README.md). Installs over 0.1 to 0.5 (same signing key) and keeps your ROM
+folder, saves and save states.
+
+- Star Force 2: HP and play time. Star Force 3: play time.
+- Not yet: Star Force 2's max HP; Star Force 3's HP and max HP; zenny, Battle Cards, Brothers and the Library in all
+  three games; none of these was found as a plain number in memory.
+- Everything from 0.5 unchanged.
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Mega-Man-Companion-0.6.apk: `01ea53856ff3f28f339689cca0f9783f1df110c2c02cc812751251691309b574`
+(signing certificate SHA-256: `406d75d08b36487903688ead62585f47daefaafb5987d7e44aeef833e1b04ad5`)
+
+### Version 0.5
+Adds the first DS games: **Mega Man ZX** and **Mega Man ZX Advent** ([mmzx pack](../packs/mmzx/README.md)) and
+**Mega Man Star Force** in its Pegasus, Leo and Dragon versions ([mmsf pack](../packs/mmsf/README.md)), all DS, USA, read
+live on a STATUS page. Installs over 0.1 to 0.4 (same signing key) and keeps your ROM folder, saves and save states.
+
+- ZX and ZX Advent: life against max life, lives, E-Crystals and play time. ZX also: the biometal model in use and each
+  Sub Tank with its fill.
+- Star Force (all three versions): HP against max HP, level and play time.
+- Not yet: biometals and forms owned, ZX Advent's Sub Tanks, missions; Star Force's zenny, Battle Cards, Brothers and
+  Library.
+- Everything from 0.4 unchanged (the Zero pack's second page has a new internal id, same content).
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Mega-Man-Companion-0.5.apk: `6532772d283ae85689233e149e43bbc7e98b3e677c2cc2900d68b0ae52825fb4`
+(signing certificate SHA-256: `406d75d08b36487903688ead62585f47daefaafb5987d7e44aeef833e1b04ad5`)
+
+### Version 0.4
+Adds **Mega Man Zero, Zero 2, Zero 3 and Zero 4** (GBA, USA; Zero 1 is the USA/Europe cartridge), read live, with a
+STATUS and a GEAR page ([mmz pack](../packs/mmz/README.md)). Installs over 0.1 to 0.3 (same signing key) and keeps your
+ROM folder, saves and save states.
+
+- All four: life, lives, level (the rank letter), E-Crystals and play time; Sub Tanks with their fill (Zero 1, 3, 4);
+  max life (Zero 1, 2).
+- Zero 1 and 2: each weapon you have with its level in stars, as on the pause screen.
+- Zero 3 and 4: the EX skills you have learned. Zero 1 and 3: every Cyber-elf by name, found or not, and the ones
+  used up. Zero 4: the Cyber-elf's Nurse, Animal and Hacker levels.
+- Not yet: mission ranks, code names, Zero 2's Sub Tanks, EX skills and Cyber-elves, chips (Zero 3, 4), max life
+  (Zero 3, 4).
+- Everything from 0.3 unchanged.
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Mega-Man-Companion-0.4.apk: `35d4ab89c15cdc929557bb5caf5761b159da67da967fc113a8c6d3505309f156`
+(signing certificate SHA-256: `406d75d08b36487903688ead62585f47daefaafb5987d7e44aeef833e1b04ad5`)
+
+### Version 0.3
+Adds the PlayStation games: **Mega Man 8** and **Mega Man X4, X5 and X6** (PS1, USA), read live. Use your own disc images (.cue/.bin or .chd); the PS1 runs
+without a BIOS file, or with your own.
+
+- Mega Man 8: life, lives, the eight weapons with their energy, the Mega Ball and bolts. Not yet: the parts bought from
+  Dr. Light and Rush's adaptors.
+- Mega Man X4: whether you play X or Zero, life, lives, Heart Tanks, both Sub Tanks with their fill, the Weapon and EX
+  Tanks, X's four armor parts, and each boss's weapon with its energy (or the technique Zero learned).
+- Mega Man X5: the same, with the Fourth Armor and Zero's techniques. Not yet: rescued Reploids and their parts, the
+  Falcon and Gaea armor.
+- Mega Man X6: life, lives, Heart Tanks, the tanks, each boss's weapon with its energy, and the Nightmare Souls. Not
+  yet: the number of Reploids rescued, parts owned, Sub Tank fill, Zero's technique names.
+- X5 and X6 have no weaknesses or stage names on MAP and HELP yet: they are left out rather than guessed.
+- Everything from 0.2 unchanged (Mega Man 1-7, I-V, Mega Man & Bass, X1-X3, Battle Network: the same pages as MM
+  Companion 0.3, MMX Companion 1.4 and MMBN Companion 0.3).
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Mega-Man-Companion-0.3.apk: `743eadbf65a4a2dd35a731d7bee6a33a3cea081a42bce5065e75407083b515b2`
+
+### Version 0.2
+Adds **Mega Man I-V** (Game Boy), **Mega Man 7** (SNES) and **Mega Man & Bass** (GBA), all USA and read live.
+
+- Mega Man I-V (Game Boy): life, lives, every weapon with its energy, Rush, Beat, Tango, the Mega Man Killers' weapons,
+  E-tanks (II, IV, V), and from IV and V's second pause page the W-tanks, SP, EB, P-chips and the B-E-A-T letters or gems.
+- Mega Man 7: life, lives, the eight weapons with their energy, the Rush adaptors, Super Adaptor, Proto Shield and Beat,
+  E-, W- and S-tanks, EX, PU and EB, bolts and the R-U-S-H letters.
+- Mega Man & Bass: whether you play Mega Man or Bass, life, lives, the eight weapons with their energy, Rush Search,
+  Beat and Eddie or Treble Boost, and bolts. Not yet: the CDs and the parts bought from Auto.
+- MAP ticks off the bosses beaten in each game, from the weapons you own.
+- Its own launcher icon (a life bar and a charged shot), in place of the one app's.
+- Mega Man 1-6, X1-X3 and Battle Network: the same pages as in 0.1 (and as MM Companion 0.3, MMX Companion 1.4 and
+  MMBN Companion 0.3).
+- Test build: checked on a computer, not yet on a handheld.
+
+### Version 0.1
+The first franchise app: the one app (Retro Companions 0.9) with only the Mega Man packs built in, the emulators the
+series needs, a library that lists only those systems, and a pack catalog that shows only Mega Man packs. Fan-made and
+unofficial. Android 7.0 or newer, arm64. It has its own app id, so it installs next to Retro Companions and next to
+MM, MMX and MMBN Companion, which stay until Mega Man Companion covers the rest of the series.
+
+- Mega Man 1-6 (NES), Mega Man X, X2 and X3 (SNES) and all ten Battle Network games (GBA), read live: the same pages as
+  MM Companion 0.3, MMX Companion 1.4 and MMBN Companion 0.3.
+- Starts in the Arcade Neon theme; the other four are in ⚙ → THEME.
+- Everything else as in Retro Companions 0.9: ROM folder, save sync folder, save states, achievements, cheats.
+- Saves and states are not carried over from the old apps yet: each app keeps its own. How to move them comes with the
+  step that retires the old apps.
+- Test build: checked on a computer, not yet on a handheld. Uses the one app's icon (0.2 has its own).
+
+0.1 and 0.2 were not released on their own; 0.3 replaces them and they are no longer in this folder.
 
 ## Mega Man X: version 1.4
 Mega Man X, X2 and X3 (SNES, USA). Android 7.0 or newer, arm64 (Retroid Pocket 5, Retroid Pocket Duo and similar).

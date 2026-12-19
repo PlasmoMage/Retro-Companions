@@ -1,5 +1,5 @@
 (function () {
-// The Mega Man X pack (X1, X2, X3 for the SNES, USA): the INVENTORY, MAP and HELP pages. GPL-3.0-or-later.
+// The Mega Man X pack (X1, X2, X3 for the SNES and X4-X6 for the PS1, USA): the INVENTORY, MAP and HELP pages. GPL-3.0-or-later.
 // Game facts and RAM addresses are in data.js (MMX). The shell (assets/shell.js) does everything else; see docs/TEMPLATE.md.
 'use strict';
 var S = window.SHELL, esc = S.esc, mem = S.mem, store = S.store, ticked = S.ticked, tickBtn = S.tickBtn, count = S.count;
@@ -9,9 +9,30 @@ var showWeak = store('showweak') === '1';
 // ---------------------------------------------------------------- live reading (games whose ram is mapped in data.js)
 var live = null;
 function bits(v) { var n = 0; while (v) { n += v & 1; v >>= 1; } return n; }
+// PS1 games (X4-X6): the progress the game saves (ram.block) and the player object (ram.obj, life and weapon energy)
+function readPsx(R) {
+  var b = mem(R.block[0], R.block[1]), o = mem(R.obj[0], R.obj[1]);
+  if (b.length < R.block[1] || o.length < R.obj[1]) return null;
+  var at = function (a) { return a >= R.block[0] && a < R.block[0] + R.block[1] ? b[a - R.block[0]] : o[a - R.obj[0]]; };
+  var zero = R.who ? at(R.who[0]) === 1 : false;
+  var L = { hp: at(R.hp), maxHp: Array.isArray(R.maxHp) ? at(R.maxHp[zero ? 1 : 0]) : at(R.maxHp), lives: at(R.lives), hearts: bits(at(R.hearts[0]) & R.hearts[1]), zero: zero,
+    who: R.who ? (R.who[1][at(R.who[0])] || R.who[1][0]) : '', stage: -1, bossHp: -1, boss: -1, found: {}, more: [], hunters: null, story: [] };
+  L.suit = R.suit && !zero ? (R.suit[1][at(R.suit[0])] || '') : '';
+  L.armor = zero || !R.armorBits ? [] : R.armorBits.map(function (m) { return !!(at(R.armor) & m); });
+  L.subs = R.subtanks.map(function (t) { var own = !!(at(t[0]) & t[1]); return { own: own, fill: own && t[2] ? Math.max(0, at(t[2]) - 0x80) : null }; });
+  L.counts = (R.counts || []).map(function (c) { return at(c[1]) + (c[2] ? at(c[2]) * 256 : 0); });
+  L.extras = (R.extrasLive || []).map(function (e) { return !!(at(e[0]) & e[1]); });
+  L.weapons = R.beatenBits.map(function (m, k) {
+    var bar = !zero || (R.zeroEnergy || []).indexOf(k) >= 0;
+    var e = R.energy + k * (R.energyStep || 1);
+    return { own: !!(at(R.beaten) & m), energy: R.energyStep === 2 ? at(e) + at(e + 1) * 256 : at(e), bar: bar };
+  });
+  return L;
+}
 function readLive() {
   var R = G && G.ram;
   if (!R) return null;
+  if (R.layout === 'psx') return readPsx(R);
   var blk = R.block || [0x1F80, 0x20], hp = mem(R.hp, 1), b = mem(blk[0], blk[1]);   // the game's saved-progress bytes
   if (hp.length < 1 || b.length < blk[1]) return null;
   var st = mem(R.stage, 1), boss = mem(R.bossHp, 1), fight = mem(R.bossFight, 1);
@@ -42,24 +63,32 @@ function meter(cur, max) { var pct = max ? Math.max(0, Math.min(100, Math.round(
 function liveInvHtml(L) {
   var h = '';
   if (L.bossHp >= 0) h += '<div class="card boss"><div class="top"><b>' + esc(L.boss >= 0 ? G.bosses[L.boss][0] : 'Boss') + ' ' + L.bossHp + ' / ' + G.ram.bossFull + '</b>' +
-    (L.boss >= 0 && showWeak ? '<span>weak to ' + esc(G.bosses[L.boss][2]) + '</span>' : '<span></span>') + '</div>' + meter(L.bossHp, G.ram.bossFull) + '</div>';
-  h += '<div class="card"><div class="top"><b>Life ' + L.hp + ' / ' + L.maxHp + '</b><span>Lives ' + L.lives + '</span></div>' + meter(L.hp, L.maxHp) + '</div>';
+    (L.boss >= 0 && showWeak && G.bosses[L.boss][2] ? '<span>weak to ' + esc(weak(G.bosses[L.boss])) + '</span>' : '<span></span>') + '</div>' + meter(L.bossHp, G.ram.bossFull) + '</div>';
+  h += '<div class="card"><div class="top"><b>' + (L.who ? esc(L.who) + ' \u00b7 ' : '') + 'Life ' + L.hp + ' / ' + L.maxHp + '</b><span>Lives ' + L.lives + '</span></div>' + meter(L.hp, L.maxHp) + '</div>';
   h += '<h3>Heart Tanks ' + L.hearts + ' / ' + G.hearts + '</h3><div class="ticks">';
   if (G.ram.found) G.bosses.forEach(function (b) { var f = L.found[b[0]]; h += '<span class="pill' + (f && f[0] ? ' on' : '') + '">\u2665 ' + esc(b[0].split(' ').pop()) + '</span>'; });
   else for (var i = 0; i < G.hearts; i++) h += '<span class="pill' + (i < L.hearts ? ' on' : '') + '">\u2665</span>';
   h += '</div><h3>Sub Tanks ' + L.subs.filter(function (t) { return t.own; }).length + ' / ' + G.subtanks + '</h3><div class="ticks">';
-  L.subs.forEach(function (t, k) { h += '<span class="pill' + (t.own ? ' on' : '') + '">S' + (k + 1) + (t.own ? ' ' + t.fill : '') + '</span>'; });
-  h += '</div><h3>Armor</h3><div class="ticks">';
-  G.armor.forEach(function (a, k) { h += '<span class="pill' + (L.armor[k] ? ' on' : '') + '">' + esc(a) + '</span>'; });
-  h += '</div><h3>Weapons</h3>';
+  L.subs.forEach(function (t, k) { h += '<span class="pill' + (t.own ? ' on' : '') + '">S' + (k + 1) + (t.own && t.fill !== null ? ' ' + t.fill + (G.ram.subFull ? '/' + G.ram.subFull : '') : '') + '</span>'; });
+  h += '</div>';
+  if (L.suit) h += '<h3>Armor</h3><div class="ticks"><span class="pill on">' + esc(L.suit) + '</span></div>';
+  if (!L.zero && G.armor.length) {
+    h += '<h3>Armor</h3><div class="ticks">';
+    G.armor.forEach(function (a, k) { h += '<span class="pill' + (L.armor[k] ? ' on' : '') + '">' + esc(a) + '</span>'; });
+    h += '</div>';
+  }
+  h += '<h3>' + (L.zero ? 'Techniques' : 'Weapons') + '</h3>';
   G.bosses.forEach(function (b, k) {
-    var w = L.weapons[k];
-    h += '<div class="wrow' + (w && w.own ? '' : ' off') + '"><span>' + esc(b[1]) + '</span>' + (w && w.own ? meter(w.energy, G.ram.weaponFull) : '<em>not yet</em>') + '</div>';
+    var w = L.weapons[k], name = L.zero ? (b[4] || 'From ' + b[0]) : b[1];
+    h += '<div class="wrow' + (w && w.own ? '' : ' off') + '"><span>' + esc(name) + '</span>' + (w && w.own ? (w.bar === false ? '<em>learned</em>' : meter(w.energy, G.ram.weaponFull)) : '<em>not yet</em>') + '</div>';
   });
   (G.ram.moreWeapons || []).forEach(function (m, k) {
     var w = L.more[k];
     h += '<div class="wrow' + (w.own ? '' : ' off') + '"><span>' + esc(m[0]) + '</span>' + (w.own ? meter(w.energy, G.ram.weaponFull) : '<em>not yet</em>') + '</div>';
   });
+  if (L.counts && L.counts.length) {
+    h += '<div class="ticks">' + G.ram.counts.map(function (c, k) { return '<span class="pill on">' + esc(c[0]) + ' ' + L.counts[k] + '</span>'; }).join('') + '</div>';
+  }
   if (L.story.length) {
     h += '<h3>Story</h3>';
     G.ram.story.forEach(function (e, k) {
@@ -87,6 +116,11 @@ function stageName(L) {
   if (G.ram.stageNames && G.ram.stageNames[L.stage]) return G.ram.stageNames[L.stage];
   var f = G.ram.fortress;                                                       // [first, last, name] of the stages after the eight
   return f && L.stage >= f[0] && L.stage <= f[1] ? f[2] : '';
+}
+function weak(b) {                                                             // as Zero: the technique from the boss whose weapon it is
+  if (!(live && live.zero)) return b[2];
+  var w = G.bosses.filter(function (x) { return x[1] === b[2] && x[4]; })[0];
+  return w ? w[4] : b[2];
 }
 function beaten(k) { return live ? !!(live.weapons[k] && live.weapons[k].own) : ticked('b' + k); }
 
@@ -117,7 +151,7 @@ function mapHtml() {
     var done = beaten(k), items = G.where && G.where[b[0]];
     var here = live && live.boss === k;
     h += '<button data-stage="' + k + '"' + (done ? ' class="on"' : '') + '>' + (done ? '✓ ' : '') + (here ? '▶ ' : '') + esc(b[0]) + (here ? ' (you are here)' : '') + (hunted(k) ? ' \u00b7 X-Hunter here' : '') +
-      '<small>' + esc(b[3]) + ' &middot; weak to ' + esc(b[2]) + (items ? ' &middot; ' + (live && live.found[b[0]] ? live.found[b[0]].filter(Boolean).length + ' / ' : '') + items.length + ' item' + (items.length > 1 ? 's' : '') : '') + '</small></button>';
+      '<small>' + [b[3] ? esc(b[3]) : '', b[2] ? 'weak to ' + esc(weak(b)) : ''].filter(Boolean).join(' &middot; ') + (items ? ' &middot; ' + (live && live.found[b[0]] ? live.found[b[0]].filter(Boolean).length + ' / ' : '') + items.length + ' item' + (items.length > 1 ? 's' : '') : '') + '</small></button>';
     if (openStage === k) {
       h += '<div class="card">' + (live ? '<div class="dim">' + (done ? 'Beaten: you have its weapon.' : 'Not beaten yet.') + '</div>' : '<div class="row">' + tickBtn('b' + k, done ? 'BEATEN' : 'MARK AS BEATEN') + '</div>');
       if (items) h += '<div class="dim">In this stage' + (G.whereVerify ? ' (not yet checked in the game)' : '') + ':</div><ul>' + items.map(function (x, i) { var f = live && live.found[b[0]]; return '<li>' + (f ? (f[i] ? '\u2713 ' : '\u2610 ') : '') + esc(x) + (f && f[i] ? ' <span class="dim">(have it)</span>' : '') + '</li>'; }).join('') + '</ul>';
@@ -130,8 +164,10 @@ function mapHtml() {
 
 function helpHtml() {
   var h = '<h3>Weaknesses</h3>';
+  if (!G.bosses.some(function (b) { return b[2]; })) return h + '<div class="dim">Not written up for this game yet.</div>' + tipsHtml();
   if (!showWeak) return h + '<div class="dim">Hidden in case you want to work them out.</div><div class="row"><button id="showweak">SHOW WEAKNESSES</button></div>' + tipsHtml();
-  h += '<div class="weak">' + G.bosses.map(function (b) { return '<span>' + esc(b[0]) + '</span><em>' + esc(b[2]) + '</em>'; }).join('') + '</div>';
+  if (!G.bosses.some(function (b) { return b[2]; })) return h + '<div class="dim">Not written up for this game yet.</div>' + tipsHtml();
+  h += '<div class="weak">' + G.bosses.map(function (b) { return '<span>' + esc(b[0]) + '</span><em>' + esc(weak(b)) + '</em>'; }).join('') + '</div>';
   h += '<div class="row" style="margin-top:8px"><button id="showweak" class="on">HIDE WEAKNESSES</button></div>';
   return h + tipsHtml();
 }
@@ -141,8 +177,8 @@ window.PACK = {
   name: 'MMX Companion',
   pages: [{ id: 'inv', label: 'INVENTORY', short: 'ITEMS' }, { id: 'map', label: 'MAP' }, { id: 'help', label: 'HELP' }],
   cover: {
-    norom: 'Choose your Mega Man X, X2 or X3 ROM (SNES, USA) to begin.',
-    badrom: 'That file is not Mega Man X, X2 or X3 for the SNES (USA).'
+    norom: 'Choose your Mega Man X, X2 or X3 ROM (SNES, USA) or your Mega Man X4, X5 or X6 disc (PS1, USA) to begin.',
+    badrom: 'That file is not Mega Man X, X2 or X3 for the SNES (USA) or Mega Man X4, X5 or X6 for the PS1 (USA).'
   },
   disclaimer: 'Fan-made and not affiliated with Capcom or Nintendo. No game files are included: you use your own.',
   setGame: function (g) { G = MMX.GAMES[g] || null; live = null; openStage = -1; return G ? { title: G.title, short: G.short } : null; },

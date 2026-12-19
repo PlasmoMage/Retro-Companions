@@ -1,0 +1,6 @@
+/* Mega Man ZX pack: the three figures under the life bar. Colours come from the theme (assets/themes.css). GPL-3.0-or-later. */
+.zstats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin: 8px 0; }
+.zstats div { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 6px 4px; text-align: center; }
+.zstats em { display: block; font-style: normal; color: var(--dim); font-size: 0.8em; }
+.zstats b { color: var(--accent); font-size: 1.15em; }
+.zstats b.model { color: var(--yellow); }

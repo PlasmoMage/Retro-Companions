@@ -6,7 +6,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Companion | Folder | Latest |
 |---|---|---|
 | Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
-| Mega Man Companion (NES, SNES, GB, GBA, PS1; Mega Man, X, Zero and Battle Network) | `mega-man/` | [Mega-Man-Companion-0.4.apk](mega-man/Mega-Man-Companion-0.4.apk) |
+| Mega Man Companion (NES, SNES, GB, GBA, DS, PS1; Mega Man, X, Zero, ZX, Star Force and Battle Network) | `mega-man/` | [Mega-Man-Companion-0.5.apk](mega-man/Mega-Man-Companion-0.5.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk); also in Retro Companions 0.9 ([pack](../packs/zelda/README.md)) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
@@ -33,7 +33,23 @@ Installs over 0.8 and next to the per-series apps. Test build: checked on a comp
 
 SHA-256 of Retro-Companions-0.9.apk: `7fcc2e777d1e5bf3107655c0c9a38cd04df8ce455de376c3a9fdeb0007f30b1c`
 
-## Mega Man Companion: version 0.4
+## Mega Man Companion: version 0.5
+Adds the first DS games: **Mega Man ZX** and **Mega Man ZX Advent** ([mmzx pack](../packs/mmzx/README.md)) and
+**Mega Man Star Force** in its Pegasus, Leo and Dragon versions ([mmsf pack](../packs/mmsf/README.md)), all DS, USA, read
+live on a STATUS page. Installs over 0.1 to 0.4 (same signing key) and keeps your ROM folder, saves and save states.
+
+- ZX and ZX Advent: life against max life, lives, E-Crystals and play time. ZX also: the biometal model in use and each
+  Sub Tank with its fill.
+- Star Force (all three versions): HP against max HP, level and play time.
+- Not yet: biometals and forms owned, ZX Advent's Sub Tanks, missions; Star Force's zenny, Battle Cards, Brothers and
+  Library.
+- Everything from 0.4 unchanged (the Zero pack's second page has a new internal id, same content).
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Mega-Man-Companion-0.5.apk: `6532772d283ae85689233e149e43bbc7e98b3e677c2cc2900d68b0ae52825fb4`
+(signing certificate SHA-256: `406d75d08b36487903688ead62585f47daefaafb5987d7e44aeef833e1b04ad5`)
+
+### Version 0.4
 Adds **Mega Man Zero, Zero 2, Zero 3 and Zero 4** (GBA, USA; Zero 1 is the USA/Europe cartridge), read live, with a
 STATUS and a GEAR page ([mmz pack](../packs/mmz/README.md)). Installs over 0.1 to 0.3 (same signing key) and keeps your
 ROM folder, saves and save states.

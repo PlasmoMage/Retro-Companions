@@ -1,0 +1,13 @@
+{
+  "id": "mmzx",
+  "name": "Mega Man ZX",
+  "about": "Mega Man ZX and ZX Advent (DS, USA), read live from the game: life and max life, lives, E-crystals, play time, and (ZX) Sub Tanks with their fill and the biometal model in use.",
+  "version": "0.1",
+  "scripts": ["data.js", "game.js"],
+  "tickHz": 6,
+  "writesMemory": false,
+  "games": [
+    { "id": 1, "system": "nds", "code": "ARZE", "header": "MEGAMANZX", "name": "Mega Man ZX (DS, USA)" },
+    { "id": 2, "system": "nds", "code": "YZXE", "header": "MEGAMANZXA", "name": "Mega Man ZX Advent (DS, USA)" }
+  ]
+}

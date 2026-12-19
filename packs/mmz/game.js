@@ -129,7 +129,7 @@ function gearHtml() {
 
 window.PACK = {
   name: 'Mega Man Zero',
-  pages: [{ id: 'status', label: 'STATUS', short: 'ZERO', icon: 'status' }, { id: 'gear', label: 'GEAR', icon: 'items' }],
+  pages: [{ id: 'status', label: 'STATUS', short: 'ZERO', icon: 'status' }, { id: 'equip', label: 'GEAR', icon: 'items' }],
   cover: {
     norom: 'Choose your Mega Man Zero ROM (GBA, USA: Zero, Zero 2, Zero 3 or Zero 4) to begin.',
     badrom: 'That file is not one of the Mega Man Zero games this page knows (GBA, USA: Zero 1-4).'
@@ -137,7 +137,7 @@ window.PACK = {
   disclaimer: 'Fan-made and not affiliated with Capcom or Nintendo. No game files are included: you use your own.',
   setGame: function (g) { G = MMZ.GAMES[g] || null; live = null; return G ? { title: G.title, short: G.short } : null; },
   update: function () { live = readLive(); return live ? 'Level ' + rank(live.rank) : ''; },
-  html: function (p) { return !G ? '' : p === 'status' ? statusHtml() : p === 'gear' ? gearHtml() : ''; },
+  html: function (p) { return !G ? '' : p === 'status' ? statusHtml() : p === 'equip' ? gearHtml() : ''; },
   click: function () { return false; }
 };
 })();

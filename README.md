@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img alt="release" src="https://img.shields.io/badge/release-Retro%20Companions%200.9%20%7C%20Mega%20Man%20Companion%200.4%20%7C%20MMX%201.4%20%7C%20Zelda%200.2%20%7C%20MMBN%200.3%20%7C%20FF%200.3%20%7C%20MM%200.3%20%7C%20CV%200.3-brightgreen">
+  <img alt="release" src="https://img.shields.io/badge/release-Retro%20Companions%200.9%20%7C%20Mega%20Man%20Companion%200.5%20%7C%20MMX%201.4%20%7C%20Zelda%200.2%20%7C%20MMBN%200.3%20%7C%20FF%200.3%20%7C%20MM%200.3%20%7C%20CV%200.3-brightgreen">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-Android%207.0%2B%20%28arm64%29-green">
 </p>
@@ -53,7 +53,7 @@ Fan-made and unofficial.
 
 | Companion | Systems | What it does | Latest |
 |---|---|---|---|
-| Mega Man Companion | NES, SNES, GB, GBC, GBA, DS, PS1 (pages so far for the NES, Game Boy, SNES, GBA and PS1 games) | Mega Man 1-8, I-V (Game Boy), Mega Man & Bass, Mega Man X1-X6, Mega Man Zero 1-4 and all ten Battle Network games, read live, as in the [mm](packs/mm/README.md), [mmx](packs/mmx/README.md), [mmz](packs/mmz/README.md) and [mmbn](packs/mmbn/README.md) packs. Next: the ZX, Star Force and Legends games | [0.4](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man/Mega-Man-Companion-0.4.apk) |
+| Mega Man Companion | NES, SNES, GB, GBC, GBA, DS, PS1 | Mega Man 1-8, I-V (Game Boy), Mega Man & Bass, Mega Man X1-X6, Mega Man Zero 1-4, Mega Man ZX and ZX Advent, Mega Man Star Force (Pegasus, Leo, Dragon) and all ten Battle Network games, read live, as in the [mm](packs/mm/README.md), [mmx](packs/mmx/README.md), [mmz](packs/mmz/README.md), [mmzx](packs/mmzx/README.md), [mmsf](packs/mmsf/README.md) and [mmbn](packs/mmbn/README.md) packs. Next: Star Force 2 and 3, then the Legends games | [0.5](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man/Mega-Man-Companion-0.5.apk) |
 
 ### Per-series companions
 
@@ -77,7 +77,7 @@ these APKs get no new versions; they stay here and keep working.
 
 Planned next: more series on PS1, PSP and Nintendo 64, and one app per franchise (Mega Man, Castlevania, Zelda, Final
 Fantasy, Metroid, Kirby), which will replace the per-series apps one at a time. Each is the one app built with only its
-series' packs ([franchises/](franchises/README.md)). Mega Man Companion is out (0.4); MM, MMX and MMBN Companion stay
+series' packs ([franchises/](franchises/README.md)). Mega Man Companion is out (0.5); MM, MMX and MMBN Companion stay
 until it covers the rest of the series.
 
 Each name links to its page, with everything it does and what is planned. Release notes and checksums:

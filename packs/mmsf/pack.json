@@ -1,0 +1,14 @@
+{
+  "id": "mmsf",
+  "name": "Mega Man Star Force",
+  "about": "Mega Man Star Force (DS, USA: Pegasus, Leo and Dragon), read live from the game: HP and max HP, level and play time.",
+  "version": "0.1",
+  "scripts": ["data.js", "game.js"],
+  "tickHz": 4,
+  "writesMemory": false,
+  "games": [
+    { "id": 1, "system": "nds", "code": "A6AE", "header": "MEGAMAN_SF_P", "name": "Mega Man Star Force: Pegasus (DS, USA)" },
+    { "id": 2, "system": "nds", "code": "A6BE", "header": "MEGAMAN_SF_L", "name": "Mega Man Star Force: Leo (DS, USA)" },
+    { "id": 3, "system": "nds", "code": "A6CE", "header": "MEGAMAN_SF_D", "name": "Mega Man Star Force: Dragon (DS, USA)" }
+  ]
+}

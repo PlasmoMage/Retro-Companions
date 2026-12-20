@@ -6,7 +6,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Companion | Folder | Latest |
 |---|---|---|
 | Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
-| Mega Man Companion (NES, SNES, GB, GBA, DS, PS1; Mega Man, X, Zero, ZX, Star Force and Battle Network) | `mega-man/` | [Mega-Man-Companion-0.6.apk](mega-man/Mega-Man-Companion-0.6.apk) |
+| Mega Man Companion (NES, SNES, GB, GBA, DS, PS1; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network) | `mega-man/` | [Mega-Man-Companion-0.7.apk](mega-man/Mega-Man-Companion-0.7.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk); also in Retro Companions 0.9 ([pack](../packs/zelda/README.md)) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
@@ -33,7 +33,22 @@ Installs over 0.8 and next to the per-series apps. Test build: checked on a comp
 
 SHA-256 of Retro-Companions-0.9.apk: `7fcc2e777d1e5bf3107655c0c9a38cd04df8ce455de376c3a9fdeb0007f30b1c`
 
-## Mega Man Companion: version 0.6
+## Mega Man Companion: version 0.7
+Adds **Mega Man Legends** and **Mega Man Legends 2** (PS1, USA) in a new [mml pack](../packs/mml/README.md), and
+recognises **The Misadventures of Tron Bonne** (PS1, USA). Installs over 0.1 to 0.6 (same signing key) and keeps your ROM
+folder, saves and save states.
+
+- Legends and Legends 2: life against max life, zenny and play time.
+- Tron Bonne: the disc is recognised and named, but nothing is read yet (its life, Servbots, zenny and play time were not
+  found; see the pack's RAM.md).
+- Not yet: buster parts, special weapons, items and the Digger's License in both Legends games.
+- Everything from 0.6 unchanged.
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Mega-Man-Companion-0.7.apk: `b9ad10bee673266d67145bd85f793613809722ca9166a70351cce03a8dea246b`
+(signing certificate SHA-256: `406d75d08b36487903688ead62585f47daefaafb5987d7e44aeef833e1b04ad5`)
+
+### Version 0.6
 Adds **Mega Man Star Force 2** (Zerker x Ninja, Zerker x Saurian) and **Mega Man Star Force 3** (Black Ace, Red Joker),
 DS, USA, to the [mmsf pack](../packs/mmsf/README.md). Installs over 0.1 to 0.5 (same signing key) and keeps your ROM
 folder, saves and save states.

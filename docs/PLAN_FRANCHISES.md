@@ -61,18 +61,18 @@ Status: **done** (a pack exists), **now** (its system is in the app; Game Boy an
 | Mega Man 1-6 | NES | done (live) |
 | Mega Man X, X2, X3 | SNES | done (live) |
 | Battle Network 1-6 (both versions of 3-6) | GBA | done (live) |
-| Mega Man 7 | SNES | now |
-| Mega Man & Bass | GBA | now |
-| Mega Man I-V (Game Boy) | GB | now |
-| Mega Man 8; X4, X5, X6 | PS1 | now |
-| Mega Man Legends, Legends 2, The Misadventures of Tron Bonne | PS1 | now |
-| Mega Man Zero 1-4 | GBA | now |
-| Mega Man ZX, ZX Advent | DS | now |
-| Star Force 1-3 (all versions) | DS | now |
+| Mega Man 7 | SNES | done (live) |
+| Mega Man & Bass | GBA | done (live) |
+| Mega Man I-V (Game Boy) | GB | done (live) |
+| Mega Man 8; X4, X5, X6 | PS1 | done (live) |
+| Mega Man Legends, Legends 2, The Misadventures of Tron Bonne | PS1 | done (live; Tron Bonne recognised, nothing read yet) |
+| Mega Man Zero 1-4 | GBA | done (live) |
+| Mega Man ZX, ZX Advent | DS | done (live) |
+| Star Force 1-3 (all versions) | DS | done (live) |
 | Mega Man 64 | N64 | N64 |
 | Mega Man Powered Up, Maverick Hunter X | PSP | PSP |
-| Mega Man X: Command Mission, Battle Network: Network Transmission | GC | checklist (for now) |
-| Mega Man 9, 10, 11; X7, X8 | — | checklist |
+| Mega Man X: Command Mission, Battle Network: Network Transmission | GC | checklist (for now): done (mmcl) |
+| Mega Man 9, 10, 11; X7, X8 | — | checklist: done (mmcl) |
 
 ### Castlevania
 
@@ -163,7 +163,7 @@ Each line is one session; its prompt has the same label in `PROMPTS_FRANCHISES.m
 
 3. **MM-1** Mega Man app · **MM-2** MM7, Mega Man & Bass, Game Boy I-V · **MM-3** PS1: MM8, X4-X6 ·
    **MM-4** Zero 1-4 · **MM-5** DS: ZX, ZX Advent, Star Force 1-3 · **MM-6** Legends 1-2, Tron Bonne ·
-   **MM-7** checklists (including the GameCube games), then retire MM, MMX and MMBN Companion
+   **MM-7** checklists (including the GameCube games), then retire MM, MMX and MMBN Companion (MM-1 to MM-7 done: Mega Man Companion 0.8; the old apps' final builds wait for their signing keys)
 4. **CV-1** Castlevania app, NES trio · **CV-2** Super IV, Dracula X, Bloodlines · **CV-3** Game Boy trio, Symphony of
    the Night, Chronicles · **CV-4** checklists (including the Wii and 3DS games), then retire CV Companion
 5. **Z-1** Zelda app, NES pair, A Link to the Past · **Z-2** Link's Awakening (GB), the GBA pair · **Z-3** DS pair ·

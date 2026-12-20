@@ -2,7 +2,7 @@
 // The Mega Man pack (Mega Man 1-6 for the NES and Mega Man I-V for the Game Boy, USA): the INVENTORY, MAP and HELP pages. GPL-3.0-or-later.
 // Game facts and RAM addresses are in data.js (MM). The shell (assets/shell.js) does everything else; see docs/TEMPLATE.md.
 'use strict';
-var S = window.SHELL, esc = S.esc, mem = S.mem, store = S.store;
+var S = window.SHELL, esc = S.esc, mem = S.mem, store = S.store, ticked = S.ticked, tickBtn = S.tickBtn;
 var G = null, live = null, openStage = -1;
 var showWeak = store('showweak') === '1';
 
@@ -43,7 +43,9 @@ function readLive() {
   L.who = R.who ? (at(R.who[0]) ? 1 : 0) : 0;                                // Mega Man & Bass: 0 Mega Man, 1 Bass
   return L;
 }
-function beaten(k) { return !!(live && live.weapons[k] && live.weapons[k].own); }
+// a game with no weapon addresses (ram.weapons empty: Powered Up) has its bosses ticked by hand on the MAP tab
+function manual() { return !!G && !G.ram.weapons.length; }
+function beaten(k) { return manual() ? ticked('b' + k) : !!(live && live.weapons[k] && live.weapons[k].own); }
 function nBeaten() { var n = 0; G.bosses.forEach(function (b, k) { if (beaten(k)) n++; }); return n; }
 // MM3's Doc Robot stages: done once the castle is open (phase 0x12 or later), or by their bit in phase 9
 function docDone(i) {
@@ -87,8 +89,11 @@ function invHtml() {
     h += '</div>';
   }
   h += '<h3>Weapons ' + nBeaten() + ' / ' + G.bosses.length + '</h3>';
-  G.bosses.forEach(function (b, k) { h += wrow(b[1], L.weapons[k]); });
-  h += '<h3>' + esc(G.moreLabel || 'Helpers') + '</h3>';
+  if (manual()) {
+    h += '<div class="ticks">'; G.bosses.forEach(function (b, k) { h += tickBtn('b' + k, b[1]); }); h += '</div>';
+    h += '<div class="dim">Life and lives are read from the game; tap a weapon once its boss is beaten (or on the MAP tab). Ticks are kept for each game.</div>';
+  } else G.bosses.forEach(function (b, k) { h += wrow(b[1], L.weapons[k]); });
+  if (R.more.length) h += '<h3>' + esc(G.moreLabel || 'Helpers') + '</h3>';
   R.more.forEach(function (x, i) { var n = moreName(x); if (n) h += wrow(n, L.more[i]); });
   if (R.plates) {
     var nl = R.plates[1].length, n = 0; for (var i = 0; i < nl; i++) if (L.plates & (1 << i)) n++;
@@ -113,7 +118,8 @@ function mapHtml() {
     h += '<button data-stage="' + k + '"' + (done ? ' class="on"' : '') + '>' + (done ? '✓ ' : '') + (here === k ? '▶ ' : '') + esc(b[0]) +
       (here === k ? ' (you are here)' : '') + '<small>' + esc(sub) + '</small></button>';
     if (openStage === k) {
-      h += '<div class="card"><div class="dim">' + (done ? 'Beaten: you have the ' + esc(b[1]) + '.' : 'Not beaten yet.') + '</div>';
+      h += '<div class="card">' + (manual() ? '<div class="row">' + tickBtn('b' + k, done ? 'BEATEN' : 'MARK AS BEATEN') + '</div>' :
+        '<div class="dim">' + (done ? 'Beaten: you have the ' + esc(b[1]) + '.' : 'Not beaten yet.') + '</div>');
       if (extra.length) h += '<div class="dim">Beating ' + esc(b[0]) + ' also gives: ' + esc(extra.join(', ')) + '.</div>';
       if (found.length) h += '<div class="dim">In this stage:</div><ul>' + found.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
       h += '</div>';
@@ -150,10 +156,10 @@ window.PACK = {
   name: 'Mega Man Companion',
   pages: [{ id: 'inv', label: 'INVENTORY', short: 'ITEMS' }, { id: 'map', label: 'MAP' }, { id: 'help', label: 'HELP' }],
   cover: {
-    norom: 'Choose your Mega Man ROM (USA: Mega Man 1-6 for the NES, I-V for the Game Boy, 7 for the SNES, Mega Man & Bass for the GBA, or the Mega Man 8 disc for the PS1) to begin.',
-    badrom: 'That file is not one of the Mega Man games this page knows (USA: 1-6 NES, I-V Game Boy, 7 SNES, Mega Man & Bass GBA, 8 PS1).'
+    norom: 'Choose your Mega Man ROM (USA: Mega Man 1-6 for the NES, I-V for the Game Boy, 7 for the SNES, Mega Man & Bass for the GBA, the Mega Man 8 disc for the PS1 or Mega Man Powered Up for the PSP) to begin.',
+    badrom: 'That file is not one of the Mega Man games this page knows (USA: 1-6 NES, I-V Game Boy, 7 SNES, Mega Man & Bass GBA, 8 PS1, Powered Up PSP).'
   },
-  disclaimer: 'Fan-made and not affiliated with Capcom or Nintendo. No game files are included: you use your own.',
+  disclaimer: 'Fan-made and not affiliated with Capcom, Nintendo or Sony. No game files are included: you use your own.',
   setGame: function (g) { G = MM.GAMES[g] || null; live = null; openStage = -1; return G ? { title: G.title, short: G.short } : null; },
   update: function () { live = readLive(); return live ? stageName(live) : ''; },
   html: function (p) { return !G ? '' : p === 'inv' ? invHtml() : p === 'map' ? mapHtml() : p === 'help' ? helpHtml() : ''; },

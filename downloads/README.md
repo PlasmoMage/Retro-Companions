@@ -6,7 +6,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Companion | Folder | Latest |
 |---|---|---|
 | Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
-| Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.9.apk](mega-man/Mega-Man-Companion-0.9.apk) |
+| Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.10.apk](mega-man/Mega-Man-Companion-0.10.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk); also in Retro Companions 0.9 ([pack](../packs/zelda/README.md)) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
@@ -75,7 +75,27 @@ The final versions are built from this repository (`PACK=mm`, `PACK=mmx` and `PA
 not published yet: each needs its app's own signing key, which is kept out of the repository. The last published
 versions stay below and on their releases.
 
-## Mega Man Companion: version 0.9
+## Mega Man Companion: version 0.10
+Adds the **PSP**, with **Mega Man Maverick Hunter X** ([mmx pack](../packs/mmx/README.md)) and **Mega Man Powered Up**
+([mm pack](../packs/mm/README.md)) (PSP, USA). Both read life and lives from the game (Maverick Hunter X also its max
+life); bosses and items are ticked by hand, as they were not found in memory yet. Installs over 0.1 to 0.9 (same signing
+key) and keeps your ROM folder, saves and save states.
+
+- PSP games (`.iso` or `.cso`) run on PPSSPP (GPL-2.0-or-later), drawn with **Vulkan**: the phone needs Vulkan 1.1, as
+  for the N64. Packs match a PSP game by the disc's serial (`"system": "psp", "serial": "ULUS-10068"`), read from its
+  PARAM.SFO. No PSP firmware is needed or used.
+- Controls: the left stick is the PSP's stick; B is Cross, A Circle, Y Square, X Triangle, L and R the shoulder buttons.
+  Save states work. In-game saves go to the PSP's memory stick folder, kept with the app's saves; no in-game save was
+  made in testing.
+- The PSP's system dialogs use the app's own font (Roboto Condensed, OFL 1.1): PPSSPP's usual font atlas is made from
+  fonts that may not be shared, so it is left out ([licences](../licenses/README.md)).
+- Everything from 0.9 unchanged.
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Mega-Man-Companion-0.10.apk: `59955e81855ef141e1c99df88544f00eece1a37ef4819318cabd72fbf5d20a5f`
+(signing certificate SHA-256: `406d75d08b36487903688ead62585f47daefaafb5987d7e44aeef833e1b04ad5`)
+
+### Version 0.9
 Adds the **Nintendo 64** and **Mega Man 64** (N64, USA), the N64 version of the first Legends, to the
 [mml pack](../packs/mml/README.md): life against max life, zenny and play time, read live, as for Legends 1 and 2.
 Installs over 0.1 to 0.8 (same signing key) and keeps your ROM folder, saves and save states.

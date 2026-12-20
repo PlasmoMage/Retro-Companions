@@ -39,13 +39,21 @@ final class Sys {
      *  RDRAM (80000000-807FFFFF) in the N64's own byte order. A ROM may come byte-swapped (.v64) or little-endian (.n64):
      *  the core reads all three, and the app reads its header in the right order (Rom.n64Header). */
     static final Sys N64 = new Sys("n64", ".z64", "N64", 0x800000, 64 << 20, 2);
-    static final Sys[] ALL = { SNES, NES, GBA, NDS, MD, PSX, GB, N64 };
+    /** PlayStation Portable (PPSSPP, drawn with Vulkan). Native.read sees 32 MB from 08000000 (the kernel's 8 MB, then the
+     *  games' RAM from 08800000), as RetroAchievements lays it out. A UMD image is a .iso or a compressed .cso (up to 2 GB);
+     *  it keeps its own extension when copied. Packs match it by the game ID in its PARAM.SFO (Rom.pspSerial). */
+    static final Sys PSP = new Sys("psp", ".iso", "PSP", 0x2000000, Integer.MAX_VALUE, 2);
+    static final Sys[] ALL = { SNES, NES, GBA, NDS, MD, PSX, GB, N64, PSP };
     static final int MAX_ROM = 512 << 20;
     boolean dual() { return this == NDS; }
-    /** The game reads analog sticks (Native.setAnalog) and the L2 / R2 triggers. */
-    boolean sticks() { return this == N64; }
+    /** The game reads analog sticks (Native.setAnalog): the left stick goes to the game, only the hat is the d-pad. */
+    boolean sticks() { return this == N64 || this == PSP; }
+    /** The game has L2 / R2 (the N64's Z and R). */
+    boolean triggers() { return this == PSX || this == N64; }
     /** The core draws with Vulkan (Native.load fails with -4 on a device without it). */
-    boolean vulkan() { return this == N64; }
+    boolean vulkan() { return this == N64 || this == PSP; }
+    /** A disc image: copied with its own extension. */
+    boolean disc() { return this == PSX || this == PSP; }
 
     /** The system called name; SNES when it is missing or unknown (older packs say nothing). */
     static Sys of(String name) {

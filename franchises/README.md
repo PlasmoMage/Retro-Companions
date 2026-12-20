@@ -18,7 +18,7 @@ Each franchise app has its own application id, so it installs next to Retro Comp
 | [metroid.json](metroid.json) | Metroid Companion | `com.plasmomage.metroidcompanion` | metroid (not a pack yet) | NES, SNES, GBA, DS, GB | Arcade Neon |
 | [kirby.json](kirby.json) | Kirby Companion | `com.plasmomage.kirbycompanion` | kirby (not a pack yet) | NES, SNES, GBA, DS, GB | Retro Pixel |
 
-Released: Mega Man Companion 0.8 ([downloads](../downloads/README.md#mega-man-companion-version-08)). The others are not released yet. The systems are the ones of each series' games that the one app can already play
+Released: Mega Man Companion 0.10 ([downloads](../downloads/README.md#mega-man-companion-version-010)). The others are not released yet. The systems are the ones of each series' games that the one app can already play
 (GB is Game Boy and Game Boy Color, one core: from F2); N64 and PSP are added when the one app has them.
 
 ```jsonc

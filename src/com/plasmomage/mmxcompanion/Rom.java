@@ -218,4 +218,80 @@ final class Rom {
             return identify(head, n, f.length(), crc);
         } finally { in.close(); }
     }
+
+    /** A PSP disc image's game ID as people write it ("ULUS-10068"), from PSP_GAME/PARAM.SFO's DISC_ID; "" if it has none.
+     *  The image is a plain ISO (2048-byte sectors) or a CSO (CISO: deflated blocks with an index). */
+    static String pspSerial(File f) {
+        try (java.io.RandomAccessFile r = new java.io.RandomAccessFile(f, "r")) {
+            Sectors d = new Sectors(r);
+            byte[] pvd = d.read(16L * 2048, 2048);
+            if (pvd[1] != 'C' || pvd[2] != 'D' || pvd[3] != '0') return "";
+            long[] e = { le32(pvd, 156 + 2), le32(pvd, 156 + 10) };
+            for (String part : new String[] { "PSP_GAME", "PARAM.SFO" }) { e = isoFind(d, e[0], e[1], part); if (e == null) return ""; }
+            if (e[1] > 1 << 16) return "";
+            byte[] s = d.read(e[0] * 2048, (int) e[1]);
+            if (s.length < 20 || s[0] != 0 || s[1] != 'P' || s[2] != 'S' || s[3] != 'F') return "";
+            int keys = (int) le32(s, 8), data = (int) le32(s, 12), n = (int) le32(s, 16);
+            for (int i = 0; i < n && 20 + 16 * i + 16 <= s.length; i++) {
+                int o = 20 + 16 * i, ko = (s[o] & 0xFF) | (s[o + 1] & 0xFF) << 8, len = (int) le32(s, o + 4), dof = (int) le32(s, o + 12);
+                if (keys + ko >= s.length || !"DISC_ID".equals(text(s, keys + ko, Math.min(16, s.length - keys - ko))) || data + dof + len > s.length) continue;
+                String t = text(s, data + dof, Math.min(len, 16)).toUpperCase(java.util.Locale.ROOT);
+                return t.matches("[A-Z]{4}[0-9]{5}") ? t.substring(0, 4) + "-" + t.substring(4) : t.matches("[A-Z0-9\\-]{1,16}") ? t : "";
+            }
+        } catch (Exception ignored) { }
+        return "";
+    }
+    private static long le32(byte[] b, int o) { return (b[o] & 0xFFL) | (b[o + 1] & 0xFFL) << 8 | (b[o + 2] & 0xFFL) << 16 | (b[o + 3] & 0xFFL) << 24; }
+    /** An ISO 9660 directory's entry called name: { first sector, size }, or null. */
+    private static long[] isoFind(Sectors d, long lba, long size, String name) throws java.io.IOException {
+        if (size > 1 << 20) return null;
+        byte[] b = d.read(lba * 2048, (int) size);
+        for (int i = 0; i < b.length; ) {
+            int len = b[i] & 0xFF;
+            if (len == 0) { i = (i / 2048 + 1) * 2048; continue; }
+            if (i + 33 > b.length) break;
+            int nl = b[i + 32] & 0xFF;
+            String n = new String(b, i + 33, Math.min(nl, b.length - i - 33), java.nio.charset.StandardCharsets.ISO_8859_1);
+            int semi = n.indexOf(';'); if (semi >= 0) n = n.substring(0, semi);
+            if (n.equalsIgnoreCase(name)) return new long[] { le32(b, i + 2), le32(b, i + 10) };
+            i += len;
+        }
+        return null;
+    }
+    /** Bytes of a disc image by position, from a plain ISO or through a CSO's block index. */
+    private static final class Sectors {
+        final java.io.RandomAccessFile r; long[] index; int block, align;
+        Sectors(java.io.RandomAccessFile r) throws java.io.IOException {
+            this.r = r;
+            byte[] h = new byte[24]; r.seek(0); r.readFully(h);
+            if (h[0] == 'C' && h[1] == 'I' && h[2] == 'S' && h[3] == 'O') {
+                long total = le32(h, 8) | le32(h, 12) << 32; block = (int) le32(h, 16); align = h[21] & 0xFF;
+                if (block < 2048 || block > 1 << 20 || total <= 0 || total / block > 1 << 22) throw new java.io.IOException("bad cso");
+                int n = (int) ((total + block - 1) / block) + 1;
+                byte[] t = new byte[n * 4]; r.seek(24); r.readFully(t);
+                index = new long[n];
+                for (int i = 0; i < n; i++) index[i] = le32(t, i * 4);
+            }
+        }
+        byte[] read(long pos, int len) throws java.io.IOException {
+            byte[] out = new byte[len];
+            if (index == null) { r.seek(pos); r.readFully(out); return out; }
+            for (int got = 0; got < len; ) {
+                long p = pos + got; int bi = (int) (p / block), in = (int) (p % block);
+                if (bi + 1 >= index.length) throw new java.io.IOException("past the end");
+                long a = (index[bi] & 0x7FFFFFFFL) << align, z = (index[bi + 1] & 0x7FFFFFFFL) << align;
+                byte[] raw = new byte[(int) Math.min(z - a, block + 1024)]; r.seek(a); r.readFully(raw);
+                byte[] blk;
+                if ((index[bi] & 0x80000000L) != 0) blk = raw;
+                else {
+                    java.util.zip.Inflater inf = new java.util.zip.Inflater(true);
+                    inf.setInput(raw); blk = new byte[block];
+                    try { inf.inflate(blk); } catch (java.util.zip.DataFormatException x) { throw new java.io.IOException(x); } finally { inf.end(); }
+                }
+                int n = Math.min(len - got, block - in);
+                System.arraycopy(blk, in, out, got, n); got += n;
+            }
+            return out;
+        }
+    }
 }

@@ -1,11 +1,12 @@
-# Mega Man Companion (NES, Game Boy, SNES, GBA and PS1)
+# Mega Man Companion (NES, Game Boy, SNES, GBA, PS1 and PSP)
 
-Part of [Retro Companions](../../README.md). Game pack: this folder. In the one app this pack is built in. Also built into Mega Man Companion 0.8 ([downloads](../../downloads/README.md#mega-man-companion-version-08)), the Mega Man franchise app, with the same pages.
+Part of [Retro Companions](../../README.md). Game pack: this folder. In the one app this pack is built in. Also built into Mega Man Companion 0.10 ([downloads](../../downloads/README.md#mega-man-companion-version-010)), the Mega Man franchise app, with the same pages.
 Its own app, MM Companion (NES), is retired in favour of Mega Man Companion: [moving saves](../../downloads/README.md#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion).
 
 A companion for **Mega Man 1, 2, 3, 4, 5 and 6** (NES, USA) and, from pack 0.4, **Mega Man I, II, III, IV and V**
-(Game Boy, USA), and from pack 0.5 **Mega Man 7** (SNES, USA) and **Mega Man & Bass** (GBA, USA), and from pack 0.6 **Mega Man 8** (PS1, USA).
-The Game Boy, SNES, GBA and PS1 games play in the one app and in Mega Man Companion, not in the NES app below.
+(Game Boy, USA), and from pack 0.5 **Mega Man 7** (SNES, USA) and **Mega Man & Bass** (GBA, USA), and from pack 0.6 **Mega Man 8** (PS1, USA),
+and from pack 0.7 **Mega Man Powered Up** (PSP, USA).
+The Game Boy, SNES, GBA, PS1 and PSP games play in the one app and in Mega Man Companion (the PSP from 0.10), not in the NES app below.
 
 **NES app, version 0.3**: [download MM-Companion-0.3.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-nes/MM-Companion-0.3.apk) (also in `downloads/mega-man-nes/`). Android 7.0 or newer.
 Test build: checked in the emulator on a computer, not yet on a handheld.
@@ -52,6 +53,13 @@ memory for the pictures at the addresses the page reads; life and lives are the 
 Mega Man 7 (bsnes), Mega Man & Bass (mGBA, playing as Bass) and Mega Man 8 (Beetle PSX, shown at 4:3) the same way: weapons, tanks and bolts set through memory
 at the addresses the page reads; life, lives and the character are the game's own.
 
+<p align="center">
+  <img src="docs/screenshots/mega-man-powered-up.png" width="32%" alt="Mega Man Powered Up in the opening level on the top screen, its INVENTORY page on the bottom">
+</p>
+
+Mega Man Powered Up from the probe's PSP core (PPSSPP, at the PSP's 480x272), in the opening level after two hits;
+life and lives are the game's own.
+
 ## What works now
 - **Six games, one app.** The app recognises which one you picked by a checksum of the file (USA releases; Mega Man 4
   is the Rev 1 dump). Each game keeps its own save states.
@@ -76,6 +84,9 @@ at the addresses the page reads; life, lives and the character are the game's ow
   Search, Beat and Eddie (Mega Man) or Treble Boost (Bass), and bolts. MAP ticks off the eight Robot Masters.
 - **Mega Man 8 (pack 0.6, PS1):** life, lives, the eight weapons with their energy, the Mega Ball and bolts. MAP ticks
   off the eight Robot Masters. Recognised by the disc's serial (SLUS-00453).
+- **Mega Man Powered Up (pack 0.7, PSP):** life and lives are read from the game. The eight bosses (with Oil Man and Time
+  Man) are ticked by hand on INVENTORY and MAP, and weaknesses are left out: neither was found in memory yet.
+  Recognised by the disc's serial (ULUS-10091) in an .iso or .cso.
 - Memory map, with how each address was found: [packs/mm/RAM.md](RAM.md).
 - From the base app: 8 save-state slots, fast-forward, screen filters, RetroAchievements (softcore), button mapping.
 - Build: `PACK=mm tools/build_apk.sh` (signed with `tools/mmnescompanion.keystore`, kept out of git).

@@ -53,7 +53,7 @@ Fan-made and unofficial.
 
 | Companion | Systems | What it does | Latest |
 |---|---|---|---|
-| Mega Man Companion | NES, SNES, GB, GBC, GBA, DS, PS1, N64 | Mega Man 1-8, I-V (Game Boy), Mega Man & Bass, Mega Man X1-X6, Mega Man Zero 1-4, Mega Man ZX and ZX Advent, Mega Man Star Force 1-3 (every version), Mega Man Legends 1 and 2, Mega Man 64 (The Misadventures of Tron Bonne recognised, not read yet) and all ten Battle Network games, read live, as in the [mm](packs/mm/README.md), [mmx](packs/mmx/README.md), [mmz](packs/mmz/README.md), [mmzx](packs/mmzx/README.md), [mmsf](packs/mmsf/README.md), [mml](packs/mml/README.md) and [mmbn](packs/mmbn/README.md) packs; checklists (no ROM) for Mega Man 9-11, X7, X8, X: Command Mission and Network Transmission ([mmcl](packs/mmcl/README.md)). Replaces MM, MMX and MMBN Companion | [0.9](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man/Mega-Man-Companion-0.9.apk) |
+| Mega Man Companion | NES, SNES, GB, GBC, GBA, DS, PS1, N64, PSP | Mega Man 1-8, I-V (Game Boy), Mega Man & Bass, Mega Man Powered Up, Mega Man X1-X6, Maverick Hunter X, Mega Man Zero 1-4, Mega Man ZX and ZX Advent, Mega Man Star Force 1-3 (every version), Mega Man Legends 1 and 2, Mega Man 64 (The Misadventures of Tron Bonne recognised, not read yet) and all ten Battle Network games, read live, as in the [mm](packs/mm/README.md), [mmx](packs/mmx/README.md), [mmz](packs/mmz/README.md), [mmzx](packs/mmzx/README.md), [mmsf](packs/mmsf/README.md), [mml](packs/mml/README.md) and [mmbn](packs/mmbn/README.md) packs; checklists (no ROM) for Mega Man 9-11, X7, X8, X: Command Mission and Network Transmission ([mmcl](packs/mmcl/README.md)). Replaces MM, MMX and MMBN Companion | [0.10](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man/Mega-Man-Companion-0.10.apk) |
 
 ### Per-series companions
 
@@ -77,12 +77,12 @@ these APKs get no new versions; they stay here and keep working.
 
 Planned next: more series on PS1, PSP and Nintendo 64, and one app per franchise (Mega Man, Castlevania, Zelda, Final
 Fantasy, Metroid, Kirby), which will replace the per-series apps one at a time. Each is the one app built with only its
-series' packs ([franchises/](franchises/README.md)). Mega Man Companion is out (0.9) and has replaced MM, MMX and MMBN
+series' packs ([franchises/](franchises/README.md)). Mega Man Companion is out (0.10) and has replaced MM, MMX and MMBN
 Companion ([moving saves](downloads/README.md#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)).
 
 Each name links to its page, with everything it does and what is planned. Release notes and checksums:
 [`downloads/`](downloads/README.md). PS1 games run in the one app, Retro Companions, from 0.8, and in Mega Man Companion from 0.3; N64 games in Mega Man
-Companion from 0.9 (the next Retro Companions will have them too).
+Companion from 0.9 and PSP games from 0.10 (the next Retro Companions will have them too).
 
 **To install:** download the `.apk` on the device and open it (allow installs from that app if Android asks). A new
 version installs over the old one and keeps your ROMs, saves and save states. Android 7.0 or newer, arm64 (Retroid
@@ -91,7 +91,8 @@ Pocket 5, Retroid Pocket Duo and similar).
 **How they are built:** a shared base (emulator, screens, save states, settings, achievements) plus a game pack in
 `packs/`. It runs SNES (bsnes), NES (FCEUmm), GBA (mGBA), DS (melonDS), and in the one app only Genesis (clownmdemu), PS1 (PCSX ReARMed)
 Game Boy / Game Boy Color (SameBoy, patched by `native/sameboy_patch.py`) and N64 (Mupen64Plus-Next with paraLLEl-RDP,
-drawn with Vulkan; `native/mupen64plus_patch.py` leaves out its GPL-2.0-only renderer); each app carries only the emulators its games need. Making a pack: [docs/TEMPLATE.md](docs/TEMPLATE.md). The Zelda GBC
+drawn with Vulkan; `native/mupen64plus_patch.py` leaves out its GPL-2.0-only renderer) and PSP (PPSSPP, drawn with
+Vulkan, patched by `native/ppsspp_patch.py`, with the app's own dialog font in `native/ppge_atlas`); each app carries only the emulators its games need. Making a pack: [docs/TEMPLATE.md](docs/TEMPLATE.md). The Zelda GBC
 Companion is its own app on SameBoy, in [`apps/zelda-gbc`](apps/zelda-gbc); its pages are also the one app's
 [Zelda pack](packs/zelda/README.md).
 

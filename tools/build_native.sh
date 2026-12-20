@@ -10,7 +10,8 @@
 #   libcore_gb.so    SameBoy (Game Boy and Game Boy Color; its libretro port, with its cheat engine: native/sameboy_patch.py)
 #   libcore_n64.so   Mupen64Plus-Next (Nintendo 64) with paraLLEl-RDP (Vulkan) and paraLLEl-RSP, without GLideN64
 #                    (native/mupen64plus_patch.py, native/n64_nogl.c)
-#   libmmxdual.so    the frontend: l2core, l2vk (Vulkan for the N64 core), the JNI layer, RetroAchievements (android only)
+#   libcore_psp.so   PPSSPP (PSP), drawn with Vulkan (native/ppsspp_patch.py, native/ppsspp_x11)
+#   libmmxdual.so    the frontend: l2core, l2vk (Vulkan for the N64 and PSP cores), the JNI layer, RetroAchievements (android only)
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SRC=${SRC:-$HOME/src/l2}
@@ -96,6 +97,26 @@ MX=(platform=unix HAVE_PARALLEL_RDP=1 HAVE_PARALLEL_RSP=1 GL_LIB= N64_NOGL=n64_n
 [ "$T" = android ] && MX+=(ARCH=aarch64 WITH_DYNAREC=aarch64 FORCE_GLES3=1)
 make -C "$M64" -j"$J" "${MX[@]}" >"$O/m64.log" 2>&1 || { grep -E "error" "$O/m64.log" | head -20; tail -10 "$O/m64.log"; exit 1; }
 core_link n64 "-Wl,--whole-archive $M64/mupen64plus_next_libretro.so -Wl,--no-whole-archive" cxx   # an ar archive, despite its name
+# PPSSPP (PSP): its libretro makefile builds the objects in a copy of the checkout (its files and its submodules' files,
+# patched by native/ppsspp_patch.py). Android is a Linux arm64 build on the sysroot (PPSSPP's own Android code is its Java
+# app's: the patch keeps it out), a stand-in X11 header for its Vulkan code, FFmpeg from its own sources (LGPL parts only).
+# The objects are linked as the other cores; the GL ES and EGL functions its GL code names come from the system libraries.
+PP=$O/ppsspp
+if [ ! -f "$PP/.patched" ]; then
+  rm -rf "$PP"; mkdir -p "$PP"
+  (cd "$SRC/ppsspp" && git ls-files -z --recurse-submodules | tar cf - --null -T -) | tar xf - -C "$PP"
+  python3 "$ROOT/native/ppsspp_patch.py" "$PP"; touch "$PP/.patched"
+fi
+if [ "$T" = android ]; then
+  PPX=(platform=arm64_gles "CC=$CC -I$ROOT/native/ppsspp_x11" "CXX=$CXX -I$ROOT/native/ppsspp_x11" AR=llvm-ar LD=true)
+  make -C "$PP/libretro" -j"$J" "${PPX[@]}" >"$O/ppsspp.log" 2>&1 || { grep -E " error" "$O/ppsspp.log" | head -20; exit 1; }
+  # the link line the makefile would run (LD=true, so the library is never made and the line is printed again)
+  PPOBJS=$(make -C "$PP/libretro" -n "${PPX[@]}" | grep -o '[^ ]*\.[oa]\b' | sed "s#^\.\./#$PP/#" | sort -u)
+  core_link psp "-Wl,--gc-sections $PPOBJS -lGLESv2 -lEGL" cxx
+else
+  make -C "$PP/libretro" -j"$J" platform=unix "CC=$CC" "CXX=$CXX" >"$O/ppsspp.log" 2>&1 || { grep -E " error" "$O/ppsspp.log" | head -20; exit 1; }
+  cp "$PP/libretro/ppsspp_libretro.so" "$O/libcore_psp.so"
+fi
 H=$(dirname "$(find "$O/bsnes/bsnes" -name libretro.h | head -1)")
 # l2vk.c takes libretro_vulkan.h (and the newer libretro.h beside it) from libretro-common, and the Vulkan headers from paraLLEl-RDP
 VKI="-I$SRC/mupen64plus/libretro-common/include -I$SRC/mupen64plus/mupen64plus-video-paraLLEl/parallel-rdp/vulkan-headers/include"

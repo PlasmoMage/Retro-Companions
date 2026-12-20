@@ -1,5 +1,5 @@
 (function () {
-// The Mega Man X pack (X1, X2, X3 for the SNES and X4-X6 for the PS1, USA): the INVENTORY, MAP and HELP pages. GPL-3.0-or-later.
+// The Mega Man X pack (X1, X2, X3 for the SNES, X4-X6 for the PS1 and Maverick Hunter X for the PSP, USA): the INVENTORY, MAP and HELP pages. GPL-3.0-or-later.
 // Game facts and RAM addresses are in data.js (MMX). The shell (assets/shell.js) does everything else; see docs/TEMPLATE.md.
 'use strict';
 var S = window.SHELL, esc = S.esc, mem = S.mem, store = S.store, ticked = S.ticked, tickBtn = S.tickBtn, count = S.count;
@@ -33,6 +33,11 @@ function readLive() {
   var R = G && G.ram;
   if (!R) return null;
   if (R.layout === 'psx') return readPsx(R);
+  if (R.layout === 'basic') {                                                  // life and lives only (Maverick Hunter X): the rest is ticked
+    var v = function (a) { var b = mem(a, 1); return b.length ? b[0] : -1; };
+    var B = { hp: v(R.hp), maxHp: v(R.maxHp), lives: v(R.lives), partial: true, stage: -1, boss: -1, bossHp: -1, found: {}, hunters: null };
+    return B.hp < 0 || B.maxHp < 0 || B.lives < 0 ? null : B;
+  }
   var blk = R.block || [0x1F80, 0x20], hp = mem(R.hp, 1), b = mem(blk[0], blk[1]);   // the game's saved-progress bytes
   if (hp.length < 1 || b.length < blk[1]) return null;
   var st = mem(R.stage, 1), boss = mem(R.bossHp, 1), fight = mem(R.bossFight, 1);
@@ -111,6 +116,7 @@ function liveInvHtml(L) {
   return h;
 }
 function stageName(L) {
+  if (L.partial) return '';
   if (L.stage === 0) return 'Opening stage';
   if (L.boss >= 0) return G.bosses[L.boss][0];
   if (G.ram.stageNames && G.ram.stageNames[L.stage]) return G.ram.stageNames[L.stage];
@@ -122,12 +128,14 @@ function weak(b) {                                                             /
   var w = G.bosses.filter(function (x) { return x[1] === b[2] && x[4]; })[0];
   return w ? w[4] : b[2];
 }
-function beaten(k) { return live ? !!(live.weapons[k] && live.weapons[k].own) : ticked('b' + k); }
+function beaten(k) { return live && !live.partial ? !!(live.weapons[k] && live.weapons[k].own) : ticked('b' + k); }
 
 function invHtml() {
-  if (live) return liveInvHtml(live);
+  if (live && !live.partial) return liveInvHtml(live);
   var h = '';
   if (!G.ram) h += '<div class="warn">Live reading is not wired up yet: tap to tick what you have. Ticks are kept for each game.</div>';
+  else if (live) h += '<div class="card"><div class="top"><b>Life ' + live.hp + ' / ' + live.maxHp + '</b><span>Lives ' + live.lives + '</span></div>' + meter(live.hp, live.maxHp) + '</div>' +
+    '<div class="dim">Life and lives are read from the game. Tap to tick the rest; ticks are kept for each game.</div>';
   var nh = count('h', G.hearts);
   h += '<h3>Heart Tanks ' + nh + ' / ' + G.hearts + '</h3><div class="ticks">';
   for (var i = 1; i <= G.hearts; i++) h += tickBtn('h' + i, '♥' + i);
@@ -153,7 +161,7 @@ function mapHtml() {
     h += '<button data-stage="' + k + '"' + (done ? ' class="on"' : '') + '>' + (done ? '✓ ' : '') + (here ? '▶ ' : '') + esc(b[0]) + (here ? ' (you are here)' : '') + (hunted(k) ? ' \u00b7 X-Hunter here' : '') +
       '<small>' + [b[3] ? esc(b[3]) : '', b[2] ? 'weak to ' + esc(weak(b)) : ''].filter(Boolean).join(' &middot; ') + (items ? ' &middot; ' + (live && live.found[b[0]] ? live.found[b[0]].filter(Boolean).length + ' / ' : '') + items.length + ' item' + (items.length > 1 ? 's' : '') : '') + '</small></button>';
     if (openStage === k) {
-      h += '<div class="card">' + (live ? '<div class="dim">' + (done ? 'Beaten: you have its weapon.' : 'Not beaten yet.') + '</div>' : '<div class="row">' + tickBtn('b' + k, done ? 'BEATEN' : 'MARK AS BEATEN') + '</div>');
+      h += '<div class="card">' + (live && !live.partial ? '<div class="dim">' + (done ? 'Beaten: you have its weapon.' : 'Not beaten yet.') + '</div>' : '<div class="row">' + tickBtn('b' + k, done ? 'BEATEN' : 'MARK AS BEATEN') + '</div>');
       if (items) h += '<div class="dim">In this stage' + (G.whereVerify ? ' (not yet checked in the game)' : '') + ':</div><ul>' + items.map(function (x, i) { var f = live && live.found[b[0]]; return '<li>' + (f ? (f[i] ? '\u2713 ' : '\u2610 ') : '') + esc(x) + (f && f[i] ? ' <span class="dim">(have it)</span>' : '') + '</li>'; }).join('') + '</ul>';
       else h += '<div class="dim">Item locations for this game are not written up yet.</div>';
       h += '</div>';
@@ -177,10 +185,10 @@ window.PACK = {
   name: 'MMX Companion',
   pages: [{ id: 'inv', label: 'INVENTORY', short: 'ITEMS' }, { id: 'map', label: 'MAP' }, { id: 'help', label: 'HELP' }],
   cover: {
-    norom: 'Choose your Mega Man X, X2 or X3 ROM (SNES, USA) or your Mega Man X4, X5 or X6 disc (PS1, USA) to begin.',
-    badrom: 'That file is not Mega Man X, X2 or X3 for the SNES (USA) or Mega Man X4, X5 or X6 for the PS1 (USA).'
+    norom: 'Choose your Mega Man X, X2 or X3 ROM (SNES, USA), your Mega Man X4, X5 or X6 disc (PS1, USA) or your Maverick Hunter X disc image (PSP, USA) to begin.',
+    badrom: 'That file is not Mega Man X, X2 or X3 for the SNES (USA), Mega Man X4, X5 or X6 for the PS1 (USA) or Maverick Hunter X for the PSP (USA).'
   },
-  disclaimer: 'Fan-made and not affiliated with Capcom or Nintendo. No game files are included: you use your own.',
+  disclaimer: 'Fan-made and not affiliated with Capcom, Nintendo or Sony. No game files are included: you use your own.',
   setGame: function (g) { G = MMX.GAMES[g] || null; live = null; openStage = -1; return G ? { title: G.title, short: G.short } : null; },
   update: function () { live = readLive(); return live ? stageName(live) : ''; },
   html: function (p) { return p === 'inv' ? invHtml() : p === 'map' ? mapHtml() : p === 'help' ? helpHtml() : ''; },

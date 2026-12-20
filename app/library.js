@@ -44,7 +44,8 @@ function has(sys) { return (st.systems || []).some(function (x) { return x.sys =
 var EMU = { nes: 'FCEUmm for NES (GPL-2.0-or-later)', snes: 'bsnes for SNES (GPL-3.0)', gba: 'mGBA for GBA (MPL-2.0, &copy; Jeffrey Pfau)',
   nds: 'melonDS for DS (GPL-3.0, with FreeBIOS)', md: 'clownmdemu for Genesis (AGPL-3.0)', psx: 'PCSX ReARMed for PS1 (GPL-2.0-or-later)',
   gb: 'SameBoy for Game Boy and Game Boy Color (MIT, &copy; Lior Halphon)',
-  n64: 'Mupen64Plus-Next for N64 (GPL-2.0-or-later) with paraLLEl-RDP and paraLLEl-RSP (MIT, &copy; Hans-Kristian Arntzen; drawn with Vulkan)' };
+  n64: 'Mupen64Plus-Next for N64 (GPL-2.0-or-later) with paraLLEl-RDP and paraLLEl-RSP (MIT, &copy; Hans-Kristian Arntzen; drawn with Vulkan)',
+  psp: 'PPSSPP for PSP (GPL-2.0-or-later, &copy; Henrik Rydg&aring;rd and contributors; drawn with Vulkan)' };
 function emulators() {
   var l = (st.systems || []).map(function (x) { return EMU[x.sys]; }).filter(Boolean);
   return l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l.join('');

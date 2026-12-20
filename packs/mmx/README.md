@@ -1,10 +1,11 @@
 # Mega Man X Companion
 
-Part of [Retro Companions](../../README.md). Game pack: this folder; build with `PACK=mmx tools/build_apk.sh`. Also built into Mega Man Companion 0.8 ([downloads](../../downloads/README.md#mega-man-companion-version-08)), the Mega Man franchise app, with the same pages.
+Part of [Retro Companions](../../README.md). Game pack: this folder; build with `PACK=mmx tools/build_apk.sh`. Also built into Mega Man Companion 0.10 ([downloads](../../downloads/README.md#mega-man-companion-version-010)), the Mega Man franchise app, with the same pages.
 Its own app, MMX Companion, is retired in favour of Mega Man Companion: [moving saves](../../downloads/README.md#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion).
 
-A companion for **Mega Man X, X2 and X3** (SNES, USA) and, from pack 1.5, **Mega Man X4, X5 and X6** (PS1, USA). The PS1
-games play in Mega Man Companion (0.3 on) and the one app, not in the SNES app below (which stays at 1.4).
+A companion for **Mega Man X, X2 and X3** (SNES, USA), from pack 1.5 **Mega Man X4, X5 and X6** (PS1, USA) and, from
+pack 1.6, **Mega Man Maverick Hunter X** (PSP, USA). The PS1 games play in Mega Man Companion (0.3 on) and the PSP game
+in Mega Man Companion 0.10 on, not in the SNES app below (which stays at 1.4).
 
 **Version 1.4**: [download MMX-Companion-1.4.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.4.apk) (also in `downloads/mega-man-x/`). Android 7.0 or newer;
 installs over 1.2 and 1.3 and keeps your ROM, saves and save states. 1.4 has the new app icon. Since 1.3 it runs on the new shared
@@ -35,7 +36,17 @@ X4, X5 and X6 the same way, from the probe's PS1 core (Beetle PSX, shown at 4:3)
 Weapons, tanks, Heart Tanks (and X4's armor) were set through memory at the addresses the page reads; life and lives
 are the game's own.
 
+<p align="center">
+  <img src="docs/screenshots/maverick-hunter-x.png" width="32%" alt="Mega Man Maverick Hunter X in the intro highway stage on the top screen, its INVENTORY page on the bottom">
+</p>
+
+Maverick Hunter X from the probe's PSP core (PPSSPP, at the PSP's 480x272), in the intro stage after a few hits; life,
+max life and lives are the game's own.
+
 ## What works now
+- **Maverick Hunter X (pack 1.6, PSP):** life, max life and lives are read from the game. Bosses, Heart Tanks, Sub
+  Tanks, armor parts and the Hadouken are ticked by hand on INVENTORY and MAP (not found in memory yet; the list is the
+  SNES game's). Recognised by the disc's serial (ULUS-10068) in an .iso or .cso. Memory map: [RAM_MHX](docs/RAM_MHX.md).
 - **X4, X5, X6 (pack 1.5, PS1):** whether you play X or Zero, life, lives, Heart Tanks, Sub Tanks (with their fill in
   X4 and X5), the Weapon and EX Tanks, each boss's weapon with its energy (or, as Zero, the technique he learned; named
   by boss in X6), X4's armor parts, the Fourth Armor in X5, X6's Nightmare Souls. MAP ticks off the eight bosses.

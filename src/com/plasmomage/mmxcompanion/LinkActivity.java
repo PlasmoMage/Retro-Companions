@@ -774,11 +774,28 @@ public class LinkActivity extends Activity {
     }
     void unpause() { Emu e = emu; if (e != null && !menuOpen) e.setPaused(false); }
     File romFileFor(int g) { return new File(getFilesDir(), Pack.filePrefix + g + Pack.system(g).ext); }
-    /** The core's system folder: for PS1 files/bios, where a BIOS file the user added is kept (Bios). */
+    /** The core's system folder: for PS1 files/bios, where a BIOS file the user added is kept (Bios); for the PSP files/psp,
+     *  whose PPSSPP folder gets the files PPSSPP reads at start (assets/psp: its compat.ini and the app's own dialog font). */
     String sysDir(Sys s) {
-        File d = s == Sys.PSX ? Bios.dir(this) : getFilesDir();
+        File d = s == Sys.PSX ? Bios.dir(this) : s == Sys.PSP ? new File(getFilesDir(), "psp") : getFilesDir();
         d.mkdirs();
+        if (s == Sys.PSP) copyAssets("psp", new File(d, "PPSSPP"));
         return d.getAbsolutePath();
+    }
+    void copyAssets(String from, File to) {
+        to.mkdirs();
+        try {
+            String[] names = getAssets().list(from);
+            if (names == null) return;
+            byte[] buf = new byte[65536];
+            for (String n : names) {
+                File f = new File(to, n), tmp = new File(to, n + ".tmp");
+                try (java.io.InputStream in = getAssets().open(from + "/" + n); java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) {
+                    for (int r; (r = in.read(buf)) > 0; ) out.write(buf, 0, r);
+                }
+                if (!tmp.renameTo(f)) tmp.delete();
+            }
+        } catch (java.io.IOException e) { android.util.Log.w("mmxdual", "copying assets/" + from + ": " + e); }
     }
     File statesDir() { return Pack.library ? Folders.statesDir(this, libName) : new File(new File(getFilesDir(), "states"), Pack.filePrefix + gameId); }
     File stateFile(int slot) { return new File(statesDir(), "slot" + slot + ".state"); }
@@ -812,7 +829,7 @@ public class LinkActivity extends Activity {
         // by position: Android's A is the lower face button, the SNES's B. The Genesis is always by position: its A, B and C
         // are the left, lower and right buttons (RetroPad Y, B and A in clownmdemu), whatever the pad's labels say.
         boolean lab = labelButtons && Pack.system(gameId) != Sys.MD && Pack.system(gameId) != Sys.PSX;   // PS1 shapes: by position too
-        boolean psx = Pack.system(gameId) == Sys.PSX || Pack.system(gameId).sticks();   // L2 / R2: PS1, N64 (Z, R)
+        boolean psx = Pack.system(gameId).triggers();   // L2 / R2: PS1, N64 (Z, R)
         switch (code) {
             case KeyEvent.KEYCODE_BUTTON_A: bit = lab ? A : B; break;
             case KeyEvent.KEYCODE_BUTTON_B: bit = lab ? B : A; break;
@@ -858,7 +875,7 @@ public class LinkActivity extends Activity {
         int b = 0;
         if (x < -0.5f) b |= LEFT; else if (x > 0.5f) b |= RIGHT;
         if (y < -0.5f) b |= UP; else if (y > 0.5f) b |= DOWN;
-        if (gs == Sys.PSX || gs.sticks()) {                   // analog triggers as L2 / R2
+        if (gs.triggers()) {                                  // analog triggers as L2 / R2
             if (Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE)) > 0.5f) b |= L2;
             if (Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS)) > 0.5f) b |= R2;
         }

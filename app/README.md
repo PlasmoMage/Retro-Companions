@@ -93,11 +93,14 @@ Test build: checked on a computer, not yet on a handheld.
   Boy game by its header title and, on Color-era cartridges, its game code (`"system": "gb", "header": "ZELDA NAYRU",
   "code": "AZ8E"`); memory is the RetroAchievements layout ([docs/TEMPLATE.md](../docs/TEMPLATE.md)). The Zelda GBC
   pack (Link's Awakening DX and the two Oracles, moved from the Zelda GBC Companion) is built in.
-- **Next version** (steps 9 and 10, not built yet; first in Mega Man Companion 0.9): **Nintendo 64** games (`.z64`,
+- **Next version** (steps 9 to 11, not built yet): **Nintendo 64** games (`.z64`,
   `.n64`, `.v64`) on Mupen64Plus-Next with paraLLEl-RDP and paraLLEl-RSP, drawn with Vulkan (the frontend now runs
   cores that draw with Vulkan, `native/l2vk.c`, and copies each frame back to the screen as before); a phone without
   Vulkan 1.1 is told why the game won't start. The left stick is the control stick and the right stick the C buttons.
   Packs match N64 games by game code and header title; memory is RDRAM in the N64's own (big-endian) byte order.
+  Then (step 11, first in Mega Man Companion 0.10) **PSP** games (`.iso`, `.cso`) on PPSSPP, also drawn with Vulkan,
+  matched by the disc's serial in its PARAM.SFO; memory is the 32 MB of user memory. PPSSPP's compat.ini and the app's
+  own dialog font (`native/ppge_atlas`) are copied to its folder at start; no PSP firmware is used.
 - **0.9** (franchise step F1): checklist games (no ROM) in the library, opening their pack's pages with no game
   running. The same app can now be built as a franchise app with only one series' packs and systems
   ([franchises/](../franchises/README.md)); the all-in-one app is unchanged by that.

@@ -142,6 +142,9 @@ static const struct sysdesc SYSTEMS[] = {
   /* Nintendo 64 (Mupen64Plus-Next): RDRAM, 8 MB with the Expansion Pak (the core always has it), 80000000 - 807FFFFF.
    * The core keeps it as 32-bit words in the host's byte order, so the N64's byte a is at a ^ 3. */
   { "n64",  0x800000, { { 0x000000, 0x800000, RETRO_MEMORY_SYSTEM_RAM, 0 } }, 3 },
+  /* PSP (PPSSPP): 32 MB from 08000000, the kernel's 8 MB then the games' RAM from 08800000, as RetroAchievements lays it
+   * out; the core's SYSTEM_RAM pointer is that base, and exists only once the game has booted (its first retro_run) */
+  { "psp",  0x2000000, { { 0x0000000, 0x2000000, RETRO_MEMORY_SYSTEM_RAM, 0 } } },
 };
 static const struct sysdesc *sys = &SYSTEMS[0];
 static int is_snes(void) { return sys == &SYSTEMS[0]; }
@@ -242,6 +245,10 @@ static const char *OPTIONS[][2] = {
   { "mupen64plus-rdp-plugin", "parallel" }, { "mupen64plus-rsp-plugin", "parallel" }, { "mupen64plus-cpucore", "dynamic_recompiler" },
   { "mupen64plus-parallel-rdp-upscaling", "1x" }, { "mupen64plus-parallel-rdp-synchronous", "True" },
   { "mupen64plus-pak1", "memory" }, { "mupen64plus-astick-deadzone", "15" }, { "mupen64plus-astick-sensitivity", "100" },
+  /* PPSSPP: Vulkan (the frontend draws only that), the PSP's own resolution, English, no network; the stick as is */
+  { "ppsspp_backend", "vulkan" }, { "ppsspp_internal_resolution", "480x272" }, { "ppsspp_language", "English" },
+  { "ppsspp_enable_wlan", "disabled" }, { "ppsspp_enable_upnp", "disabled" }, { "ppsspp_analog_deadzone", "0.15" },
+  { "ppsspp_analog_sensitivity", "1.00" }, { "ppsspp_button_preference", "Cross" },
 };
 static bool fe_env(unsigned cmd, void *d) {
   switch (cmd) {

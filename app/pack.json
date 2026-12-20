@@ -6,7 +6,7 @@
   "agent": "RetroCompanions",
   "library": true,
   "theme": "slate",
-  "systems": ["nes", "md", "snes", "gba", "nds", "psx", "gb", "n64"],
+  "systems": ["nes", "md", "snes", "gba", "nds", "psx", "gb", "n64", "psp"],
   "manifest": "AndroidManifest.xml",
   "scripts": ["game.js", "packhost.js"],
   "packs": ["mm", "ff", "sf", "mmx", "mmbn", "castlevania", "gs", "spyro", "crash", "digimon", "re", "zelda"],

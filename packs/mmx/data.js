@@ -1,4 +1,4 @@
-// MMX Companion pack: game data for Mega Man X, X2 and X3 (SNES, USA). GPL-3.0-or-later.
+// MMX Companion pack: game data for Mega Man X, X2 and X3 (SNES, USA), X4-X6 (PS1, USA) and Maverick Hunter X (PSP, USA). GPL-3.0-or-later.
 // Facts here are general game knowledge written by hand; nothing is copied from the ROM. Entries marked verify: true still
 // need checking against the game before they are trusted. Work-RAM addresses (ram) stay empty until checked against a ROM.
 var MMX = (function () {
@@ -322,7 +322,26 @@ var MMX = (function () {
     }
   };
 
-  var GAMES = { 1: X1, 2: X2, 3: X3, 4: X4, 5: X5, 6: X6 };
+  // Mega Man Maverick Hunter X (PSP, USA, ULUS-10068): the remake of Mega Man X, with the same eight Mavericks, weapons and
+  // weaknesses. Only life, max life and lives are mapped (PSP RAM, 0x08000000 = 0; checked with tests/probe.c in the opening
+  // stage: see docs/RAM_MHX.md); Heart and Sub Tanks, armor and bosses beaten are ticked by hand.
+  var MHX = {
+    title: 'Mega Man Maverick Hunter X', short: 'MHX',
+    bosses: X1.bosses,
+    hearts: 8, subtanks: 4,
+    armor: X1.armor,
+    extras: ['Hadouken'],
+    where: X1.where,
+    whereVerify: true,
+    tips: [
+      'A suggested order that always has the weakness ready: Chill Penguin, Spark Mandrill, Armored Armadillo, Launch Octopus, Boomer Kuwanger, Sting Chameleon, Storm Eagle, Flame Mammoth.',
+      'The game saves to the Memory Stick on its own (autosave) after a stage; save states keep your place too.',
+      'The item list on the MAP tab is the SNES game\'s; it has not been checked in this remake yet.'
+    ],
+    ram: { layout: 'basic', hp: 0xA32CB4, maxHp: 0xA32400, lives: 0xA2782B }
+  };
+
+  var GAMES = { 1: X1, 2: X2, 3: X3, 4: X4, 5: X5, 6: X6, 7: MHX };
 
   return { GAMES: GAMES };
 })();

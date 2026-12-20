@@ -305,3 +305,19 @@ the recompiler, so the scans kept to data.
 Not read: the parts bought from Dr. Light and Rush's adaptors. `16D2F2` onward lists the bought part item ids (the ITEM
 page's POWER UP row follows it) and the stage-start code at 80101700 rebuilds a 24-byte table at `1C3340` from it (poking
 that table shows the Rush icons), but which id is which part was not worked out.
+
+# Mega Man Powered Up (PSP, USA)
+
+Disc: Mega Man Powered Up (USA), serial ULUS-10091, played in the probe's PSP core (PPSSPP). The pack reads the PSP's
+32 MB of user memory from 08000000, so 08AF6AF8 is `AF6AF8` here. Our own mapping with `tests/probe.c`: life by taking
+real hits in the opening level and comparing memory dumps, then each address written by hand and compared with the HUD.
+
+| Offset | What | Checked |
+|---|---|---|
+| `AF6AF8` | Life (28 full) | HUD: 28 to 26 to 24 on hits; writing 0A sets the bar |
+| `AE88D9` | Lives | HUD: writing 07 shows 7 |
+
+Max life is taken as 28: it did not change in the opening level, and writing the bytes next to the HUD's copies
+(`AF3576`, `AF3578`) changed nothing. Not found: bosses beaten, weapons and their energy, the stage. Only the opening
+level was played, so the pack ticks the bosses by hand, and the weaknesses are left out rather than copied from
+anywhere.

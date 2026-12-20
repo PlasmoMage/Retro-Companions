@@ -1,9 +1,9 @@
 {
   "id": "mmx",
   "name": "MMX Companion",
-  "about": "Mega Man X, X2 and X3 (SNES, USA) and Mega Man X4, X5 and X6 (PS1, USA), read live from the game: life, lives, Heart Tanks, Sub Tanks, armor, weapons and energy, X or Zero and Zero's techniques (X4, X5), Nightmare Souls (X6), boss life (X1-X3); MAP and HELP.",
+  "about": "Mega Man X, X2 and X3 (SNES, USA), Mega Man X4, X5 and X6 (PS1, USA) and Mega Man Maverick Hunter X (PSP, USA), read live from the game: life, lives, Heart Tanks, Sub Tanks, armor, weapons and energy, X or Zero and Zero's techniques (X4, X5), Nightmare Souls (X6), boss life (X1-X3); Maverick Hunter X: life and lives read live, the rest ticked by hand; MAP and HELP.",
   "appId": "com.plasmomage.mmxcompanion",
-  "version": "1.5",
+  "version": "1.6",
   "keystore": "mmxcompanion",
   "agent": "MMXCompanion",
   "filePrefix": "x",
@@ -16,6 +16,7 @@
     { "id": 3, "header": "MEGAMAN X3", "region": 1, "name": "Mega Man X3" },
     { "id": 4, "system": "psx", "serial": "SLUS-00561", "name": "Mega Man X4 (PS1, USA)" },
     { "id": 5, "system": "psx", "serial": "SLUS-01334", "name": "Mega Man X5 (PS1, USA)" },
-    { "id": 6, "system": "psx", "serial": "SLUS-01395", "name": "Mega Man X6 (PS1, USA)" }
+    { "id": 6, "system": "psx", "serial": "SLUS-01395", "name": "Mega Man X6 (PS1, USA)" },
+    { "id": 7, "system": "psp", "serial": "ULUS-10068", "name": "Mega Man Maverick Hunter X (PSP, USA)" }
   ]
 }

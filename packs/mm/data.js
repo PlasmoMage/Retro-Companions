@@ -409,5 +409,27 @@ var MM = (function () {
     }
   };
 
-  return { GAMES: { 1: MM1, 2: MM2, 3: MM3, 4: MM4, 5: MM5, 6: MM6, 7: GB1, 8: GB2, 9: GB3, 10: GB4, 11: GB5, 12: MM7, 13: MMB, 14: MM8 } };
+  // Mega Man Powered Up (PSP, USA, ULUS-10091): the remake of the first game, with Oil Man and Time Man added. Offsets into
+  // the PSP's RAM (0x08000000 = 0), checked with tests/probe.c in the opening stage (New Style): see RAM.md. Life and lives
+  // only; the bosses are ticked by hand. Weaknesses are not written up yet (null) rather than guessed.
+  var MMPU = {
+    title: 'Mega Man Powered Up', short: 'MMPU',
+    bosses: [
+      ['Cut Man', 'Rolling Cutter', null], ['Guts Man', 'Super Arm', null], ['Ice Man', 'Ice Slasher', null], ['Bomb Man', 'Hyper Bomb', null],
+      ['Fire Man', 'Fire Storm', null], ['Elec Man', 'Thunder Beam', null], ['Oil Man', 'Oil Slider', null], ['Time Man', 'Time Slow', null]
+    ],
+    tips: [
+      'New Style has the remade stages and story; Old Style plays the original stages with the new look.',
+      'Beating a Robot Master with the Mega Buster alone lets you play as that Robot Master.',
+      'Construction mode lets you build your own stages; Challenge mode is a set of short trials.',
+      'The game saves to the Memory Stick on its own (autosave); save states keep your place too.'
+    ],
+    ram: {
+      ranges: [[0xAE88D9, 1], [0xAF6AF8, 1]],
+      mask: 0xFF, full: 28, hp: 0xAF6AF8, lives: 0xAE88D9, livesShown: 0,
+      tanks: [], weapons: [], more: []
+    }
+  };
+
+  return { GAMES: { 1: MM1, 2: MM2, 3: MM3, 4: MM4, 5: MM5, 6: MM6, 7: GB1, 8: GB2, 9: GB3, 10: GB4, 11: GB5, 12: MM7, 13: MMB, 14: MM8, 15: MMPU } };
 })();

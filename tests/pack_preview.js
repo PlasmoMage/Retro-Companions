@@ -33,7 +33,7 @@ function cleanPath(p) {
   const romFile = romArg ? fs.readFileSync(romArg.slice(6)) : Buffer.alloc(0);   // "rom": "all" gets up to 32 MB, else 4 MB
   const rom = romFile.subarray(0, pj.rom === 'all' ? 32 << 20 : 4 << 20).toString('base64');
   const app = path.resolve(__dirname, '../out/stage/app/assets');
-  const SPACE = { snes: 0x20000, nes: 0x10000, gba: 0x48000, nds: 0x400000, md: 0x10000, psx: 0x200000, gb: 0x16000, n64: 0x800000, checklist: 0 };
+  const SPACE = { snes: 0x20000, nes: 0x10000, gba: 0x48000, nds: 0x400000, md: 0x10000, psx: 0x200000, gb: 0x16000, n64: 0x800000, psp: 0x2000000, checklist: 0 };
   const g0 = pj.games.find(x => x.id === +game) || pj.games[0], space = SPACE[g0.system || 'snes'];
   const ram = Buffer.alloc(space);                                           // the system's address space, as Sys.space
   if (dump !== '-') fs.readFileSync(dump).copy(ram, 0, 0, space);
@@ -67,7 +67,7 @@ function cleanPath(p) {
     const store = window.__store = {};
     let allow = true;
     const g = pj.games.find(x => x.id === game) || pj.games[0];               // the chosen game's entry
-    const sys = g.system || 'snes', list = sys === 'checklist', label = list ? g.label || '' : { md: 'Genesis', nds: 'DS', psx: 'PS1', n64: 'N64' }[sys] || sys.toUpperCase();
+    const sys = g.system || 'snes', list = sys === 'checklist', label = list ? g.label || '' : { md: 'Genesis', nds: 'DS', psx: 'PS1', n64: 'N64', psp: 'PSP' }[sys] || sys.toUpperCase();
     const ramBin = atob(ramB64), romBin = atob(rom);
     const b64 = (bin, off, len) => btoa(bin.substr(off, len));
     window.__pageReads = [];

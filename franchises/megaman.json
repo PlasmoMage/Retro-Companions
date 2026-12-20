@@ -2,11 +2,11 @@
   "name": "Mega Man Companion",
   "tagline": "Fan-made and unofficial",
   "appId": "com.plasmomage.megamancompanion",
-  "version": "0.1",
+  "version": "0.10",
   "keystore": "megamancompanion",
   "agent": "MegaManCompanion",
-  "icon": null,
-  "packs": ["mm", "mmx", "mmbn"],
-  "systems": ["nes", "snes", "gba", "nds", "psx", "gb"],
+  "icon": "megaman-icon",
+  "packs": ["mm", "mmx", "mmz", "mmzx", "mmsf", "mml", "mmbn", "mmcl"],
+  "systems": ["nes", "snes", "gba", "nds", "psx", "gb", "n64", "psp"],
   "theme": "neon"
 }

@@ -11,14 +11,14 @@ Each franchise app has its own application id, so it installs next to Retro Comp
 
 | File | App | App id | Packs | Systems | Theme |
 |---|---|---|---|---|---|
-| [megaman.json](megaman.json) | Mega Man Companion | `com.plasmomage.megamancompanion` | mm, mmx, mmbn | NES, SNES, GBA, DS, PS1, GB | Arcade Neon |
+| [megaman.json](megaman.json) | Mega Man Companion | `com.plasmomage.megamancompanion` | mm, mmx, mmz, mmzx, mmsf, mml, mmbn, mmcl | NES, SNES, GBA, DS, PS1, GB | Arcade Neon |
 | [castlevania.json](castlevania.json) | Castlevania Companion | `com.plasmomage.castlevaniacompanion` | castlevania | NES, SNES, Genesis, GBA, DS, PS1, GB | Gothic Classic |
 | [zelda.json](zelda.json) | Zelda Companion | `com.plasmomage.zeldacompanion` | zelda | NES, SNES, GBA, DS, GB | Arcane Grimoire |
 | [finalfantasy.json](finalfantasy.json) | Final Fantasy Companion | `com.plasmomage.finalfantasycompanion` | ff | NES, SNES, GBA, DS, PS1, GB | Arcane Grimoire |
 | [metroid.json](metroid.json) | Metroid Companion | `com.plasmomage.metroidcompanion` | metroid (not a pack yet) | NES, SNES, GBA, DS, GB | Arcade Neon |
 | [kirby.json](kirby.json) | Kirby Companion | `com.plasmomage.kirbycompanion` | kirby (not a pack yet) | NES, SNES, GBA, DS, GB | Retro Pixel |
 
-None of them has been released yet. The systems are the ones of each series' games that the one app can already play
+Released: Mega Man Companion 0.10 ([downloads](../downloads/README.md#mega-man-companion-version-010)). The others are not released yet. The systems are the ones of each series' games that the one app can already play
 (GB is Game Boy and Game Boy Color, one core: from F2); N64 and PSP are added when the one app has them.
 
 ```jsonc
@@ -43,7 +43,8 @@ for a system. `theme` is only where the app starts: the player's own choice (⚙
 always wins. The all-in-one app starts in Modern Slate.
 
 Icons: the project owner supplies each app's icon (no publisher logos or character art). Until then the build uses the
-one app's icon.
+one app's icon. Mega Man Companion's (0.2 on) is `megaman-icon/`, drawn from plain shapes (a life bar, a charged shot,
+a bolt) by `tools/megaman_icon.py`; replace that folder to change it.
 
 ## Building
 

@@ -1,4 +1,4 @@
-// MMX Companion pack: game data for Mega Man X, X2 and X3 (SNES, USA). GPL-3.0-or-later.
+// MMX Companion pack: game data for Mega Man X, X2 and X3 (SNES, USA), X4-X6 (PS1, USA) and Maverick Hunter X (PSP, USA). GPL-3.0-or-later.
 // Facts here are general game knowledge written by hand; nothing is copied from the ROM. Entries marked verify: true still
 // need checking against the game before they are trusted. Work-RAM addresses (ram) stay empty until checked against a ROM.
 var MMX = (function () {
@@ -205,7 +205,143 @@ var MMX = (function () {
     }
   };
 
-  var GAMES = { 1: X1, 2: X2, 3: X3 };
+
+  // Mega Man X4 (PS1, USA). Bosses in the order of their bit in the game's "beaten" byte; the fifth entry is the technique
+  // Zero learns from them (the names as the game's own pause screen shows them).
+  var X4 = {
+    title: 'Mega Man X4', short: 'X4', psx: true,
+    bosses: [
+      ['Web Spider', 'Lightning Web', 'Twin Slasher', 'Jungle', 'Raijingeki'],
+      ['Frost Walrus', 'Frost Tower', 'Rising Fire', 'Snow Base', 'Hyouretsuzan'],
+      ['Split Mushroom', 'Soul Body', 'Ground Hunter', 'Biolaboratory', 'Kuuenbu'],
+      ['Magma Dragoon', 'Rising Fire', 'Double Cyclone', 'Volcano', 'Ryuenjin'],
+      ['Jet Stingray', 'Ground Hunter', 'Lightning Web', 'Marine Base', 'Hienkyaku'],
+      ['Cyber Peacock', 'Aiming Laser', 'Soul Body', 'Cyber Space', 'Rakuhouha'],
+      ['Storm Owl', 'Double Cyclone', 'Aiming Laser', 'Air Force', 'Tenkuuha'],
+      ['Slash Beast', 'Twin Slasher', 'Frost Tower', 'Military Train', 'Shippuuga']
+    ],
+    hearts: 8, subtanks: 2,
+    armor: ['Helmet', 'Body (Nova Strike)', 'Arms', 'Legs'],
+    extras: ['Weapon Tank', 'EX Tank'],
+    tips: [
+      'You choose X or Zero when you start a game and keep them to the end. Zero learns a technique from each boss instead of a weapon, and has no armor.',
+      'Dr. Light\'s capsules hold X\'s four armor parts; Zero can find the same Heart and Sub Tanks.',
+      'The Weapon Tank refills a weapon; the EX Tank raises the lives you start a stage with.',
+      'Save to a memory card at Hunter Base between stages.'
+    ],
+    // PS1 main RAM (80000000 = 0), checked with tests/probe.c on the USA disc (SLUS-00561): see RAM_X4.md.
+    ram: {
+      layout: 'psx',
+      block: [0x1721C0, 0x80],                              // the progress the game saves to the memory card
+      obj: [0x1418C8, 0xD0],                                // the player
+      hp: 0x141924, maxHp: 0x172206, lives: 0x172204,
+      who: [0x172203, ['X', 'Zero']],
+      hearts: [0x17221A, 0xFF],                             // one bit per Heart Tank; each adds 2 to max life
+      armor: 0x172207, armorBits: [0x01, 0x02, 0x04, 0x08], // helmet, body, arms, legs
+      beaten: 0x172219, beatenBits: [0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80],
+      energy: 0x141971, weaponFull: 48,                     // in the player: one byte per weapon, by bit number
+      zeroEnergy: [5],                                      // the Zero techniques with an energy bar (Rakuhouha)
+      subtanks: [[0x17221B, 0x10, 0x17221C], [0x17221B, 0x20, 0x17221D]], subFull: 32,   // fill = byte - 0x80
+      extrasLive: [[0x17221B, 0x40], [0x17221B, 0x80]]
+    }
+  };
+
+  // Mega Man X5 (PS1, USA): bosses in the order of their bit; weapon and Zero technique names as the pause screen shows
+  // them. Weaknesses and stage names are not written up yet (null): they are left out rather than guessed.
+  var X5 = {
+    title: 'Mega Man X5', short: 'X5', psx: true,
+    bosses: [
+      ['Grizzly Slash', 'C-Shot', null, null, 'C-Sword'],
+      ['Dark Dizzy', 'Dark Hold', null, null, 'Dark Hold'],
+      ['Duff McWhalen', 'Goo Shaver', null, null, 'F-Splasher'],
+      ['Mattrex', 'Ground Fire', null, null, 'Quake Blazer'],
+      ['Squid Adler', 'Tri-Thunder', null, null, 'E-Blade'],
+      ['Izzy Glow', 'F-Laser', null, null, 'C-Flasher'],
+      ['Axle the Red', 'Spike Ball', null, null, 'Twin Dream'],
+      ['The Skiver', 'Wing Spiral', null, null, 'W-Shredder']
+    ],
+    hearts: 8, subtanks: 2,
+    armor: [], extras: ['Weapon Tank', 'EX Tank'],
+    tips: [
+      'You choose X or Zero at the start and can switch between stages. Zero learns a technique from each boss instead of a weapon.',
+      'Rescued Reploids can give you parts; ones left behind can be lost to the Sigma virus.',
+      'Save to a memory card at Hunter Base between stages.'
+    ],
+    // PS1 main RAM (80000000 = 0), checked with tests/probe.c on the USA disc (SLUS-01334): see docs/RAM_X5.md.
+    ram: {
+      layout: 'psx',
+      block: [0x0D1C00, 0xC0],                              // the progress the game saves
+      obj: [0x09A0A0, 0x100],                               // the player
+      hp: 0x09A0FC, maxHp: [0x0D1C47, 0x0D1C48], lives: 0x0D1C45,   // max life: X's, Zero's
+      who: [0x0D1C44, ['X', 'Zero']],
+      hearts: [0x0D1C80, 0xFF],
+      suit: [0x0D1C49, { 0: 'No armor', 1: 'Fourth Armor' }], // X: the armor worn (other values not identified yet)
+      beaten: 0x0D1C4C, beatenBits: [0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80],
+      energy: 0x09A14A, energyStep: 2, weaponFull: 288,     // halfwords in the player, by bit number
+      zeroEnergy: [1, 5, 6],                                // Zero: Dark Hold, C-Flasher, Twin Dream
+      subtanks: [[0x0D1C7F, 0x10, 0x0D1C76], [0x0D1C7F, 0x20, 0x0D1C77]], subFull: 32,
+      extrasLive: [[0x0D1C7F, 0x40], [0x0D1C7F, 0x80]]
+    }
+  };
+
+  // Mega Man X6 (PS1, USA, Rev 1): bosses in the order of their bit; weapon names as the pause screen shows them. Zero has
+  // to be unlocked in play and his technique names were not checked in the game, so the page names them by boss.
+  var X6 = {
+    title: 'Mega Man X6', short: 'X6', psx: true,
+    bosses: [
+      ['Commander Yammark', 'Yammar Option', null, null],
+      ['Blizzard Wolfang', 'Ice Burst', null, null],
+      ['Blaze Heatnix', 'Magma Blade', null, null],
+      ['Metal Shark Player', 'Metal Anchor', null, null],
+      ['Ground Scaravich', 'Ground Dash', null, null],
+      ['Rainy Turtloid', 'Meteor Rain', null, null],
+      ['Shield Sheldon', 'Guard Shell', null, null],
+      ['Infinity Mijinion', 'Ray Arrow', null, null]
+    ],
+    hearts: 8, subtanks: 2,
+    armor: [], extras: ['Weapon Tank', 'EX Tank'],
+    tips: [
+      'Reploids to rescue are spread through every stage; the Nightmare can infect them before you reach them.',
+      'Nightmare Souls, dropped by Nightmare enemies, raise your rank, and rescued Reploids can give you parts.',
+      'Save to a memory card at Hunter Base between stages.'
+    ],
+    // PS1 main RAM (80000000 = 0), checked with tests/probe.c on the USA Rev 1 disc (SLUS-01395): see docs/RAM_X6.md.
+    ram: {
+      layout: 'psx',
+      block: [0x0CCED0, 0xE0],                              // the progress the game saves
+      obj: [0x0970A0, 0x100],                               // the player
+      hp: 0x0970FC, maxHp: [0x0CCF2B, 0x0CCF2C], lives: 0x0CCF09,
+      who: [0x0CCF08, ['X', 'Zero']],
+      hearts: [0x0CCF3C, 0xFF],
+      beaten: 0x097169,               // in the player (the block's copy was not found)
+      beatenBits: [0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80],
+      energy: 0x09714A, energyStep: 2, weaponFull: 288,
+      subtanks: [[0x0CCF3B, 0x10], [0x0CCF3B, 0x20]],       // fills not found
+      extrasLive: [[0x0CCF3B, 0x40], [0x0CCF3B, 0x80]],
+      counts: [['Nightmare Souls', 0x0CCFA2, 0x0CCFA3]]
+    }
+  };
+
+  // Mega Man Maverick Hunter X (PSP, USA, ULUS-10068): the remake of Mega Man X, with the same eight Mavericks, weapons and
+  // weaknesses. Only life, max life and lives are mapped (PSP RAM, 0x08000000 = 0; checked with tests/probe.c in the opening
+  // stage: see docs/RAM_MHX.md); Heart and Sub Tanks, armor and bosses beaten are ticked by hand.
+  var MHX = {
+    title: 'Mega Man Maverick Hunter X', short: 'MHX',
+    bosses: X1.bosses,
+    hearts: 8, subtanks: 4,
+    armor: X1.armor,
+    extras: ['Hadouken'],
+    where: X1.where,
+    whereVerify: true,
+    tips: [
+      'A suggested order that always has the weakness ready: Chill Penguin, Spark Mandrill, Armored Armadillo, Launch Octopus, Boomer Kuwanger, Sting Chameleon, Storm Eagle, Flame Mammoth.',
+      'The game saves to the Memory Stick on its own (autosave) after a stage; save states keep your place too.',
+      'The item list on the MAP tab is the SNES game\'s; it has not been checked in this remake yet.'
+    ],
+    ram: { layout: 'basic', hp: 0xA32CB4, maxHp: 0xA32400, lives: 0xA2782B }
+  };
+
+  var GAMES = { 1: X1, 2: X2, 3: X3, 4: X4, 5: X5, 6: X6, 7: MHX };
 
   return { GAMES: GAMES };
 })();

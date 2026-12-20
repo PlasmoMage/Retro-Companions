@@ -1,0 +1,15 @@
+{
+  "id": "mmz",
+  "name": "Mega Man Zero",
+  "about": "Mega Man Zero 1-4 (GBA, USA), read live from the game: life, lives, level, E-crystals, play time, Sub Tanks, weapons and their levels (Zero 1, 2), EX skills (Zero 3, 4), Cyber-elves (Zero 1, 3, 4).",
+  "version": "0.1",
+  "scripts": ["data.js", "game.js"],
+  "tickHz": 6,
+  "writesMemory": false,
+  "games": [
+    { "id": 1, "system": "gba", "code": "AZCE", "header": "MEGAMAN ZERO", "name": "Mega Man Zero (GBA, USA/Europe)" },
+    { "id": 2, "system": "gba", "code": "A62E", "header": "MEGAMANZERO2", "name": "Mega Man Zero 2 (GBA, USA)" },
+    { "id": 3, "system": "gba", "code": "BZ3E", "header": "MEGAMANZERO3", "name": "Mega Man Zero 3 (GBA, USA)" },
+    { "id": 4, "system": "gba", "code": "B4ZE", "header": "MEGAMANZERO4", "name": "Mega Man Zero 4 (GBA, USA)" }
+  ]
+}

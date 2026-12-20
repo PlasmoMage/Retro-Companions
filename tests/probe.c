@@ -1,6 +1,7 @@
 /* probe.c - drive a game from a script on the desktop, for mapping work RAM. Reads commands from stdin, one per line:
  *   run N [BUTTONS]    run N frames holding buttons, e.g. "run 30 RIGHT+B" (B Y SELECT START UP DOWN LEFT RIGHT A X L R)
  *   tap BUTTONS        hold for 4 frames, release for 12
+ *   stick X Y          (N64, PSP) hold the left stick at X Y (-32767 to 32767) until changed; "stick 0 0" lets go
  *   drag X1 Y1 X2 Y2   (NDS) draw on the lower screen from one point to the other over 20 frames
  *   touch X Y          (NDS) touch the lower screen at X Y (0-255, 0-191) for 6 frames, then release for 12
  *   shot FILE.ppm      screenshot
@@ -22,11 +23,11 @@
 #include "use_core.h"
 void l2_log(const char *m) { fputs(m, stderr); }
 
-static const char *NAMES[] = { "B", "Y", "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A", "X", "L", "R" };
+static const char *NAMES[] = { "B", "Y", "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A", "X", "L", "R", "L2", "R2" };
 static unsigned buttons(const char *s) {
   unsigned bits = 0; char buf[128]; snprintf(buf, sizeof buf, "%s", s ? s : "");
   for (char *t = strtok(buf, "+"); t; t = strtok(NULL, "+"))
-    for (unsigned i = 0; i < 12; i++) if (!strcmp(t, NAMES[i])) bits |= 1u << i;
+    for (unsigned i = 0; i < 14; i++) if (!strcmp(t, NAMES[i])) bits |= 1u << i;
   return bits;
 }
 static long frames;
@@ -50,6 +51,7 @@ int main(int argc, char **argv) {
     if (sscanf(line, "%31s %255s %255s", cmd, a, b) < 1 || cmd[0] == '#') continue;
     if (!strcmp(cmd, "run")) run(atoi(a), buttons(b));
     else if (!strcmp(cmd, "tap")) { run(4, buttons(a)); run(12, 0); }
+    else if (!strcmp(cmd, "stick")) l2_set_analog(atoi(a), atoi(b), 0, 0);
     else if (!strcmp(cmd, "touch")) {         /* the picture is 256x384, top screen above the bottom one */
       int x = atoi(a), y = atoi(b) + 192;
       l2_set_pointer((x * 2 + 1) * 0x10000 / 512 - 0x8000, (y * 2 + 1) * 0x10000 / 768 - 0x8000, 1);

@@ -67,6 +67,9 @@ the app packs only the emulators its games need, so an SNES-only pack stays as s
   punctuation is ignored. Each disc of a multi-disc game has its own serial: give each disc its own `games`
   entry, since the app starts a multi-disc game on the disc that was in last and matches the pack by that disc. Memory is the 2 MB of main RAM, so
   an address 0x80012345 in a RAM map is offset 0x012345 here (the low 21 bits).
+- **PSP** (one app and franchise apps; PPSSPP, drawn with Vulkan): `serial` is the DISC_ID in the disc's PARAM.SFO,
+  as on the case (e.g. `ULUS-10068`), read from an `.iso` or `.cso`. Memory is the 32 MB of user memory from 08000000,
+  so 08A32CB4 is offset 0xA32CB4; `mem.u16`/`mem.u32` read little-endian.
 - **Game Boy and Game Boy Color** (one app only; one core, SameBoy): `header` is the title in the cartridge header
   (0x134, up to its first zero byte; up to 16 characters, 15 on a Color cartridge, whose 0x143 is the Color flag).
   Color-era cartridges end the title area with a four-letter game code (0x13F, e.g. `AZ8E`, the last letter the
@@ -176,7 +179,7 @@ A pack there is treated as untrusted, so it runs differently:
   same, so a pack written as above runs unchanged, but there is no `document`, no `SHELL.N`, `$`, `each` or `setHtml`,
   and no `fetch`, `XMLHttpRequest`, `WebSocket`, `importScripts` or storage.
 - **Memory:** `update(mem, rom)` gets read-only views of one copy of memory taken for that tick: `mem.u8(a)`, `mem.u16(a)`,
-  `mem.u32(a)` (little-endian; big-endian on the Genesis), `mem.bytes(a, n)`; `SHELL.mem(off, len)` reads the same copy. `rom` and `SHELL.rom` read
+  `mem.u32(a)` (little-endian; big-endian on the Genesis and the N64), `mem.bytes(a, n)`; `SHELL.mem(off, len)` reads the same copy. `rom` and `SHELL.rom` read
   the ROM (first 4 MB, or all of it with `"rom": "all"`). On the DS (4 MB of RAM) only the 4 KB pages the pack read in
   the last tick are copied again, so memory read for the first time (a pointer just followed) is filled in a tick later.
 - **Pages:** `html()` returns HTML as before, but the app cleans it before showing it: plain elements only (no `script`,
@@ -229,7 +232,16 @@ achievement and the other way round:
 | GBA | 0x00000-0x07FFF IWRAM, 0x08000-0x47FFF EWRAM | 288 KB |
 | NDS | 0x000000-0x3FFFFF main RAM (02000000-023FFFFF) | 4 MB |
 | Genesis | 0x0000-0xFFFF the 68000's work RAM (FF0000-FFFFFF), in the 68000's own byte order | 64 KB |
+| N64 | 0x000000-0x7FFFFF RDRAM (80000000-807FFFFF), in the N64's own byte order | 8 MB |
+| PSP | 0x0000000-0x1FFFFFF user memory (08000000-09FFFFFF) | 32 MB |
 | Game Boy / Color | the CPU's address space: 0x8000 video RAM, 0xA000 cartridge RAM (bank 0), 0xC000 work RAM bank 0, 0xD000 bank 1, 0xFE00 sprites, 0xFF00 I/O, 0xFF80 high RAM; 0x10000-0x15FFF the Color's work RAM banks 2-7 (bank n at 0x10000 + (n-2) * 0x1000); ROM reads 0 | 88 KB |
+
+**N64 byte order.** Offset `a` is the N64's byte `80000000 + a`, and `mem.u16`/`mem.u32` read big-endian, as the N64
+does (a built-in pack reading `SHELL.mem` puts the bytes together itself, as `packs/mml/game.js` does). RetroAchievements
+lays RDRAM out as the emulator keeps it, in 32-bit words with their bytes reversed, so an address from an achievement set
+is `a ^ 3` here. An N64 game is matched by the game code in its header (0x3B, e.g. `"code": "NM6E"`) and, if given, the
+header title (0x20, spaces trimmed: `"header": "Mega Man 64"`), whatever the file's byte order (`.z64`, `.v64`, `.n64`).
+Only the one app and franchise apps run N64 games, drawn with Vulkan.
 
 **Genesis byte order.** Offset `a` is the 68000's byte `FF0000 + a`, and `mem.u16`/`mem.u32` read big-endian, as the
 68000 does. RetroAchievements lays Genesis RAM out the way the emulators keep it, in 16-bit words with their bytes
@@ -244,6 +256,9 @@ and its 16-bit values read the other way round. A Genesis game is matched by the
 SAVE DUMP TO DOWNLOADS writes all of it to a file for a closer look. `docs/RAM_X1.md` shows how the Mega Man X addresses were found and written down.
 
 On a computer, `tools/build_native.sh host` builds `out/host/probe`. It runs the same cores from a script (the system follows the ROM's extension: .sfc/.smc, .nes, .gba, .nds, .md/.gen/.bin, .gb/.gbc; `touch` and `drag` work the DS lower screen): press buttons, peek and poke memory, read cartridge save RAM (`speek`), and take screenshots.
+`out/host/poke_scan` (`tests/poke_scan.c`, built with it) finds what a screen is drawn from: from a save state it writes
+each byte of a range in turn, runs a few frames (to open the pause screen, say) and lists the bytes that changed the
+picture. `packs/mm/RAM.md` shows it used on the Game Boy Mega Man games.
 
 ## Building
 

@@ -1,9 +1,9 @@
 {
   "id": "mm",
   "name": "Mega Man Companion",
-  "about": "Mega Man 1-6 (NES, USA), read live from the game: life, lives, E-Tanks, weapons and energy, boss health; MAP and HELP.",
+  "about": "Mega Man 1-6 (NES, USA), Mega Man I-V (Game Boy, USA), Mega Man 7 (SNES, USA), Mega Man & Bass (GBA, USA), Mega Man 8 (PS1, USA) and Mega Man Powered Up (PSP, USA), read live from the game: life, lives, tanks, weapons and energy, bosses beaten, boss health (NES), bolts (7, Mega Man & Bass, 8), P-chips (IV, V), RUSH letters (7); Powered Up: life and lives read live, bosses ticked by hand; MAP and HELP.",
   "appId": "com.plasmomage.mmnescompanion",
-  "version": "0.3",
+  "version": "0.7",
   "keystore": "mmnescompanion",
   "agent": "MMNESCompanion",
   "filePrefix": "n",
@@ -15,6 +15,15 @@
     { "id": 3, "system": "nes", "crc32": "603AAA57", "name": "Mega Man 3 (NES, USA)" },
     { "id": 4, "system": "nes", "crc32": "18A2E74F", "name": "Mega Man 4 (NES, USA, Rev 1)" },
     { "id": 5, "system": "nes", "crc32": "3EDCF7E8", "name": "Mega Man 5 (NES, USA)" },
-    { "id": 6, "system": "nes", "crc32": "988798A8", "name": "Mega Man 6 (NES, USA)" }
+    { "id": 6, "system": "nes", "crc32": "988798A8", "name": "Mega Man 6 (NES, USA)" },
+    { "id": 7, "system": "gb", "header": "MEGAMAN", "checksum": "C25B", "name": "Mega Man: Dr. Wily's Revenge (Game Boy, USA)" },
+    { "id": 8, "system": "gb", "header": "MEGA MAN 2", "checksum": "E6C4", "name": "Mega Man II (Game Boy, USA)" },
+    { "id": 9, "system": "gb", "header": "MEGAMAN3", "checksum": "4AD3", "name": "Mega Man III (Game Boy, USA)" },
+    { "id": 10, "system": "gb", "header": "MEGAMAN4", "checksum": "8CD1", "name": "Mega Man IV (Game Boy, USA)" },
+    { "id": 11, "system": "gb", "header": "MEGAMAN5", "checksum": "108E", "name": "Mega Man V (Game Boy, USA)" },
+    { "id": 12, "system": "snes", "header": "MEGAMAN 7", "region": 1, "name": "Mega Man 7 (SNES, USA)" },
+    { "id": 13, "system": "gba", "code": "A6ME", "header": "MEGAMAN&BASS", "name": "Mega Man & Bass (GBA, USA)" },
+    { "id": 14, "system": "psx", "serial": "SLUS-00453", "name": "Mega Man 8 (PS1, USA)" },
+    { "id": 15, "system": "psp", "serial": "ULUS-10091", "name": "Mega Man Powered Up (PSP, USA)" }
   ]
 }

@@ -1,0 +1,18 @@
+{
+  "id": "mmsf",
+  "name": "Mega Man Star Force",
+  "about": "Mega Man Star Force 1-3 (DS, USA, every version), read live from the game: HP and max HP and level (Star Force), HP (Star Force 2) and play time (all).",
+  "version": "0.2",
+  "scripts": ["data.js", "game.js"],
+  "tickHz": 4,
+  "writesMemory": false,
+  "games": [
+    { "id": 1, "system": "nds", "code": "A6AE", "header": "MEGAMAN_SF_P", "name": "Mega Man Star Force: Pegasus (DS, USA)" },
+    { "id": 2, "system": "nds", "code": "A6BE", "header": "MEGAMAN_SF_L", "name": "Mega Man Star Force: Leo (DS, USA)" },
+    { "id": 3, "system": "nds", "code": "A6CE", "header": "MEGAMAN_SF_D", "name": "Mega Man Star Force: Dragon (DS, USA)" },
+    { "id": 4, "system": "nds", "code": "YRVE", "header": "MSF2_Z_VS_N", "name": "Mega Man Star Force 2: Zerker x Ninja (DS, USA)" },
+    { "id": 5, "system": "nds", "code": "YRWE", "header": "MSF2_Z_VS_S", "name": "Mega Man Star Force 2: Zerker x Saurian (DS, USA)" },
+    { "id": 6, "system": "nds", "code": "CRBE", "header": "RR3_B_ACE", "name": "Mega Man Star Force 3: Black Ace (DS, USA)" },
+    { "id": 7, "system": "nds", "code": "CRRE", "header": "RR3_R_JOKER", "name": "Mega Man Star Force 3: Red Joker (DS, USA)" }
+  ]
+}

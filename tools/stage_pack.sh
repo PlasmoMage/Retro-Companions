@@ -19,6 +19,11 @@ import json, sys, html, shlex, os
 p = json.load(open(sys.argv[1])); s = sys.argv[2]; root = sys.argv[3]; pdir = sys.argv[4]
 for k in ('name', 'appId', 'version', 'games'):
     if k not in p: sys.exit('pack.json needs "%s"' % k)
+if not p.get('library') and any(g.get('system') == 'gb' for g in p['games']):
+    # Game Boy games play in the one app only (Rom.identify has no GB): a per-series app is built without them
+    p['games'] = [g for g in p['games'] if g.get('system') != 'gb']
+    json.dump(p, open(s + '/assets/pack.json', 'w'), indent=2)
+    print('note: the Game Boy games are left out of this per-series app (one app only)', file=sys.stderr)
 idx = s + '/assets/index.html'
 tags = ''.join('<script src="%s"></script>\n' % html.escape(f) for f in p.get('scripts', ['game.js']))
 import os
@@ -42,7 +47,7 @@ maj, mi = (p['version'].split('.') + ['0'])[:2]
 # the systems the pack's games run on: build_apk.sh packs only their cores
 # (the one app plays any ROM of its "systems")
 systems = sorted(set(p['systems'] if p.get('library') else [g.get('system', 'snes') for g in p['games'] if g.get('system') != 'checklist']))
-bad = [x for x in systems if x not in ('snes', 'nes', 'gba', 'nds', 'md', 'psx') + (('gb',) if p.get('library') else ())]   # Game Boy: one app only (Rom.identify has no GB)
+bad = [x for x in systems if x not in ('snes', 'nes', 'gba', 'nds', 'md', 'psx') + (('gb', 'n64', 'psp') if p.get('library') else ())]   # Game Boy, N64, PSP: one app only (Rom.identify has none of them)
 if bad: sys.exit('pack.json: unknown system %s' % bad)
 for k, v in (('PACK_NAME', p['name']), ('APP_ID', p['appId']), ('VER', p['version']), ('CODE', str(int(maj) * 1000 + int(mi))),
              ('KEY', p.get('keystore', p['appId'].split('.')[-1])), ('STAGE', s), ('SYSTEMS', ' '.join(systems)),

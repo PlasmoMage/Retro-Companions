@@ -8,6 +8,9 @@ SRC=${SRC:-$HOME/src/l2}
 ANDROID_JAR=${ANDROID_JAR:-$SRC/android-33/android.jar}
 eval "$("$ROOT/tools/stage_pack.sh")"                  # PACK_NAME APP_ID VER CODE KEY STAGE SYSTEMS MANIFEST
 B=$ROOT/out/apk; rm -rf "$B"; mkdir -p "$B/gen" "$B/classes" "$B/lib/arm64-v8a"
+# PSP games: PPSSPP's compat.ini and the app's own dialog font (native/ppge_atlas/README.md), copied to the core's folder at start
+case " $SYSTEMS " in *" psp "*) mkdir -p "$STAGE/assets/psp"
+  cp "$SRC/ppsspp/assets/compat.ini" "$ROOT/native/ppge_atlas/ppge_atlas.zim" "$ROOT/native/ppge_atlas/ppge_atlas.meta" "$STAGE/assets/psp/";; esac
 "$ROOT/tools/build_native.sh" android
 # the frontend, and the cores of the systems the pack's games run on (an SNES-only pack gets bsnes alone)
 LIBS=lib/arm64-v8a/libmmxdual.so

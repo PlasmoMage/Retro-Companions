@@ -15,6 +15,8 @@ final class Pack {
 
     /** App name, the RetroAchievements user-agent name, and the start of each game's ROM and save-state file names. */
     static String name = "Companion", agent = "Companion", filePrefix = "game";
+    /** The pack's id ("mmx"): names a game's exported saves (Folders.export), KEY = id-number. */
+    static String id = "";
     /** Per game, in pack order: its number (1, 2 ...), its system, the header title ("" if none), the SNES region byte
      *  (-1 = any), the GBA game code, and the NES CRC32 (-1 if none). How Rom.identify tells them apart. */
     static int[] ids = new int[0], regions = new int[0];
@@ -48,6 +50,7 @@ final class Pack {
             name = j.optString("name", name);
             agent = j.optString("agent", name.replace(" ", ""));
             filePrefix = j.optString("filePrefix", filePrefix);
+            id = j.optString("id", "");
             library = j.optBoolean("library", false);
             catalog = j.optString("catalog", "");
             catalogFiles = j.optString("catalogFiles", "");

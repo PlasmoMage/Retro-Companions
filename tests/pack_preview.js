@@ -8,6 +8,7 @@
 // no ROM, Native.checklist() true (RAMDUMP is ignored; give "-").
 // usage: node tests/pack_preview.js PACKDIR GAMEID RAMDUMP|- OUTDIR [width] [height] [--hostile] [--rom=FILE] [--tap=PAGE:SELECTOR ...]
 //   --rom: the file the pack reads as the ROM (first 4 MB); --tap: after PAGE's screenshot, tap SELECTOR in it and screenshot again
+//   PREVIEW_SERIES=1: run as a per-series app (no library): the gear page then offers EXPORT SAVES (checked, gear-export.png)
 //   PREVIEW_SCALE=2 renders at twice the CSS size (for the dual-screen mock-ups: 620x540 makes a 1240x1080 page)
 //   PREVIEW_THEME=gothic|pixel|neon|grimoire|slate: the page's theme (assets/themes.css; default slate). Every page is also
 //   checked for text or boxes cut off (wider than their box, unless they end in "..." on purpose) and the tab labels.
@@ -32,7 +33,7 @@ function cleanPath(p) {
   const romFile = romArg ? fs.readFileSync(romArg.slice(6)) : Buffer.alloc(0);   // "rom": "all" gets up to 32 MB, else 4 MB
   const rom = romFile.subarray(0, pj.rom === 'all' ? 32 << 20 : 4 << 20).toString('base64');
   const app = path.resolve(__dirname, '../out/stage/app/assets');
-  const SPACE = { snes: 0x20000, nes: 0x10000, gba: 0x48000, nds: 0x400000, md: 0x10000, psx: 0x200000, gb: 0x16000, checklist: 0 };
+  const SPACE = { snes: 0x20000, nes: 0x10000, gba: 0x48000, nds: 0x400000, md: 0x10000, psx: 0x200000, gb: 0x16000, n64: 0x800000, psp: 0x2000000, checklist: 0 };
   const g0 = pj.games.find(x => x.id === +game) || pj.games[0], space = SPACE[g0.system || 'snes'];
   const ram = Buffer.alloc(space);                                           // the system's address space, as Sys.space
   if (dump !== '-') fs.readFileSync(dump).copy(ram, 0, 0, space);
@@ -60,18 +61,19 @@ function cleanPath(p) {
   pg.on('websocket', ws => refused.push('websocket ' + ws.url()));
   await pg.exposeFunction('__write', s => writes.push(s));
   pj.style = fs.existsSync(path.join(packDir, 'style.css'));                 // as Packs.java: the file's presence
-  await pg.addInitScript(({ pj, game, ramB64, rom, theme }) => {
+  const series = !!process.env.PREVIEW_SERIES;
+  await pg.addInitScript(({ pj, game, ramB64, rom, theme, series }) => {
     const f = () => false, z = () => 0, nop = () => {};
     const store = window.__store = {};
     let allow = true;
     const g = pj.games.find(x => x.id === game) || pj.games[0];               // the chosen game's entry
-    const sys = g.system || 'snes', list = sys === 'checklist', label = list ? g.label || '' : { md: 'Genesis', nds: 'DS', psx: 'PS1' }[sys] || sys.toUpperCase();
+    const sys = g.system || 'snes', list = sys === 'checklist', label = list ? g.label || '' : { md: 'Genesis', nds: 'DS', psx: 'PS1', n64: 'N64', psp: 'PSP' }[sys] || sys.toUpperCase();
     const ramBin = atob(ramB64), romBin = atob(rom);
     const b64 = (bin, off, len) => btoa(bin.substr(off, len));
     window.__pageReads = [];
     const disc = { in: 0, list: ['Test (USA) (Disc 1)', 'Test (USA) (Disc 2)'] };
     window.Native = {
-      problem: () => '', game: () => game, system: () => sys, systemLabel: () => label, memSize: () => ramBin.length, library: () => true,
+      problem: () => '', game: () => game, system: () => sys, systemLabel: () => label, memSize: () => ramBin.length, library: () => !series,
       checklist: () => list, appName: () => 'Retro Companions',
       gameInfo: () => JSON.stringify({ file: 'Test (USA).' + sys, name: 'Test (USA)', crc: g.crc32 || '', serial: g.serial || '', code: g.code || '',
         header: g.header || '', system: sys, label }),
@@ -88,9 +90,10 @@ function cleanPath(p) {
       filter: z, labelButtons: f, raStatus: () => '{"login":0,"game":0}', raPoll: () => '', raList: () => '[]', slots: () => '0,0,0,0,0,0,0,0',
       discs: () => sys === 'psx' ? JSON.stringify(disc) : '', setDisc: i => { disc.in = i; },   // PS1: a two-disc set
       theme: () => theme, setTheme: t => { theme = t; },
+      exportSaves: series ? () => setTimeout(() => window.exportDone('Copied the saves of 3 games.'), 50) : undefined,
       cover: nop, setFilter: nop, setFfSpeed: nop, setFfMusic: nop, setAmbient: nop, setSplit: nop, setLabelButtons: nop, begin: nop, pickRom: nop
     };
-  }, { pj, game: +game, ramB64: ram.toString('base64'), rom, theme: process.env.PREVIEW_THEME || 'slate' });
+  }, { pj, game: +game, ramB64: ram.toString('base64'), rom, theme: process.env.PREVIEW_THEME || 'slate', series });
   await pg.goto(ORIGIN + '/app/index.html');
   await pg.waitForTimeout(1500);
   const tabs = await pg.$$eval('nav [data-p]', bs => bs.map(x => x.getAttribute('data-p')).filter(p => p !== 'gear'));
@@ -136,6 +139,17 @@ function cleanPath(p) {
   }
   await pg.click('nav [data-p="gear"]'); await pg.waitForTimeout(300);
   await pg.screenshot({ path: path.join(out, 'gear.png') });
+  if (series || await pg.$('#exportset:not([hidden])')) {        // a per-series app offers EXPORT SAVES; the one app must not
+    const shown = await pg.$eval('#exportset', e => !e.hidden);
+    if (shown !== series) errs.push('EXPORT SAVES is ' + (shown ? 'shown in the one app' : 'missing in a per-series app'));
+    if (shown) {
+      await pg.click('#export'); await pg.waitForTimeout(300);
+      const line = await pg.$eval('#export-line', e => e.textContent);
+      console.log('export saves:', line || '(nothing)');
+      if (!line) errs.push('EXPORT SAVES showed no result');
+      await pg.screenshot({ path: path.join(out, 'gear-export.png') });
+    }
+  }
   for (const c of await cutOff('#p-gear')) cut.push('gear: ' + c);
   if (await pg.$('#themeset button')) {                         // the THEME row: shown, and a tap applies the theme at once
     await pg.$eval('#themeset', e => e.scrollIntoView({ block: 'center' })); await pg.waitForTimeout(200);

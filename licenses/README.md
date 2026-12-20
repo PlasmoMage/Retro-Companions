@@ -15,6 +15,12 @@ the parts below, each under its own licence.
 | clownmdemu (Clownacy), libretro port | Genesis / Mega Drive emulator of the one app (Retro Companions) | AGPL-3.0 (combined with this GPL-3.0 app under GPL-3.0 section 13 and AGPL-3.0 section 13) | [`clownmdemu-AGPL-3.0.txt`](clownmdemu-AGPL-3.0.txt) |
 | clowncd, clowncommon, clownresampler, libchdr, Zstandard, LZMA SDK, miniz, dr_libs, stb_vorbis, libretro-common, built into clownmdemu | Its disc-image and audio-file support (compiled in, not used by the app) and libretro glue | ISC, BSD-3-Clause, BSD, public domain, MIT | [`clownmdemu-libraries.txt`](clownmdemu-libraries.txt) |
 | SameBoy (Lior Halphon), its libretro port and its own boot ROMs | Game Boy and Game Boy Color emulator of the one app | MIT (Expat) | [`SameBoy-MIT.txt`](SameBoy-MIT.txt) |
+| Mupen64Plus-Next (libretro), with Mupen64Plus-Core and rsp-hle | N64 emulator of the one app | GPL-2.0-or-later | [`Mupen64Plus-Next-GPL-2.0.txt`](Mupen64Plus-Next-GPL-2.0.txt) |
+| paraLLEl-RDP and paraLLEl-RSP (Hans-Kristian Arntzen), volk (Arseny Kapoulkine) | N64 graphics (drawn with Vulkan) and the N64 signal processor | MIT (paraLLEl-RSP is MIT or LGPL-3.0; used under MIT) | [`paraLLEl-MIT.txt`](paraLLEl-MIT.txt) |
+| GNU lightning, zlib, minizip, libpng, MD5, the CIC-NUS-6105 code, xxHash, Vulkan headers, libco, libretro-common, built into Mupen64Plus-Next | The N64 signal processor's code generator, compressed files, hashing and libretro glue | LGPL-3.0-or-later, zlib, Info-ZIP, libpng, BSD, BSD-2-Clause, Apache-2.0, public domain, MIT | [`Mupen64Plus-libraries.txt`](Mupen64Plus-libraries.txt) |
+| PPSSPP (Henrik Rydgård and contributors), with its libretro port | PSP emulator of the one app | GPL-2.0-or-later (with the PSPSDK's BSD notice) | [`PPSSPP-LICENSE.txt`](PPSSPP-LICENSE.txt) |
+| SPIRV-Cross, glslang, armips, libkirk, xBRZ, FFmpeg (LGPL parts), the ATRAC3 decoders, Vulkan Memory Allocator, zlib, zstd, libzip, libpng, libchdr, Lua, rcheevos and others built into PPSSPP | Shader translation, PSP decryption, upscaling, video and audio decoding, compressed discs | Apache-2.0, BSD, MIT, zlib, libpng, LGPL-2.1-or-later, GPL-3.0 (xBRZ, libkirk, aemu_postoffice), public domain | [`PPSSPP-libraries.txt`](PPSSPP-libraries.txt) |
+| Roboto Condensed (The Roboto Project Authors) | The PSP's system dialogs (`native/ppge_atlas`) | OFL-1.1 | [`Roboto-Condensed-OFL-1.1.txt`](Roboto-Condensed-OFL-1.1.txt) |
 | FreeBIOS (Gilead Kutnick), built into melonDS | DS BIOS replacement, so no BIOS files are needed | BSD-2-Clause | [`FreeBIOS-BSD-2-Clause.txt`](FreeBIOS-BSD-2-Clause.txt) |
 | rcheevos | RetroAchievements | MIT | [`../native/rcheevos/LICENSE`](../native/rcheevos/LICENSE) |
 | LLVM libc++, libc++abi, libunwind, compiler-rt builtins | C++ runtime in the native libraries | Apache-2.0 with LLVM exception | [`LLVM-Apache-2.0-with-LLVM-exception.txt`](LLVM-Apache-2.0-with-LLVM-exception.txt) |
@@ -35,6 +41,29 @@ Genesis core choice (plan step 5): clownmdemu was picked over BlastEm (GPL-3.0).
 generator; its interpreted build takes 11 minutes and makes a 34 MB library that ran a test ROM at about 60% of
 clownmdemu's speed. clownmdemu builds in seconds, is 820 KB and also exposes work RAM. Genesis Plus GX and PicoDrive are not used: their licences
 forbid commercial use and are not GPL-compatible.
+
+N64 core choice (plan step 10): Mupen64Plus-Next (github.com/libretro/mupen64plus-libretro-nx at 8623e49) is built
+with paraLLEl-RDP and paraLLEl-RSP only. Its two other graphics plugins are left out: GLideN64 is GPL-2.0 *only*
+(its LICENSE names version 2 with no "or later"), which cannot be combined with this GPL-3.0 app, and angrylion's
+RDP is under the MAME licence, which forbids commercial use. `native/mupen64plus_patch.py` takes GLideN64's sources
+out of the build and `native/n64_nogl.c` (GPL-3.0-or-later, written for this app) stands in for the few functions
+the libretro glue calls in it. Mupen64Plus-Core's LICENSES file says "version 2", but its source files say "version 2
+of the License, or (at your option) any later version", and that is the licence used here. A few files carry no
+notice of their own (`mupen64plus-video-paraLLEl/rdp.cpp` and `parallel.cpp`, the dynamic recompiler's `assem_*.h`):
+they come under the project's top-level GPL-2.0 text, which names no version for them, and GPL-2.0 section 9 then
+lets any version be chosen. The graphics are drawn with Vulkan, so the N64 needs a phone with Vulkan 1.1.
+
+PSP core choice (plan step 11): PPSSPP (github.com/hrydgard/ppsspp at 3a2a3fb, with its submodules), GPL-2.0-or-later,
+built as its libretro core with FFmpeg compiled from its own sources with only the LGPL-2.1-or-later parts (its
+`ext/ffmpeg-build/config.h`: no GPL, no non-free parts). Two things PPSSPP normally ships are left out:
+`assets/ppge_atlas.zim` (the font of the PSP's system dialogs) is made from Kozuka Gothic Pro and Arial Unicode, fonts
+whose licences do not allow sharing them, and the `assets/flash0` fonts stand in for Sony's own, with no licence given.
+Instead the app ships its own atlas, `native/ppge_atlas`, drawn with PPSSPP's atlastool from Roboto Condensed (OFL-1.1)
+and button shapes drawn for this app (GPL-3.0-or-later); its README says how. Without the flash0 fonts, a game that draws
+text with the PSP's font library may show none there; neither Mega Man game showed missing text in testing. PPSSPP's `assets/compat.ini` (its own, GPL-2.0-or-later) is
+shipped. `native/ppsspp_patch.py` makes a few small build and boot changes (no shader cache; the Android build seen
+as Linux; a memfd for the PSP's memory). Some parts are GPL-3.0 (xBRZ, libkirk's engine, aemu_postoffice), which is
+why the core can only be shared as part of a GPL-3.0 work, as this app is. No PSP firmware is used.
 
 Source of the emulators: each is fetched by `tools/setup_toolchain.sh` at the commit it pins. FCEUmm, mGBA,
 PCSX ReARMed (github.com/libretro/pcsx_rearmed at 7392607) and clownmdemu are used unmodified (clownmdemu: github.com/Clownacy/clownmdemu-libretro at a4e557c, with its submodules); bsnes gets the small additions in `native/bsnes_patch.py`, and melonDS those in `native/melonds_patch.py`

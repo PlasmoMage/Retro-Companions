@@ -8,7 +8,10 @@
 #   libcore_md.so    clownmdemu (Genesis / Mega Drive; all its C files come in through its unity.c)
 #   libcore_psx.so   PCSX ReARMed (PlayStation; the ARM64 recompiler and NEON renderer on the device, lightrec on the desktop)
 #   libcore_gb.so    SameBoy (Game Boy and Game Boy Color; its libretro port, with its cheat engine: native/sameboy_patch.py)
-#   libmmxdual.so    the frontend: l2core, the JNI layer, RetroAchievements (android only)
+#   libcore_n64.so   Mupen64Plus-Next (Nintendo 64) with paraLLEl-RDP (Vulkan) and paraLLEl-RSP, without GLideN64
+#                    (native/mupen64plus_patch.py, native/n64_nogl.c)
+#   libcore_psp.so   PPSSPP (PSP), drawn with Vulkan (native/ppsspp_patch.py, native/ppsspp_x11)
+#   libmmxdual.so    the frontend: l2core, l2vk (Vulkan for the N64 and PSP cores), the JNI layer, RetroAchievements (android only)
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SRC=${SRC:-$HOME/src/l2}
@@ -85,9 +88,41 @@ for f in "$SB"/Core/{gb,sgb,apu,memory,mbc,timing,display,camera,sm83_cpu,joypad
     -DGB_DISABLE_TIMEKEEPING -DGB_DISABLE_REWIND -DGB_DISABLE_DEBUGGER -I"$SB" -I"$SB/libretro" -c "$f" -o "$o"
 done
 core_link gb "$GBOBJS"
+# Mupen64Plus-Next: its own makefile builds the objects into a static archive (a copy of the checkout, patched to leave
+# GLideN64 out), linked whole into the core library as the others. The recompiler is the N64's (new_dynarec) for arm64.
+M64=$O/mupen64plus
+if [ ! -f "$M64/.patched" ]; then rm -rf "$M64"; cp -r "$SRC/mupen64plus" "$M64"; python3 "$ROOT/native/mupen64plus_patch.py" "$M64"; cp "$ROOT/native/n64_nogl.c" "$M64/n64_nogl.c"; touch "$M64/.patched"; fi
+cmp -s "$ROOT/native/n64_nogl.c" "$M64/n64_nogl.c" || cp "$ROOT/native/n64_nogl.c" "$M64/n64_nogl.c"
+MX=(platform=unix HAVE_PARALLEL_RDP=1 HAVE_PARALLEL_RSP=1 GL_LIB= N64_NOGL=n64_nogl.c STATIC_LINKING=1 AR=llvm-ar "CC=$CC" "CXX=$CXX" "CC_AS=$CC")
+[ "$T" = android ] && MX+=(ARCH=aarch64 WITH_DYNAREC=aarch64 FORCE_GLES3=1)
+make -C "$M64" -j"$J" "${MX[@]}" >"$O/m64.log" 2>&1 || { grep -E "error" "$O/m64.log" | head -20; tail -10 "$O/m64.log"; exit 1; }
+core_link n64 "-Wl,--whole-archive $M64/mupen64plus_next_libretro.so -Wl,--no-whole-archive" cxx   # an ar archive, despite its name
+# PPSSPP (PSP): its libretro makefile builds the objects in a copy of the checkout (its files and its submodules' files,
+# patched by native/ppsspp_patch.py). Android is a Linux arm64 build on the sysroot (PPSSPP's own Android code is its Java
+# app's: the patch keeps it out), a stand-in X11 header for its Vulkan code, FFmpeg from its own sources (LGPL parts only).
+# The objects are linked as the other cores; the GL ES and EGL functions its GL code names come from the system libraries.
+PP=$O/ppsspp
+if [ ! -f "$PP/.patched" ]; then
+  rm -rf "$PP"; mkdir -p "$PP"
+  (cd "$SRC/ppsspp" && git ls-files -z --recurse-submodules | tar cf - --null -T -) | tar xf - -C "$PP"
+  python3 "$ROOT/native/ppsspp_patch.py" "$PP"; touch "$PP/.patched"
+fi
+if [ "$T" = android ]; then
+  PPX=(platform=arm64_gles "CC=$CC -I$ROOT/native/ppsspp_x11" "CXX=$CXX -I$ROOT/native/ppsspp_x11" AR=llvm-ar LD=true)
+  make -C "$PP/libretro" -j"$J" "${PPX[@]}" >"$O/ppsspp.log" 2>&1 || { grep -E " error" "$O/ppsspp.log" | head -20; exit 1; }
+  # the link line the makefile would run (LD=true, so the library is never made and the line is printed again)
+  PPOBJS=$(make -C "$PP/libretro" -n "${PPX[@]}" | grep -o '[^ ]*\.[oa]\b' | sed "s#^\.\./#$PP/#" | sort -u)
+  core_link psp "-Wl,--gc-sections $PPOBJS -lGLESv2 -lEGL" cxx
+else
+  make -C "$PP/libretro" -j"$J" platform=unix "CC=$CC" "CXX=$CXX" >"$O/ppsspp.log" 2>&1 || { grep -E " error" "$O/ppsspp.log" | head -20; exit 1; }
+  cp "$PP/libretro/ppsspp_libretro.so" "$O/libcore_psp.so"
+fi
 H=$(dirname "$(find "$O/bsnes/bsnes" -name libretro.h | head -1)")
+# l2vk.c takes libretro_vulkan.h (and the newer libretro.h beside it) from libretro-common, and the Vulkan headers from paraLLEl-RDP
+VKI="-I$SRC/mupen64plus/libretro-common/include -I$SRC/mupen64plus/mupen64plus-video-paraLLEl/parallel-rdp/vulkan-headers/include"
 if [ "$T" = android ]; then
   for f in l2core l2jni; do $CC -O2 -fPIC -fvisibility=hidden -Wall -I"$H" -c "$ROOT/native/$f.c" -o "$O/$f.o"; done
+  $CC -O2 -fPIC -fvisibility=hidden -Wall $VKI -c "$ROOT/native/l2vk.c" -o "$O/l2vk.o"
   # RetroAchievements: rcheevos and the glue that feeds it from the core
   RC=$ROOT/native/rcheevos; mkdir -p "$O/rc"; RCOBJS=
   for f in "$ROOT/native/ra.c" "$ROOT/native/chdreader.c" $RC/src/api/rc_api_{common,info,runtime,user}.c \
@@ -101,13 +136,14 @@ if [ "$T" = android ]; then
       -I"$RC/include" -I"$RC/src" -I"$ROOT/native" -c "$f" -o "$o"
   done
   $CC -shared -nostdlib -fuse-ld=lld -Wl,--no-dependent-libraries -Wl,--no-undefined -Wl,--version-script="$ROOT/native/jni.map" \
-    -Wl,-soname,libmmxdual.so -Wl,-z,max-page-size=16384 -Wl,-s "$O/l2core.o" "$O/l2jni.o" $RCOBJS \
+    -Wl,-soname,libmmxdual.so -Wl,-z,max-page-size=16384 -Wl,-s "$O/l2core.o" "$O/l2vk.o" "$O/l2jni.o" $RCOBJS \
     -L"$SYS/usr/lib" -lbuiltins -llog -lm -ldl -lc -o "$O/libmmxdual.so"
 else
   $CC -O2 -g -Wall -DL2_TEST_OPTIONS -I"$H" -I"$ROOT/native" -c "$ROOT/native/l2core.c" -o "$O/l2core.o"
-  for t in native_test probe; do
+  $CC -O2 -g -Wall $VKI -c "$ROOT/native/l2vk.c" -o "$O/l2vk.o"
+  for t in native_test probe poke_scan; do
     $CC -O2 -g -Wall -I"$ROOT/native" -I"$ROOT/tests" -c "$ROOT/tests/$t.c" -o "$O/$t.o"
-    $CC "$O/$t.o" "$O/l2core.o" -ldl -lm -o "$O/$t"
+    $CC "$O/$t.o" "$O/l2core.o" "$O/l2vk.o" -ldl -lm -lpthread -o "$O/$t"
   done
 fi
 echo "native ($T) ok"

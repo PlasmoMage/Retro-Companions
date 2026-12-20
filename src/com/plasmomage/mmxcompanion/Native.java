@@ -24,6 +24,8 @@ public final class Native {
     public static native double aspect();
     /** Touch, for cores that read a pointer: x and y from -0x7FFF (left, top) to 0x7FFF. */
     public static native void setPointer(int x, int y, boolean down);
+    /** The sticks, for cores that read them (N64): left x and y, right x and y, from -0x7FFF (left, up) to 0x7FFF. */
+    public static native void setAnalog(int lx, int ly, int rx, int ry);
     public static native int init(String sysDir, String saveDir);
     public static native int load(String romPath);
     public static native void unload();

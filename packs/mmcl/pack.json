@@ -1,0 +1,18 @@
+{
+  "id": "mmcl",
+  "name": "Mega Man Checklists",
+  "about": "Hand-ticked checklists for the Mega Man games the app doesn't play: Mega Man 9, 10 and 11, Mega Man X7 and X8, Mega Man X: Command Mission and Battle Network: Network Transmission. No ROM needed.",
+  "version": "0.1",
+  "scripts": ["data.js", "game.js"],
+  "writesMemory": false,
+  "checklist": true,
+  "games": [
+    { "id": 1, "system": "checklist", "name": "Mega Man 9", "label": "Wii, PS3, Xbox 360", "year": 2008 },
+    { "id": 2, "system": "checklist", "name": "Mega Man 10", "label": "Wii, PS3, Xbox 360", "year": 2010 },
+    { "id": 3, "system": "checklist", "name": "Mega Man 11", "label": "PS4, Switch, Xbox One, PC", "year": 2018 },
+    { "id": 4, "system": "checklist", "name": "Mega Man X7", "label": "PS2, PC", "year": 2003 },
+    { "id": 5, "system": "checklist", "name": "Mega Man X8", "label": "PS2, PC", "year": 2004 },
+    { "id": 6, "system": "checklist", "name": "Mega Man X: Command Mission", "label": "GameCube, PS2", "year": 2004 },
+    { "id": 7, "system": "checklist", "name": "Mega Man Battle Network: Network Transmission", "label": "GameCube", "year": 2003 }
+  ]
+}

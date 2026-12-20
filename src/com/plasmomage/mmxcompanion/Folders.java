@@ -28,6 +28,8 @@ import java.util.concurrent.Executors;
  * save folder; after the game writes its battery save or a state, push() copies it out. In the save folder:
  *   NAME.srm                    the battery save (the same file RetroArch's FCEUmm writes)
  *   states/NAME/slotN.state     save state N, with slotN.png (its picture) and slotN.cheated (made while cheating)
+ * A per-series app being retired writes its games' saves there as KEY.srm and states/KEY/ (export), KEY being the pack id and
+ * the game's number ("mmx-1"); the first time game NAME starts with no saves of its own, pull() takes them (adopt).
  */
 final class Folders {
     private Folders() { }
@@ -121,15 +123,16 @@ final class Folders {
      * Before game NAME starts (not on the UI thread): whichever copy of its battery save and of each state slot is newer,
      * the app's or the save folder's, is copied over the other. Nothing happens without a save folder.
      */
-    static void pull(final Context c, final String name) {
+    static void pull(final Context c, final String name, final String key) {
         // on the same queue as the pushes, so one still running from the last game finishes first
-        try { OUT.submit(new Runnable() { public void run() { pullNow(c, name); } }).get(); } catch (Exception ignored) { }
+        try { OUT.submit(new Runnable() { public void run() { pullNow(c, name, key); } }).get(); } catch (Exception ignored) { }
     }
-    private static void pullNow(Context c, String name) {
+    private static void pullNow(Context c, String name, String key) {
         Uri tree = tree(c, SAVE_TREE);
         if (tree == null) return;
         String root = rootId(tree);
         List<Doc> top = list(c, tree, root);
+        if (key != null && !key.equals(name)) adopt(c, tree, top, name, key);
         File srm = new File(saveDir(c), name + ".srm");
         Doc d = child(top, name + ".srm");
         if (d != null && (!srm.exists() || d.modified > srm.lastModified())) fetch(c, d, srm);
@@ -151,6 +154,67 @@ final class Folders {
             } else if (f.exists() && (r == null || f.lastModified() > r.modified)) sendSlot(c, tree, mine, there, local, slot);
         }
     }
+    /**
+     * Saves a retired per-series app exported for this game (KEY.srm, states/KEY/slotN.*) become game NAME's, but only
+     * where NAME has none yet, in the app or in the save folder. They are copied into the app's storage; the pull that
+     * follows then sends them to the save folder under NAME. The exported files stay where they are.
+     */
+    private static void adopt(Context c, Uri tree, List<Doc> top, String name, String key) {
+        File srm = new File(saveDir(c), name + ".srm");
+        Doc old = child(top, key + ".srm");
+        if (old != null && !old.dir() && !srm.exists() && child(top, name + ".srm") == null) fetch(c, old, srm);
+        Doc st = child(top, "states");
+        if (st == null || !st.dir()) return;
+        List<Doc> games = list(c, tree, st.id);
+        Doc from = child(games, key), mine = child(games, name);
+        if (from == null || !from.dir()) return;
+        File local = statesDir(c, name);
+        for (int slot = 1; slot <= LinkActivity.SLOTS; slot++) if (new File(local, "slot" + slot + ".state").exists()) return;
+        if (mine != null && mine.dir()) for (Doc d : list(c, tree, mine.id)) if (d.name.endsWith(".state")) return;
+        List<Doc> there = list(c, tree, from.id);
+        for (int slot = 1; slot <= LinkActivity.SLOTS; slot++) {
+            String s = "slot" + slot;
+            Doc r = child(there, s + ".state");
+            if (r == null) continue;
+            for (String ext : new String[] { ".png", ".cheated" }) { Doc x = child(there, s + ext); if (x != null) fetch(c, x, new File(local, s + ext)); }
+            fetch(c, r, new File(local, s + ".state"));
+        }
+    }
+
+    /**
+     * A per-series app (not the library) hands its saves on: for each of its games, files/saves/PREFIXn.srm and
+     * files/states/PREFIXn/slot* are written into the folder tree as KEY.srm and states/KEY/slot*, KEY = packId-n
+     * ("mmx-1"), the names the franchise app's pull() adopts. Returns how many games had something to copy, or -1 if
+     * the folder could not be written.
+     */
+    static int export(Context c, Uri tree, String packId, String prefix, int[] ids) {
+        String root = rootId(tree);
+        List<Doc> top = list(c, tree, root);
+        int games = 0;
+        boolean failed = false;
+        for (int g : ids) {
+            String key = packId + "-" + g;
+            boolean any = false;
+            File srm = new File(new File(c.getFilesDir(), "saves"), prefix + g + ".srm");
+            if (srm.isFile()) { any = true; failed |= !send(c, tree, root, top, srm, key + ".srm"); }
+            File local = new File(new File(c.getFilesDir(), "states"), prefix + g);
+            String dir = null; List<Doc> there = null;
+            for (int slot = 1; slot <= LinkActivity.SLOTS; slot++) {
+                if (!new File(local, "slot" + slot + ".state").isFile()) continue;
+                if (dir == null) {
+                    String st = subdir(c, tree, root, "states");
+                    dir = st == null ? null : subdir(c, tree, st, key);
+                    if (dir == null) { failed = true; break; }
+                    there = list(c, tree, dir);
+                }
+                any = true;
+                sendSlot(c, tree, dir, there, local, slot);
+            }
+            if (any) games++;
+        }
+        return failed && games == 0 ? -1 : games;
+    }
+
     private static void sendSlot(Context c, Uri tree, String dir, List<Doc> there, File local, int slot) {
         String s = "slot" + slot;
         for (String ext : new String[] { ".png", ".cheated" }) {

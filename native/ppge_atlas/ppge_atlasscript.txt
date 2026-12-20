@@ -1,0 +1,6 @@
+1024
+font UBUNTU24 FONTS/Roboto_Condensed-Regular.ttf UWS 24
+image I_CROSS BUTTONS/cross.png copy
+image I_CIRCLE BUTTONS/circle.png copy
+image I_SQUARE BUTTONS/square.png copy
+image I_TRIANGLE BUTTONS/triangle.png copy

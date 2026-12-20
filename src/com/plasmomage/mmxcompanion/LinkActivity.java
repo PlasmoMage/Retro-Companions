@@ -59,7 +59,7 @@ public class LinkActivity extends Activity {
     static { CORES.put("snes", "bsnes"); CORES.put("nes", "FCEUmm"); CORES.put("gba", "mGBA"); CORES.put("nds", "melonDS"); CORES.put("gb", "SameBoy"); }
     /** From the manifest, which tools/build_apk.sh fills in from the pack's pack.json. */
     static String VERSION = "?";
-    static final int PICK_ROM = 1, PICK_CHT = 2;
+    static final int PICK_ROM = 1, PICK_CHT = 2, PICK_EXPORT = 3;
     /** The one app (Pack.library): LibraryActivity starts this activity with the game to play, already copied into the app's
      *  storage (EXTRA_ROM), its name for save files (EXTRA_NAME: NAME.srm, states/NAME), its file name in the ROM folder,
      *  its system and the CRC32 of the ROM without its iNES header. */
@@ -774,11 +774,28 @@ public class LinkActivity extends Activity {
     }
     void unpause() { Emu e = emu; if (e != null && !menuOpen) e.setPaused(false); }
     File romFileFor(int g) { return new File(getFilesDir(), Pack.filePrefix + g + Pack.system(g).ext); }
-    /** The core's system folder: for PS1 files/bios, where a BIOS file the user added is kept (Bios). */
+    /** The core's system folder: for PS1 files/bios, where a BIOS file the user added is kept (Bios); for the PSP files/psp,
+     *  whose PPSSPP folder gets the files PPSSPP reads at start (assets/psp: its compat.ini and the app's own dialog font). */
     String sysDir(Sys s) {
-        File d = s == Sys.PSX ? Bios.dir(this) : getFilesDir();
+        File d = s == Sys.PSX ? Bios.dir(this) : s == Sys.PSP ? new File(getFilesDir(), "psp") : getFilesDir();
         d.mkdirs();
+        if (s == Sys.PSP) copyAssets("psp", new File(d, "PPSSPP"));
         return d.getAbsolutePath();
+    }
+    void copyAssets(String from, File to) {
+        to.mkdirs();
+        try {
+            String[] names = getAssets().list(from);
+            if (names == null) return;
+            byte[] buf = new byte[65536];
+            for (String n : names) {
+                File f = new File(to, n), tmp = new File(to, n + ".tmp");
+                try (java.io.InputStream in = getAssets().open(from + "/" + n); java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) {
+                    for (int r; (r = in.read(buf)) > 0; ) out.write(buf, 0, r);
+                }
+                if (!tmp.renameTo(f)) tmp.delete();
+            }
+        } catch (java.io.IOException e) { android.util.Log.w("mmxdual", "copying assets/" + from + ": " + e); }
     }
     File statesDir() { return Pack.library ? Folders.statesDir(this, libName) : new File(new File(getFilesDir(), "states"), Pack.filePrefix + gameId); }
     File stateFile(int slot) { return new File(statesDir(), "slot" + slot + ".state"); }
@@ -812,7 +829,7 @@ public class LinkActivity extends Activity {
         // by position: Android's A is the lower face button, the SNES's B. The Genesis is always by position: its A, B and C
         // are the left, lower and right buttons (RetroPad Y, B and A in clownmdemu), whatever the pad's labels say.
         boolean lab = labelButtons && Pack.system(gameId) != Sys.MD && Pack.system(gameId) != Sys.PSX;   // PS1 shapes: by position too
-        boolean psx = Pack.system(gameId) == Sys.PSX;
+        boolean psx = Pack.system(gameId).triggers();   // L2 / R2: PS1, N64 (Z, R)
         switch (code) {
             case KeyEvent.KEYCODE_BUTTON_A: bit = lab ? A : B; break;
             case KeyEvent.KEYCODE_BUTTON_B: bit = lab ? B : A; break;
@@ -824,7 +841,7 @@ public class LinkActivity extends Activity {
             case KeyEvent.KEYCODE_DPAD_RIGHT: bit = RIGHT; break;
             case KeyEvent.KEYCODE_BUTTON_L1: bit = L; break;
             case KeyEvent.KEYCODE_BUTTON_R1: bit = R; break;
-            case KeyEvent.KEYCODE_BUTTON_L2: if (!psx) return super.dispatchKeyEvent(e); bit = L2; break;   // only the PS1 has them
+            case KeyEvent.KEYCODE_BUTTON_L2: if (!psx) return super.dispatchKeyEvent(e); bit = L2; break;   // only the PS1 and N64 have them
             case KeyEvent.KEYCODE_BUTTON_R2: if (!psx) return super.dispatchKeyEvent(e); bit = R2; break;
             case KeyEvent.KEYCODE_BUTTON_SELECT: case KeyEvent.KEYCODE_SHIFT_RIGHT: bit = SELECT; break;
             case KeyEvent.KEYCODE_BUTTON_START: case KeyEvent.KEYCODE_ENTER: bit = START; break;
@@ -845,12 +862,20 @@ public class LinkActivity extends Activity {
             return super.dispatchGenericMotionEvent(e);
         float x = e.getAxisValue(MotionEvent.AXIS_HAT_X), y = e.getAxisValue(MotionEvent.AXIS_HAT_Y);
         float sx = e.getAxisValue(MotionEvent.AXIS_X), sy = e.getAxisValue(MotionEvent.AXIS_Y);
-        if (Math.abs(sx) > Math.abs(x)) x = sx;
-        if (Math.abs(sy) > Math.abs(y)) y = sy;
+        Sys gs = Pack.system(gameId);
+        if (gs.sticks()) {                                    // the sticks go to the game as they are; only the hat is the d-pad
+            try {
+                Native.setAnalog(Math.round(sx * 0x7FFF), Math.round(sy * 0x7FFF),
+                    Math.round(e.getAxisValue(MotionEvent.AXIS_Z) * 0x7FFF), Math.round(e.getAxisValue(MotionEvent.AXIS_RZ) * 0x7FFF));
+            } catch (Throwable ignored) { }
+        } else {
+            if (Math.abs(sx) > Math.abs(x)) x = sx;
+            if (Math.abs(sy) > Math.abs(y)) y = sy;
+        }
         int b = 0;
         if (x < -0.5f) b |= LEFT; else if (x > 0.5f) b |= RIGHT;
         if (y < -0.5f) b |= UP; else if (y > 0.5f) b |= DOWN;
-        if (Pack.system(gameId) == Sys.PSX) {                 // analog triggers as L2 / R2
+        if (gs.triggers()) {                                  // analog triggers as L2 / R2
             if (Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE)) > 0.5f) b |= L2;
             if (Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS)) > 0.5f) b |= R2;
         }
@@ -883,9 +908,24 @@ public class LinkActivity extends Activity {
         i.setType("*/*");
         try { startActivityForResult(i, PICK_ROM); } catch (Exception e) { }
     }
+    /** Copies the battery saves and states of all the pack's games into the chosen folder (Folders.export), off the UI thread,
+     *  after the running game's battery save is written out. Tells the page how it went (exportDone in assets/shell.js). */
+    void exportTo(final Uri tree) {
+        if (tree == null) { js("exportDone('No folder chosen: nothing was copied.')"); return; }
+        js("exportDone('Copying...')");
+        final Emu e = emu;
+        new Thread(new Runnable() { public void run() {
+            if (e != null) try { e.flush(); Thread.sleep(500); } catch (Exception ignored) { }   // flush runs on the emulator's thread
+            int n = Folders.export(LinkActivity.this, tree, Pack.id.isEmpty() ? Pack.filePrefix : Pack.id, Pack.filePrefix, Pack.ids);
+            String t = n < 0 ? "Could not write to that folder." : n == 0 ? "No saves or states to copy yet."
+                : "Copied the saves of " + n + (n == 1 ? " game." : " games.") + " Choose this folder as the save folder in the new app.";
+            js("exportDone(" + org.json.JSONObject.quote(t) + ")");
+        } }).start();
+    }
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         if (req == PICK_CHT && res == RESULT_OK && data != null && data.getData() != null && Pack.library) { loadCheatFile(data.getData()); return; }
+        if (req == PICK_EXPORT) { exportTo(res == RESULT_OK && data != null ? data.getData() : null); return; }
         if (req != PICK_ROM || res != RESULT_OK || data == null || data.getData() == null) return;
         final Uri uri = data.getData();
         new Thread(new Runnable() { public void run() {
@@ -976,6 +1016,14 @@ public class LinkActivity extends Activity {
         }
         @JavascriptInterface public void begin() { ui.post(new Runnable() { public void run() { LinkActivity.this.begin(); } }); }
         @JavascriptInterface public String romName() { return romName; }
+        /** A per-series app only: choose a folder and copy every game's saves into it for the franchise app (exportTo). */
+        @JavascriptInterface public void exportSaves() {
+            if (Pack.library) return;
+            ui.post(new Runnable() { public void run() {
+                try { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), PICK_EXPORT); }
+                catch (Exception e) { js("exportDone('This device has no folder picker.')"); }
+            } });
+        }
         @JavascriptInterface public int game() { return gameId; }
         /** The loaded game's system ("snes", "nes", "gba"), its name for people, and the size of its address space for mem(). */
         @JavascriptInterface public String system() { return Pack.system(gameId).name; }

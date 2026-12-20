@@ -41,7 +41,7 @@ public class LibraryActivity extends Activity {
     static final int PICK_ROMS = 11, PICK_SAVES = 12, PICK_BIOS = 13;
     /** File extensions per system the app has a core for. */
     static final String[][] EXTS = { { "nes", ".nes" }, { "md", ".md", ".gen", ".bin" }, { "snes", ".sfc", ".smc" }, { "gba", ".gba" }, { "nds", ".nds" },
-        { "gb", ".gb", ".gbc" }, { "psx", ".chd", ".cue", ".pbp", ".m3u" } };
+        { "gb", ".gb", ".gbc" }, { "psx", ".chd", ".cue", ".pbp", ".m3u" }, { "n64", ".z64", ".n64", ".v64" }, { "psp", ".iso", ".cso" } };
     /** The disc files an .m3u may list (one per line, in the same folder), and the most discs in a set. */
     static final String[] DISC_EXTS = { ".chd", ".cue", ".pbp", ".iso", ".img", ".bin" };
     static final int MAX_DISCS = 8;
@@ -52,6 +52,8 @@ public class LibraryActivity extends Activity {
         ART_DIRS.put("snes", "Nintendo - Super Nintendo Entertainment System"); ART_DIRS.put("gba", "Nintendo - Game Boy Advance");
         ART_DIRS.put("nds", "Nintendo - Nintendo DS"); ART_DIRS.put("psx", "Sony - PlayStation");
         ART_DIRS.put("gb", "Nintendo - Game Boy"); ART_DIRS.put("gbc", "Nintendo - Game Boy Color");
+        ART_DIRS.put("n64", "Nintendo - Nintendo 64");
+        ART_DIRS.put("psp", "Sony - PlayStation Portable");
     }
 
     WebView web;
@@ -355,7 +357,7 @@ public class LibraryActivity extends Activity {
             Sys sys = Sys.of(g.sys);
             String name = Folders.gameName(g.file);
             File dir = new File(getFilesDir(), "play"); dir.mkdirs();
-            File rom = new File(dir, name + (sys == Sys.PSX ? extOf(g.file) : sys.ext)), tmp = new File(dir, "rom.part"), meta = new File(dir, "rom.json");
+            File rom = new File(dir, name + (sys.disc() ? extOf(g.file) : sys.ext)), tmp = new File(dir, "rom.part"), meta = new File(dir, "rom.json");
             Rom.Facts facts = kept(meta, rom, g);
             if (facts == null && sys == Sys.PSX) {
                 String[] got = copyDisc(g, dir, rom);
@@ -377,7 +379,12 @@ public class LibraryActivity extends Activity {
                 if (sys == Sys.GBA && !Rom.isGba(head, hn)) err = g.file + " is not a GBA ROM (no cartridge header).";
                 if (sys == Sys.NDS && !Rom.isNds(head, hn)) err = g.file + " is not a DS ROM (no cartridge header).";
                 if (sys == Sys.GB && !Rom.isGb(head, hn)) err = g.file + " is not a Game Boy ROM (no cartridge header).";
+                if (sys == Sys.N64 && !Rom.isN64(head, hn)) err = g.file + " is not an N64 ROM (no cartridge header).";
                 facts = Rom.facts(sys, head, hn, got[0]);
+                if (sys == Sys.PSP && err == null) {                              // the game ID, from PARAM.SFO inside the image
+                    facts.serial = Rom.pspSerial(tmp);
+                    if (facts.serial.isEmpty()) err = g.file + " is not a PSP game (no PSP_GAME/PARAM.SFO in it).";
+                }
             } catch (Exception e) { err = "Could not read " + g.file + (e.getMessage() != null && e.getMessage().equals("too big") ? ": it is too big for a " + sys.label + " ROM." : ". Is the ROM folder still there?"); }
             if (err == null && tmp.exists() && sys != Sys.PSX) {
                 File[] old = dir.listFiles();
@@ -388,7 +395,10 @@ public class LibraryActivity extends Activity {
             tmp.delete();
             if (err != null) { busy = ""; msg = err; changed(); return; }
             busy = "Getting saves..."; changed();
-            Folders.pull(LibraryActivity.this, name);
+            // saves a retired per-series app exported for this game (its pack id and number, "mmx-1"): Folders.adopt
+            Packs.Info pk = null;
+            try { pk = Packs.find(LibraryActivity.this, sys, facts); } catch (Exception ignored) { }
+            Folders.pull(LibraryActivity.this, name, pk == null ? null : pk.id + "-" + pk.game);
             addRecent(g.uri);
             final Intent i = new Intent(LibraryActivity.this, LinkActivity.class)
                 .putExtra(LinkActivity.EXTRA_ROM, rom.getAbsolutePath()).putExtra(LinkActivity.EXTRA_NAME, name)

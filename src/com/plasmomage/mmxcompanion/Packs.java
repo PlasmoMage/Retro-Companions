@@ -110,8 +110,8 @@ final class Packs {
     }
 
     /** True if a pack.json games[] entry is this game. The same rules as Rom.identify for the per-series apps: NES by the
-     *  CRC32; Genesis by the header serial; SNES by the header title ("header") and, if given, its region byte ("region");
-     *  GBA and DS by the game code ("code") and, if given, the header title; Game Boy by the header title and, if given, the
+     *  CRC32; Genesis by the header serial; PS1 and PSP by the disc's serial or game ID ("ULUS-10068"); SNES by the header title ("header") and, if given, its region byte ("region");
+     *  GBA, DS and N64 by the game code ("code") and, if given, the header title; Game Boy by the header title and, if given, the
      *  game code, the global checksum ("checksum", 4 hex digits) and the Color flag ("cgb"). A "crc32" in the entry matches on any system. */
     static boolean plays(JSONObject e, Sys sys, Rom.Facts f) {
         if (e == null || f == null || !sys.name.equals(e.optString("system", "snes"))) return false;
@@ -119,7 +119,7 @@ final class Packs {
         if (!f.crc.isEmpty() && crc.length() == 8 && f.crc.equalsIgnoreCase(crc)) return true;
         String serial = e.optString("serial").trim(), header = e.optString("header"), code = e.optString("code");
         if (sys == Sys.MD) return !f.serial.isEmpty() && f.serial.equals(serial);
-        if (sys == Sys.PSX) return !f.serial.isEmpty() && Rom.bareSerial(f.serial).equals(Rom.bareSerial(serial));
+        if (sys == Sys.PSX || sys == Sys.PSP) return !f.serial.isEmpty() && Rom.bareSerial(f.serial).equals(Rom.bareSerial(serial));
         if (sys == Sys.SNES) {
             if (header.isEmpty()) return false;
             int region = e.optInt("region", -1);
@@ -131,7 +131,7 @@ final class Packs {
             int cgb = e.optInt("cgb", -1);
             return !header.isEmpty() && header.equals(f.title()) && (code.isEmpty() || code.equals(f.code)) && (sum.isEmpty() || sum.equalsIgnoreCase(f.sum)) && (cgb < 0 || cgb == f.cgb);
         }
-        if (sys == Sys.GBA || sys == Sys.NDS) return !code.isEmpty() && code.equals(f.code) && (header.isEmpty() || header.equals(f.title()));
+        if (sys == Sys.GBA || sys == Sys.NDS || sys == Sys.N64) return !code.isEmpty() && code.equals(f.code) && (header.isEmpty() || header.equals(f.title()));
         return false;
     }
     /** A games[] entry that needs no ROM: in a pack that says "checklist": true, with "system": "checklist". */

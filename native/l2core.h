@@ -20,6 +20,7 @@ int l2_load(const char *path);                    /* the battery save is <savedi
 void l2_unload(void);
 void l2_set_pad(unsigned bits);                   /* RETRO_DEVICE_ID_JOYPAD_* bits */
 void l2_set_pointer(int x, int y, int down);      /* touch, as RETRO_DEVICE_POINTER: x and y from -0x7FFF to 0x7FFF */
+void l2_set_analog(int lx, int ly, int rx, int ry); /* the sticks, as RETRO_DEVICE_ANALOG: -0x7FFF to 0x7FFF (N64, PSP) */
 void l2_run(void);
 void l2_set_music_divider(unsigned n);            /* sound chips run n times slower (for music during n-times fast-forward) */
 void l2_write(uint32_t off, const uint8_t *in, size_t n);   /* the system's address space (as l2_read), once (cheat actions) */

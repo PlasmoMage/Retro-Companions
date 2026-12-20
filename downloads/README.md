@@ -6,7 +6,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Companion | Folder | Latest |
 |---|---|---|
 | Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
-| Mega Man Companion (NES, SNES, GB, GBA, DS, PS1; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.8.apk](mega-man/Mega-Man-Companion-0.8.apk) |
+| Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.9.apk](mega-man/Mega-Man-Companion-0.9.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk); also in Retro Companions 0.9 ([pack](../packs/zelda/README.md)) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
@@ -75,7 +75,26 @@ The final versions are built from this repository (`PACK=mm`, `PACK=mmx` and `PA
 not published yet: each needs its app's own signing key, which is kept out of the repository. The last published
 versions stay below and on their releases.
 
-## Mega Man Companion: version 0.8
+## Mega Man Companion: version 0.9
+Adds the **Nintendo 64** and **Mega Man 64** (N64, USA), the N64 version of the first Legends, to the
+[mml pack](../packs/mml/README.md): life against max life, zenny and play time, read live, as for Legends 1 and 2.
+Installs over 0.1 to 0.8 (same signing key) and keeps your ROM folder, saves and save states.
+
+- N64 games (`.z64`, `.n64` or `.v64`, in any byte order) run on Mupen64Plus-Next (GPL-2.0-or-later) with paraLLEl-RDP
+  and paraLLEl-RSP (MIT), drawn with **Vulkan**: the phone needs Vulkan 1.1. On a
+  phone without it the game does not start and the app says why. Packs match an N64 game by its game code and header
+  title (`"system": "n64", "code": "NM6E", "header": "Mega Man 64"`).
+- Controls: the left stick is the N64's control stick and the right stick its C buttons; B and Y are the N64's A and
+  B, L2 is Z, R2 is R and SELECT is L; L, R, A and X are C left, C right, C down and C up. Mega Man 64 also walks with
+  the D-pad. Save states work (about 16 MB each). In-game saves (the cartridge's save and a Controller Pak) are kept
+  in the game's save file like other systems', but no in-game save was made in testing.
+- Everything from 0.8 unchanged.
+- Test build: checked on a computer (software Vulkan), not yet on a handheld.
+
+SHA-256 of Mega-Man-Companion-0.9.apk: `d1e170e833e9b760d1b0436d8923ac50903f0b59878a91dfdc676f3104546f84`
+(signing certificate SHA-256: `406d75d08b36487903688ead62585f47daefaafb5987d7e44aeef833e1b04ad5`)
+
+### Version 0.8
 Adds checklist pages, with no ROM needed, for **Mega Man 9**, **10** and **11**, **Mega Man X7** and **X8**, **Mega Man X:
 Command Mission** and **Mega Man Battle Network: Network Transmission** in a new [mmcl pack](../packs/mmcl/README.md),
 and takes over from MM Companion (NES), MMX Companion and MMBN Companion, which are now retired. Installs over 0.1 to

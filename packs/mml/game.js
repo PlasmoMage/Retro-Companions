@@ -1,13 +1,18 @@
 (function () {
-// The Mega Man Legends pack (Legends 1 and 2 and The Misadventures of Tron Bonne, PS1, USA): the STATUS page.
+// The Mega Man Legends pack (Legends 1 and 2 and The Misadventures of Tron Bonne, PS1, USA; Mega Man 64, N64, USA): the
+// STATUS page.
 // GPL-3.0-or-later. What the game keeps where is in data.js (MML); the shell (assets/shell.js) does everything else; see
 // docs/TEMPLATE.md.
 'use strict';
 var S = window.SHELL, esc = S.esc, mem = S.mem;
 var G = null, live = null;
 
-function u16(a) { var b = mem(a, 2); return b.length < 2 ? undefined : b[0] | b[1] << 8; }
-function u32(a) { var b = mem(a, 4); return b.length < 4 ? undefined : (b[0] | b[1] << 8 | b[2] << 16) + b[3] * 16777216; }
+// Little-endian on the PS1; big-endian on the N64 (ram.be).
+function u16(a) { var b = mem(a, 2); if (b.length < 2) return undefined; return G.ram.be ? b[0] << 8 | b[1] : b[0] | b[1] << 8; }
+function u32(a) {
+  var b = mem(a, 4); if (b.length < 4) return undefined;
+  return G.ram.be ? b[0] * 16777216 + (b[1] << 16 | b[2] << 8 | b[3]) : (b[0] | b[1] << 8 | b[2] << 16) + b[3] * 16777216;
+}
 
 // What a game doesn't keep plainly (data.js leaves it out) stays undefined here and off the page.
 function readLive() {
@@ -47,10 +52,10 @@ window.PACK = {
   name: 'Mega Man Legends',
   pages: [{ id: 'status', label: 'STATUS', short: 'DIG', icon: 'status' }],
   cover: {
-    norom: 'Choose your Mega Man Legends disc (PS1, USA: Legends, Legends 2 or The Misadventures of Tron Bonne) to begin.',
-    badrom: 'That disc is not one of the games this page knows (PS1, USA: Mega Man Legends 1 and 2, Tron Bonne).'
+    norom: 'Choose your Mega Man Legends game (PS1, USA: Legends, Legends 2 or The Misadventures of Tron Bonne; N64, USA: Mega Man 64) to begin.',
+    badrom: 'That game is not one of those this page knows (PS1, USA: Mega Man Legends 1 and 2, Tron Bonne; N64, USA: Mega Man 64).'
   },
-  disclaimer: 'Fan-made and not affiliated with Capcom or Sony. No game files are included: you use your own.',
+  disclaimer: 'Fan-made and not affiliated with Capcom, Sony or Nintendo. No game files are included: you use your own.',
   setGame: function (g) { G = MML.GAMES[g] || null; live = null; return G ? { title: G.title, short: G.short } : null; },
   update: function () {
     live = readLive();

@@ -54,6 +54,7 @@ EXPORT void J(readRegions)(JNIEnv *e, jclass c, jbyteArray out) {
   (*e)->ReleaseByteArrayElements(e, out, b, 0);
 }
 EXPORT void J(setPointer)(JNIEnv *e, jclass c, jint x, jint y, jboolean down) { l2_set_pointer(x, y, down); }
+EXPORT void J(setAnalog)(JNIEnv *e, jclass c, jint lx, jint ly, jint rx, jint ry) { l2_set_analog(lx, ly, rx, ry); }
 EXPORT jdouble J(fps)(JNIEnv *e, jclass c) { return l2_fps(); }
 EXPORT jstring J(discId)(JNIEnv *e, jclass c) { return (*e)->NewStringUTF(e, l2_disc_id()); }
 EXPORT jint J(discCount)(JNIEnv *e, jclass c) { return l2_disc_count(); }
@@ -111,7 +112,7 @@ EXPORT jint J(stateLoad)(JNIEnv *e, jclass c, jstring path) {
   FILE *f = fopen(p, "rb"); (*e)->ReleaseStringUTFChars(e, path, p);
   if (!f) return -1;
   fseek(f, 0, SEEK_END); long n = ftell(f); fseek(f, 0, SEEK_SET);
-  void *buf = n > 0 && n < (8 << 20) ? malloc(n) : NULL; int r = -2;
+  void *buf = n > 0 && n < (64 << 20) ? malloc(n) : NULL; int r = -2;   /* an N64 state is 16 MB (8 MB RDRAM and more) */
   if (buf && fread(buf, 1, n, f) == (size_t)n) r = l2_state_load(buf, n) ? 0 : -3;
   fclose(f); free(buf); return r;
 }

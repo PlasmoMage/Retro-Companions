@@ -166,6 +166,7 @@ final class Emu extends Thread {
             if (Native.init(sysDir, saveDir) != 0) { error = "core init failed"; return; }   // once per core; again after a switch
             startDisc();
             int r = Native.load(romPath);
+            if (r == -4) { error = "this device has no Vulkan, which " + sys.label + " games need"; return; }
             if (r != 0) { error = "load failed (" + r + ")"; return; }
             readDiscs();
             view.setAspect((float) Native.aspect());

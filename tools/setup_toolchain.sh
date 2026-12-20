@@ -19,6 +19,12 @@ for d in linux asm-generic drm misc mtd rdma scsi sound video xen; do
 cp -r "$SRC/bionic/libc/kernel/uapi/asm-arm64/asm" "$SYS/usr/include/asm"
 cp -r "$SRC/bionic/libc/kernel/android/uapi/." "$SYS/usr/include/" 2>/dev/null || true
 cp -r "$ROOT/tools/include/." "$SYS/usr/include/"
+# Khronos's OpenGL ES headers (MIT): Mupen64Plus-Next's libretro glue includes them, though the app never draws with GL
+[ -d "$SRC/khr-gl" ] || { git clone -q --depth 1 --filter=blob:none --sparse https://github.com/KhronosGroup/OpenGL-Registry "$SRC/khr-gl"
+  (cd "$SRC/khr-gl" && git sparse-checkout set api/GLES3 api/GLES2); }
+[ -d "$SRC/khr-egl" ] || { git clone -q --depth 1 --filter=blob:none --sparse https://github.com/KhronosGroup/EGL-Registry "$SRC/khr-egl"
+  (cd "$SRC/khr-egl" && git sparse-checkout set api/KHR); }
+cp -r "$SRC/khr-gl/api/GLES3" "$SRC/khr-gl/api/GLES2" "$SRC/khr-egl/api/KHR" "$SYS/usr/include/"
 CC="clang --target=aarch64-linux-android$API --sysroot=$SYS"
 python3 "$ROOT/tools/mkstubs.py" "$SYS/usr/lib" "$SRC/bionic" "$ROOT/tools/stubs" $API
 echo 'void dl_iterate_phdr(void){}' >> "$SYS/usr/lib/libdl.stub.c"    # mkstubs.py skips it (tagged introduced-arm)
@@ -54,6 +60,10 @@ fi
 # its own (assembled from its source with RGBDS, MIT), not Nintendo's.
 [ -d "$SRC/sameboy" ] || { git clone -q https://github.com/LIJI32/SameBoy "$SRC/sameboy" && git -C "$SRC/sameboy" checkout -q ea667ad79aa28409f034b1fd6da7304e1844750d
   python3 "$ROOT/native/sameboy_patch.py" "$SRC/sameboy"; }
+# Nintendo 64 core: Mupen64Plus-Next (GPL-2.0-or-later), libretro's. The app builds it with paraLLEl-RDP (MIT) and
+# paraLLEl-RSP (MIT, its GNU lightning JIT LGPL-3.0) only: GLideN64 is GPL-2.0 only and angrylion's renderer is under the
+# MAME licence, so both stay out (native/mupen64plus_patch.py).
+[ -d "$SRC/mupen64plus" ] || { git clone -q https://github.com/libretro/mupen64plus-libretro-nx "$SRC/mupen64plus" && git -C "$SRC/mupen64plus" checkout -q 8623e490a8773fcb6c10f424cebbdb0ac44e88ea; }
 if [ ! -f "$SRC/sameboy/build/bin/BootROMs/sgb2_boot.bin" ]; then
   [ -x "$SRC/rgbds/rgbasm" ] || { rm -rf "$SRC/rgbds"; git clone -q --depth 1 --branch v0.9.4 https://github.com/gbdev/rgbds "$SRC/rgbds"; make -C "$SRC/rgbds" -j"$(nproc)" >/dev/null 2>&1; }
   make -C "$SRC/sameboy" bootroms RGBDS="$SRC/rgbds/" >/dev/null

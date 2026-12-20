@@ -41,7 +41,7 @@ public class LibraryActivity extends Activity {
     static final int PICK_ROMS = 11, PICK_SAVES = 12, PICK_BIOS = 13;
     /** File extensions per system the app has a core for. */
     static final String[][] EXTS = { { "nes", ".nes" }, { "md", ".md", ".gen", ".bin" }, { "snes", ".sfc", ".smc" }, { "gba", ".gba" }, { "nds", ".nds" },
-        { "gb", ".gb", ".gbc" }, { "psx", ".chd", ".cue", ".pbp", ".m3u" } };
+        { "gb", ".gb", ".gbc" }, { "psx", ".chd", ".cue", ".pbp", ".m3u" }, { "n64", ".z64", ".n64", ".v64" } };
     /** The disc files an .m3u may list (one per line, in the same folder), and the most discs in a set. */
     static final String[] DISC_EXTS = { ".chd", ".cue", ".pbp", ".iso", ".img", ".bin" };
     static final int MAX_DISCS = 8;
@@ -52,6 +52,7 @@ public class LibraryActivity extends Activity {
         ART_DIRS.put("snes", "Nintendo - Super Nintendo Entertainment System"); ART_DIRS.put("gba", "Nintendo - Game Boy Advance");
         ART_DIRS.put("nds", "Nintendo - Nintendo DS"); ART_DIRS.put("psx", "Sony - PlayStation");
         ART_DIRS.put("gb", "Nintendo - Game Boy"); ART_DIRS.put("gbc", "Nintendo - Game Boy Color");
+        ART_DIRS.put("n64", "Nintendo - Nintendo 64");
     }
 
     WebView web;
@@ -377,6 +378,7 @@ public class LibraryActivity extends Activity {
                 if (sys == Sys.GBA && !Rom.isGba(head, hn)) err = g.file + " is not a GBA ROM (no cartridge header).";
                 if (sys == Sys.NDS && !Rom.isNds(head, hn)) err = g.file + " is not a DS ROM (no cartridge header).";
                 if (sys == Sys.GB && !Rom.isGb(head, hn)) err = g.file + " is not a Game Boy ROM (no cartridge header).";
+                if (sys == Sys.N64 && !Rom.isN64(head, hn)) err = g.file + " is not an N64 ROM (no cartridge header).";
                 facts = Rom.facts(sys, head, hn, got[0]);
             } catch (Exception e) { err = "Could not read " + g.file + (e.getMessage() != null && e.getMessage().equals("too big") ? ": it is too big for a " + sys.label + " ROM." : ". Is the ROM folder still there?"); }
             if (err == null && tmp.exists() && sys != Sys.PSX) {

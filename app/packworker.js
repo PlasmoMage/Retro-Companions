@@ -27,7 +27,8 @@ function hex(v, n) { var s = (v >>> 0).toString(16).toUpperCase(); while (s.leng
 function hexToBytes(h) { var out = new Uint8Array((h || '').length >> 1); for (var i = 0; i < out.length; i++) out[i] = parseInt(h.substr(i * 2, 2), 16); return out; }
 function diffBytes(a, b, base) { var out = [], n = Math.min(a.length, b.length); for (var i = 0; i < n; i++) if (a[i] !== b[i]) out.push({ addr: base + i, from: a[i], to: b[i] }); return out; }
 /** Read-only views of one tick's copy of memory (or of the ROM): u8/u16/u32, bytes(off, len). u16 and u32 read the way
- *  the system's CPU does: little-endian, except on the Genesis (the 68000 is big-endian; init's big). */
+ *  the system's CPU does: little-endian, except on the Genesis and the N64 (the 68000 and the VR4300 are big-endian; init's
+ *  big). */
 var big = false;
 /** With a big address space (the DS; init's sparse), the 4 KB pages the pack reads are noted, and only those are copied
  *  in the next tick (packhost.js): a page read for the first time shows its contents a tick later. */

@@ -812,7 +812,7 @@ public class LinkActivity extends Activity {
         // by position: Android's A is the lower face button, the SNES's B. The Genesis is always by position: its A, B and C
         // are the left, lower and right buttons (RetroPad Y, B and A in clownmdemu), whatever the pad's labels say.
         boolean lab = labelButtons && Pack.system(gameId) != Sys.MD && Pack.system(gameId) != Sys.PSX;   // PS1 shapes: by position too
-        boolean psx = Pack.system(gameId) == Sys.PSX;
+        boolean psx = Pack.system(gameId) == Sys.PSX || Pack.system(gameId).sticks();   // L2 / R2: PS1, N64 (Z, R)
         switch (code) {
             case KeyEvent.KEYCODE_BUTTON_A: bit = lab ? A : B; break;
             case KeyEvent.KEYCODE_BUTTON_B: bit = lab ? B : A; break;
@@ -824,7 +824,7 @@ public class LinkActivity extends Activity {
             case KeyEvent.KEYCODE_DPAD_RIGHT: bit = RIGHT; break;
             case KeyEvent.KEYCODE_BUTTON_L1: bit = L; break;
             case KeyEvent.KEYCODE_BUTTON_R1: bit = R; break;
-            case KeyEvent.KEYCODE_BUTTON_L2: if (!psx) return super.dispatchKeyEvent(e); bit = L2; break;   // only the PS1 has them
+            case KeyEvent.KEYCODE_BUTTON_L2: if (!psx) return super.dispatchKeyEvent(e); bit = L2; break;   // only the PS1 and N64 have them
             case KeyEvent.KEYCODE_BUTTON_R2: if (!psx) return super.dispatchKeyEvent(e); bit = R2; break;
             case KeyEvent.KEYCODE_BUTTON_SELECT: case KeyEvent.KEYCODE_SHIFT_RIGHT: bit = SELECT; break;
             case KeyEvent.KEYCODE_BUTTON_START: case KeyEvent.KEYCODE_ENTER: bit = START; break;
@@ -845,12 +845,20 @@ public class LinkActivity extends Activity {
             return super.dispatchGenericMotionEvent(e);
         float x = e.getAxisValue(MotionEvent.AXIS_HAT_X), y = e.getAxisValue(MotionEvent.AXIS_HAT_Y);
         float sx = e.getAxisValue(MotionEvent.AXIS_X), sy = e.getAxisValue(MotionEvent.AXIS_Y);
-        if (Math.abs(sx) > Math.abs(x)) x = sx;
-        if (Math.abs(sy) > Math.abs(y)) y = sy;
+        Sys gs = Pack.system(gameId);
+        if (gs.sticks()) {                                    // the sticks go to the game as they are; only the hat is the d-pad
+            try {
+                Native.setAnalog(Math.round(sx * 0x7FFF), Math.round(sy * 0x7FFF),
+                    Math.round(e.getAxisValue(MotionEvent.AXIS_Z) * 0x7FFF), Math.round(e.getAxisValue(MotionEvent.AXIS_RZ) * 0x7FFF));
+            } catch (Throwable ignored) { }
+        } else {
+            if (Math.abs(sx) > Math.abs(x)) x = sx;
+            if (Math.abs(sy) > Math.abs(y)) y = sy;
+        }
         int b = 0;
         if (x < -0.5f) b |= LEFT; else if (x > 0.5f) b |= RIGHT;
         if (y < -0.5f) b |= UP; else if (y > 0.5f) b |= DOWN;
-        if (Pack.system(gameId) == Sys.PSX) {                 // analog triggers as L2 / R2
+        if (gs == Sys.PSX || gs.sticks()) {                   // analog triggers as L2 / R2
             if (Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE)) > 0.5f) b |= L2;
             if (Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS)) > 0.5f) b |= R2;
         }

@@ -176,7 +176,7 @@ A pack there is treated as untrusted, so it runs differently:
   same, so a pack written as above runs unchanged, but there is no `document`, no `SHELL.N`, `$`, `each` or `setHtml`,
   and no `fetch`, `XMLHttpRequest`, `WebSocket`, `importScripts` or storage.
 - **Memory:** `update(mem, rom)` gets read-only views of one copy of memory taken for that tick: `mem.u8(a)`, `mem.u16(a)`,
-  `mem.u32(a)` (little-endian; big-endian on the Genesis), `mem.bytes(a, n)`; `SHELL.mem(off, len)` reads the same copy. `rom` and `SHELL.rom` read
+  `mem.u32(a)` (little-endian; big-endian on the Genesis and the N64), `mem.bytes(a, n)`; `SHELL.mem(off, len)` reads the same copy. `rom` and `SHELL.rom` read
   the ROM (first 4 MB, or all of it with `"rom": "all"`). On the DS (4 MB of RAM) only the 4 KB pages the pack read in
   the last tick are copied again, so memory read for the first time (a pointer just followed) is filled in a tick later.
 - **Pages:** `html()` returns HTML as before, but the app cleans it before showing it: plain elements only (no `script`,
@@ -229,7 +229,15 @@ achievement and the other way round:
 | GBA | 0x00000-0x07FFF IWRAM, 0x08000-0x47FFF EWRAM | 288 KB |
 | NDS | 0x000000-0x3FFFFF main RAM (02000000-023FFFFF) | 4 MB |
 | Genesis | 0x0000-0xFFFF the 68000's work RAM (FF0000-FFFFFF), in the 68000's own byte order | 64 KB |
+| N64 | 0x000000-0x7FFFFF RDRAM (80000000-807FFFFF), in the N64's own byte order | 8 MB |
 | Game Boy / Color | the CPU's address space: 0x8000 video RAM, 0xA000 cartridge RAM (bank 0), 0xC000 work RAM bank 0, 0xD000 bank 1, 0xFE00 sprites, 0xFF00 I/O, 0xFF80 high RAM; 0x10000-0x15FFF the Color's work RAM banks 2-7 (bank n at 0x10000 + (n-2) * 0x1000); ROM reads 0 | 88 KB |
+
+**N64 byte order.** Offset `a` is the N64's byte `80000000 + a`, and `mem.u16`/`mem.u32` read big-endian, as the N64
+does (a built-in pack reading `SHELL.mem` puts the bytes together itself, as `packs/mml/game.js` does). RetroAchievements
+lays RDRAM out as the emulator keeps it, in 32-bit words with their bytes reversed, so an address from an achievement set
+is `a ^ 3` here. An N64 game is matched by the game code in its header (0x3B, e.g. `"code": "NM6E"`) and, if given, the
+header title (0x20, spaces trimmed: `"header": "Mega Man 64"`), whatever the file's byte order (`.z64`, `.v64`, `.n64`).
+Only the one app and franchise apps run N64 games, drawn with Vulkan.
 
 **Genesis byte order.** Offset `a` is the 68000's byte `FF0000 + a`, and `mem.u16`/`mem.u32` read big-endian, as the
 68000 does. RetroAchievements lays Genesis RAM out the way the emulators keep it, in 16-bit words with their bytes

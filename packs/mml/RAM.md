@@ -1,4 +1,4 @@
-# Mega Man Legends 1 and 2, The Misadventures of Tron Bonne (PS1, USA) RAM map
+# Mega Man Legends 1 and 2, The Misadventures of Tron Bonne (PS1, USA) and Mega Man 64 (N64, USA) RAM map
 
 My own mapping, made for this pack in the desktop harness (`tests/probe.c`, Beetle PSX core) on these discs:
 
@@ -64,3 +64,31 @@ and `800DD500`, `800EACD8`, `800EACDE`, `800EAD2E` and `801780B6`, which change 
 changed the gauge itself. The gauge may be redrawn only when Gustaff takes a hit, which the test game had not reached
 (no enemy in the opening canyon), so a search by damage, as for the Legends games, is the next step. The two counters
 that run at 30 a second (`8009BAD8`, `800C85C0`) were not checked against a screen, so the page does not show them.
+
+## Mega Man 64
+
+My own mapping on the N64, in the same harness with the Mupen64Plus-Next core (paraLLEl-RDP drawn with Vulkan, on the
+lavapipe software driver), on this cartridge:
+
+| Game | ROM | Game code | Header title | CRC32 | Size |
+|---|---|---|---|---|---|
+| Mega Man 64 | Mega Man 64 (USA).z64 | `NM6E` | `Mega Man 64` | `1BFC71F0` | 33,554,432 bytes |
+
+Addresses are N64 addresses in RDRAM (`80000000`-`807FFFFF`); in `data.js` they are pack offsets from 0
+(`801BC3F4` is `0x1BC3F4`). The pack's memory space is RDRAM in the N64's own byte order, so numbers are big-endian.
+
+How: from a fresh boot, through the opening until Mega Man stands in the first ruins corridor; save a state. As in
+Legends, the START menu shows LIFE (a gauge), ZENNY and TIME (hh:mm). Life and max life were found by looking for the
+Legends layout (two 16-bit 80s, 0x42 apart); the play time by dumping RAM three times 600 frames apart and writing to
+each 32-bit word that counted 300 each time; zenny is 16 bytes after the play time, as in Legends.
+
+| Address | What | How it was checked |
+|---|---|---|
+| `80204A1E` | Life, 16 bits | 80 at the start; 72, 64, 56, then 32 as the first Reaverbots hit Mega Man. Writing 40 halves the START menu's gauge |
+| `80204A60` | Max life, 16 bits | 80; writing 160 (life too) doubles the gauge to ten segments |
+| `801BC404` | Zenny, 32 bits, in tens | writing 123 shows 1230 |
+| `801BC3F4` | Play time, 32 bits, 30 a second | writing 108000 shows 01:00 |
+
+`80204A62` holds the same 80 as max life. Counters that also count 30 a second but are not the play time (writing
+108000 changed nothing): `800A6C90`, `800A6C94`, `8016281C`, `801D8D20`, `801BC17C`; `800CF134` is the N64 system
+library's frame count. No Reaverbot was beaten in the test, so zenny was checked only by writing it.

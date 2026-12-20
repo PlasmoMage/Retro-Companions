@@ -43,6 +43,19 @@ final class Rom {
         return (u == 0 || u == 2 || u == 3) && e == 0x02 && h[0x15] == 0 && (h[0x0C] & 0xFF) >= 'A' && (h[0x0C] & 0xFF) <= 'Z';
     }
     /** The Game Boy header: the 48-byte logo at 0x104 starts CE ED 66 66, and the header checksum at 0x14D matches 0x134-0x14C. */
+    /** An N64 ROM's first 0x40 bytes (its header) in the N64's order, from a .z64 (big-endian), .v64 (16-bit words
+     *  swapped) or .n64 (32-bit words reversed) dump; null if h starts with none of the three. */
+    static byte[] n64Header(byte[] h, int n) {
+        if (n < 0x40) return null;
+        int a = h[0] & 0xFF, b = h[1] & 0xFF, c = h[2] & 0xFF, d = h[3] & 0xFF;
+        int swap = a == 0x80 && b == 0x37 && c == 0x12 && d == 0x40 ? 0 : a == 0x37 && b == 0x80 && c == 0x40 && d == 0x12 ? 1
+            : a == 0x40 && b == 0x12 && c == 0x37 && d == 0x80 ? 3 : -1;
+        if (swap < 0) return null;
+        byte[] o = new byte[0x40];
+        for (int i = 0; i < 0x40; i++) o[i] = h[i ^ swap];
+        return o;
+    }
+    static boolean isN64(byte[] h, int n) { return n64Header(h, n) != null; }
     static boolean isGb(byte[] h, int n) {
         if (n < 0x150 || (h[0x104] & 0xFF) != 0xCE || (h[0x105] & 0xFF) != 0xED || (h[0x106] & 0xFF) != 0x66 || (h[0x107] & 0xFF) != 0x66) return false;
         int x = 0;
@@ -169,6 +182,10 @@ final class Rom {
         f.crc = String.format(java.util.Locale.ROOT, "%08X", crc);
         if (sys == Sys.MD) f.serial = mdSerial(head, n);
         else if (sys == Sys.GBA && n >= 0xC0) { f.code = text(head, 0xAC, 4); f.titles = new String[] { text(head, 0xA0, 12) }; f.regions = new int[] { -1 }; }
+        else if (sys == Sys.N64 && isN64(head, n)) {           // the game code ("NM6E": cartridge, game, region) and the title
+            byte[] h = n64Header(head, n);
+            f.code = text(h, 0x3B, 4); f.titles = new String[] { text(h, 0x20, 20) }; f.regions = new int[] { -1 };
+        }
         else if (sys == Sys.NDS && n >= 0x200) { f.code = text(head, 0x0C, 4); f.titles = new String[] { text(head, 0x00, 12) }; f.regions = new int[] { -1 }; }
         else if (sys == Sys.GB && n >= 0x150) {
             f.titles = new String[] { gbTitle(head, n) }; f.regions = new int[] { -1 }; f.code = gbCode(head, n);

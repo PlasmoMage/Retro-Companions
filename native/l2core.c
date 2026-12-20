@@ -12,6 +12,10 @@
 #include <dlfcn.h>
 #include "libretro.h"
 #include "l2core.h"
+#include "l2vk.h"
+#ifndef RETRO_HW_FRAME_BUFFER_VALID
+#define RETRO_HW_FRAME_BUFFER_VALID ((void *)-1)
+#endif
 #ifndef RETRO_ENVIRONMENT_SET_DISK_CONTROL_EXT_INTERFACE     /* the build's libretro.h (bsnes's) predates these: as libretro.h has them */
 #define RETRO_ENVIRONMENT_GET_DISK_CONTROL_INTERFACE_VERSION 57
 #define RETRO_ENVIRONMENT_SET_DISK_CONTROL_EXT_INTERFACE 58
@@ -114,7 +118,7 @@ struct region { uint32_t off, size; unsigned id; uint64_t addr; };
 /* swap16: the core keeps RAM as 16-bit words in the host's byte order (the 68000 is big-endian), so l2_read and l2_write
  * swap each pair of bytes: offset a is the 68000's byte FF0000 + a. RetroAchievements reads the core's own order (ra.c). */
 #define NREGION 10
-struct sysdesc { const char *name; uint32_t space; struct region r[NREGION]; int swap16; };
+struct sysdesc { const char *name; uint32_t space; struct region r[NREGION]; int swap16; };   /* swap16: the byte order mask (1, or 3 for N64) */
 static const struct sysdesc SYSTEMS[] = {
   { "snes", 0x20000, { { 0x00000, 0x20000, RETRO_MEMORY_SYSTEM_RAM, 0 } } },           /* work RAM, 7E0000 - 7FFFFF */
   { "nes",  0x10000, { { 0x0000, 0x0800, RETRO_MEMORY_SYSTEM_RAM, 0 },                  /* the CPU's address space */
@@ -135,6 +139,9 @@ static const struct sysdesc SYSTEMS[] = {
                        { 0xFF80, 0x007F, MAPPED, 0xFF80 },                               /* high RAM */
                        { 0xFFFF, 0x0001, MAPPED, 0xFFFF },                               /* interrupt enable */
                        { 0x10000, 0x6000, MAPPED, 0x10000 } } },                         /* Color: work RAM banks 2 - 7 */
+  /* Nintendo 64 (Mupen64Plus-Next): RDRAM, 8 MB with the Expansion Pak (the core always has it), 80000000 - 807FFFFF.
+   * The core keeps it as 32-bit words in the host's byte order, so the N64's byte a is at a ^ 3. */
+  { "n64",  0x800000, { { 0x000000, 0x800000, RETRO_MEMORY_SYSTEM_RAM, 0 } }, 3 },
 };
 static const struct sysdesc *sys = &SYSTEMS[0];
 static int is_snes(void) { return sys == &SYSTEMS[0]; }
@@ -194,6 +201,7 @@ static int16_t abuf[32768];
 static int alen;
 static unsigned pad;
 static int ptr_x, ptr_y, ptr_down;                           /* the touch screen, libretro's -0x7FFF .. 0x7FFF */
+static int stick[2][2];                                      /* left and right stick, x and y, the same range */
 static int loaded, inited;
 static uint8_t *rom_data;                                    /* the ROM, for cores that take it from memory; kept while loaded */
 static uint8_t last_save[0x20000]; static size_t last_save_n;
@@ -228,6 +236,12 @@ static const char *OPTIONS[][2] = {
   /* SameBoy: a Game Boy game on a Game Boy, a Color game on a Color (no Super Game Boy border); the cartridge clock follows
    * the phone's */
   { "sameboy_model", "Auto" }, { "sameboy_rtc", "sync to system clock" },
+  /* Mupen64Plus-Next: paraLLEl-RDP (Vulkan) with paraLLEl-RSP, the only renderer the app carries (GLideN64 is GPL-2.0
+   * only); the N64's own resolution, the recompiler, a Controller Pak in port 1, and the core's own defaults for the
+   * control stick (its sensitivity is 0, a dead stick, when the frontend gives none) */
+  { "mupen64plus-rdp-plugin", "parallel" }, { "mupen64plus-rsp-plugin", "parallel" }, { "mupen64plus-cpucore", "dynamic_recompiler" },
+  { "mupen64plus-parallel-rdp-upscaling", "1x" }, { "mupen64plus-parallel-rdp-synchronous", "True" },
+  { "mupen64plus-pak1", "memory" }, { "mupen64plus-astick-deadzone", "15" }, { "mupen64plus-astick-sensitivity", "100" },
 };
 static bool fe_env(unsigned cmd, void *d) {
   switch (cmd) {
@@ -256,7 +270,7 @@ static bool fe_env(unsigned cmd, void *d) {
     /* Genesis only (clownmdemu): it draws straight into this 0RGB1555 buffer. Otherwise it would turn the colours it was
      * given before its first frame in one format and draw them in another (a wrong palette until the game changes it). */
     struct retro_framebuffer *f = d;
-    if (!sys->swap16 || f->width > L2_MAX_W || f->height > L2_MAX_H) return false;
+    if (sys->swap16 != 1 || f->width > L2_MAX_W || f->height > L2_MAX_H) return false;
     f->data = swfb; f->pitch = f->width * 2; f->format = RETRO_PIXEL_FORMAT_0RGB1555; f->memory_flags = 0;
     return true;
   }
@@ -273,13 +287,17 @@ static bool fe_env(unsigned cmd, void *d) {
     return true;
   }
   case RETRO_ENVIRONMENT_SET_DISK_CONTROL_INTERFACE: memcpy(&dk, d, sizeof dk); dk_label = NULL; dk_path = NULL; dk_initial = NULL; dk_on = 1; return true;
-  default: return false;
+  default: return l2vk_env(cmd, d) != 0;               /* hardware rendering (Vulkan): l2vk.c */
   }
 }
 static void fe_video(const void *d, unsigned w, unsigned h, size_t pitch) {
   if (!d) return;
   if (w > L2_MAX_W) w = L2_MAX_W;
   if (h > L2_MAX_H) h = L2_MAX_H;
+  if (d == RETRO_HW_FRAME_BUFFER_VALID) {                   /* drawn on the GPU: copied back into fb */
+    if (!l2vk_read(w, h, fb, w)) { fb_w = w; fb_h = h; fb_new = 1; }
+    return;
+  }
   fb_w = w; fb_h = h;
   for (unsigned y = 0; y < h; y++) {
     const uint8_t *row = (const uint8_t *)d + y * pitch;
@@ -308,6 +326,7 @@ static int16_t fe_input(unsigned port, unsigned dev, unsigned idx, unsigned id) 
   if (port) return 0;
   if (dev == RETRO_DEVICE_POINTER && !idx)
     return id == RETRO_DEVICE_ID_POINTER_X ? ptr_x : id == RETRO_DEVICE_ID_POINTER_Y ? ptr_y : id == RETRO_DEVICE_ID_POINTER_PRESSED ? ptr_down : 0;
+  if (dev == RETRO_DEVICE_ANALOG) return idx <= 1 && id <= 1 ? (int16_t)stick[idx][id] : 0;
   if (dev != RETRO_DEVICE_JOYPAD || id > 15) return 0;
   return (pad >> id) & 1;
 }
@@ -398,7 +417,10 @@ int l2_load(const char *path) {
   if (si.need_fullpath) { FILE *f = fopen(path, "rb"); if (!f) return -1; fclose(f); }   /* bsnes reads the file itself */
   else { size_t n; if (!(rom_data = read_file(path, &n))) return -1; gi.data = rom_data; gi.size = n; }
   loaded = retro_load_game(&gi);
-  if (!loaded) { free(rom_data); rom_data = NULL; return -3; }
+  if (!loaded) { l2vk_stop(); free(rom_data); rom_data = NULL; return -3; }
+  if (l2vk_asked() && l2vk_start()) {                        /* the core draws with Vulkan and this device has none */
+    retro_unload_game(); loaded = 0; l2vk_stop(); free(rom_data); rom_data = NULL; return -4;
+  }
   { struct retro_system_av_info av; retro_get_system_av_info(&av); }   /* as RetroArch does: some cores pick their pixel format here */
   srm_path(path);
   if (!C.write_save) read_srm();
@@ -415,9 +437,11 @@ int l2_save_flush(void) {
   remember_save();
   return 1;
 }
-void l2_unload(void) { if (loaded) retro_unload_game(); loaded = 0; npoke = 0; nds_cheats = 0; free(rom_data); rom_data = NULL; }
+void l2_unload(void) { if (loaded) { l2vk_destroy_context(); retro_unload_game(); l2vk_stop(); } loaded = 0; npoke = 0; nds_cheats = 0; free(rom_data); rom_data = NULL; }
 void l2_set_pad(unsigned bits) { pad = bits; }
 void l2_set_pointer(int x, int y, int down) { ptr_x = x; ptr_y = y; ptr_down = !!down; }
+static int clamp7fff(int v) { return v < -0x7FFF ? -0x7FFF : v > 0x7FFF ? 0x7FFF : v; }
+void l2_set_analog(int lx, int ly, int rx, int ry) { stick[0][0] = clamp7fff(lx); stick[0][1] = clamp7fff(ly); stick[1][0] = clamp7fff(rx); stick[1][1] = clamp7fff(ry); }
 static void apply_pokes(void) {
   uint8_t *w = npoke ? retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM) : NULL;
   if (w) for (int i = 0; i < npoke; i++) w[poke[i].off] = poke[i].v;
@@ -436,9 +460,15 @@ static void mem_io(uint32_t off, uint8_t *buf, size_t n, int write) {
     if (!p) continue;
     uint64_t a = off > r->off ? off : r->off, b = (uint64_t)off + n < (uint64_t)r->off + len ? (uint64_t)off + n : (uint64_t)r->off + len;
     if (a >= b) continue;
-    if (sys->swap16) {                                        /* the 68000's byte x is at x ^ 1 in a little-endian core */
+    if (sys->swap16) {                                        /* the 68000's byte x is at x ^ 1 in a little-endian core (N64: x ^ 3) */
+      if (sys->swap16 == 3 && !write && !((a - r->off) & 3) && !((b - r->off) & 3)) {   /* N64 reads: whole words, swapped */
+        for (uint64_t x = a; x < b; x += 4) {
+          uint32_t v; memcpy(&v, p + (x - r->off), 4); v = __builtin_bswap32(v); memcpy(buf + (x - off), &v, 4);
+        }
+        continue;
+      }
       for (uint64_t x = a; x < b; x++) {
-        uint32_t i = (uint32_t)((x - r->off) ^ 1);
+        uint32_t i = (uint32_t)((x - r->off) ^ (uint32_t)sys->swap16);
         if (i >= len) continue;
         if (write) p[i] = buf[x - off]; else buf[x - off] = p[i];
       }

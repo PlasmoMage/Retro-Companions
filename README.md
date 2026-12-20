@@ -82,7 +82,7 @@ Companion ([moving saves](downloads/README.md#moving-from-mm-mmx-or-mmbn-compani
 
 Each name links to its page, with everything it does and what is planned. Release notes and checksums:
 [`downloads/`](downloads/README.md). PS1 games run in the one app, Retro Companions, from 0.8, and in Mega Man Companion from 0.3; N64 games in Mega Man
-Companion from 0.9 and PSP games from 0.10 (the next Retro Companions will have them too).
+Companion from 0.9 and PSP games from 0.10 (Retro Companions, the all-in-one app, is on hold until the franchise apps are done).
 
 **To install:** download the `.apk` on the device and open it (allow installs from that app if Android asks). A new
 version installs over the old one and keeps your ROMs, saves and save states. Android 7.0 or newer, arm64 (Retroid

@@ -111,9 +111,13 @@ A pack is built only from a memory map with a usable licence, and only for the E
    RetroAchievements for .chd (done). Then the Resident Evil and Crash Bandicoot packs (Crash 1 and 3 done;
    Crash 2 and Resident Evil wait for a checked, licensed memory map), then the PS1 series above (Digimon World done;
    the rest wait for sources, below).
-9. **3D rendering in the app** (OpenGL ES for cores that need it), tested with one core.
-10. **Nintendo 64:** core test (licence, speed, memory), add the core, first pack.
-11. **PSP:** the same.
+9. **3D rendering in the app** (OpenGL ES for cores that need it), tested with one core. (Done: Vulkan, `native/l2vk.c`;
+   both cores below draw with it. Mega Man Companion 0.9.)
+10. **Nintendo 64:** core test (licence, speed, memory), add the core, first pack. (Done: Mupen64Plus-Next with
+   paraLLEl-RDP/RSP only, GLideN64 and angrylion left out for their licences; Mega Man 64 in packs/mml; Mega Man Companion 0.9.)
+11. **PSP:** the same. (Done: PPSSPP, without its ppge atlas and flash0 fonts, an own OFL dialog atlas instead; Maverick
+   Hunter X in packs/mmx and Powered Up in packs/mm, life and lives read, the rest ticked; Mega Man Companion 0.10.
+   Not yet in a Retro Companions build, and not yet run on a handheld.)
 12. **Dreamcast:** the same.
 
 The packs within each system follow your choice; good first picks are games with well-known memory maps

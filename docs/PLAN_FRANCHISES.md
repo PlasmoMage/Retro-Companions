@@ -69,8 +69,8 @@ Status: **done** (a pack exists), **now** (its system is in the app; Game Boy an
 | Mega Man Zero 1-4 | GBA | done (live) |
 | Mega Man ZX, ZX Advent | DS | done (live) |
 | Star Force 1-3 (all versions) | DS | done (live) |
-| Mega Man 64 | N64 | N64 |
-| Mega Man Powered Up, Maverick Hunter X | PSP | PSP |
+| Mega Man 64 | N64 | done (live) |
+| Mega Man Powered Up, Maverick Hunter X | PSP | done (live: life and lives; bosses and items ticked by hand) |
 | Mega Man X: Command Mission, Battle Network: Network Transmission | GC | checklist (for now): done (mmcl) |
 | Mega Man 9, 10, 11; X7, X8 | — | checklist: done (mmcl) |
 
@@ -178,6 +178,8 @@ Each line is one session; its prompt has the same label in `PROMPTS_FRANCHISES.m
 
 **Newer cores** (then each franchise gets a session for its games on that system)
 
-9. **3D rendering, N64, PSP**: steps 9-11 of `docs/PLAN_MORE_SYSTEMS.md`. This is where emulation stops.
+9. **3D rendering, N64, PSP**: steps 9-11 of `docs/PLAN_MORE_SYSTEMS.md`. This is where emulation stops. (Done in
+   Mega Man Companion 0.9 and 0.10, with Mega Man 64, Maverick Hunter X and Powered Up; the other franchises' N64 and
+   PSP games are next, each in its franchise's session.)
 
 The order within a franchise can change if a game's memory map is hard to find; the session says so and moves on.

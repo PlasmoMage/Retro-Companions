@@ -43,6 +43,9 @@ Test build: checked on a computer, not yet on a handheld.
 - **Saves in a folder you choose:** battery saves (`NAME.srm`, the file RetroArch uses too) and save states
   (`states/NAME/`) are copied there as they are made, and the newer copy is used when a game starts, so Syncthing or
   similar can sync them between devices. Without a save folder they stay inside the app.
+  Saves a retired per-series app exported there (⚙ → EXPORT SAVES TO A FOLDER: `PACK-N.srm` and `states/PACK-N/`,
+  e.g. `mmx-1` for the mmx pack's game 1) are taken by that game the first time it starts with none of its own
+  ([moving saves](../downloads/README.md#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)).
 - **Save states** (8 slots), **RetroAchievements** (softcore), and **typed cheat codes** per game (⚙ → CHEATS), each
   with an on/off switch: Game Genie and raw `AAAA:VV` on the NES; Game Genie `DD32-6DAD` and Pro Action Replay
   `7E0DCF:0F` on the SNES; GameShark, Action Replay and CodeBreaker on the GBA; Action Replay on the DS (the code's

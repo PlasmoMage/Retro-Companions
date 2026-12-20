@@ -11,14 +11,14 @@ Each franchise app has its own application id, so it installs next to Retro Comp
 
 | File | App | App id | Packs | Systems | Theme |
 |---|---|---|---|---|---|
-| [megaman.json](megaman.json) | Mega Man Companion | `com.plasmomage.megamancompanion` | mm, mmx, mmz, mmzx, mmsf, mml, mmbn | NES, SNES, GBA, DS, PS1, GB | Arcade Neon |
+| [megaman.json](megaman.json) | Mega Man Companion | `com.plasmomage.megamancompanion` | mm, mmx, mmz, mmzx, mmsf, mml, mmbn, mmcl | NES, SNES, GBA, DS, PS1, GB | Arcade Neon |
 | [castlevania.json](castlevania.json) | Castlevania Companion | `com.plasmomage.castlevaniacompanion` | castlevania | NES, SNES, Genesis, GBA, DS, PS1, GB | Gothic Classic |
 | [zelda.json](zelda.json) | Zelda Companion | `com.plasmomage.zeldacompanion` | zelda | NES, SNES, GBA, DS, GB | Arcane Grimoire |
 | [finalfantasy.json](finalfantasy.json) | Final Fantasy Companion | `com.plasmomage.finalfantasycompanion` | ff | NES, SNES, GBA, DS, PS1, GB | Arcane Grimoire |
 | [metroid.json](metroid.json) | Metroid Companion | `com.plasmomage.metroidcompanion` | metroid (not a pack yet) | NES, SNES, GBA, DS, GB | Arcade Neon |
 | [kirby.json](kirby.json) | Kirby Companion | `com.plasmomage.kirbycompanion` | kirby (not a pack yet) | NES, SNES, GBA, DS, GB | Retro Pixel |
 
-Released: Mega Man Companion 0.7 ([downloads](../downloads/README.md#mega-man-companion-version-07)). The others are not released yet. The systems are the ones of each series' games that the one app can already play
+Released: Mega Man Companion 0.8 ([downloads](../downloads/README.md#mega-man-companion-version-08)). The others are not released yet. The systems are the ones of each series' games that the one app can already play
 (GB is Game Boy and Game Boy Color, one core: from F2); N64 and PSP are added when the one app has them.
 
 ```jsonc

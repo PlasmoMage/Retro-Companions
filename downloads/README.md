@@ -6,18 +6,18 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Companion | Folder | Latest |
 |---|---|---|
 | Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
-| Mega Man Companion (NES, SNES, GB, GBA, DS, PS1; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network) | `mega-man/` | [Mega-Man-Companion-0.7.apk](mega-man/Mega-Man-Companion-0.7.apk) |
-| 1. Mega Man X (SNES) | `mega-man-x/` | [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
+| Mega Man Companion (NES, SNES, GB, GBA, DS, PS1; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.8.apk](mega-man/Mega-Man-Companion-0.8.apk) |
+| 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk); also in Retro Companions 0.9 ([pack](../packs/zelda/README.md)) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
-| 4. Mega Man Battle Network (GBA) | `battle-network/` | [MMBN-Companion-0.3.apk](battle-network/MMBN-Companion-0.3.apk) |
+| 4. Mega Man Battle Network (GBA) | `battle-network/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMBN-Companion-0.3.apk](battle-network/MMBN-Companion-0.3.apk) |
 | 5. Kirby (NES/GB/GBC/GBA) | `kirby/` | Planned |
 | 6. Final Fantasy (NES/SNES/GBA) | `final-fantasy/` | [FF-Companion-0.3.apk](final-fantasy/FF-Companion-0.3.apk) |
 | 7. Castlevania (GBA/NDS) | `castlevania/` | [CV-Companion-0.3.apk](castlevania/CV-Companion-0.3.apk) |
 | 8. Spyro the Dragon (PS1) | in the one app | Retro Companions 0.8 ([pack](../packs/spyro/README.md)) |
 | 9. Resident Evil (PS1) | in the one app | Retro Companions 0.9 ([pack](../packs/re/README.md)) |
 | 10. Crash Bandicoot (PS1) | in the one app | Retro Companions 0.9 ([pack](../packs/crash/README.md)) |
-| 11. Mega Man (NES) | `mega-man-nes/` | [MM-Companion-0.3.apk](mega-man-nes/MM-Companion-0.3.apk) |
+| 11. Mega Man (NES) | `mega-man-nes/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MM-Companion-0.3.apk](mega-man-nes/MM-Companion-0.3.apk) |
 
 ## Retro Companions: version 0.9
 The one app: your NES, SNES, Game Boy, Game Boy Color, GBA, DS, Genesis and PS1 games from a ROM folder, with a
@@ -33,7 +33,67 @@ Installs over 0.8 and next to the per-series apps. Test build: checked on a comp
 
 SHA-256 of Retro-Companions-0.9.apk: `7fcc2e777d1e5bf3107655c0c9a38cd04df8ce455de376c3a9fdeb0007f30b1c`
 
-## Mega Man Companion: version 0.7
+## Moving from MM, MMX or MMBN Companion to Mega Man Companion
+
+Mega Man Companion plays everything MM Companion (NES), MMX Companion and MMBN Companion did, so those three are retired.
+The apps install side by side (`com.plasmomage.mmnescompanion`, `com.plasmomage.mmxcompanion`,
+`com.plasmomage.mmbncompanion` and `com.plasmomage.megamancompanion`): keep the old one until your saves are across.
+
+**Where the old apps keep things.** Everything is in the app's private storage, `/data/data/APP ID/files/`:
+
+| What | MM Companion (NES) 0.3, MMX Companion 1.4, MMBN Companion 0.3 | Mega Man Companion (save folder chosen in SETTINGS) |
+|---|---|---|
+| Battery save | `saves/n1.srm` ... `n6.srm` (MM 1-6), `saves/x1.srm` ... `x3.srm` (X1-X3), `saves/n1.srm` ... `n10.srm` (Battle Network 1-6, in pack order) | `NAME.srm`, NAME being the ROM's file name without its extension |
+| Save states | `states/n1/slot1.state` ... `slot8.state` (likewise `x1`..., `n1`...), each with `slotN.png` | `states/NAME/slotN.state` with `slotN.png` |
+| Ticks, cheats, settings | the page's own storage and the app's settings | kept per game by the pack; settings in the library |
+| ROM copy | `n1.nes`, `x1.sfc`, `n1.gba` ... | picked from your ROM folder |
+
+The three apps don't allow Android backups (`allowBackup` is off) and are not debug builds, so Android offers no way to
+copy these files out: not `adb backup`, not `adb shell run-as`, not a file manager without root.
+
+**With their final versions** (MM Companion 0.6, MMX Companion 1.5, MMBN Companion 0.4, each with EXPORT SAVES; see
+below for when they are published):
+
+1. In Mega Man Companion, choose a ROM folder and a save folder (SETTINGS), and check your games are listed.
+2. Update the old app to its final version (it installs over the old one and keeps everything), open any game, and
+   tap ⚙ → EXPORT SAVES TO A FOLDER. Choose Mega Man Companion's save folder. Every game's battery save and states are
+   copied there as `PACK-N.srm` and `states/PACK-N/` (`mmx-1` is Mega Man X, `mm-3` Mega Man 3, `mmbn-5` Battle Network 4
+   Red Sun: the pack's id and the game's number in it).
+3. Start each game in Mega Man Companion. The first time a game starts with no saves of its own, it takes the exported
+   ones, and from then on keeps them under its own name. The exported files are left as they are; delete them once
+   your games have started.
+4. Ticks, cheat codes, the RetroAchievements sign-in and settings don't carry over. Both apps use the same bsnes,
+   FCEUmm and mGBA builds, so the states should load; if one doesn't, the battery save does.
+
+**With root** and an old version: copy `saves/X.srm` into the save folder as `NAME.srm` (or as `PACK-N.srm`, and step 3
+does the renaming), and `states/X/` as `states/NAME/` (or `states/PACK-N/`).
+
+**Without root and without the final versions** the files can't be moved: play on in the old app, or start again in
+Mega Man Companion.
+
+The final versions are built from this repository (`PACK=mm`, `PACK=mmx` and `PACK=mmbn tools/build_apk.sh`) but are
+not published yet: each needs its app's own signing key, which is kept out of the repository. The last published
+versions stay below and on their releases.
+
+## Mega Man Companion: version 0.8
+Adds checklist pages, with no ROM needed, for **Mega Man 9**, **10** and **11**, **Mega Man X7** and **X8**, **Mega Man X:
+Command Mission** and **Mega Man Battle Network: Network Transmission** in a new [mmcl pack](../packs/mmcl/README.md),
+and takes over from MM Companion (NES), MMX Companion and MMBN Companion, which are now retired. Installs over 0.1 to
+0.7 (same signing key) and keeps your ROM folder, saves and save states.
+
+- Checklists: the library lists them under "Checklists, no ROM needed". Tick the Robot Masters or Mavericks with their
+  weapons and the final bosses (9 to 11, X7, X8), the party (Command Mission) and the story (Network Transmission; its
+  Navis and chips are not written yet). Ticks are kept per game.
+- Saves from the old apps: a save folder can now hold saves and states exported by the old apps' last versions (named
+  after the game, such as `mmx-1.srm`); the first time you start that game here with no saves of its own, they are
+  taken in. See [Moving from MM, MMX or MMBN Companion](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion).
+- Everything from 0.7 unchanged.
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Mega-Man-Companion-0.8.apk: `13a0b561ff471a9a78d6ca63de7d3636dc758d6e293fc25c7660151ad6a037a6`
+(signing certificate SHA-256: `406d75d08b36487903688ead62585f47daefaafb5987d7e44aeef833e1b04ad5`)
+
+### Version 0.7
 Adds **Mega Man Legends** and **Mega Man Legends 2** (PS1, USA) in a new [mml pack](../packs/mml/README.md), and
 recognises **The Misadventures of Tron Bonne** (PS1, USA). Installs over 0.1 to 0.6 (same signing key) and keeps your ROM
 folder, saves and save states.

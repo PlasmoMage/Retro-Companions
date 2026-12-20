@@ -1,7 +1,7 @@
 # Mega Man ZX (DS)
 
-Part of [Retro Companions](../../README.md). Game pack: this folder. Built into Mega Man Companion 0.7 (first in 0.5)
-([downloads](../../downloads/README.md#mega-man-companion-version-07)), the Mega Man franchise app. It has no app of its own.
+Part of [Retro Companions](../../README.md). Game pack: this folder. Built into Mega Man Companion 0.8 (first in 0.5)
+([downloads](../../downloads/README.md#mega-man-companion-version-08)), the Mega Man franchise app. It has no app of its own.
 
 A companion for **Mega Man ZX** and **Mega Man ZX Advent** (DS, USA). The game is recognised from the cartridge header.
 Everything is read live from the game's memory; the pack never writes to it.

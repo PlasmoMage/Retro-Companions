@@ -388,7 +388,10 @@ public class LibraryActivity extends Activity {
             tmp.delete();
             if (err != null) { busy = ""; msg = err; changed(); return; }
             busy = "Getting saves..."; changed();
-            Folders.pull(LibraryActivity.this, name);
+            // saves a retired per-series app exported for this game (its pack id and number, "mmx-1"): Folders.adopt
+            Packs.Info pk = null;
+            try { pk = Packs.find(LibraryActivity.this, sys, facts); } catch (Exception ignored) { }
+            Folders.pull(LibraryActivity.this, name, pk == null ? null : pk.id + "-" + pk.game);
             addRecent(g.uri);
             final Intent i = new Intent(LibraryActivity.this, LinkActivity.class)
                 .putExtra(LinkActivity.EXTRA_ROM, rom.getAbsolutePath()).putExtra(LinkActivity.EXTRA_NAME, name)

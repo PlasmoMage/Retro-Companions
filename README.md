@@ -53,7 +53,7 @@ Fan-made and unofficial.
 
 | Companion | Systems | What it does | Latest |
 |---|---|---|---|
-| Mega Man Companion | NES, SNES, GB, GBC, GBA, DS, PS1 | Mega Man 1-8, I-V (Game Boy), Mega Man & Bass, Mega Man X1-X6, Mega Man Zero 1-4, Mega Man ZX and ZX Advent, Mega Man Star Force 1-3 (every version), Mega Man Legends 1 and 2 (The Misadventures of Tron Bonne recognised, not read yet) and all ten Battle Network games, read live, as in the [mm](packs/mm/README.md), [mmx](packs/mmx/README.md), [mmz](packs/mmz/README.md), [mmzx](packs/mmzx/README.md), [mmsf](packs/mmsf/README.md), [mml](packs/mml/README.md) and [mmbn](packs/mmbn/README.md) packs. Next: checklists | [0.7](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man/Mega-Man-Companion-0.7.apk) |
+| Mega Man Companion | NES, SNES, GB, GBC, GBA, DS, PS1 | Mega Man 1-8, I-V (Game Boy), Mega Man & Bass, Mega Man X1-X6, Mega Man Zero 1-4, Mega Man ZX and ZX Advent, Mega Man Star Force 1-3 (every version), Mega Man Legends 1 and 2 (The Misadventures of Tron Bonne recognised, not read yet) and all ten Battle Network games, read live, as in the [mm](packs/mm/README.md), [mmx](packs/mmx/README.md), [mmz](packs/mmz/README.md), [mmzx](packs/mmzx/README.md), [mmsf](packs/mmsf/README.md), [mml](packs/mml/README.md) and [mmbn](packs/mmbn/README.md) packs; checklists (no ROM) for Mega Man 9-11, X7, X8, X: Command Mission and Network Transmission ([mmcl](packs/mmcl/README.md)). Replaces MM, MMX and MMBN Companion | [0.8](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man/Mega-Man-Companion-0.8.apk) |
 
 ### Per-series companions
 
@@ -62,23 +62,23 @@ these APKs get no new versions; they stay here and keep working.
 
 | # | Companion | System | What it does | Latest |
 |---|---|---|---|---|
-| 1 | [Mega Man X](packs/mmx/README.md) | SNES | X1-X3, read live: tanks, armor, weapons, boss life; stage items on MAP | [1.4](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.4.apk) |
+| 1 | [Mega Man X](packs/mmx/README.md) | SNES | X1-X3, read live: tanks, armor, weapons, boss life; stage items on MAP | Retired, use Mega Man Companion ([moving saves](downloads/README.md#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [1.4](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-x/MMX-Companion-1.4.apk) |
 | 2 | [The Legend of Zelda](apps/zelda-gbc/README.md) | GBC | Link's Awakening DX and the Oracles, read live: items, dungeons, quests (pack: [packs/zelda](packs/zelda/README.md)) | [0.2](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/zelda/Zelda-GBC-Companion-0.2.apk) |
 | 3 | [Golden Sun](packs/gs/README.md) | GBA / NDS | All three games: Djinn, summons, story path (ticked by hand) | Retired, use Retro Companions ([moving saves](packs/gs/README.md#moving-from-gs-companion-to-retro-companions)); last: [0.1](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/golden-sun/GS-Companion-0.1.apk) |
-| 4 | [Mega Man Battle Network](packs/mmbn/README.md) | GBA | All ten games: folders, library, Navis, read live from save and ROM | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/battle-network/MMBN-Companion-0.3.apk) |
+| 4 | [Mega Man Battle Network](packs/mmbn/README.md) | GBA | All ten games: folders, library, Navis, read live from save and ROM | Retired, use Mega Man Companion ([moving saves](downloads/README.md#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/battle-network/MMBN-Companion-0.3.apk) |
 | 5 | Kirby | NES / GB / GBC / GBA | | Planned |
 | 6 | [Final Fantasy](packs/ff/README.md) | NES / SNES / GBA | Nine games: party, collections, story path (ticked by hand) | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy/FF-Companion-0.3.apk) |
 | 7 | [Castlevania](packs/castlevania/README.md) | GBA / NDS | Six games, read live: status, souls, glyphs, relics, quests | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania/CV-Companion-0.3.apk) |
 | 8 | [Spyro](packs/spyro/README.md) | PS1 | All three games, read live: gems, dragons, orbs, talismans, eggs, level by level | In Retro Companions 0.8 and newer |
 | 9 | [Resident Evil](packs/re/README.md) | PS1 | Resident Evil 2 (Leon's disc), read live: condition and health, area and room, the items you carry. Next: the item box, files, Claire's disc, RE1 and RE3 | Built into Retro Companions 0.9 (pack catalog for 0.8) |
 | 10 | [Crash Bandicoot](packs/crash/README.md) | PS1 | Crash 1, 2 and 3, read live: gems, keys, crystals, relics, boxes, level by level | Built into Retro Companions 0.9 (pack catalog for 0.8) |
-| 11 | [Mega Man](packs/mm/README.md) | NES | Mega Man 1-6, read live: weapons, tanks, boss life, stage select | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-nes/MM-Companion-0.3.apk) |
+| 11 | [Mega Man](packs/mm/README.md) | NES | Mega Man 1-6, read live: weapons, tanks, boss life, stage select | Retired, use Mega Man Companion ([moving saves](downloads/README.md#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man-nes/MM-Companion-0.3.apk) |
 | 17 | [Digimon World](packs/digimon/README.md) | PS1 | Digimon World, read live: partner stats, bag, recruits, chests, cards, prosperity. Digimon World 2: the Digi-Beetle, the team's stats, items and parts, the floor you are on. Digimon World 3: the party's stats, Bits, place and story, items, cards. Digital Card Battle: ranks, completion, wins and losses, partners, cards | Built into Retro Companions 0.9 (pack catalog for 0.8) |
 
 Planned next: more series on PS1, PSP and Nintendo 64, and one app per franchise (Mega Man, Castlevania, Zelda, Final
 Fantasy, Metroid, Kirby), which will replace the per-series apps one at a time. Each is the one app built with only its
-series' packs ([franchises/](franchises/README.md)). Mega Man Companion is out (0.7); MM, MMX and MMBN Companion stay
-until it covers the rest of the series.
+series' packs ([franchises/](franchises/README.md)). Mega Man Companion is out (0.8) and has replaced MM, MMX and MMBN
+Companion ([moving saves](downloads/README.md#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)).
 
 Each name links to its page, with everything it does and what is planned. Release notes and checksums:
 [`downloads/`](downloads/README.md). PS1 games run in the one app, Retro Companions, from 0.8, and in Mega Man Companion from 0.3.

@@ -247,6 +247,7 @@ function gear() {
   $('map-label').classList.toggle('on', N.labelButtons()); $('map-pos').classList.toggle('on', !N.labelButtons());
   $('about').textContent = N.romName() + '\n' + (library() ? (N.appName ? N.appName() : 'Retro Companions') : P.name) + ' ' + N.version() + (P.about ? '\n' + P.about : '');
   if (P.gear) P.gear($('packset'));
+  $('exportset').hidden = library() || CHECK || !N.exportSaves;
   if (library()) {
     $('cheat-btn').style.display = '';
     var on = 0; try { JSON.parse(N.cheatList()).forEach(function (c) { if (c.on) on++; }); } catch (e) { }
@@ -271,6 +272,9 @@ $('reset').onclick = function () {
 };
 $('change').onclick = $('pick').onclick = function () { N.pickRom(); };
 $('go').onclick = function () { N.begin(); };
+$('export').onclick = function () { $('export-line').textContent = ''; N.exportSaves(); };
+/** LinkActivity calls this when an export ends: how many games' saves were copied, or what went wrong. */
+window.exportDone = function (text) { $('export-line').textContent = text; };
 
 var snapshot = null;
 function debug() {

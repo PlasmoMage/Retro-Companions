@@ -2,7 +2,7 @@
 
 Goal: one app per franchise, covering its games from the first release to the newest. Each is built from the one app
 (Retro Companions, `app/`), with only that franchise's packs and the cores its games need. The all-in-one app stays as
-it is. The old per-series apps retire one at a time, once a franchise app does everything they do.
+it is (on hold until the franchise apps are done; see Decisions). The old per-series apps are archived.
 
 The prompt for each session is in [PROMPTS_FRANCHISES.md](PROMPTS_FRANCHISES.md). Work goes one session at a time, in
 the order at the end of this page.
@@ -12,6 +12,12 @@ the order at the end of this page.
 - **A franchise app is the one app with a smaller list.** Its own `pack.json` (name, app id, icon, version, key) lists
   its packs and systems. The library shows only those systems, and the pack screen only that franchise's packs. Same
   code, same rules for packs (`docs/PLAN_ONE_APP.md`: untrusted packs, cheats, catalog).
+- **Only the franchise app is built** (decided 2026-12-20). A franchise session builds and releases only its franchise
+  app. The old per-series apps (MM, MMX, MMBN, CV, FF, GS and Zelda GBC Companion) are archived: they get no more builds
+  and are not kept in step when a pack changes (the planned final builds of MM 0.6, MMX 1.5 and MMBN 0.4 with an export
+  button are dropped). Retro Companions, the all-in-one app, is on hold until the franchise apps are done; no session
+  builds it or keeps `app/pack.json` in step until then. Packs it will need are listed under "Retro Companions: waiting
+  packs" below; each session adds to that list.
 - **Emulation stops at N64 and PSP** (already planned in `docs/PLAN_MORE_SYSTEMS.md`). GameCube, Wii and 3DS are left
   out for now: their cores (Dolphin, Citra or Azahar) are much bigger and harder, and would hold the franchises up. Their
   games get checklist-only companions until then; they can be looked at again once everything else is done. Nothing
@@ -48,6 +54,25 @@ New app ids are used, so a franchise app installs next to the old app. Android c
 different id, so retiring an app means: the franchise app is checked on your device, saves and states can be carried
 over (each retirement session checks where the old app keeps them and writes the steps, or adds an import), the old
 app's README row says "Retired, use ...", and its last download and release stay up for anyone who wants them.
+
+## Retro Companions: waiting packs
+
+On hold since Retro Companions 0.9 (packs as in that build). When it is picked up again, each of these goes into
+`app/pack.json` (or the pack catalog) and gets checked there. Sessions add a line for every new pack or pack version.
+
+| Pack | In Retro Companions 0.9 | Now | What is new |
+|---|---|---|---|
+| mm | 0.3 | 0.7 | Mega Man I-V (GB), 7 (SNES), Mega Man & Bass (GBA), 8 (PS1), Powered Up (PSP) |
+| mmx | 1.4 | 1.6 | X4-X6 (PS1), Maverick Hunter X (PSP) |
+| mmbn | 0.3 | 0.4 | save carry-over from MMBN Companion |
+| mmz | — | 0.1 | new: Mega Man Zero 1-4 (GBA) |
+| mmzx | — | 0.1 | new: Mega Man ZX, ZX Advent (DS) |
+| mmsf | — | 0.2 | new: Star Force 1-3, every version (DS) |
+| mml | — | 0.2 | new: Legends 1-2, Tron Bonne (PS1), Mega Man 64 (N64) |
+| mmcl | — | 0.1 | new: checklists for Mega Man 9-11, X7, X8, Command Mission, Network Transmission |
+
+Also waiting in the app itself: the N64 and PSP cores (steps 9-11) are in the code and `app/pack.json` lists both
+systems, but no Retro Companions build has them yet.
 
 ## The games
 

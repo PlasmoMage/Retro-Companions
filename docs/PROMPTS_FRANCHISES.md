@@ -30,6 +30,9 @@ Rules:
 - English releases only. Game facts written by hand; memory addresses from your own mapping with tests/probe.c or from a
   map whose licence allows it (name it in the pack's README). Nothing copied from the ROM, wikis or unlicensed projects.
 - App names say fan-made and unofficial; icons use no publisher logos or character art.
+- Build and release only this franchise's app. The old per-series apps are archived and Retro Companions (the
+  all-in-one app) is on hold: don't build them or keep them in step. Add each new pack or pack version to "Retro
+  Companions: waiting packs" in docs/PLAN_FRANCHISES.md (plans branch).
 - For each game: check the pack renders with no errors (tests/pack_preview.js or the pack's page_preview.js) and, for a
   live pack, that its values match the game in tests/probe.c. Make dual-screen screenshots the way packs/mmx/tests does.
 - Update the pack README, the main README's table and downloads/README.md for anything released.

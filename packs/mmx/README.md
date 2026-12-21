@@ -47,7 +47,8 @@ beaten, one Sub Tank), in Armored Armadillo's stage after a few Shotgun Ice shot
 - **Maverick Hunter X (pack 1.7, PSP):** life, max life, lives, the Mavericks beaten, each weapon with its energy, how
   many Heart Tanks, the Sub Tanks with their fill, the four armor parts and the Hadouken are read from the game (1.6
   read only life and lives). MAP has the remake's stage names and its item places (the armor capsules moved from the
-  SNES game's stages). Recognised by the disc's serial (ULUS-10068) in an .iso or .cso. Memory map: [RAM_MHX](docs/RAM_MHX.md).
+  SNES game's stages), written by hand from Tim's guide on Mega Man Network (http://megaman.retrofaction.com); HELP
+  has its tips on the Hadouken, Zero's Buster and which stages change others. Recognised by the disc's serial (ULUS-10068) in an .iso or .cso. Memory map: [RAM_MHX](docs/RAM_MHX.md).
 - **X4, X5, X6 (pack 1.5, PS1):** whether you play X or Zero, life, lives, Heart Tanks, Sub Tanks (with their fill in
   X4 and X5), the Weapon and EX Tanks, each boss's weapon with its energy (or, as Zero, the technique he learned; named
   by boss in X6), X4's armor parts, the Fourth Armor in X5, X6's Nightmare Souls. MAP ticks off the eight bosses.

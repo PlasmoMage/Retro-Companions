@@ -33,9 +33,13 @@ the finished saves have all eight), so the page shows how many, not where.
 
 On the first save, setting bit 10 alone did not let the Hadouken fire: with all eight Heart Tanks set as well it did.
 So the bit is the Hadouken itself, and using it needs more (as on the SNES, full life at full Heart Tanks, as far as we
-can tell). MAP's item list for this game was written by hand from a player's guide to the remake (the Heart and Sub Tanks
-are where the SNES game had them; the four armor capsules moved: Legs in Flame Mammoth's stage, Helmet in Chill
-Penguin's, Body in Storm Eagle's, Arms in Sting Chameleon's). The Hadouken capsule is listed in Armored Armadillo's
-stage, as on the SNES; that place was not checked.
+can tell; the guide below says the capsule only appears once you have every item). MAP's item list and the tips for
+this game were written by hand from Tim's Mega Man: Maverick Hunter X guide (Mega Man Network,
+http://megaman.retrofaction.com): the Heart and Sub Tanks are where the SNES game had them; the four armor capsules
+moved (Legs in Flame Mammoth's stage, Helmet in Chill Penguin's, Body in Storm Eagle's, Arms in Sting Chameleon's);
+the Hadouken capsule is in Armored Armadillo's stage. Nothing from the guide is copied; only its facts are used.
+
+Bit 20 of `A27836` is perhaps Zero's Buster (the guide says Zero gives it if you skipped Dr. Light's Arms capsule), but
+a charged shot with and without it looked the same in the probe, so it is not read.
 
 Between stages (`A32400` is 0) the page shows life and weapon energy full, as they are refilled when a stage starts.

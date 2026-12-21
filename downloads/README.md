@@ -86,7 +86,7 @@ folder, saves and save states.
 - Everything from 0.10 unchanged.
 - Test build: checked on a computer, not yet on a handheld.
 
-SHA-256 of Mega-Man-Companion-0.11.apk: `dfcf24314b76fed5b758c24cb3fdc012ba485fff08d187bf28c6ecc41000a4f2`
+SHA-256 of Mega-Man-Companion-0.11.apk: `9464e7ad1425b7ad1e39c77eb785ae4849db2091ab881409fd35016190513cd3`
 (signing certificate SHA-256: `406d75d08b36487903688ead62585f47daefaafb5987d7e44aeef833e1b04ad5`)
 
 ### Version 0.10

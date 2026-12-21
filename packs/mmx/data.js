@@ -353,6 +353,9 @@ var MMX = (function () {
       'A suggested order that always has the weakness ready: Flame Mammoth, Chill Penguin, Spark Mandrill, Armored Armadillo, Launch Octopus, Boomer Kuwanger, Sting Chameleon, Storm Eagle. Flame Mammoth\'s stage has the Legs, so you can dash from early on.',
       'The armor capsules are not where they were on the SNES: Legs in Flame Mammoth\'s stage, Helmet in Chill Penguin\'s, Body in Storm Eagle\'s, Arms in Sting Chameleon\'s.',
       'The Escape Unit (SELECT, then the first option) leaves a stage at any time and keeps what you picked up, so you can go back for an item without beating the boss.',
+      'Beating Chill Penguin first cools the lava in Flame Mammoth\'s stage; beating Launch Octopus first floods the pits in Sting Chameleon\'s stage (its Heart Tank needs that); beating Storm Eagle first darkens Spark Mandrill\'s stage but turns off its floor hazards.',
+      'The Hadouken: with every Heart Tank, Sub Tank and armor part and all eight Mavericks beaten, clear Armored Armadillo\'s stage without taking a hit (or, as on the SNES, take the capsule above the boss door and leave by the Escape Unit a few times, the last time at full life with full Sub Tanks). A capsule appears; do down, down-forward, forward and shoot at full life to throw it.',
+      'Skip Dr. Light\'s Arms capsule and Zero gives you his own Buster later in Sigma\'s fortress: a stronger charge shot, but no charging until then.',
       'The game saves to the Memory Stick on its own (autosave) after a stage; save states keep your place too.'
     ],
     ram: {

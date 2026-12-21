@@ -63,7 +63,7 @@ On hold since Retro Companions 0.9 (packs as in that build). When it is picked u
 | Pack | In Retro Companions 0.9 | Now | What is new |
 |---|---|---|---|
 | mm | 0.3 | 0.7 | Mega Man I-V (GB), 7 (SNES), Mega Man & Bass (GBA), 8 (PS1), Powered Up (PSP) |
-| mmx | 1.4 | 1.6 | X4-X6 (PS1), Maverick Hunter X (PSP) |
+| mmx | 1.4 | 1.7 | X4-X6 (PS1), Maverick Hunter X (PSP; progress read live from 1.7) |
 | mmbn | 0.3 | 0.4 | save carry-over from MMBN Companion |
 | mmz | — | 0.1 | new: Mega Man Zero 1-4 (GBA) |
 | mmzx | — | 0.1 | new: Mega Man ZX, ZX Advent (DS) |

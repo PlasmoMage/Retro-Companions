@@ -1,5 +1,5 @@
 (function () {
-// The Castlevania pack (Harmony of Dissonance, Circle of the Moon, Aria of Sorrow for the GBA; Dawn of Sorrow, Portrait of
+// The Castlevania pack (the classic games in classic.js; Harmony of Dissonance, Circle of the Moon, Aria of Sorrow for the GBA; Dawn of Sorrow, Portrait of
 // Ruin, Order of Ecclesia for the DS; USA releases): the STATUS, COLLECT, EXTRAS and HELP pages. GPL-3.0-or-later.
 // Addresses and lists are in data.js (CV) and names.js (CVDATA). The shell (assets/shell.js) does the rest; see docs/TEMPLATE.md.
 'use strict';
@@ -16,6 +16,7 @@ function nib(b, i) { return (b[i >> 1] >> ((i & 1) * 4)) & 15; }      // 4-bit c
 
 function readLive() {
   if (!G) return null;
+  if (G.kind === 'classic') return readClassic();
   var L = { state: u8(G.state[0]), hp: u16(G.hp[0]) };
   L.inGame = L.state === G.state[1] || (G.kind === 'por' && L.state === 7);  // PoR: 7 is the pause screen
   if (G.hp[1] !== undefined) L.hpMax = u16(G.hp[1]);
@@ -154,6 +155,97 @@ function extrasHtml() {
   return h;
 }
 
+
+// ---------------------------------------------------------------- the classic games (kind 'classic', classic.js)
+function bcd(v) { return (v >> 4) * 10 + (v & 15); }
+function bcdN(at, n) { var b = bytes(at, n), v = 0; for (var i = n - 1; i >= 0; i--) v = v * 100 + bcd(b[i]); return v; }
+function readClassic() {
+  var L = {}, g = G;
+  // hp: [addr, max] (one byte), or [addr, addr of the max, 2] (two bytes each)
+  if (g.hp) { L.hp = g.hp[2] === 2 ? u16(g.hp[0]) : u8(g.hp[0]); L.hpMax = g.hp[2] === 2 ? u16(g.hp[1]) : g.hp[1]; }
+  if (g.hearts) L.hearts = g.hearts[1] === 'bcd' ? bcdN(g.hearts[0], g.hearts[2] || 1) : u8(g.hearts[0]);
+  if (g.lives) L.lives = Math.max(0, u8(g.lives[0]) + g.lives[1]);
+  if (g.time) L.time = bcdN(g.time[0], g.time[1]);
+  var slot = g.active !== undefined ? u8(g.active) & 1 : 0;
+  if (g.slots !== undefined) { L.chars = [u8(g.slots), u8(g.slots + 1)]; L.slot = slot; }
+  if (g.sub) L.sub = u8(g.sub[0] + (g.sub[2] === 'slot' ? slot : 0));
+  if (g.whip) L.whip = u8(g.whip[0]);
+  if (g.stage) L.stage = u8(g.stage.at);
+  if (g.exp) L.exp = bcdN(g.exp[0], g.exp[1]);
+  if (g.level !== undefined) L.level = u8(g.level);
+  if (g.clock) { var c = g.clock; L.day = bcd(u8(c.day)); L.hour = u8(c.hour); L.min = u8(c.min); L.night = u8(c.night) & 1; }
+  // in a game: a life bar above zero, or (Simon's Quest, no bar mapped) a clock that runs
+  L.started = g.hp ? L.hp > 0 && L.hp <= (L.hpMax || 255) : (L.hour | L.min) > 0 && bcd(L.hour) < 24 && bcd(L.min) < 60;
+  return L;
+}
+function stageName(v) {
+  var st = G.stage;
+  if (st.label) return st.label(v);
+  return st.names[v] !== undefined ? st.prefix + st.names[v] : '';
+}
+function classicStatus() {
+  var L = live, h = '';
+  if (!L || !L.started) return wait();
+  var who = G.hero;
+  if (L.chars) who = G.chars[L.chars[L.slot]] || G.hero;
+  h += '<div class="card"><div class="top"><b>' + esc(who) + (L.level !== undefined ? ' · Lv ' + L.level : '') + '</b><span>' +
+    (G.stage ? esc(stageName(L.stage)) : '') + '</span></div></div>';
+  if (L.hp !== undefined) h += bar('Life', L.hp, L.hpMax);
+  var p = [];
+  if (L.hearts !== undefined) p.push(['♥ ' + L.hearts, true]);
+  if (L.lives !== undefined) p.push(['Lives ' + L.lives, true]);
+  if (L.time !== undefined) p.push(['Time ' + L.time, true]);
+  if (L.exp !== undefined) p.push(['EXP ' + L.exp, true]);
+  if (L.day !== undefined) p.push(['Day ' + (L.day + 1), true], [(L.night ? 'Night' : 'Day') + ' · ' + (L.hour >> 4) + (L.hour & 15) + ':' + (L.min >> 4) + (L.min & 15), true]);
+  h += pills(p);
+  var eq = [];
+  if (G.whip) eq.push(['Whip: ' + (G.whip[1][L.whip] || '—'), true]);
+  if (G.sub) eq.push(['Sub-weapon: ' + (G.sub[1][L.sub] || 'none'), !!G.sub[1][L.sub]]);
+  if (eq.length) h += '<h3>In hand</h3>' + pills(eq);
+  if (L.chars) {
+    var partner = L.chars[1] === 0xFF ? null : G.chars[L.chars[1]];
+    h += '<h3>Partner</h3>' + pills([[partner || 'Trevor walks alone', !!partner]]);
+  }
+  if (G.crystal) {
+    var cr = (u8(G.crystal[0]) >> 5) & 3;
+    h += '<h3>Crystal</h3>' + pills([[G.crystal[1][cr], cr > 0]]);
+  }
+  return h;
+}
+function classicOwned() {
+  return G.owned.map(function (o) {
+    var b = u8(o.at);
+    return [o.label, o.names.map(function (n, i) {
+      var on = !!(b & (1 << i)), c = o.counts && o.counts[i] !== undefined ? bcd(u8(o.counts[i])) : null;
+      return [n, on, on && c !== null ? '×' + c : ''];
+    })];
+  });
+}
+function classicCollect() {
+  if (!live || !live.started) return wait();
+  if (G.owned) return classicOwned().map(function (c) { return section(c[0], c[1]); }).join('');
+  if (G.blocks) {
+    var at = G.blocks.of(live.stage, G);
+    return section('Reached', G.blocks.names.map(function (n, i) { return [n, i + 1 <= at, i + 1 === at ? '◀ here' : '']; })) +
+      '<div class="dim">A block counts once you are in it; the one you are in is marked.</div>';
+  }
+  return '<div class="card"><div class="top"><b>' + esc(stageName(live.stage)) + '</b><span>you are here</span></div></div>' +
+    '<div class="dim">The paths split and meet again in this game, so the page shows where you are rather than a list.</div>';
+}
+function classicExtras() {
+  if (!live || !live.started) return wait();
+  if (G.owned) {
+    var h = '<h3>Still to find</h3>', any = false;
+    classicOwned().forEach(function (c) {
+      var miss = c[1].filter(function (x) { return !x[1]; });
+      if (!miss.length) return;
+      any = true; h += '<div class="dim">' + esc(c[0]) + ' (' + miss.length + ')</div>' + pills(miss);
+    });
+    return any ? h : h + '<div class="dim">Everything is yours.</div>';
+  }
+  return '<div class="dim">This game keeps no collection beyond what STATUS shows: the stage, the whip and the sub-weapon.</div>';
+}
+
 // ---------------------------------------------------------------- HELP
 function helpHtml() {
   var h = '<h3>Tips</h3><ul>' + G.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
@@ -166,17 +258,20 @@ window.PACK = {
   pages: [{ id: 'status', label: 'STATUS', short: 'STAT', icon: 'status' }, { id: 'collect', label: 'COLLECT', short: 'ITEMS', icon: 'items' },
           { id: 'extras', label: 'EXTRAS', short: 'MORE', icon: 'guide' }, { id: 'help', label: 'HELP', icon: 'help' }],
   cover: {
-    norom: 'Choose your Castlevania ROM to begin: Harmony of Dissonance, Circle of the Moon or Aria of Sorrow (GBA), or Dawn of Sorrow, Portrait of Ruin or Order of Ecclesia (DS). USA releases.',
-    badrom: 'That file is not one of the six Castlevania games this app knows (USA releases).'
+    norom: 'Choose your Castlevania ROM to begin: Castlevania, Simon\'s Quest or Dracula\'s Curse (NES), Super Castlevania IV or Dracula X (SNES), Harmony of Dissonance, Circle of the Moon or Aria of Sorrow (GBA), or Dawn of Sorrow, Portrait of Ruin or Order of Ecclesia (DS). USA releases.',
+    badrom: 'That file is not one of the Castlevania games this app knows (USA releases).'
   },
   disclaimer: 'Fan-made and not affiliated with Konami or Nintendo. No game files are included: you use your own.',
   setGame: function (g) { G = CV.GAMES[g] || null; live = null; return G ? { title: G.title, short: G.short } : null; },
   update: function () {
     live = readLive();
     if (!live || !live.started) return '';
+    if (G.kind === 'classic') return G.stage ? stageName(live.stage) : live.night ? 'Night' : 'Day';
     return G.area && G.area[1][live.area] ? G.area[1][live.area] : '';
   },
-  html: function (p) { return !G ? '' : p === 'status' ? statusHtml() : p === 'collect' ? collectHtml() : p === 'extras' ? extrasHtml() : p === 'help' ? helpHtml() : ''; },
+  html: function (p) {
+    if (G && G.kind === 'classic') return p === 'status' ? classicStatus() : p === 'collect' ? classicCollect() : p === 'extras' ? classicExtras() : p === 'help' ? helpHtml() : '';
+    return !G ? '' : p === 'status' ? statusHtml() : p === 'collect' ? collectHtml() : p === 'extras' ? extrasHtml() : p === 'help' ? helpHtml() : ''; },
   click: function () { return false; }
 };
 })();

@@ -1,13 +1,13 @@
 {
   "id": "castlevania",
   "name": "Castlevania Companion",
-  "about": "Six Castlevania games (USA): Harmony of Dissonance, Circle of the Moon and Aria of Sorrow (GBA); Dawn of Sorrow, Portrait of Ruin and Order of Ecclesia (DS). Status, souls and other collections, bosses and quests read live.",
+  "about": "Castlevania games (USA): Castlevania, Simon's Quest and Dracula's Curse (NES); Super Castlevania IV and Dracula X (SNES), read live: life, hearts, sub-weapon, whip, stage, partner, Dracula's remains, day and night. Harmony of Dissonance, Circle of the Moon and Aria of Sorrow (GBA); Dawn of Sorrow, Portrait of Ruin and Order of Ecclesia (DS). Status, souls and other collections, bosses and quests read live.",
   "appId": "com.plasmomage.cvcompanion",
-  "version": "0.4",
+  "version": "0.5",
   "keystore": "cvcompanion",
   "agent": "CVCompanion",
   "filePrefix": "c",
-  "scripts": ["names.js", "data.js", "game.js"],
+  "scripts": ["names.js", "data.js", "classic.js", "game.js"],
   "tickHz": 4,
   "writesMemory": false,
   "games": [
@@ -16,6 +16,11 @@
     { "id": 3, "system": "gba", "code": "A2CE", "header": "CASTLEVANIA2", "name": "Castlevania: Aria of Sorrow (GBA, USA)" },
     { "id": 4, "system": "nds", "code": "ACVE", "header": "CASTLEVANIA1", "name": "Castlevania: Dawn of Sorrow (DS, USA)" },
     { "id": 5, "system": "nds", "code": "ACBE", "header": "CASTLEVANIA2", "name": "Castlevania: Portrait of Ruin (DS, USA)" },
-    { "id": 6, "system": "nds", "code": "YR9E", "header": "CASTLEVANIA3", "name": "Castlevania: Order of Ecclesia (DS, USA)" }
+    { "id": 6, "system": "nds", "code": "YR9E", "header": "CASTLEVANIA3", "name": "Castlevania: Order of Ecclesia (DS, USA)" },
+    { "id": 7, "system": "nes", "crc32": "B668C7FC", "name": "Castlevania (NES, USA, Rev 1)" },
+    { "id": 8, "system": "nes", "crc32": "C471E42D", "name": "Castlevania II: Simon's Quest (NES, USA)" },
+    { "id": 9, "system": "nes", "crc32": "ED2465BE", "name": "Castlevania III: Dracula's Curse (NES, USA)" },
+    { "id": 10, "system": "snes", "header": "SUPER CASTLEVANIA 4", "region": 1, "name": "Super Castlevania IV (SNES, USA)" },
+    { "id": 11, "system": "snes", "header": "CASTLEVANIA DRACULA X", "region": 1, "name": "Castlevania: Dracula X (SNES, USA)" }
   ]
 }

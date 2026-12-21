@@ -37,3 +37,72 @@ With no firmware.bin, libretro's melonDS made up a firmware whose Wi-Fi calibrat
 CRC). OoE stopped after its intro: a Wi-Fi icon on the top screen, a black lower screen, no input taken. melonDS
 0.9.5 fills that block, the user settings and the access-point slots. `native/melonds_patch.py` puts its code in.
 Afterwards OoE reached the name screen and played.
+
+## The classic games (classic.js)
+
+Mapped with `tests/probe.c` on the USA releases. Every address below was checked against the game's own screen: the HUD,
+the status screen or the STAGE card. A value was poked and the screen redrawn, or a real pickup, hit or death in
+the game moved it. Offsets are the app's: NES CPU RAM 0x000-0x7FF, SNES WRAM from 7E0000.
+
+### Castlevania (NES, USA Rev 1; CRC32 B668C7FC)
+| Offset | What | How checked |
+| --- | --- | --- |
+| 0045 | life, 0-64 (the bar is 16 steps of 4) | a hit took 16 |
+| 0071 | hearts (decimal) | 5 → 10 on whipping candles, as the HUD |
+| 002A | lives; the HUD shows one less | a death took one, the HUD went 03 → 02 |
+| 0042-0043 | time, BCD (0299) | a poke ran the timer out |
+| 0028 | stage, 0-18 (0 is the gate before stage 1; the HUD shows at least 01) | poked 5 + a death: STAGE 05 |
+| 015B | sub-weapon: 08 dagger, 09 cross, 0B holy water, 0D axe, 0F stopwatch | each value drawn in the HUD box; the dagger also by a pickup |
+| 0070 | whip: 0 leather, 1 short chain, 2 long chain | each value whipped and seen |
+
+### Castlevania II: Simon's Quest (NES, USA; C471E42D)
+A scan poked every RAM byte with FF and compared the status screen (START) with the unpoked one. These are the
+bytes that changed it:
+| Offset | What |
+| --- | --- |
+| 0048-0049 | hearts, BCD |
+| 0046-0047 | experience, BCD |
+| 008B | level |
+| 0083 / 0086 / 0085 | day count / hour / minute (BCD) |
+| 0082 | 1 at night (the palette turned at 18:00; 0086 read 0x18) |
+| 0434 | whip: 0 leather, 1 thorn, 2 chain, 3 morning star, 4 flame (the name on the status screen) |
+| 004A | weapons, bit 0-6: dagger, silver knife, golden knife, holy water, diamond, sacred flame, oak stake |
+| 0091 | bit 0-4: Dracula's rib, heart, eyeball, nail, ring; bits 5-6: the crystal (1 white, 2 blue, 3 red) |
+| 0092 | bit 0 silk bag, 1 magic cross, 2 laurels, 3 garlic; 004C / 004D the laurel / garlic counts |
+Life is not mapped yet.
+
+### Castlevania III: Dracula's Curse (NES, USA; ED2465BE)
+| Offset | What | How checked |
+| --- | --- | --- |
+| 003C | life, 0-64 | HUD bar |
+| 0084 | hearts, BCD | 5 → 10 on candles |
+| 0035 | lives (as the HUD) | a death: 02 → 01 |
+| 007E-007F | time, BCD | |
+| 0032 | block - 1 | poked + a game over and continue: BLK 3-, 2-, 4-, 5- |
+| 0039 / 003A | the two character slots: 0 Trevor, 1 Sypha, 2 Grant, 3 Alucard; 003A FF = no partner | the HUD portrait follows 003A |
+| 003B | the slot in play (SELECT flips it: the game's code `LDA $3B / EOR #1 / STA $3B`) | |
+| 0085 / 0086 | sub-weapon of slot 0 / 1: 1 axe, 2 cross, 3 dagger, 4 holy water, 5-7 Sypha's fire, ice and lightning, 8-A Grant's dagger, axe, holy water, B stopwatch | each drawn in the HUD box |
+| 008E | Trevor's whip: 0 leather, 1 chain, 2 morning star | each whipped and seen |
+Which number is which partner comes from the game's code: the checks for 2 move the player against walls (Grant
+climbs), the checks for 3 set the bat state (Alucard). This matches the order of the cast in the ending credits and
+the hooded portrait shown for 1.
+
+### Super Castlevania IV (SNES, USA; header SUPER CASTLEVANIA 4)
+| Offset | What | How checked |
+| --- | --- | --- |
+| 13F4 | life, 0-16 (13F6 the enemy's) | HUD bar |
+| 13F2 | hearts, BCD | poked, and 5 → 6 → 11 on candles |
+| 007C | lives; the HUD shows one less | a death: P=04 → 03 |
+| 13F0-13F1 | time, BCD | |
+| 008E | sub-weapon: 1 dagger, 2 axe, 3 holy water, 4 cross, 5 stopwatch | each drawn in the HUD box; the dagger also by a pickup |
+| 0092 | whip: 0 leather, 1 chain, 2 morning star (longer) | a pickup moved it 0 → 1; 2 whipped and seen |
+| 0086 | stage index; classic.js lists the BLOCK the HUD shows for each (1-1 to B-4) | every index 00-43 poked + a death, the HUD read |
+
+### Castlevania: Dracula X (SNES, USA; header CASTLEVANIA DRACULA X)
+| Offset | What | How checked |
+| --- | --- | --- |
+| 00A8 / 00AA | life / its maximum (16-bit, 64) | HUD bar |
+| 00A2 | hearts, BCD | HUD |
+| 009E | lives | pause screen; a death: 02 → 01 |
+| 00A4 | sub-weapon: 1 axe, 2 cross, 3 holy water, 4 dagger, 5 bible, 6 key | each drawn in the HUD |
+| 0078 | stage: 0-6 Stage 1-7, 7 Stage 4', 8-9 Stage 5' | poked + a game over and continue: the STAGE card |

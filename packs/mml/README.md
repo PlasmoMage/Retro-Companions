@@ -1,7 +1,7 @@
 # Mega Man Legends (PS1) and Mega Man 64 (N64)
 
-Part of [Retro Companions](../../README.md). Game pack: this folder. Built into Mega Man Companion 0.10 (first in 0.7; Mega Man 64 from 0.9)
-([downloads](../../downloads/README.md#mega-man-companion-version-010)), the Mega Man franchise app. It has no app of its own.
+Part of [Retro Companions](../../README.md). Game pack: this folder. Built into Mega Man Companion 0.11 (first in 0.7; Mega Man 64 from 0.9)
+([downloads](../../downloads/README.md#mega-man-companion-version-011)), the Mega Man franchise app. It has no app of its own.
 
 A companion for **Mega Man Legends**, **Mega Man Legends 2** and **The Misadventures of Tron Bonne** (PS1, USA), and
 **Mega Man 64** (N64, USA), the N64 version of the first Legends. The game is recognised from the disc's serial, or the

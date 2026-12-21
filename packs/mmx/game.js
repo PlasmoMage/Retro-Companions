@@ -29,15 +29,27 @@ function readPsx(R) {
   });
   return L;
 }
+// Maverick Hunter X (PSP): the progress block at A27828 (bosses, Heart Tanks, armor and Hadouken, Sub Tanks, lives) and the weapon energy floats (little-endian)
+function readMhx(R) {
+  var b = mem(0xA27828, 16), hp = mem(R.hp, 1), e = mem(R.energy, 32), inStage = mem(R.inStage, 1);
+  if (b.length < 16 || hp.length < 1 || inStage.length < 1) return null;
+  var out = !inStage[0];                                                       // between stages: life and energy refill as a stage starts
+  var at = function (a) { return b[a - 0xA27828]; };
+  var f = function (k) { if (out) return R.weaponFull; if (e.length < 32) return 0; var dv = new DataView(new Uint8Array(e.slice(k * 4, k * 4 + 4)).buffer); return Math.max(0, Math.round(dv.getFloat32(0, true))); };
+  var hearts = bits(at(R.hearts));
+  var L = { hp: out ? 16 + 2 * hearts : hp[0], maxHp: 16 + 2 * hearts, lives: at(R.lives), hearts: hearts, stage: -1, boss: -1, bossHp: -1, found: {}, more: [], hunters: null, story: [] };
+  L.extras = (R.extrasLive || []).map(function (e) { return !!(at(e[0]) & e[1]); });
+  L.armor = R.armorBits.map(function (m) { return !!(at(R.armor) & m); });
+  L.subs = [0, 1, 2, 3].map(function (i) { var v = at(R.subtanks + i); return { own: v !== 0xFF, fill: v === 0xFF ? null : Math.min(v, R.subFull) }; });
+  L.weapons = [];
+  R.weaponSlots.forEach(function (boss, i) { L.weapons[boss] = { own: !!(at(R.beaten) & (1 << i)), energy: f(i) }; });
+  return L;
+}
 function readLive() {
   var R = G && G.ram;
   if (!R) return null;
   if (R.layout === 'psx') return readPsx(R);
-  if (R.layout === 'basic') {                                                  // life and lives only (Maverick Hunter X): the rest is ticked
-    var v = function (a) { var b = mem(a, 1); return b.length ? b[0] : -1; };
-    var B = { hp: v(R.hp), maxHp: v(R.maxHp), lives: v(R.lives), partial: true, stage: -1, boss: -1, bossHp: -1, found: {}, hunters: null };
-    return B.hp < 0 || B.maxHp < 0 || B.lives < 0 ? null : B;
-  }
+  if (R.layout === 'mhx') return readMhx(R);
   var blk = R.block || [0x1F80, 0x20], hp = mem(R.hp, 1), b = mem(blk[0], blk[1]);   // the game's saved-progress bytes
   if (hp.length < 1 || b.length < blk[1]) return null;
   var st = mem(R.stage, 1), boss = mem(R.bossHp, 1), fight = mem(R.bossFight, 1);
@@ -116,7 +128,6 @@ function liveInvHtml(L) {
   return h;
 }
 function stageName(L) {
-  if (L.partial) return '';
   if (L.stage === 0) return 'Opening stage';
   if (L.boss >= 0) return G.bosses[L.boss][0];
   if (G.ram.stageNames && G.ram.stageNames[L.stage]) return G.ram.stageNames[L.stage];
@@ -128,10 +139,10 @@ function weak(b) {                                                             /
   var w = G.bosses.filter(function (x) { return x[1] === b[2] && x[4]; })[0];
   return w ? w[4] : b[2];
 }
-function beaten(k) { return live && !live.partial ? !!(live.weapons[k] && live.weapons[k].own) : ticked('b' + k); }
+function beaten(k) { return live ? !!(live.weapons[k] && live.weapons[k].own) : ticked('b' + k); }
 
 function invHtml() {
-  if (live && !live.partial) return liveInvHtml(live);
+  if (live) return liveInvHtml(live);
   var h = '';
   if (!G.ram) h += '<div class="warn">Live reading is not wired up yet: tap to tick what you have. Ticks are kept for each game.</div>';
   else if (live) h += '<div class="card"><div class="top"><b>Life ' + live.hp + ' / ' + live.maxHp + '</b><span>Lives ' + live.lives + '</span></div>' + meter(live.hp, live.maxHp) + '</div>' +
@@ -161,7 +172,7 @@ function mapHtml() {
     h += '<button data-stage="' + k + '"' + (done ? ' class="on"' : '') + '>' + (done ? '✓ ' : '') + (here ? '▶ ' : '') + esc(b[0]) + (here ? ' (you are here)' : '') + (hunted(k) ? ' \u00b7 X-Hunter here' : '') +
       '<small>' + [b[3] ? esc(b[3]) : '', b[2] ? 'weak to ' + esc(weak(b)) : ''].filter(Boolean).join(' &middot; ') + (items ? ' &middot; ' + (live && live.found[b[0]] ? live.found[b[0]].filter(Boolean).length + ' / ' : '') + items.length + ' item' + (items.length > 1 ? 's' : '') : '') + '</small></button>';
     if (openStage === k) {
-      h += '<div class="card">' + (live && !live.partial ? '<div class="dim">' + (done ? 'Beaten: you have its weapon.' : 'Not beaten yet.') + '</div>' : '<div class="row">' + tickBtn('b' + k, done ? 'BEATEN' : 'MARK AS BEATEN') + '</div>');
+      h += '<div class="card">' + (live ? '<div class="dim">' + (done ? 'Beaten: you have its weapon.' : 'Not beaten yet.') + '</div>' : '<div class="row">' + tickBtn('b' + k, done ? 'BEATEN' : 'MARK AS BEATEN') + '</div>');
       if (items) h += '<div class="dim">In this stage' + (G.whereVerify ? ' (not yet checked in the game)' : '') + ':</div><ul>' + items.map(function (x, i) { var f = live && live.found[b[0]]; return '<li>' + (f ? (f[i] ? '\u2713 ' : '\u2610 ') : '') + esc(x) + (f && f[i] ? ' <span class="dim">(have it)</span>' : '') + '</li>'; }).join('') + '</ul>';
       else h += '<div class="dim">Item locations for this game are not written up yet.</div>';
       h += '</div>';

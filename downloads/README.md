@@ -6,7 +6,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Companion | Folder | Latest |
 |---|---|---|
 | Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
-| Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.10.apk](mega-man/Mega-Man-Companion-0.10.apk) |
+| Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.11.apk](mega-man/Mega-Man-Companion-0.11.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk); also in Retro Companions 0.9 ([pack](../packs/zelda/README.md)) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
@@ -75,7 +75,21 @@ The final versions are built from this repository (`PACK=mm`, `PACK=mmx` and `PA
 not published yet: each needs its app's own signing key, which is kept out of the repository. The last published
 versions stay below and on their releases.
 
-## Mega Man Companion: version 0.10
+## Mega Man Companion: version 0.11
+**Mega Man Maverick Hunter X** ([mmx pack](../packs/mmx/README.md) 1.7) now reads its progress from the game: the
+Mavericks beaten, each weapon with its energy, how many Heart Tanks, the Sub Tanks with their fill, the four armor
+parts and the Hadouken, as well as life, max life and lives. MAP now has the remake's stage names and item places (its
+armor capsules are in other stages than on the SNES). Mapped on real saves made on a PSP
+([memory map](../packs/mmx/docs/RAM_MHX.md)). Installs over 0.1 to 0.10 (same signing key) and keeps your ROM
+folder, saves and save states.
+
+- Everything from 0.10 unchanged.
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Mega-Man-Companion-0.11.apk: `9464e7ad1425b7ad1e39c77eb785ae4849db2091ab881409fd35016190513cd3`
+(signing certificate SHA-256: `406d75d08b36487903688ead62585f47daefaafb5987d7e44aeef833e1b04ad5`)
+
+### Version 0.10
 Adds the **PSP**, with **Mega Man Maverick Hunter X** ([mmx pack](../packs/mmx/README.md)) and **Mega Man Powered Up**
 ([mm pack](../packs/mm/README.md)) (PSP, USA). Both read life and lives from the game (Maverick Hunter X also its max
 life); bosses and items are ticked by hand, as they were not found in memory yet. Installs over 0.1 to 0.9 (same signing

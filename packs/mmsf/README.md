@@ -1,7 +1,7 @@
 # Mega Man Star Force (DS)
 
-Part of [Retro Companions](../../README.md). Game pack: this folder. Built into Mega Man Companion 0.10 (first in 0.5)
-([downloads](../../downloads/README.md#mega-man-companion-version-010)), the Mega Man franchise app. It has no app of its own.
+Part of [Retro Companions](../../README.md). Game pack: this folder. Built into Mega Man Companion 0.11 (first in 0.5)
+([downloads](../../downloads/README.md#mega-man-companion-version-011)), the Mega Man franchise app. It has no app of its own.
 
 A companion for **Mega Man Star Force** (**Pegasus**, **Leo**, **Dragon**), **Mega Man Star Force 2** (**Zerker x Ninja**,
 **Zerker x Saurian**) and **Mega Man Star Force 3** (**Black Ace**, **Red Joker**), all DS, USA. The game is recognised from

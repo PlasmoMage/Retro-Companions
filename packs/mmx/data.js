@@ -323,22 +323,55 @@ var MMX = (function () {
   };
 
   // Mega Man Maverick Hunter X (PSP, USA, ULUS-10068): the remake of Mega Man X, with the same eight Mavericks, weapons and
-  // weaknesses. Only life, max life and lives are mapped (PSP RAM, 0x08000000 = 0; checked with tests/probe.c in the opening
-  // stage: see docs/RAM_MHX.md); Heart and Sub Tanks, armor and bosses beaten are ticked by hand.
+  // weaknesses. The Heart Tanks and Sub Tanks are where they were on the SNES, but the four armor capsules are in other
+  // stages. PSP RAM, 0x08000000 = 0; checked with tests/probe.c on real saves and in the stages: see docs/RAM_MHX.md.
+  // Bosses beaten, Heart Tanks (as a count), Sub Tanks, armor, the Hadouken and weapon energy are read.
   var MHX = {
     title: 'Mega Man Maverick Hunter X', short: 'MHX',
-    bosses: X1.bosses,
+    // X1's bosses with the remake's own stage names, as its stage select shows them
+    bosses: X1.bosses.map(function (b) {
+      var st = { 'Chill Penguin': 'Abandoned Missile Base', 'Spark Mandrill': 'Electromagnetic Power Plant', 'Armored Armadillo': 'Energy Mine Ruins',
+        'Launch Octopus': 'Subterranean Base', 'Boomer Kuwanger': 'Fortress Tower', 'Sting Chameleon': 'Recon Base Ruins',
+        'Storm Eagle': 'New-Type Airport', 'Flame Mammoth': 'Prototype Weapons Plant' }[b[0]];
+      return [b[0], b[1], b[2], st];
+    }),
     hearts: 8, subtanks: 4,
     armor: X1.armor,
     extras: ['Hadouken'],
-    where: X1.where,
-    whereVerify: true,
+    where: {
+      'Chill Penguin': ['Heart Tank', 'Helmet'],
+      'Spark Mandrill': ['Heart Tank', 'Sub Tank'],
+      'Armored Armadillo': ['Heart Tank', 'Sub Tank', 'Hadouken'],
+      'Launch Octopus': ['Heart Tank'],
+      'Boomer Kuwanger': ['Heart Tank'],
+      'Sting Chameleon': ['Heart Tank', 'Arms (charged weapons)'],
+      'Storm Eagle': ['Heart Tank', 'Sub Tank', 'Body'],
+      'Flame Mammoth': ['Heart Tank', 'Sub Tank', 'Legs (dash)']
+    },
+    whereVerify: false,
     tips: [
-      'A suggested order that always has the weakness ready: Chill Penguin, Spark Mandrill, Armored Armadillo, Launch Octopus, Boomer Kuwanger, Sting Chameleon, Storm Eagle, Flame Mammoth.',
-      'The game saves to the Memory Stick on its own (autosave) after a stage; save states keep your place too.',
-      'The item list on the MAP tab is the SNES game\'s; it has not been checked in this remake yet.'
+      'A suggested order that always has the weakness ready: Flame Mammoth, Chill Penguin, Spark Mandrill, Armored Armadillo, Launch Octopus, Boomer Kuwanger, Sting Chameleon, Storm Eagle. Flame Mammoth\'s stage has the Legs, so you can dash from early on.',
+      'The armor capsules are not where they were on the SNES: Legs in Flame Mammoth\'s stage, Helmet in Chill Penguin\'s, Body in Storm Eagle\'s, Arms in Sting Chameleon\'s.',
+      'The Escape Unit (SELECT, then the first option) leaves a stage at any time and keeps what you picked up, so you can go back for an item without beating the boss.',
+      'Beating Chill Penguin first cools the lava in Flame Mammoth\'s stage; beating Launch Octopus first floods the pits in Sting Chameleon\'s stage (its Heart Tank needs that); beating Storm Eagle first darkens Spark Mandrill\'s stage but turns off its floor hazards.',
+      'The Hadouken: with every Heart Tank, Sub Tank and armor part and all eight Mavericks beaten, clear Armored Armadillo\'s stage without taking a hit (or, as on the SNES, take the capsule above the boss door and leave by the Escape Unit a few times, the last time at full life with full Sub Tanks). A capsule appears; do down, down-forward, forward and shoot at full life to throw it.',
+      'Skip Dr. Light\'s Arms capsule and Zero gives you his own Buster later in Sigma\'s fortress: a stronger charge shot, but no charging until then.',
+      'The game saves to the Memory Stick on its own (autosave) after a stage; save states keep your place too.'
     ],
-    ram: { layout: 'basic', hp: 0xA32CB4, maxHp: 0xA32400, lives: 0xA2782B }
+    ram: {
+      layout: 'mhx',
+      hp: 0xA32CB4, lives: 0xA2782B,
+      inStage: 0xA32400,                                    // the HUD's max life: 0 between stages (stage select, menus)
+      beaten: 0xA27830,                                     // one bit per Maverick, as the pause menu lists their weapons
+      weaponSlots: [3, 5, 2, 7, 6, 1, 4, 0],                // boss index (bosses[] order) for bits 0-7
+      hearts: 0xA27834,                                     // one bit per Heart Tank; max life = 16 + 2 per tank
+      armor: 0xA27836, armorBits: [0x02, 0x08, 0x04, 0x01], // same order as armor[]: legs, helmet, body, arms; 10 Hadouken
+      subtanks: 0xA2782C,                                   // 4 bytes: FF = not found, else the fill (32 = full)
+      subFull: 32,
+      energy: 0xA32CD0,                                     // 8 floats in weapon-slot order (28 = full, -1 = not owned); in a stage only
+      weaponFull: 28,
+      extrasLive: [[0xA27836, 0x10]]                        // Hadouken: armor byte bit 4, read by the game when a stage starts
+    }
   };
 
   var GAMES = { 1: X1, 2: X2, 3: X3, 4: X4, 5: X5, 6: X6, 7: MHX };

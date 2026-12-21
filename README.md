@@ -53,7 +53,7 @@ Fan-made and unofficial.
 
 | Companion | Systems | What it does | Latest |
 |---|---|---|---|
-| Mega Man Companion | NES, SNES, GB, GBC, GBA, DS, PS1, N64, PSP | Mega Man 1-8, I-V (Game Boy), Mega Man & Bass, Mega Man Powered Up, Mega Man X1-X6, Maverick Hunter X, Mega Man Zero 1-4, Mega Man ZX and ZX Advent, Mega Man Star Force 1-3 (every version), Mega Man Legends 1 and 2, Mega Man 64 (The Misadventures of Tron Bonne recognised, not read yet) and all ten Battle Network games, read live, as in the [mm](packs/mm/README.md), [mmx](packs/mmx/README.md), [mmz](packs/mmz/README.md), [mmzx](packs/mmzx/README.md), [mmsf](packs/mmsf/README.md), [mml](packs/mml/README.md) and [mmbn](packs/mmbn/README.md) packs; checklists (no ROM) for Mega Man 9-11, X7, X8, X: Command Mission and Network Transmission ([mmcl](packs/mmcl/README.md)). Replaces MM, MMX and MMBN Companion | [0.10](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man/Mega-Man-Companion-0.10.apk) |
+| Mega Man Companion | NES, SNES, GB, GBC, GBA, DS, PS1, N64, PSP | Mega Man 1-8, I-V (Game Boy), Mega Man & Bass, Mega Man Powered Up, Mega Man X1-X6, Maverick Hunter X, Mega Man Zero 1-4, Mega Man ZX and ZX Advent, Mega Man Star Force 1-3 (every version), Mega Man Legends 1 and 2, Mega Man 64 (The Misadventures of Tron Bonne recognised, not read yet) and all ten Battle Network games, read live, as in the [mm](packs/mm/README.md), [mmx](packs/mmx/README.md), [mmz](packs/mmz/README.md), [mmzx](packs/mmzx/README.md), [mmsf](packs/mmsf/README.md), [mml](packs/mml/README.md) and [mmbn](packs/mmbn/README.md) packs; checklists (no ROM) for Mega Man 9-11, X7, X8, X: Command Mission and Network Transmission ([mmcl](packs/mmcl/README.md)). Replaces MM, MMX and MMBN Companion | [0.11](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man/Mega-Man-Companion-0.11.apk) |
 
 ### Per-series companions
 
@@ -77,7 +77,7 @@ these APKs get no new versions; they stay here and keep working.
 
 Planned next: more series on PS1, PSP and Nintendo 64, and one app per franchise (Mega Man, Castlevania, Zelda, Final
 Fantasy, Metroid, Kirby), which will replace the per-series apps one at a time. Each is the one app built with only its
-series' packs ([franchises/](franchises/README.md)). Mega Man Companion is out (0.10) and has replaced MM, MMX and MMBN
+series' packs ([franchises/](franchises/README.md)). Mega Man Companion is out (0.11) and has replaced MM, MMX and MMBN
 Companion ([moving saves](downloads/README.md#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)).
 
 Each name links to its page, with everything it does and what is planned. Release notes and checksums:

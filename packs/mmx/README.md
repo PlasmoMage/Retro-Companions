@@ -1,6 +1,6 @@
 # Mega Man X Companion
 
-Part of [Retro Companions](../../README.md). Game pack: this folder; build with `PACK=mmx tools/build_apk.sh`. Also built into Mega Man Companion 0.10 ([downloads](../../downloads/README.md#mega-man-companion-version-010)), the Mega Man franchise app, with the same pages.
+Part of [Retro Companions](../../README.md). Game pack: this folder; build with `PACK=mmx tools/build_apk.sh`. Also built into Mega Man Companion 0.11 ([downloads](../../downloads/README.md#mega-man-companion-version-011)), the Mega Man franchise app, with the same pages.
 Its own app, MMX Companion, is retired in favour of Mega Man Companion: [moving saves](../../downloads/README.md#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion).
 
 A companion for **Mega Man X, X2 and X3** (SNES, USA), from pack 1.5 **Mega Man X4, X5 and X6** (PS1, USA) and, from
@@ -37,16 +37,16 @@ Weapons, tanks, Heart Tanks (and X4's armor) were set through memory at the addr
 are the game's own.
 
 <p align="center">
-  <img src="docs/screenshots/maverick-hunter-x.png" width="32%" alt="Mega Man Maverick Hunter X in the intro highway stage on the top screen, its INVENTORY page on the bottom">
+  <img src="docs/screenshots/maverick-hunter-x.png" width="32%" alt="Mega Man Maverick Hunter X in Armored Armadillo's stage on the top screen, its INVENTORY page on the bottom">
 </p>
 
-Maverick Hunter X from the probe's PSP core (PPSSPP, at the PSP's 480x272), in the intro stage after a few hits; life,
-max life and lives are the game's own.
+Maverick Hunter X from the probe's PSP core (PPSSPP, at the PSP's 480x272), on a real save made on a PSP (Chill Penguin
+beaten, one Sub Tank), in Armored Armadillo's stage after a few Shotgun Ice shots; everything on the page is the game's own.
 
 ## What works now
-- **Maverick Hunter X (pack 1.6, PSP):** life, max life and lives are read from the game. Bosses, Heart Tanks, Sub
-  Tanks, armor parts and the Hadouken are ticked by hand on INVENTORY and MAP (not found in memory yet; the list is the
-  SNES game's). Recognised by the disc's serial (ULUS-10068) in an .iso or .cso. Memory map: [RAM_MHX](docs/RAM_MHX.md).
+- **Maverick Hunter X (pack 1.7, PSP):** life, max life, lives, the Mavericks beaten, each weapon with its energy, how
+  many Heart Tanks, the Sub Tanks with their fill and the four armor parts are read from the game (1.6 read only life
+  and lives). The Hadouken is ticked by hand, and MAP's item list is the SNES game's, not checked in this remake. Recognised by the disc's serial (ULUS-10068) in an .iso or .cso. Memory map: [RAM_MHX](docs/RAM_MHX.md).
 - **X4, X5, X6 (pack 1.5, PS1):** whether you play X or Zero, life, lives, Heart Tanks, Sub Tanks (with their fill in
   X4 and X5), the Weapon and EX Tanks, each boss's weapon with its energy (or, as Zero, the technique he learned; named
   by boss in X6), X4's armor parts, the Fourth Armor in X5, X6's Nightmare Souls. MAP ticks off the eight bosses.

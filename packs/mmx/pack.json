@@ -1,9 +1,9 @@
 {
   "id": "mmx",
   "name": "MMX Companion",
-  "about": "Mega Man X, X2 and X3 (SNES, USA), Mega Man X4, X5 and X6 (PS1, USA) and Mega Man Maverick Hunter X (PSP, USA), read live from the game: life, lives, Heart Tanks, Sub Tanks, armor, weapons and energy, X or Zero and Zero's techniques (X4, X5), Nightmare Souls (X6), boss life (X1-X3); Maverick Hunter X: life and lives read live, the rest ticked by hand; MAP and HELP.",
+  "about": "Mega Man X, X2 and X3 (SNES, USA), Mega Man X4, X5 and X6 (PS1, USA) and Mega Man Maverick Hunter X (PSP, USA), read live from the game: life, lives, Heart Tanks, Sub Tanks, armor, weapons and energy, X or Zero and Zero's techniques (X4, X5), Nightmare Souls (X6), boss life (X1-X3); Maverick Hunter X: life, lives, bosses beaten, weapons and energy, Heart Tanks, Sub Tanks and armor read live, the Hadouken ticked; MAP and HELP.",
   "appId": "com.plasmomage.mmxcompanion",
-  "version": "1.6",
+  "version": "1.7",
   "keystore": "mmxcompanion",
   "agent": "MMXCompanion",
   "filePrefix": "x",

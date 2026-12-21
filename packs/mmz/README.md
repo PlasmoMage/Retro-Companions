@@ -1,7 +1,7 @@
 # Mega Man Zero (GBA)
 
-Part of [Retro Companions](../../README.md). Game pack: this folder. Built into Mega Man Companion 0.10 (first in 0.4)
-([downloads](../../downloads/README.md#mega-man-companion-version-010)), the Mega Man franchise app. It has no app of its own.
+Part of [Retro Companions](../../README.md). Game pack: this folder. Built into Mega Man Companion 0.11 (first in 0.4)
+([downloads](../../downloads/README.md#mega-man-companion-version-011)), the Mega Man franchise app. It has no app of its own.
 
 A companion for **Mega Man Zero, Zero 2, Zero 3 and Zero 4** (GBA, USA; Zero 1 is the USA/Europe cartridge). The game
 is recognised from the cartridge header. Everything is read live from the game's memory; the pack never writes to it.

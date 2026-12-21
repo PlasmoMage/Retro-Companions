@@ -323,8 +323,8 @@ var MMX = (function () {
   };
 
   // Mega Man Maverick Hunter X (PSP, USA, ULUS-10068): the remake of Mega Man X, with the same eight Mavericks, weapons and
-  // weaknesses. Only life, max life and lives are mapped (PSP RAM, 0x08000000 = 0; checked with tests/probe.c in the opening
-  // stage: see docs/RAM_MHX.md); Heart and Sub Tanks, armor and bosses beaten are ticked by hand.
+  // weaknesses. PSP RAM, 0x08000000 = 0; checked with tests/probe.c on a real save and in the opening stage: see
+  // docs/RAM_MHX.md. Bosses beaten, Heart Tanks (as a count), Sub Tanks, armor and weapon energy are read; the Hadouken is ticked.
   var MHX = {
     title: 'Mega Man Maverick Hunter X', short: 'MHX',
     bosses: X1.bosses,
@@ -338,7 +338,19 @@ var MMX = (function () {
       'The game saves to the Memory Stick on its own (autosave) after a stage; save states keep your place too.',
       'The item list on the MAP tab is the SNES game\'s; it has not been checked in this remake yet.'
     ],
-    ram: { layout: 'basic', hp: 0xA32CB4, maxHp: 0xA32400, lives: 0xA2782B }
+    ram: {
+      layout: 'mhx',
+      hp: 0xA32CB4, lives: 0xA2782B,
+      inStage: 0xA32400,                                    // the HUD's max life: 0 between stages (stage select, menus)
+      beaten: 0xA27830,                                     // one bit per Maverick, as the pause menu lists their weapons
+      weaponSlots: [3, 5, 2, 7, 6, 1, 4, 0],                // boss index (bosses[] order) for bits 0-7
+      hearts: 0xA27834,                                     // one bit per Heart Tank; max life = 16 + 2 per tank
+      armor: 0xA27836, armorBits: [0x02, 0x08, 0x04, 0x01], // same order as armor[]: legs, helmet, body, arms
+      subtanks: 0xA2782C,                                   // 4 bytes: FF = not found, else the fill (32 = full)
+      subFull: 32,
+      energy: 0xA32CD0,                                     // 8 floats in weapon-slot order (28 = full, -1 = not owned); in a stage only
+      weaponFull: 28
+    }
   };
 
   var GAMES = { 1: X1, 2: X2, 3: X3, 4: X4, 5: X5, 6: X6, 7: MHX };

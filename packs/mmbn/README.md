@@ -1,6 +1,6 @@
 # MMBN Companion (Mega Man Battle Network)
 
-Part of [Retro Companions](../../README.md). Game pack: this folder. Also built into Mega Man Companion 0.10 ([downloads](../../downloads/README.md#mega-man-companion-version-010)), the Mega Man franchise app, with the same pages.
+Part of [Retro Companions](../../README.md). Game pack: this folder. Also built into Mega Man Companion 0.11 ([downloads](../../downloads/README.md#mega-man-companion-version-011)), the Mega Man franchise app, with the same pages.
 Its own app, MMBN Companion, is retired in favour of Mega Man Companion: [moving saves](../../downloads/README.md#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion).
 
 A companion for **every Mega Man Battle Network game on the GBA** (USA): BN1, BN2, BN3 White and Blue, BN4 Red Sun and

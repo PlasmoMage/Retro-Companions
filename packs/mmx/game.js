@@ -29,7 +29,7 @@ function readPsx(R) {
   });
   return L;
 }
-// Maverick Hunter X (PSP): the progress block at A27828 and the weapon energy floats (little-endian)
+// Maverick Hunter X (PSP): the progress block at A27828 (bosses, Heart Tanks, armor and Hadouken, Sub Tanks, lives) and the weapon energy floats (little-endian)
 function readMhx(R) {
   var b = mem(0xA27828, 16), hp = mem(R.hp, 1), e = mem(R.energy, 32), inStage = mem(R.inStage, 1);
   if (b.length < 16 || hp.length < 1 || inStage.length < 1) return null;
@@ -37,7 +37,8 @@ function readMhx(R) {
   var at = function (a) { return b[a - 0xA27828]; };
   var f = function (k) { if (out) return R.weaponFull; if (e.length < 32) return 0; var dv = new DataView(new Uint8Array(e.slice(k * 4, k * 4 + 4)).buffer); return Math.max(0, Math.round(dv.getFloat32(0, true))); };
   var hearts = bits(at(R.hearts));
-  var L = { hp: out ? 16 + 2 * hearts : hp[0], maxHp: 16 + 2 * hearts, lives: at(R.lives), hearts: hearts, stage: -1, boss: -1, bossHp: -1, found: {}, more: [], hunters: null, story: [], extras: [] };
+  var L = { hp: out ? 16 + 2 * hearts : hp[0], maxHp: 16 + 2 * hearts, lives: at(R.lives), hearts: hearts, stage: -1, boss: -1, bossHp: -1, found: {}, more: [], hunters: null, story: [] };
+  L.extras = (R.extrasLive || []).map(function (e) { return !!(at(e[0]) & e[1]); });
   L.armor = R.armorBits.map(function (m) { return !!(at(R.armor) & m); });
   L.subs = [0, 1, 2, 3].map(function (i) { var v = at(R.subtanks + i); return { own: v !== 0xFF, fill: v === 0xFF ? null : Math.min(v, R.subFull) }; });
   L.weapons = [];

@@ -323,20 +323,37 @@ var MMX = (function () {
   };
 
   // Mega Man Maverick Hunter X (PSP, USA, ULUS-10068): the remake of Mega Man X, with the same eight Mavericks, weapons and
-  // weaknesses. PSP RAM, 0x08000000 = 0; checked with tests/probe.c on a real save and in the opening stage: see
-  // docs/RAM_MHX.md. Bosses beaten, Heart Tanks (as a count), Sub Tanks, armor and weapon energy are read; the Hadouken is ticked.
+  // weaknesses. The Heart Tanks and Sub Tanks are where they were on the SNES, but the four armor capsules are in other
+  // stages. PSP RAM, 0x08000000 = 0; checked with tests/probe.c on real saves and in the stages: see docs/RAM_MHX.md.
+  // Bosses beaten, Heart Tanks (as a count), Sub Tanks, armor, the Hadouken and weapon energy are read.
   var MHX = {
     title: 'Mega Man Maverick Hunter X', short: 'MHX',
-    bosses: X1.bosses,
+    // X1's bosses with the remake's own stage names, as its stage select shows them
+    bosses: X1.bosses.map(function (b) {
+      var st = { 'Chill Penguin': 'Abandoned Missile Base', 'Spark Mandrill': 'Electromagnetic Power Plant', 'Armored Armadillo': 'Energy Mine Ruins',
+        'Launch Octopus': 'Subterranean Base', 'Boomer Kuwanger': 'Fortress Tower', 'Sting Chameleon': 'Recon Base Ruins',
+        'Storm Eagle': 'New-Type Airport', 'Flame Mammoth': 'Prototype Weapons Plant' }[b[0]];
+      return [b[0], b[1], b[2], st];
+    }),
     hearts: 8, subtanks: 4,
     armor: X1.armor,
     extras: ['Hadouken'],
-    where: X1.where,
-    whereVerify: true,
+    where: {
+      'Chill Penguin': ['Heart Tank', 'Helmet'],
+      'Spark Mandrill': ['Heart Tank', 'Sub Tank'],
+      'Armored Armadillo': ['Heart Tank', 'Sub Tank', 'Hadouken'],
+      'Launch Octopus': ['Heart Tank'],
+      'Boomer Kuwanger': ['Heart Tank'],
+      'Sting Chameleon': ['Heart Tank', 'Arms (charged weapons)'],
+      'Storm Eagle': ['Heart Tank', 'Sub Tank', 'Body'],
+      'Flame Mammoth': ['Heart Tank', 'Sub Tank', 'Legs (dash)']
+    },
+    whereVerify: false,
     tips: [
-      'A suggested order that always has the weakness ready: Chill Penguin, Spark Mandrill, Armored Armadillo, Launch Octopus, Boomer Kuwanger, Sting Chameleon, Storm Eagle, Flame Mammoth.',
-      'The game saves to the Memory Stick on its own (autosave) after a stage; save states keep your place too.',
-      'The item list on the MAP tab is the SNES game\'s; it has not been checked in this remake yet.'
+      'A suggested order that always has the weakness ready: Flame Mammoth, Chill Penguin, Spark Mandrill, Armored Armadillo, Launch Octopus, Boomer Kuwanger, Sting Chameleon, Storm Eagle. Flame Mammoth\'s stage has the Legs, so you can dash from early on.',
+      'The armor capsules are not where they were on the SNES: Legs in Flame Mammoth\'s stage, Helmet in Chill Penguin\'s, Body in Storm Eagle\'s, Arms in Sting Chameleon\'s.',
+      'The Escape Unit (SELECT, then the first option) leaves a stage at any time and keeps what you picked up, so you can go back for an item without beating the boss.',
+      'The game saves to the Memory Stick on its own (autosave) after a stage; save states keep your place too.'
     ],
     ram: {
       layout: 'mhx',
@@ -345,11 +362,12 @@ var MMX = (function () {
       beaten: 0xA27830,                                     // one bit per Maverick, as the pause menu lists their weapons
       weaponSlots: [3, 5, 2, 7, 6, 1, 4, 0],                // boss index (bosses[] order) for bits 0-7
       hearts: 0xA27834,                                     // one bit per Heart Tank; max life = 16 + 2 per tank
-      armor: 0xA27836, armorBits: [0x02, 0x08, 0x04, 0x01], // same order as armor[]: legs, helmet, body, arms
+      armor: 0xA27836, armorBits: [0x02, 0x08, 0x04, 0x01], // same order as armor[]: legs, helmet, body, arms; 10 Hadouken
       subtanks: 0xA2782C,                                   // 4 bytes: FF = not found, else the fill (32 = full)
       subFull: 32,
       energy: 0xA32CD0,                                     // 8 floats in weapon-slot order (28 = full, -1 = not owned); in a stage only
-      weaponFull: 28
+      weaponFull: 28,
+      extrasLive: [[0xA27836, 0x10]]                        // Hadouken: armor byte bit 4, read by the game when a stage starts
     }
   };
 

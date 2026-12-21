@@ -77,15 +77,16 @@ versions stay below and on their releases.
 
 ## Mega Man Companion: version 0.11
 **Mega Man Maverick Hunter X** ([mmx pack](../packs/mmx/README.md) 1.7) now reads its progress from the game: the
-Mavericks beaten, each weapon with its energy, how many Heart Tanks, the Sub Tanks with their fill and the four armor
-parts, as well as life, max life and lives. Only the Hadouken is still ticked by hand. Mapped on a real save made on a
-PSP ([memory map](../packs/mmx/docs/RAM_MHX.md)). Installs over 0.1 to 0.10 (same signing key) and keeps your ROM
+Mavericks beaten, each weapon with its energy, how many Heart Tanks, the Sub Tanks with their fill, the four armor
+parts and the Hadouken, as well as life, max life and lives. MAP now has the remake's stage names and item places (its
+armor capsules are in other stages than on the SNES). Mapped on real saves made on a PSP
+([memory map](../packs/mmx/docs/RAM_MHX.md)). Installs over 0.1 to 0.10 (same signing key) and keeps your ROM
 folder, saves and save states.
 
 - Everything from 0.10 unchanged.
 - Test build: checked on a computer, not yet on a handheld.
 
-SHA-256 of Mega-Man-Companion-0.11.apk: `f55a427b352c10c3910ac85e47581fefe490764610080e20263fae2dcdbc7c71`
+SHA-256 of Mega-Man-Companion-0.11.apk: `dfcf24314b76fed5b758c24cb3fdc012ba485fff08d187bf28c6ecc41000a4f2`
 (signing certificate SHA-256: `406d75d08b36487903688ead62585f47daefaafb5987d7e44aeef833e1b04ad5`)
 
 ### Version 0.10

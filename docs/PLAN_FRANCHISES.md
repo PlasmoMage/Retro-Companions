@@ -72,6 +72,8 @@ On hold since Retro Companions 0.9 (packs as in that build). When it is picked u
 | mmcl | — | 0.1 | new: checklists for Mega Man 9-11, X7, X8, Command Mission, Network Transmission |
 | castlevania | 0.4 | 0.5 | NES trio, Super Castlevania IV, Dracula X (SNES), Bloodlines (Genesis), Game Boy trio, Symphony of the Night and Chronicles (PS1) |
 | cvcl | — | 0.1 | new: checklists for Lament of Innocence, Curse of Darkness, Lords of Shadow 1-2, Harmony of Despair, Judgment, ReBirth, Mirror of Fate |
+| zelda | 0.3 | 0.4 | The Legend of Zelda, Zelda II (NES), A Link to the Past (SNES) |
+| zcl | — | 0.1 | new: checklists for twelve Zelda games (GameCube, Wii, 3DS, Switch) |
 
 Also waiting in the app itself: the N64 and PSP cores (steps 9-11) are in the code and `app/pack.json` lists both
 systems, but no Retro Companions build has them yet. Nor the PS1 memory card (`pcsx_rearmed_memcard1`) and the Genesis fixes
@@ -123,17 +125,17 @@ Status: **done** (a pack exists), **now** (its system is in the app; Game Boy an
 
 | Games | System | Status |
 |---|---|---|
-| Link's Awakening DX, Oracle of Seasons, Oracle of Ages | GBC | done (live: `packs/zelda` in the one app, and `apps/zelda-gbc` until Z-4) |
-| The Legend of Zelda, Zelda II | NES | now |
-| A Link to the Past | SNES | now |
+| Link's Awakening DX, Oracle of Seasons, Oracle of Ages | GBC | done (live: `packs/zelda`; Zelda GBC Companion retired in Z-4) |
+| The Legend of Zelda, Zelda II | NES | done (Z-1, live) |
+| A Link to the Past | SNES | done (Z-1, live) |
 | Link's Awakening (Game Boy) | GB | now |
 | A Link to the Past & Four Swords, The Minish Cap | GBA | now |
 | Phantom Hourglass, Spirit Tracks | DS | now |
 | Ocarina of Time, Majora's Mask | N64 | N64 |
-| The Wind Waker, Four Swords Adventures, Twilight Princess | GC | checklist (for now) |
-| Skyward Sword | Wii | checklist (for now) |
-| Ocarina of Time 3D, Majora's Mask 3D, A Link Between Worlds, Tri Force Heroes | 3DS | checklist (for now) |
-| Breath of the Wild, Tears of the Kingdom, Link's Awakening (2019), Echoes of Wisdom | — | checklist |
+| The Wind Waker, Four Swords Adventures, Twilight Princess | GC | checklist: done (zcl) |
+| Skyward Sword | Wii | checklist: done (zcl) |
+| Ocarina of Time 3D, Majora's Mask 3D, A Link Between Worlds, Tri Force Heroes | 3DS | checklist: done (zcl) |
+| Breath of the Wild, Tears of the Kingdom, Link's Awakening (2019), Echoes of Wisdom | — | checklist: done (zcl) |
 
 ### Final Fantasy
 
@@ -145,8 +147,8 @@ Status: **done** (a pack exists), **now** (its system is in the app; Game Boy an
 | VII, VIII, IX, Tactics; Anthology (V, VI), Origins (I, II), Chronicles (IV) | PS1 | now |
 | III, IV (DS remakes), Tactics A2, Revenant Wings, Crystal Chronicles: Ring of Fates and Echoes of Time, The 4 Heroes of Light | DS | now |
 | I, II, IV Complete Collection, Tactics: War of the Lions, Crisis Core, Dissidia, Dissidia 012 | PSP | PSP (`docs/PLAN_MORE_SYSTEMS.md`, #18) |
-| Crystal Chronicles | GC | checklist (for now) |
-| Crystal Chronicles: The Crystal Bearers | Wii | checklist (for now) |
+| Crystal Chronicles | GC | checklist: done (zcl) |
+| Crystal Chronicles: The Crystal Bearers | Wii | checklist: done (zcl) |
 | X, X-2, XII, XIII, XIII-2, Lightning Returns, XV, XVI, VII Remake, VII Rebirth, Type-0 HD | — | checklist |
 
 ### Metroid
@@ -158,9 +160,9 @@ Status: **done** (a pack exists), **now** (its system is in the app; Game Boy an
 | Super Metroid | SNES | now |
 | Metroid Fusion, Zero Mission | GBA | now |
 | Metroid Prime Hunters | DS | now |
-| Metroid Prime, Prime 2: Echoes | GC | checklist (for now) |
-| Metroid Prime 3: Corruption, Other M | Wii | checklist (for now) |
-| Samus Returns, Federation Force | 3DS | checklist (for now) |
+| Metroid Prime, Prime 2: Echoes | GC | checklist: done (zcl) |
+| Metroid Prime 3: Corruption, Other M | Wii | checklist: done (zcl) |
+| Samus Returns, Federation Force | 3DS | checklist: done (zcl) |
 | Dread, Prime Remastered, Prime 4: Beyond | — | checklist |
 
 ### Kirby
@@ -173,9 +175,9 @@ Status: **done** (a pack exists), **now** (its system is in the app; Game Boy an
 | Nightmare in Dream Land, The Amazing Mirror | GBA | now |
 | Canvas Curse, Squeak Squad, Super Star Ultra, Mass Attack | DS | now |
 | Kirby 64: The Crystal Shards | N64 | N64 |
-| Kirby Air Ride | GC | checklist (for now) |
-| Kirby's Epic Yarn, Return to Dream Land | Wii | checklist (for now) |
-| Triple Deluxe, Planet Robobot | 3DS | checklist (for now) |
+| Kirby Air Ride | GC | checklist: done (zcl) |
+| Kirby's Epic Yarn, Return to Dream Land | Wii | checklist: done (zcl) |
+| Triple Deluxe, Planet Robobot | 3DS | checklist: done (zcl) |
 | Rainbow Curse, Star Allies, Forgotten Land, Return to Dream Land Deluxe | — | checklist |
 
 ## Order
@@ -195,7 +197,7 @@ Each line is one session; its prompt has the same label in `PROMPTS_FRANCHISES.m
 4. **CV-1** Castlevania app, NES trio · **CV-2** Super IV, Dracula X, Bloodlines · **CV-3** Game Boy trio, Symphony of
    the Night, Chronicles · **CV-4** checklists (including the Wii and 3DS games), then retire CV Companion (CV-1 to CV-4 done: Castlevania Companion 0.1, PR #16; CV Companion's final build waits for its signing key; the six GBA/DS games not re-checked with ROMs)
 5. **Z-1** Zelda app, NES pair, A Link to the Past · **Z-2** Link's Awakening (GB), the GBA pair · **Z-3** DS pair ·
-   **Z-4** checklists (including the GameCube, Wii and 3DS games), then retire Zelda GBC Companion
+   **Z-4** checklists (including the GameCube, Wii and 3DS games), then retire Zelda GBC Companion. Done: Z-1 (Zelda Companion 0.1; Oracle of Ages not yet run against a ROM) and Z-4
 6. **FF-1** Final Fantasy app; live reading for the SNES games · **FF-2** live reading for the NES and GBA games ·
    **FF-3** VII · **FF-4** VIII, IX · **FF-5** Tactics, Anthology, Origins, Chronicles · **FF-6** the DS games ·
    **FF-7** checklists (including the GameCube and Wii games), then retire FF Companion

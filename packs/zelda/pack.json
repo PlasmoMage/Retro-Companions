@@ -6,6 +6,7 @@
   "scripts": [
     "data.js",
     "classic.js",
+    "ds.js",
     "game.js"
   ],
   "tickHz": 6,
@@ -68,6 +69,12 @@
       "system": "gba",
       "code": "AZLE",
       "name": "The Legend of Zelda: A Link to the Past & Four Swords (GBA, USA)"
+    },
+    {
+      "id": 9,
+      "system": "nds",
+      "code": "AZEE",
+      "name": "The Legend of Zelda: Phantom Hourglass (DS, USA)"
     }
   ]
 }

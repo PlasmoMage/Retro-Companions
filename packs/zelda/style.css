@@ -1,7 +1,7 @@
 /* Zelda pack: each game's colour, hearts in quarters, item pills, dungeon cards, counters and the trading sequence.
    From the Zelda GBC Companion's page; class names start with z so they leave the shell's own alone. Colours come from
    the page's theme (assets/themes.css): each game's colour is one of its hues, so it reads in every theme. */
-.zg{--ac:var(--green)}.zg2{--ac:var(--blue)}.zg3{--ac:var(--orange)}.zg4{--ac:var(--green)}.zg5{--ac:var(--orange)}.zg6{--ac:var(--blue)}.zg7{--ac:var(--green)}.zg8{--ac:var(--blue)}
+.zg{--ac:var(--green)}.zg2{--ac:var(--blue)}.zg3{--ac:var(--orange)}.zg4{--ac:var(--green)}.zg5{--ac:var(--orange)}.zg6{--ac:var(--blue)}.zg7{--ac:var(--green)}.zg8{--ac:var(--blue)}.zg9{--ac:var(--blue)}
 .zg h3{color:var(--ac)}.zg .zr{color:var(--dim);font-weight:400;float:right}
 .zbig{font-size:22px;font-weight:700}
 .zlife{display:flex;align-items:center;gap:10px;flex-wrap:wrap}

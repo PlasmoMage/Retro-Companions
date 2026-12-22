@@ -41,7 +41,7 @@ function dunHtml(L) {
   if (!ok) h += '<div class="dim" style="margin-bottom:8px">Start a file to tick these off as you go.</div>';
   G.dungeons.forEach(function (d, k) {
     var s = ok ? L.dungeons[k] : null, flags = '';
-    if (s) {
+    if (s && !G.noFlags) {
       flags = [['Map', s.map], ['Compass', s.compass], [G.beak, s.beak], [G.bossKey, s.bossKey]].filter(function (f) { return f[0]; })
         .map(function (f) { return '<span' + (f[1] ? ' class="on"' : '') + '>' + esc(f[0]) + '</span>'; }).join('') +
         (s.keys == null ? '' : '<span' + (s.keys ? ' class="on"' : '') + '>' + s.keys + ' small key' + (s.keys === 1 ? '' : 's') + '</span>');

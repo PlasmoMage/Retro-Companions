@@ -165,14 +165,22 @@
       'The Medallions (Bombos, Ether, Quake) also open the entrances of Misery Mire and Turtle Rock.'
     ],
     read: function () {
-      var a = rd(0xF340, 0x50), z = rd(0x0000, 0x20), d = rd(0x040C, 1);
-      if (!a || !z || !d) return null;
+      var z = rd(0x0000, 0x20), d = rd(0x040C, 1);
+      if (!z || !d) return null;
+      return lttpRead(rd(0xF340, 0x50), z[0x10], !!z[0x1B], d[0]);
+    }
+  };
+
+  // The save block: 0x50 bytes that are 7EF340-7EF38F on the SNES. mod is the game mode (SNES 7E0010), inside is set
+  // indoors (7E001B) and dun the dungeon number (7E040C, 0xFF when in none; null when the version's is not mapped).
+  function lttpRead(a, mod, inside, dun) {
+      if (!a) return null;
       var m = function (o) { return a[o - 0xF340]; };
-      var maxHp = m(0xF36C), mod = z[0x10];
+      var maxHp = m(0xF36C);
       if (maxHp < 0x18 || maxHp > 0xA0 || mod < 6 || mod === 0x14) return { ok: false };
-      var L = { ok: true }, dun = d[0], inside = !!z[0x1B];
+      var L = { ok: true };
       var row = -1;
-      if (inside && dun !== 0xFF) LTTP_ROWS.forEach(function (r, k) { if (r.indexOf(dun >> 1) >= 0) row = k; });
+      if (inside && dun != null && dun !== 0xFF) LTTP_ROWS.forEach(function (r, k) { if (r.indexOf(dun >> 1) >= 0) row = k; });
       L.here = row;
       L.place = row >= 0 ? LTTP.dungeons[row][0] : inside ? 'Indoors' : m(0xF3CA) & 0x40 ? 'Dark World' : 'Light World';
       L.life = { q: Math.floor(m(0xF36D) / 2), max: maxHp >> 3 };
@@ -222,8 +230,21 @@
       ];
       L.notes = [];
       return L;
-    }
+  }
+
+  // A Link to the Past & Four Swords (GBA) keeps the SNES save block in the same order, at 0xA320 (EWRAM 02002320);
+  // the game mode is at 0x2BDC (IWRAM 03002BDC: 07 indoors, 09 outdoors, 0E in a text box) and the indoor flag at
+  // 0x2BE2. Checked with tests/probe.c on the USA ROM. The dungeon number is not mapped, so the page does not say
+  // which dungeon Link is in.
+  var LTTPGBA = {};
+  Object.keys(LTTP).forEach(function (k) { LTTPGBA[k] = LTTP[k]; });
+  LTTPGBA.title = 'A Link to the Past (GBA)'; LTTPGBA.short = 'Link to the Past GBA';
+  LTTPGBA.tips = LTTP.tips.concat(['Four Swords, the multiplayer game on the same cartridge, has no page: it needs two to four players and saves nothing the page reads.']);
+  LTTPGBA.read = function () {
+    var z = rd(0x2BDC, 8);
+    if (!z) return null;
+    return lttpRead(rd(0xA320, 0x50), z[0], !!z[6], null);
   };
 
-  ZG.GAMES[4] = Z1; ZG.GAMES[5] = Z2; ZG.GAMES[6] = LTTP;
+  ZG.GAMES[4] = Z1; ZG.GAMES[5] = Z2; ZG.GAMES[6] = LTTP; ZG.GAMES[8] = LTTPGBA;
 })();

@@ -70,9 +70,12 @@ On hold since Retro Companions 0.9 (packs as in that build). When it is picked u
 | mmsf | — | 0.2 | new: Star Force 1-3, every version (DS) |
 | mml | — | 0.2 | new: Legends 1-2, Tron Bonne (PS1), Mega Man 64 (N64) |
 | mmcl | — | 0.1 | new: checklists for Mega Man 9-11, X7, X8, Command Mission, Network Transmission |
+| castlevania | 0.4 | 0.5 | NES trio, Super Castlevania IV, Dracula X (SNES), Bloodlines (Genesis), Game Boy trio, Symphony of the Night and Chronicles (PS1) |
+| cvcl | — | 0.1 | new: checklists for Lament of Innocence, Curse of Darkness, Lords of Shadow 1-2, Harmony of Despair, Judgment, ReBirth, Mirror of Fate |
 
 Also waiting in the app itself: the N64 and PSP cores (steps 9-11) are in the code and `app/pack.json` lists both
-systems, but no Retro Companions build has them yet.
+systems, but no Retro Companions build has them yet. Nor the PS1 memory card (`pcsx_rearmed_memcard1`) and the Genesis fixes
+(American console, palette after a state load) from Castlevania Companion 0.1.
 
 ## The games
 
@@ -105,16 +108,16 @@ Status: **done** (a pack exists), **now** (its system is in the app; Game Boy an
 |---|---|---|
 | Circle of the Moon, Harmony of Dissonance, Aria of Sorrow | GBA | done (live) |
 | Dawn of Sorrow, Portrait of Ruin, Order of Ecclesia | DS | done (live) |
-| Castlevania, II: Simon's Quest, III: Dracula's Curse | NES | now |
-| Super Castlevania IV, Dracula X | SNES | now |
-| Bloodlines | Genesis | now |
-| The Castlevania Adventure, II: Belmont's Revenge, Legends | GB | now |
-| Symphony of the Night, Chronicles | PS1 | now |
+| Castlevania, II: Simon's Quest, III: Dracula's Curse | NES | done (live; not yet: Simon's Quest life, III sub-stage) |
+| Super Castlevania IV, Dracula X | SNES | done (live) |
+| Bloodlines | Genesis | done (live; not yet: weapon level) |
+| The Castlevania Adventure, II: Belmont's Revenge, Legends | GB | done (live; Belmont's Revenge and Legends: hearts and time only so far) |
+| Symphony of the Night, Chronicles | PS1 | done (live; not yet: SotN map % and inverted castle, Chronicles sub-weapon) |
 | Castlevania (64), Legacy of Darkness | N64 | N64 |
 | Dracula X Chronicles (Rondo of Blood, Symphony of the Night) | PSP | PSP |
-| Judgment, The Adventure ReBirth | Wii | checklist (for now) |
-| Lords of Shadow: Mirror of Fate | 3DS | checklist (for now) |
-| Lament of Innocence, Curse of Darkness, Lords of Shadow 1-2, Harmony of Despair | — | checklist |
+| Judgment, The Adventure ReBirth | Wii | checklist: done (cvcl) |
+| Lords of Shadow: Mirror of Fate | 3DS | checklist: done (cvcl) |
+| Lament of Innocence, Curse of Darkness, Lords of Shadow 1-2, Harmony of Despair | — | checklist: done (cvcl) |
 
 ### The Legend of Zelda
 
@@ -190,7 +193,7 @@ Each line is one session; its prompt has the same label in `PROMPTS_FRANCHISES.m
    **MM-4** Zero 1-4 · **MM-5** DS: ZX, ZX Advent, Star Force 1-3 · **MM-6** Legends 1-2, Tron Bonne ·
    **MM-7** checklists (including the GameCube games), then retire MM, MMX and MMBN Companion (MM-1 to MM-7 done: Mega Man Companion 0.8; the old apps' final builds wait for their signing keys)
 4. **CV-1** Castlevania app, NES trio · **CV-2** Super IV, Dracula X, Bloodlines · **CV-3** Game Boy trio, Symphony of
-   the Night, Chronicles · **CV-4** checklists (including the Wii and 3DS games), then retire CV Companion
+   the Night, Chronicles · **CV-4** checklists (including the Wii and 3DS games), then retire CV Companion (CV-1 to CV-4 done: Castlevania Companion 0.1, PR #16; CV Companion's final build waits for its signing key; the six GBA/DS games not re-checked with ROMs)
 5. **Z-1** Zelda app, NES pair, A Link to the Past · **Z-2** Link's Awakening (GB), the GBA pair · **Z-3** DS pair ·
    **Z-4** checklists (including the GameCube, Wii and 3DS games), then retire Zelda GBC Companion
 6. **FF-1** Final Fantasy app; live reading for the SNES games · **FF-2** live reading for the NES and GBA games ·

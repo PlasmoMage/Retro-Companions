@@ -79,7 +79,7 @@ Test build: checked on a computer, not yet on a handheld.
 | Crash Bandicoot | Crash Bandicoot, Crash Bandicoot 2: Cortex Strikes Back, Crash Bandicoot 3: Warped (PS1, USA) | Live: [packs/crash](../packs/crash/README.md) |
 | Digimon World | Digimon World 1, 2 and 3, Digimon Digital Card Battle (PS1, USA) | Live: [packs/digimon](../packs/digimon/README.md) |
 | Resident Evil | Resident Evil 2, Leon's disc (PS1, USA) | Live: [packs/re](../packs/re/README.md) |
-| Zelda GBC | Link's Awakening DX, Oracle of Ages, Oracle of Seasons (GBC, USA) | Live, as in the [Zelda GBC Companion](../apps/zelda-gbc/README.md): [packs/zelda](../packs/zelda/README.md) |
+| Zelda | The Legend of Zelda, Zelda II (NES), A Link to the Past (SNES), Link's Awakening DX, Oracle of Ages, Oracle of Seasons (GBC); USA | Live: [packs/zelda](../packs/zelda/README.md) |
 
 ## Versions
 

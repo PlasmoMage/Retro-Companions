@@ -8,8 +8,9 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
 | Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.11.apk](mega-man/Mega-Man-Companion-0.11.apk) |
 | Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.1.apk](castlevania-companion/Castlevania-Companion-0.1.apk) |
+| Zelda Companion (NES, SNES, GBC; six games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.1.apk](zelda-companion/Zelda-Companion-0.1.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
-| 2. The Legend of Zelda (GBC) | `zelda/` | [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk); also in Retro Companions 0.9 ([pack](../packs/zelda/README.md)) |
+| 2. The Legend of Zelda (GBC) | `zelda/` | Retired, use Zelda Companion ([moving saves](#moving-from-zelda-gbc-companion-to-zelda-companion)); last: [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
 | 4. Mega Man Battle Network (GBA) | `battle-network/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMBN-Companion-0.3.apk](battle-network/MMBN-Companion-0.3.apk) |
 | 5. Kirby (NES/GB/GBC/GBA) | `kirby/` | Planned |
@@ -94,6 +95,42 @@ It works as for Mega Man above:
   extension) or as `castlevania-N.srm`, and `states/cN/` likewise.
 - Ticks and settings don't carry over. Both apps use the same mGBA and melonDS builds, so the states should load; if one
   doesn't, the battery save does.
+
+## Moving from Zelda GBC Companion to Zelda Companion
+
+Zelda Companion plays the three games Zelda GBC Companion did, so Zelda GBC Companion is retired; it gets no new
+version (no EXPORT SAVES), and keeps working as it is. They install side by side (`com.plasmomage.zeldagbc` and
+`com.plasmomage.zeldacompanion`): keep the old one until your saves are across.
+
+- Zelda GBC Companion 0.2 keeps each game's battery save as `saves/la.sav`, `saves/ages.sav` and `saves/seasons.sav`
+  and its states in `states/g1/` ... `states/g3/`, in the app's private storage, which Android gives no way to copy out
+  without root.
+- **Without root:** a save can't be moved. Finish a file you are in the middle of in the old app, or start it again in
+  Zelda Companion.
+- **With root:** copy `saves/la.sav` (or `ages.sav`, `seasons.sav`) into Zelda Companion's save folder as `NAME.srm`,
+  NAME being the ROM's file name without its extension. The battery save is the cartridge's own memory, the same bytes
+  in both apps. States don't carry over (the two apps build SameBoy differently); ticks and settings don't either.
+
+## Zelda Companion: version 0.1
+The Zelda franchise app: six games read live, and checklists for twelve that no emulator here plays. Android 7.0 or
+newer, arm64. Installs next to Zelda GBC Companion, which it replaces.
+
+- **NES:** The Legend of Zelda (both revisions): hearts and containers, rupees, keys, bombs, every item with its level,
+  the eight Triforce pieces, and each level's map and compass. Zelda II: life and magic, experience and the next level,
+  attack, magic and life levels, the eight items, the eight spells, crystals placed, heart and magic containers.
+- **SNES:** A Link to the Past: hearts, rupees, magic, every item, sword, shield and mail, the four bottles, pendants
+  and crystals, heart pieces, and each dungeon's map, compass, big key and small keys; the place you are in.
+- **Game Boy Color:** Link's Awakening DX, Oracle of Ages and Oracle of Seasons, as in Zelda GBC Companion 0.2.
+- **Checklists (no ROM):** The Wind Waker, Four Swords Adventures, Twilight Princess, Skyward Sword, Ocarina of Time 3D,
+  A Link Between Worlds, Majora's Mask 3D, Tri Force Heroes, Breath of the Wild, Link's Awakening (2019), Tears of the
+  Kingdom and Echoes of Wisdom.
+- Not read yet: which palace holds each crystal in Zelda II and which dungeon gave each crystal in A Link to the Past
+  (both are counted). Still to come: Link's Awakening (Game Boy), A Link to the Past & Four Swords and The Minish Cap
+  (GBA), Phantom Hourglass and Spirit Tracks (DS).
+- Test build: checked on a computer with the games (`tests/probe.c`), not yet on a handheld.
+
+SHA-256 of Zelda-Companion-0.1.apk: `46ffe0ad9ab5acbf2b9fd648dae814a1e9c3ad1462d1f76f12d801988a930d70`
+Signing certificate SHA-256: `9320b1f7e62af192c92f01fd64d35b5fb00beb6990c705a280d85b3a1b9ce455`
 
 ## Castlevania Companion: version 0.1
 The Castlevania franchise app: seventeen games read live, from the NES to the DS, and checklists for the ones no

@@ -13,7 +13,7 @@ Each franchise app has its own application id, so it installs next to Retro Comp
 |---|---|---|---|---|---|
 | [megaman.json](megaman.json) | Mega Man Companion | `com.plasmomage.megamancompanion` | mm, mmx, mmz, mmzx, mmsf, mml, mmbn, mmcl | NES, SNES, GBA, DS, PS1, GB | Arcade Neon |
 | [castlevania.json](castlevania.json) | Castlevania Companion | `com.plasmomage.castlevaniacompanion` | castlevania, cvcl | NES, SNES, Genesis, GBA, DS, PS1, GB | Gothic Classic |
-| [zelda.json](zelda.json) | Zelda Companion | `com.plasmomage.zeldacompanion` | zelda | NES, SNES, GBA, DS, GB | Arcane Grimoire |
+| [zelda.json](zelda.json) | Zelda Companion | `com.plasmomage.zeldacompanion` | zelda, zcl | NES, SNES, GBA, DS, GB | Arcane Grimoire |
 | [finalfantasy.json](finalfantasy.json) | Final Fantasy Companion | `com.plasmomage.finalfantasycompanion` | ff | NES, SNES, GBA, DS, PS1, GB | Arcane Grimoire |
 | [metroid.json](metroid.json) | Metroid Companion | `com.plasmomage.metroidcompanion` | metroid (not a pack yet) | NES, SNES, GBA, DS, GB | Arcade Neon |
 | [kirby.json](kirby.json) | Kirby Companion | `com.plasmomage.kirbycompanion` | kirby (not a pack yet) | NES, SNES, GBA, DS, GB | Retro Pixel |
@@ -44,7 +44,8 @@ always wins. The all-in-one app starts in Modern Slate.
 
 Icons: the project owner supplies each app's icon (no publisher logos or character art). Until then the build uses the
 one app's icon. Mega Man Companion's (0.2 on) is `megaman-icon/`, drawn from plain shapes (a life bar, a charged shot,
-a bolt) by `tools/megaman_icon.py`; replace that folder to change it.
+a bolt) by `tools/megaman_icon.py`; Zelda Companion's is `zelda-icon/`, drawn the same way (a sword, three hearts, a key)
+by `tools/zelda_icon.py`. Replace a folder to change it.
 
 ## Building
 

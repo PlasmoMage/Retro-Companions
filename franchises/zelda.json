@@ -5,8 +5,8 @@
   "version": "0.1",
   "keystore": "zeldacompanion",
   "agent": "ZeldaCompanion",
-  "icon": null,
-  "packs": ["zelda"],
+  "icon": "zelda-icon",
+  "packs": ["zelda", "zcl"],
   "systems": ["nes", "snes", "gba", "nds", "gb"],
   "theme": "grimoire"
 }

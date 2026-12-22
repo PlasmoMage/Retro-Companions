@@ -166,3 +166,20 @@ Offsets into main RAM (80000000).
 
 Not mapped: the sub-weapon (none was in reach in stage 1), Arrange Mode.
 PS1 games found no memory card before this release: native/l2core.c now sets PCSX ReARMed's `pcsx_rearmed_memcard1`.
+
+### Castlevania: Symphony of the Night (PS1, USA; serial SLUS-00067)
+Offsets into main RAM (80000000). The probe played Richter's prologue to Alucard's start (Richter's life at 97BA0 and
+Dracula's at 76ED6 and then 77282 were found on the way, and poked to get through the fight).
+
+| Offset | What | How checked |
+| --- | --- | --- |
+| 97BA0 ... 97BB4 | HP, max HP, hearts, max hearts, MP, max MP (32-bit each) | the menu: 70/70, 10/50, 20/20; HP poked to 5: the bar |
+| 97BB8 ... 97BC4 | STR, CON, INT, LCK | the menu: 7, 6, 6, 6 |
+| 97BC8 ... 97BD4 | the bonuses from equipment to the same four | the menu: STR 7+4, CON 6+10 |
+| 97BE8 / 97BEC / 97BF0 | level, EXP, gold | poked: the menu showed them (EXP 1234 levelled Alucard up) |
+| 3C760 | rooms seen (the menu's ROOMS) | walking from room to room: 1 → 2 → 3, the menu showed 3 |
+| 97C00 ... 97C18 | equipment: right hand, left hand, head, body, cloak, two accessories (32-bit IDs) | every ID poked in and its name read off the Equip screen: hands 0-168, the rest 0-89 |
+| 97964 + n | relic n owned (1 or 3: owned, 3 is turned on) | each byte poked: the Relics screen showed that relic; 23 and 24 never show |
+
+Not mapped: the map percentage (the page shows the rooms count it is made from), the inverted castle (the probe did not
+get that far), the familiars' levels.

@@ -7,7 +7,7 @@
   "keystore": "cvcompanion",
   "agent": "CVCompanion",
   "filePrefix": "c",
-  "scripts": ["names.js", "data.js", "classic.js", "game.js"],
+  "scripts": ["names.js", "data.js", "classic.js", "sotn.js", "game.js"],
   "tickHz": 4,
   "writesMemory": false,
   "games": [
@@ -26,6 +26,7 @@
     { "id": 13, "system": "gb", "header": "CASTLEVANIA ADVE", "checksum": "6858", "name": "The Castlevania Adventure (Game Boy, USA)" },
     { "id": 14, "system": "gb", "header": "CASTLEVANIA2 BEL", "checksum": "31E8", "name": "Castlevania II: Belmont's Revenge (Game Boy, USA and Europe)" },
     { "id": 15, "system": "gb", "header": "CASTLEVANIA", "checksum": "66F5", "name": "Castlevania Legends (Game Boy, USA and Europe)" },
-    { "id": 16, "system": "psx", "serial": "SLUS-01384", "name": "Castlevania Chronicles (PS1, USA)" }
+    { "id": 16, "system": "psx", "serial": "SLUS-01384", "name": "Castlevania Chronicles (PS1, USA)" },
+    { "id": 17, "system": "psx", "serial": "SLUS-00067", "name": "Castlevania: Symphony of the Night (PS1, USA)" }
   ]
 }

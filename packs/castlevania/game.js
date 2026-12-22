@@ -1,5 +1,5 @@
 (function () {
-// The Castlevania pack (the classic games in classic.js; Harmony of Dissonance, Circle of the Moon, Aria of Sorrow for the GBA; Dawn of Sorrow, Portrait of
+// The Castlevania pack (the classic games in classic.js; Symphony of the Night in sotn.js; Harmony of Dissonance, Circle of the Moon, Aria of Sorrow for the GBA; Dawn of Sorrow, Portrait of
 // Ruin, Order of Ecclesia for the DS; USA releases): the STATUS, COLLECT, EXTRAS and HELP pages. GPL-3.0-or-later.
 // Addresses and lists are in data.js (CV) and names.js (CVDATA). The shell (assets/shell.js) does the rest; see docs/TEMPLATE.md.
 'use strict';
@@ -17,6 +17,7 @@ function nib(b, i) { return (b[i >> 1] >> ((i & 1) * 4)) & 15; }      // 4-bit c
 function readLive() {
   if (!G) return null;
   if (G.kind === 'classic') return readClassic();
+  if (G.kind === 'sotn') return readSotn();
   var L = { state: u8(G.state[0]), hp: u16(G.hp[0]) };
   L.inGame = L.state === G.state[1] || (G.kind === 'por' && L.state === 7);  // PoR: 7 is the pause screen
   if (G.hp[1] !== undefined) L.hpMax = u16(G.hp[1]);
@@ -253,6 +254,48 @@ function classicExtras() {
   return '<div class="dim">This game keeps no collection beyond what STATUS shows: the stage, the whip and the sub-weapon.</div>';
 }
 
+// ---------------------------------------------------------------- Symphony of the Night (kind 'sotn', sotn.js)
+function i32(o) { return u32(o) | 0; }
+function readSotn() {
+  var L = { st: [] };
+  for (var i = 0; i < 14; i++) L.st.push(i32(G.stats + i * 4));
+  L.lv = i32(G.lv); L.exp = i32(G.exp); L.gold = i32(G.gold); L.rooms = u16(G.rooms);
+  L.eq = G.slots.map(function (s, i) { return i32(G.equip + i * 4); });
+  var top = G.relics.list[G.relics.list.length - 1][0];
+  L.rel = bytes(G.relics.at, top + 1);
+  L.started = L.st[1] > 0 && L.st[1] < 10000 && L.lv > 0 && L.lv < 100;
+  return L;
+}
+function sotnRelics() { return G.relics.list.map(function (r) { return [r[1], live.rel[r[0]] > 0]; }); }
+function sotnStatus() {
+  var L = live, s = L.st, h = '';
+  if (!L.started) return wait();
+  h += '<div class="card"><div class="top"><b>Alucard · Lv ' + L.lv + '</b><span>Rooms ' + L.rooms + '</span></div></div>';
+  h += bar('HP', s[0], s[1]) + bar('MP', s[4], s[5]) + bar('Hearts', s[2], s[3]);
+  var nm = ['STR', 'CON', 'INT', 'LCK'];
+  h += pills(nm.map(function (n, i) { return [n + ' ' + s[6 + i] + (s[10 + i] ? (s[10 + i] > 0 ? ' +' : ' ') + s[10 + i] : ''), true]; }));
+  h += pills([['EXP ' + L.exp, true], ['Gold ' + L.gold, true]]);
+  h += '<h3>Equipment</h3><div class="list">' + G.slots.map(function (slot, i) {
+    var id = L.eq[i], list = i < 2 ? G.hand : G.wear, n = list[id];
+    if (n === undefined) n = 'Item ' + id;
+    return '<div class="wrow' + (n ? '' : ' off') + '"><span>' + esc(slot) + '</span><em>' + esc(n || (i < 2 ? 'Empty hand' : '—')) + '</em></div>';
+  }).join('') + '</div>';
+  var fam = G.familiars.filter(function (f) { return live.rel[f[0]] > 0; });
+  h += '<h3>Familiars</h3>' + pills(fam.length ? fam.map(function (f) { return [f[1], true]; }) : [['No card relic yet', false]]);
+  return h;
+}
+function sotnCollect() {
+  if (!live || !live.started) return wait();
+  return section('Relics', sotnRelics()) +
+    section('Familiars', G.familiars.map(function (f) { return [f[1], live.rel[f[0]] > 0]; })) +
+    '<div class="dim">Rooms seen: ' + live.rooms + ' (the ROOMS count of the menu).</div>';
+}
+function sotnExtras() {
+  if (!live || !live.started) return wait();
+  var miss = sotnRelics().filter(function (x) { return !x[1]; });
+  return '<h3>Relics still to find (' + miss.length + ')</h3>' + (miss.length ? pills(miss) : '<div class="dim">Every relic is yours.</div>');
+}
+
 // ---------------------------------------------------------------- HELP
 function helpHtml() {
   var h = '<h3>Tips</h3><ul>' + G.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
@@ -265,7 +308,7 @@ window.PACK = {
   pages: [{ id: 'status', label: 'STATUS', short: 'STAT', icon: 'status' }, { id: 'collect', label: 'COLLECT', short: 'ITEMS', icon: 'items' },
           { id: 'extras', label: 'EXTRAS', short: 'MORE', icon: 'guide' }, { id: 'help', label: 'HELP', icon: 'help' }],
   cover: {
-    norom: 'Choose your Castlevania ROM to begin: Castlevania, Simon\'s Quest or Dracula\'s Curse (NES), Super Castlevania IV or Dracula X (SNES), Bloodlines (Genesis), The Adventure, Belmont\'s Revenge or Legends (Game Boy), Chronicles (PS1), Harmony of Dissonance, Circle of the Moon or Aria of Sorrow (GBA), or Dawn of Sorrow, Portrait of Ruin or Order of Ecclesia (DS). USA releases.',
+    norom: 'Choose your Castlevania ROM to begin: Castlevania, Simon\'s Quest or Dracula\'s Curse (NES), Super Castlevania IV or Dracula X (SNES), Bloodlines (Genesis), The Adventure, Belmont\'s Revenge or Legends (Game Boy), Chronicles or Symphony of the Night (PS1), Harmony of Dissonance, Circle of the Moon or Aria of Sorrow (GBA), or Dawn of Sorrow, Portrait of Ruin or Order of Ecclesia (DS). USA releases.',
     badrom: 'That file is not one of the Castlevania games this app knows (USA releases).'
   },
   disclaimer: 'Fan-made and not affiliated with Konami, Nintendo, Sega or Sony. No game files are included: you use your own.',
@@ -273,10 +316,12 @@ window.PACK = {
   update: function () {
     live = readLive();
     if (!live || !live.started) return '';
+    if (G.kind === 'sotn') return 'Lv ' + live.lv + ' · ' + live.rooms + (live.rooms === 1 ? ' room' : ' rooms');
     if (G.kind === 'classic') return G.stage ? stageName(live.stage) : G.clock ? (live.night ? 'Night' : 'Day') : '';
     return G.area && G.area[1][live.area] ? G.area[1][live.area] : '';
   },
   html: function (p) {
+    if (G && G.kind === 'sotn') return p === 'status' ? sotnStatus() : p === 'collect' ? sotnCollect() : p === 'extras' ? sotnExtras() : p === 'help' ? helpHtml() : '';
     if (G && G.kind === 'classic') return p === 'status' ? classicStatus() : p === 'collect' ? classicCollect() : p === 'extras' ? classicExtras() : p === 'help' ? helpHtml() : '';
     return !G ? '' : p === 'status' ? statusHtml() : p === 'collect' ? collectHtml() : p === 'extras' ? extrasHtml() : p === 'help' ? helpHtml() : ''; },
   click: function () { return false; }

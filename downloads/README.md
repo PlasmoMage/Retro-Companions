@@ -7,13 +7,14 @@ the old one and keeps your ROM, saves and save states. No game files are include
 |---|---|---|
 | Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
 | Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.11.apk](mega-man/Mega-Man-Companion-0.11.apk) |
+| Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.1.apk](castlevania-companion/Castlevania-Companion-0.1.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk); also in Retro Companions 0.9 ([pack](../packs/zelda/README.md)) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
 | 4. Mega Man Battle Network (GBA) | `battle-network/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMBN-Companion-0.3.apk](battle-network/MMBN-Companion-0.3.apk) |
 | 5. Kirby (NES/GB/GBC/GBA) | `kirby/` | Planned |
 | 6. Final Fantasy (NES/SNES/GBA) | `final-fantasy/` | [FF-Companion-0.3.apk](final-fantasy/FF-Companion-0.3.apk) |
-| 7. Castlevania (GBA/NDS) | `castlevania/` | [CV-Companion-0.3.apk](castlevania/CV-Companion-0.3.apk) |
+| 7. Castlevania (GBA/NDS) | `castlevania/` | Retired, use Castlevania Companion ([moving saves](#moving-from-cv-companion-to-castlevania-companion)); last: [CV-Companion-0.3.apk](castlevania/CV-Companion-0.3.apk) |
 | 8. Spyro the Dragon (PS1) | in the one app | Retro Companions 0.8 ([pack](../packs/spyro/README.md)) |
 | 9. Resident Evil (PS1) | in the one app | Retro Companions 0.9 ([pack](../packs/re/README.md)) |
 | 10. Crash Bandicoot (PS1) | in the one app | Retro Companions 0.9 ([pack](../packs/crash/README.md)) |
@@ -74,6 +75,50 @@ Mega Man Companion.
 The final versions are built from this repository (`PACK=mm`, `PACK=mmx` and `PACK=mmbn tools/build_apk.sh`) but are
 not published yet: each needs its app's own signing key, which is kept out of the repository. The last published
 versions stay below and on their releases.
+
+## Moving from CV Companion to Castlevania Companion
+
+Castlevania Companion plays the six games CV Companion did, so CV Companion is retired. They install side by side
+(`com.plasmomage.cvcompanion` and `com.plasmomage.castlevaniacompanion`): keep the old one until your saves are across.
+It works as for Mega Man above:
+
+- CV Companion 0.3 keeps each game's battery save as `saves/c1.srm` ... `c6.srm` and its states in `states/c1/` ...
+  `states/c6/`, in the app's private storage, which Android gives no way to copy out without root.
+- **With its final version** (CV Companion 0.5, with EXPORT SAVES; built from this repository with
+  `PACK=castlevania tools/build_apk.sh` and its own signing key, not published yet): choose a ROM folder and a save folder
+  in Castlevania Companion, update CV Companion, open any game, tap ⚙ → EXPORT SAVES TO A FOLDER and choose Castlevania
+  Companion's save folder. Each game is written as `castlevania-N.srm` and `states/castlevania-N/` (`castlevania-1` is
+  Harmony of Dissonance ... `castlevania-6` Order of Ecclesia), and the first time that game starts in Castlevania
+  Companion with no saves of its own it takes them.
+- **With root:** copy `saves/cN.srm` into the save folder as `NAME.srm` (NAME being the ROM's file name without its
+  extension) or as `castlevania-N.srm`, and `states/cN/` likewise.
+- Ticks and settings don't carry over. Both apps use the same mGBA and melonDS builds, so the states should load; if one
+  doesn't, the battery save does.
+
+## Castlevania Companion: version 0.1
+The Castlevania franchise app: seventeen games read live, from the NES to the DS, and checklists for the ones no
+emulator here plays. Android 7.0 or newer, arm64. Installs next to CV Companion, which it replaces.
+
+- **NES:** Castlevania, Simon's Quest and Dracula's Curse: life, hearts, lives, time, whip, sub-weapon, the block you are
+  in; Simon's Quest's level, EXP, day and night, Dracula's remains and Simon's items; Dracula's Curse's partner.
+- **SNES:** Super Castlevania IV (whip, sub-weapon, block) and Dracula X. **Genesis:** Bloodlines (John or Eric, life,
+  gems, sub-weapon, stage).
+- **Game Boy:** The Castlevania Adventure (life, lives, time, whip, stage), Belmont's Revenge and Legends (hearts and
+  time).
+- **PS1:** Symphony of the Night (level, HP, MP, hearts, the four stats with their bonuses, EXP, gold, the equipment by
+  name, rooms seen, every relic, the familiars) and Chronicles (life, hearts, lives, time, stage).
+- **GBA and DS:** Harmony of Dissonance, Circle of the Moon, Aria of Sorrow, Dawn of Sorrow, Portrait of Ruin and Order of
+  Ecclesia, as in CV Companion 0.3.
+- **Checklists** (no ROM): Lament of Innocence, Curse of Darkness, Lords of Shadow 1 and 2, Harmony of Despair, Judgment,
+  The Adventure ReBirth and Mirror of Fate.
+- Gothic Classic theme by default; the other four in SETTINGS.
+- Fixed in the shared app: PS1 games had no memory card (they now get one in slot 1, kept as the game's save), and
+  Genesis save states loaded to a black screen.
+- Not mapped yet: see the [pack page](../packs/castlevania/README.md#not-mapped-yet).
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Castlevania-Companion-0.1.apk: `2b46ca8ff73723e321a5b1bce1f7fc11c7c491db680e8a6a4c1c5b3e4a948977`
+(signing certificate SHA-256: `3193d34eb272581a04578364a591bb7c4cdbad9e600d5fd5f27f7967b19cb92a`)
 
 ## Mega Man Companion: version 0.11
 **Mega Man Maverick Hunter X** ([mmx pack](../packs/mmx/README.md) 1.7) now reads its progress from the game: the
@@ -347,6 +392,8 @@ Retroid Pocket Duo and similar).
 SHA-256 of FF-Companion-0.3.apk: `f4c42415f20d3f60d1ea8d4d4485051f747b6dd05c7931209bedd9b5a2a7cf2a`
 
 ## Castlevania: version 0.3
+Retired: use Castlevania Companion ([moving saves](#moving-from-cv-companion-to-castlevania-companion)).
+
 New in 0.3: its own app icon. Installs over 0.1 and 0.2 (same signing key) and keeps your saves and save states.
 
 SHA-256 of CV-Companion-0.3.apk: `db1ebfa836cc70b08fce2d87151b8083c9264ef17b870be63d7a951320e48adf`

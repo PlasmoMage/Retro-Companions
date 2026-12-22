@@ -1,7 +1,7 @@
 {
   "id": "castlevania",
   "name": "Castlevania Companion",
-  "about": "Castlevania games (USA): Castlevania, Simon's Quest and Dracula's Curse (NES); Super Castlevania IV and Dracula X (SNES), read live: life, hearts, sub-weapon, whip, stage, partner, Dracula's remains, day and night. Harmony of Dissonance, Circle of the Moon and Aria of Sorrow (GBA); Dawn of Sorrow, Portrait of Ruin and Order of Ecclesia (DS). Status, souls and other collections, bosses and quests read live.",
+  "about": "Seventeen Castlevania games (USA), read live: Castlevania, Simon's Quest and Dracula's Curse (NES); Super Castlevania IV and Dracula X (SNES); Bloodlines (Genesis); The Adventure, Belmont's Revenge and Legends (Game Boy): life, hearts, sub-weapon, whip, stage, partner, Dracula's remains, day and night. Symphony of the Night (PS1): stats, equipment, relics, familiars, rooms; Chronicles (PS1). Harmony of Dissonance, Circle of the Moon and Aria of Sorrow (GBA); Dawn of Sorrow, Portrait of Ruin and Order of Ecclesia (DS): status, souls and other collections, bosses and quests.",
   "appId": "com.plasmomage.cvcompanion",
   "version": "0.5",
   "keystore": "cvcompanion",

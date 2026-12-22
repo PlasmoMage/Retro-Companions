@@ -54,6 +54,7 @@ Fan-made and unofficial.
 | Companion | Systems | What it does | Latest |
 |---|---|---|---|
 | Mega Man Companion | NES, SNES, GB, GBC, GBA, DS, PS1, N64, PSP | Mega Man 1-8, I-V (Game Boy), Mega Man & Bass, Mega Man Powered Up, Mega Man X1-X6, Maverick Hunter X, Mega Man Zero 1-4, Mega Man ZX and ZX Advent, Mega Man Star Force 1-3 (every version), Mega Man Legends 1 and 2, Mega Man 64 (The Misadventures of Tron Bonne recognised, not read yet) and all ten Battle Network games, read live, as in the [mm](packs/mm/README.md), [mmx](packs/mmx/README.md), [mmz](packs/mmz/README.md), [mmzx](packs/mmzx/README.md), [mmsf](packs/mmsf/README.md), [mml](packs/mml/README.md) and [mmbn](packs/mmbn/README.md) packs; checklists (no ROM) for Mega Man 9-11, X7, X8, X: Command Mission and Network Transmission ([mmcl](packs/mmcl/README.md)). Replaces MM, MMX and MMBN Companion | [0.11](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/mega-man/Mega-Man-Companion-0.11.apk) |
+| Castlevania Companion | NES, SNES, Genesis, GB, GBA, DS, PS1 | Castlevania, Simon's Quest and Dracula's Curse (NES), Super Castlevania IV and Dracula X (SNES), Bloodlines (Genesis), The Castlevania Adventure, Belmont's Revenge and Legends (Game Boy), Symphony of the Night and Chronicles (PS1), and the six GBA and DS games, read live, as in the [castlevania](packs/castlevania/README.md) pack; checklists (no ROM) for Lament of Innocence, Curse of Darkness, Lords of Shadow 1 and 2, Harmony of Despair, Judgment, The Adventure ReBirth and Mirror of Fate ([cvcl](packs/cvcl/README.md)). Replaces CV Companion | [0.1](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania-companion/Castlevania-Companion-0.1.apk) |
 
 ### Per-series companions
 
@@ -68,7 +69,7 @@ these APKs get no new versions; they stay here and keep working.
 | 4 | [Mega Man Battle Network](packs/mmbn/README.md) | GBA | All ten games: folders, library, Navis, read live from save and ROM | Retired, use Mega Man Companion ([moving saves](downloads/README.md#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/battle-network/MMBN-Companion-0.3.apk) |
 | 5 | Kirby | NES / GB / GBC / GBA | | Planned |
 | 6 | [Final Fantasy](packs/ff/README.md) | NES / SNES / GBA | Nine games: party, collections, story path (ticked by hand) | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy/FF-Companion-0.3.apk) |
-| 7 | [Castlevania](packs/castlevania/README.md) | GBA / NDS | Six games, read live: status, souls, glyphs, relics, quests | [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania/CV-Companion-0.3.apk) |
+| 7 | [Castlevania](packs/castlevania/README.md) | GBA / NDS | Six games, read live: status, souls, glyphs, relics, quests | Retired, use Castlevania Companion ([moving saves](downloads/README.md#moving-from-cv-companion-to-castlevania-companion)); last: [0.3](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania/CV-Companion-0.3.apk) |
 | 8 | [Spyro](packs/spyro/README.md) | PS1 | All three games, read live: gems, dragons, orbs, talismans, eggs, level by level | In Retro Companions 0.8 and newer |
 | 9 | [Resident Evil](packs/re/README.md) | PS1 | Resident Evil 2 (Leon's disc), read live: condition and health, area and room, the items you carry. Next: the item box, files, Claire's disc, RE1 and RE3 | Built into Retro Companions 0.9 (pack catalog for 0.8) |
 | 10 | [Crash Bandicoot](packs/crash/README.md) | PS1 | Crash 1, 2 and 3, read live: gems, keys, crystals, relics, boxes, level by level | Built into Retro Companions 0.9 (pack catalog for 0.8) |
@@ -78,7 +79,8 @@ these APKs get no new versions; they stay here and keep working.
 Planned next: more series on PS1, PSP and Nintendo 64, and one app per franchise (Mega Man, Castlevania, Zelda, Final
 Fantasy, Metroid, Kirby), which will replace the per-series apps one at a time. Each is the one app built with only its
 series' packs ([franchises/](franchises/README.md)). Mega Man Companion is out (0.11) and has replaced MM, MMX and MMBN
-Companion ([moving saves](downloads/README.md#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)).
+Companion ([moving saves](downloads/README.md#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)), and Castlevania Companion (0.1) has replaced CV
+Companion ([moving saves](downloads/README.md#moving-from-cv-companion-to-castlevania-companion)).
 
 Each name links to its page, with everything it does and what is planned. Release notes and checksums:
 [`downloads/`](downloads/README.md). PS1 games run in the one app, Retro Companions, from 0.8, and in Mega Man Companion from 0.3; N64 games in Mega Man
@@ -166,4 +168,5 @@ The Shining Force addresses come from the Shining Force Central disassemblies (*
 facts only: no code or text is copied from them, and the names the pack shows are read from the player's ROM.
 The Castlevania addresses come from LagoLunatic's **DSVEdit** RAM maps (MIT; `licenses/DSVEdit-MIT.txt`), Jack's
 **Castlevania-PoR-Dual** RAM map, the Archipelago Circle of the Moon client (MIT) and the Harmony of Dissonance save editor,
-each checked against the game where `packs/castlevania/RAM.md` says so.
+each checked against the game where `packs/castlevania/RAM.md` says so. The NES, SNES, Genesis, Game Boy and PS1 Castlevania games
+were mapped in this repository with `tests/probe.c`.

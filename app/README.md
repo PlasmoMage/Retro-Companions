@@ -72,7 +72,7 @@ Test build: checked on a computer, not yet on a handheld.
 | Mega Man X | Mega Man X, X2 and X3 (SNES, USA) | Live, as in the [MMX Companion](../packs/mmx/README.md) |
 | Mega Man Battle Network | All ten games (GBA, USA) | Live, as in the [MMBN Companion](../packs/mmbn/README.md); chip data from your ROM |
 | Final Fantasy | Nine games on NES, SNES and GBA (USA) | Ticked by hand, as in the [FF Companion](../packs/ff/README.md) |
-| Castlevania | Three on GBA, three on DS (USA) | Live, as in the [Castlevania Companion](../packs/castlevania/README.md) |
+| Castlevania | Three on GBA, three on DS (USA); pack 0.5 adds three NES, two SNES, one Genesis, three Game Boy and two PS1 games (in the next build) | Live: [packs/castlevania](../packs/castlevania/README.md), as in Castlevania Companion |
 | Golden Sun | Golden Sun and The Lost Age (GBA), Dark Dawn (DS) | Ticked by hand, as in the [GS Companion](../packs/gs/README.md) |
 | Shining Force | Shining Force I and II (Genesis, USA) | Live: [packs/sf](../packs/sf/README.md) |
 | Spyro | Spyro the Dragon, Spyro 2, Year of the Dragon (PS1, USA) | Live: [packs/spyro](../packs/spyro/README.md) |
@@ -83,6 +83,11 @@ Test build: checked on a computer, not yet on a handheld.
 
 ## Versions
 
+- **Fixes** (in Castlevania Companion 0.1; the next Retro Companions and Mega Man Companion builds get them): PS1 games
+  had no memory card, because PCSX ReARMed's `pcsx_rearmed_memcard1` option was never set, so they could not save in the
+  game; slot 1 now holds a card kept as the game's save (`.srm`), slot 2 none. Genesis: clownmdemu runs as an American
+  console (`clownmdemu_overseas_region`, `clownmdemu_tv_standard`), so region-locked USA games such as Bloodlines start,
+  and a loaded save state redraws its palette (`native/clownmdemu_patch.py`) instead of showing black.
 - **0.9** (themes, step T1): five themes for the library and the companion page (see Features), one
   choice for both, kept by the app; the edge tab and shade of the sliding page follow it. A franchise app names the theme
   it starts in. Tab icons for packs (`"icon"`; the Castlevania pack 0.4 uses them). The packs' own styles now take their

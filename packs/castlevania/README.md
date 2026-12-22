@@ -1,13 +1,20 @@
-# Castlevania Companion
+# Castlevania pack
 
 Part of [Retro Companions](../../README.md). Game pack: this folder.
 
-A companion for six Castlevania games (USA): **Harmony of Dissonance, Circle of the Moon and Aria of Sorrow** (GBA) and
-**Dawn of Sorrow, Portrait of Ruin and Order of Ecclesia** (DS).
-It is the first companion that plays DS games.
+Seventeen Castlevania games (USA), read live: **Castlevania, Simon's Quest and Dracula's Curse** (NES), **Super
+Castlevania IV and Dracula X** (SNES), **Bloodlines** (Genesis), **The Castlevania Adventure, Belmont's Revenge and
+Legends** (Game Boy), **Symphony of the Night and Chronicles** (PS1), **Harmony of Dissonance, Circle of the Moon and Aria
+of Sorrow** (GBA) and **Dawn of Sorrow, Portrait of Ruin and Order of Ecclesia** (DS).
 
-**Version 0.3**: [download CV-Companion-0.3.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania/CV-Companion-0.3.apk) (also in `downloads/castlevania/`). Android 7.0 or newer.
-Test build: checked in the emulator on a computer, not yet on a handheld.
+**In Castlevania Companion** with the [Castlevania Checklists](../cvcl/README.md) for the games no emulator here plays:
+[download Castlevania-Companion-0.1.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania-companion/Castlevania-Companion-0.1.apk)
+(also in `downloads/castlevania-companion/`). Android 7.0 or newer, arm64. Test build: checked on a computer, not yet on
+a handheld.
+
+**CV Companion is retired**: Castlevania Companion plays everything it did. Its last published version stays at
+[CV-Companion-0.3.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania/CV-Companion-0.3.apk);
+to take its saves across, see [moving saves](../../downloads/README.md#moving-from-cv-companion-to-castlevania-companion).
 
 ## Screenshots
 <p align="center">
@@ -20,12 +27,20 @@ Test build: checked in the emulator on a computer, not yet on a handheld.
   <img src="docs/screenshots/portrait-of-ruin.png" width="32%" alt="Portrait of Ruin: the DS upper screen with the STATUS page open over it on the top screen, the DS lower screen on the bottom">
   <img src="docs/screenshots/order-of-ecclesia.png" width="32%" alt="Order of Ecclesia: the DS upper screen with the STATUS page open over it on the top screen, the DS lower screen on the bottom">
 </p>
+<p align="center">
+  <img src="docs/screenshots/symphony-of-the-night.png" width="24%" alt="Symphony of the Night on the top screen, its STATUS page (stats and equipment) on the bottom">
+  <img src="docs/screenshots/chronicles.png" width="24%" alt="Castlevania Chronicles on the top screen, its STATUS page on the bottom">
+  <img src="docs/screenshots/bloodlines.png" width="24%" alt="Castlevania: Bloodlines on the top screen, its STATUS page on the bottom">
+  <img src="docs/screenshots/legends.png" width="24%" alt="Castlevania Legends on the top screen, its STATUS page on the bottom">
+</p>
 
-All six games on a two-screen handheld (top 1920x1080, bottom 1240x1080, as on a Retroid Pocket Duo). Each is a real
+The games on a two-screen handheld (top 1920x1080, bottom 1240x1080, as on a Retroid Pocket Duo). Each is a real
 frame from the app's emulator core, and the companion page is read from that same moment's memory, so both agree (HP,
 hearts, the souls Soma wears). The GBA games (top row) show the game above and the page below. A DS game keeps both
 displays for its own two screens, so on the DS games (bottom row) the page is the drawer, shown open from the left edge
-over the DS upper screen. All are early in a new game; no progress was set through memory. They are composed on a
+over the DS upper screen. All are early in a new game. The Legends shot has hearts poked to 9 and two picked up, and Bloodlines (from a state
+with 12 gems) is as played; nothing else was set through memory. The last row uses the Gothic Classic theme, Castlevania
+Companion's default. They are composed on a
 computer by `tests/dual_screenshot.py` (pages by `tests/page_preview.js`), not photographed on a device.
 
 In the one app (Retro Companions 0.9 on) the page follows the player's theme; pack 0.4 gives the tabs icons (a star,
@@ -33,23 +48,36 @@ a chest, a book and a question mark). `tests/fixture.py` makes test memory for A
 save), for trying the page in every theme: `tests/theme_matrix.sh` in the repository root.
 
 ## What works now
-- **Six games, one app.** GBA games are recognised by the game code, DS games by the game code at 0x0C of the cartridge header.
-  Each game keeps its own saves and save states.
+- **Seventeen games, one pack.** NES games are recognised by the ROM's CRC, SNES games by the header, Genesis and PS1 games by
+  the serial, Game Boy games by the header title and checksum, GBA and DS games by the game code. Each game keeps its own saves
+  and save states.
+- **The classic games** (NES, SNES, Genesis, Game Boy, Chronicles): STATUS shows life, hearts, lives, time, the whip and
+  sub-weapon, the stage or block, Dracula's Curse's partner, Simon's Quest's day and night and level, Bloodlines' hero;
+  COLLECT and EXTRAS show Dracula's remains and Simon's items, or the blocks reached. What each game reads is in
+  [RAM.md](RAM.md); some games have less (Belmont's Revenge: hearts and time; Legends: hearts and time).
+- **Symphony of the Night:** level, HP, MP, hearts, STR, CON, INT, LCK with the bonuses from equipment, EXP, gold, the seven
+  equipment slots by name, the rooms seen (the menu's ROOMS count), every relic and the familiars (the five card relics).
 - **DS screens:** on a phone with two displays (Retroid Pocket Duo), the top screen is on the main display and the lower screen,
   with touch, on the second display. The companion page then slides in from the left edge. On one display, the two screens sit
   one above the other or side by side (⚙ → DS screens; AUTO picks the bigger fit). Touch the lower screen to tap or drag (Magic
   Seals, menus).
-- **STATUS** (live): level, HP, MP, hearts (each with its maximum), EXP, gold, play time, the area (Portrait of Ruin, Order of Ecclesia) and the souls you wear
-  (Dawn of Sorrow); every boss, ticked as it falls.
-- **COLLECT** (live): souls by colour (Aria of Sorrow, Dawn of Sorrow) with counts, Portrait of Ruin's sub-weapons, skills, spells, Dual
-  Crushes and relics, Order of Ecclesia's glyphs and relics, Harmony of Dissonance's relics, spell books and whip upgrades, Circle of
-  the Moon's DSS cards.
-- **EXTRAS** (live): quests (Portrait of Ruin, Order of Ecclesia), the villagers of Wygol, Harmony of Dissonance's furniture,
-  Circle of the Moon's magic items and max ups, the souls still to find (Aria and Dawn of Sorrow). **HELP**: tips, including each
-  game's better ending.
-- Names come from each game's own text; the memory map, with what was checked in play: [packs/castlevania/RAM.md](RAM.md).
-- From the base app: 8 save-state slots, fast-forward, screen filters, RetroAchievements (softcore, DS included), button mapping.
-- Build: `PACK=castlevania tools/build_apk.sh` (signed with `tools/cvcompanion.keystore`, kept out of git).
+- **The GBA and DS games:** STATUS (live): level, HP, MP, hearts (each with its maximum), EXP, gold, play time, the area
+  (Portrait of Ruin, Order of Ecclesia) and the souls you wear (Dawn of Sorrow); every boss, ticked as it falls. COLLECT
+  (live): souls by colour with counts, Portrait of Ruin's sub-weapons, skills, spells, Dual Crushes and relics, Order of
+  Ecclesia's glyphs and relics, Harmony of Dissonance's relics, spell books and whip upgrades, Circle of the Moon's DSS cards.
+  EXTRAS (live): quests, the villagers of Wygol, Harmony of Dissonance's furniture, Circle of the Moon's magic items and max
+  ups, the souls still to find. **HELP**: tips, including each game's better ending.
+- The memory map, with what was checked in play: [RAM.md](RAM.md). The classic games and Symphony of the Night were mapped
+  here with `tests/probe.c`; their names are written by hand as each game's own screens show them.
+- From the base app: 8 save-state slots, fast-forward, screen filters, RetroAchievements (softcore), button mapping. PS1
+  games now get a memory card in slot 1, so they can save in the game itself.
+- Build: `tools/build_app.sh franchises/castlevania.json` (Castlevania Companion, `tools/castlevaniacompanion.keystore`).
+  The retired CV Companion's final version, with EXPORT SAVES: `PACK=castlevania tools/build_apk.sh`
+  (`tools/cvcompanion.keystore`); both keys are kept out of git.
 
-## Planned
-- Map completion; the NES games (Castlevania, Simon's Quest, Dracula's Curse); boss HP during fights.
+## Not mapped yet
+- Symphony of the Night: the map percentage (the page shows the rooms count it is made from), the inverted castle, the
+  familiars' levels.
+- Simon's Quest: life. Dracula's Curse: the sub-stage. Super Castlevania IV: the shot multiplier. Bloodlines: the
+  weapon's power level. Belmont's Revenge: life and the stage. Legends: life, lives, the soul weapon and the stage. The
+  Castlevania Adventure: the score. Chronicles: the sub-weapon and Arrange Mode.

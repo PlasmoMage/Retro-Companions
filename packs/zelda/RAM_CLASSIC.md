@@ -1,4 +1,4 @@
-# The Legend of Zelda, Zelda II (NES) and A Link to the Past (SNES): memory
+# The Legend of Zelda, Zelda II (NES) and A Link to the Past (SNES, GBA): memory
 
 Found with `tests/probe.c` in a new file of each game (USA ROMs): a byte was poked and the item screen, the status bar
 or the pause screen was watched for the change (`out/host/poke_scan` for the first sweep, then one poke at a time).
@@ -85,3 +85,18 @@ The dungeon numbers: 0 and 1 Hyrule Castle, 2 Eastern Palace, 3 Desert Palace, 4
 of Darkness, 7 Misery Mire, 8 Skull Woods, 9 Ice Palace, 10 Tower of Hera, 11 Thieves' Town, 12 Turtle Rock, 13 Ganon's
 Tower. Which crystal bit belongs to which dungeon was not checked (no save past the Light World was at hand), so the
 page counts the crystals and ticks only the pendant dungeons.
+
+## A Link to the Past & Four Swords (GBA, USA `AZLE`)
+
+GBA offsets as in `docs/TEMPLATE.md`: 0x00000-0x07FFF IWRAM (03000000), 0x08000 on EWRAM (02000000).
+
+| Offset | What | How it was checked |
+|---|---|---|
+| A320-A36F | the SNES save block F340-F38F, same order and meaning (F340 → A320, F36C → A34C, F360 → A340) | a new file reads 18 18 at A34C (three hearts); bow, boomerang, bombs, glove, sword, shield, mail, rupees, arrows and hearts poked at the SNES offsets − 0xC820 show on the item screen and the status bar |
+| 2BDC | game mode, as SNES 0010: 07 indoors, 09 outdoors, 0E with a text box open, 00 in the menus | read in Link's house, outside it and in the opening text |
+| 2BE2 | 1 indoors, 0 outdoors | read in Link's house and outside |
+
+The dungeon number (SNES 040C) was not found: walking from Link's house to Hyrule Castle with scripted button presses
+was not managed, so the page does not say which dungeon Link is in (map, compass, big key and kept keys still read from
+the save block). The probe's save states for this core only load in the process that saved them, so each check replays
+the game from power-on.

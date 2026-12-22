@@ -163,9 +163,13 @@ function readClassic() {
   var L = {}, g = G;
   // hp: [addr, max] (one byte), or [addr, addr of the max, 2] (two bytes each)
   if (g.hp) { L.hp = g.hp[2] === 2 ? u16(g.hp[0]) : u8(g.hp[0]); L.hpMax = g.hp[2] === 2 ? u16(g.hp[1]) : g.hp[1]; }
-  if (g.hearts) L.hearts = g.hearts[1] === 'bcd' ? bcdN(g.hearts[0], g.hearts[2] || 1) : u8(g.hearts[0]);
+  // hearts: [addr, 'bcd', bytes], [addr, 'dec'], or [units addr, 'tiles', tens addr, tile of 0] (the HUD's own digit tiles)
+  if (g.hearts) L.hearts = g.hearts[1] === 'bcd' ? bcdN(g.hearts[0], g.hearts[2] || 1) :
+    g.hearts[1] === 'tiles' ? Math.max(0, u8(g.hearts[2]) - g.hearts[3]) * 10 + Math.max(0, u8(g.hearts[0]) - g.hearts[3]) : u8(g.hearts[0]);
   if (g.lives) L.lives = Math.max(0, u8(g.lives[0]) + g.lives[1]);
-  if (g.time) L.time = bcdN(g.time[0], g.time[1]);
+  // time: [addr, BCD bytes], [addr, 2, 'bin'] (16-bit), or [addr, 2, 'mmss'] (seconds then minutes, BCD; shown as m:ss)
+  if (g.time) L.time = g.time[2] === 'bin' ? u16(g.time[0]) : g.time[2] === 'mmss' ?
+    bcd(u8(g.time[0] + 1)) + ':' + (u8(g.time[0]) >> 4) + (u8(g.time[0]) & 15) : bcdN(g.time[0], g.time[1]);
   var slot = g.active !== undefined ? u8(g.active) & 1 : 0;
   if (g.slots !== undefined) { L.chars = [u8(g.slots), u8(g.slots + 1)]; L.slot = slot; }
   if (g.sub) L.sub = u8(g.sub[0] + (g.sub[2] === 'slot' ? slot : 0));
@@ -175,8 +179,9 @@ function readClassic() {
   if (g.exp) L.exp = bcdN(g.exp[0], g.exp[1]);
   if (g.level !== undefined) L.level = u8(g.level);
   if (g.clock) { var c = g.clock; L.day = bcd(u8(c.day)); L.hour = u8(c.hour); L.min = u8(c.min); L.night = u8(c.night) & 1; }
-  // in a game: a life bar above zero, or (Simon's Quest, no bar mapped) a clock that runs
-  L.started = g.hp ? L.hp > 0 && L.hp <= (L.hpMax || 255) : (L.hour | L.min) > 0 && bcd(L.hour) < 24 && bcd(L.min) < 60;
+  // in a game: a life bar above zero, or (no bar mapped) a clock that runs, or a timer above zero
+  L.started = g.hp ? L.hp > 0 && L.hp <= (L.hpMax || 255) : g.clock ? (L.hour | L.min) > 0 && bcd(L.hour) < 24 && bcd(L.min) < 60 :
+    !!L.time && L.time !== '0:00';
   return L;
 }
 function stageName(v) {
@@ -260,15 +265,15 @@ window.PACK = {
   pages: [{ id: 'status', label: 'STATUS', short: 'STAT', icon: 'status' }, { id: 'collect', label: 'COLLECT', short: 'ITEMS', icon: 'items' },
           { id: 'extras', label: 'EXTRAS', short: 'MORE', icon: 'guide' }, { id: 'help', label: 'HELP', icon: 'help' }],
   cover: {
-    norom: 'Choose your Castlevania ROM to begin: Castlevania, Simon\'s Quest or Dracula\'s Curse (NES), Super Castlevania IV or Dracula X (SNES), Harmony of Dissonance, Circle of the Moon or Aria of Sorrow (GBA), or Dawn of Sorrow, Portrait of Ruin or Order of Ecclesia (DS). USA releases.',
+    norom: 'Choose your Castlevania ROM to begin: Castlevania, Simon\'s Quest or Dracula\'s Curse (NES), Super Castlevania IV or Dracula X (SNES), Bloodlines (Genesis), The Adventure, Belmont\'s Revenge or Legends (Game Boy), Chronicles (PS1), Harmony of Dissonance, Circle of the Moon or Aria of Sorrow (GBA), or Dawn of Sorrow, Portrait of Ruin or Order of Ecclesia (DS). USA releases.',
     badrom: 'That file is not one of the Castlevania games this app knows (USA releases).'
   },
-  disclaimer: 'Fan-made and not affiliated with Konami or Nintendo. No game files are included: you use your own.',
+  disclaimer: 'Fan-made and not affiliated with Konami, Nintendo, Sega or Sony. No game files are included: you use your own.',
   setGame: function (g) { G = CV.GAMES[g] || null; live = null; return G ? { title: G.title, short: G.short } : null; },
   update: function () {
     live = readLive();
     if (!live || !live.started) return '';
-    if (G.kind === 'classic') return G.stage ? stageName(live.stage) : live.night ? 'Night' : 'Day';
+    if (G.kind === 'classic') return G.stage ? stageName(live.stage) : G.clock ? (live.night ? 'Night' : 'Day') : '';
     return G.area && G.area[1][live.area] ? G.area[1][live.area] : '';
   },
   html: function (p) {

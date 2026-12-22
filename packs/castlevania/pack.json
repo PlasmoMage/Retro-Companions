@@ -22,6 +22,10 @@
     { "id": 9, "system": "nes", "crc32": "ED2465BE", "name": "Castlevania III: Dracula's Curse (NES, USA)" },
     { "id": 10, "system": "snes", "header": "SUPER CASTLEVANIA 4", "region": 1, "name": "Super Castlevania IV (SNES, USA)" },
     { "id": 11, "system": "snes", "header": "CASTLEVANIA DRACULA X", "region": 1, "name": "Castlevania: Dracula X (SNES, USA)" },
-    { "id": 12, "system": "md", "serial": "GM T-95076-00", "name": "Castlevania: Bloodlines (Genesis, USA)" }
+    { "id": 12, "system": "md", "serial": "GM T-95076-00", "name": "Castlevania: Bloodlines (Genesis, USA)" },
+    { "id": 13, "system": "gb", "header": "CASTLEVANIA ADVE", "checksum": "6858", "name": "The Castlevania Adventure (Game Boy, USA)" },
+    { "id": 14, "system": "gb", "header": "CASTLEVANIA2 BEL", "checksum": "31E8", "name": "Castlevania II: Belmont's Revenge (Game Boy, USA and Europe)" },
+    { "id": 15, "system": "gb", "header": "CASTLEVANIA", "checksum": "66F5", "name": "Castlevania Legends (Game Boy, USA and Europe)" },
+    { "id": 16, "system": "psx", "serial": "SLUS-01384", "name": "Castlevania Chronicles (PS1, USA)" }
   ]
 }

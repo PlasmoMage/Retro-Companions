@@ -123,3 +123,46 @@ stops at the Konami logo. native/clownmdemu_patch.py redraws the palette after a
 | FA53 / FA55 | the HUD's tiles for the area number after the dash (tile 1 = digit 0, tile 0 = blank) | the same eight areas |
 
 Not mapped: the weapon's power level (a poke scan of the attack found no byte for it).
+
+### The Castlevania Adventure (Game Boy, USA; header CASTLEVANIA ADVE, checksum 6858)
+Game Boy offsets are the CPU's addresses (C000 is work RAM).
+
+| Offset | What | How checked |
+| --- | --- | --- |
+| C519 | life (10 full) | poked 4: the bar showed 4, then 3 after a hit |
+| C040 | lives (REST) | a death: 02 → 01 |
+| C041 | stage number | poked 2, 3, 4: the STAGE card showed 02, 03, 04 |
+| C436 / C437 | time left: seconds / minutes, BCD | the HUD clock |
+| C51C | whip: 0 leather, 1 chain | poked: the chain whip is longer, with a ball at the end |
+
+Not mapped: the score.
+
+### Castlevania II: Belmont's Revenge (Game Boy, USA and Europe; header CASTLEVANIA2 BEL, checksum 31E8)
+| Offset | What | How checked |
+| --- | --- | --- |
+| CC80-CC81 | time left, BCD | the HUD clock |
+| CC87 / CC88 | hearts: the HUD's digit tiles, units / tens (tile 4 is the digit 0) | poke scan with a pause and unpause to redraw the HUD |
+
+Not mapped: life and the stage (the probe could not drive the castle select).
+
+### Castlevania Legends (Game Boy, USA and Europe; header CASTLEVANIA, checksum 66F5)
+| Offset | What | How checked |
+| --- | --- | --- |
+| C753 | hearts, BCD | real pickups 0 → 1 → 2; poked 09 + two hearts: the HUD shows 11 |
+| C750-C751 | time left, BCD | the HUD clock |
+
+Not mapped: life, lives, the soul weapon and the stage.
+
+### Castlevania Chronicles (PS1, USA; serial SLUS-01384), Original Mode
+Offsets into main RAM (80000000).
+
+| Offset | What | How checked |
+| --- | --- | --- |
+| 592E8 | life (16 full) | poke scan: the PLAYER bar |
+| 5A838 | hearts | real candles 5 → 10 → 15 |
+| 59292 | lives (P-) | poked 5: the HUD shows P-05 |
+| 59290 | time left (16-bit) | follows the HUD clock (393 ... 379) |
+| 5926C | stage | poke scan: the STAGE number |
+
+Not mapped: the sub-weapon (none was in reach in stage 1), Arrange Mode.
+PS1 games found no memory card before this release: native/l2core.c now sets PCSX ReARMed's `pcsx_rearmed_memcard1`.

@@ -1,7 +1,8 @@
 // Castlevania pack: the classic games (NES, SNES, ...) read live. GPL-3.0-or-later.
 // Every address here was mapped with tests/probe.c on the USA release and checked against the game's own screen
 // (HUD, status screen or STAGE card); see RAM.md. Offsets are the app's: NES CPU RAM 0x000-0x7FF, SNES WRAM from 7E0000,
-// Genesis work RAM from FF0000 in the 68000's byte order.
+// Genesis work RAM from FF0000 in the 68000's byte order, Game Boy the CPU's addresses (C000 work RAM), PS1 main RAM
+// (80000000).
 // Names are written by hand from the games' screens.
 (function () {
 var C = CV.GAMES;
@@ -95,5 +96,35 @@ C[12] = {
     'The blue gems are the hearts of this game: sub-weapons spend them.',
     'Press UP with the attack button to throw the sub-weapon.',
     'The orbs some candles drop make the weapon stronger.']
+};
+C[13] = {
+  kind: 'classic', sys: 'gb', title: 'The Castlevania Adventure', short: 'The Adventure', hero: 'Christopher Belmont',
+  hp: [0xC519, 10], lives: [0xC040, 0], time: [0xC436, 2, 'mmss'],
+  whip: [0xC51C, ['Leather whip', 'Chain whip']],
+  stage: { at: 0xC041, label: function (v) { return 'Stage ' + v; } },
+  tips: ['There are no sub-weapons: crystals from the candles make the whip longer, and a hit takes the upgrade away.',
+    'The clock runs down in every stage; ropes take you up and down.']
+};
+C[14] = {
+  kind: 'classic', sys: 'gb', title: "Castlevania II: Belmont's Revenge", short: "Belmont's Revenge", hero: 'Christopher Belmont',
+  // the HUD's digit tiles (tile 4 is the digit 0): the game draws hearts from them
+  hearts: [0xCC87, 'tiles', 0xCC88, 4], time: [0xCC80, 2],
+  tips: ['Pick the four castles in any order on the stage select; Dracula’s castle opens after all four.',
+    'Ropes hang everywhere: climb them with up and down.',
+    'Hearts pay for the sub-weapon; the axe and holy water come from candles.']
+};
+C[15] = {
+  kind: 'classic', sys: 'gb', title: 'Castlevania Legends', short: 'Legends', hero: 'Sonia Belmont',
+  hearts: [0xC753, 'bcd'], time: [0xC750, 2],
+  tips: ['Sonia earns soul weapons by beating the bosses.',
+    'The game starts on a choice of Standard or Light mode; Light is the easier one.']
+};
+C[16] = {
+  kind: 'classic', sys: 'psx', title: 'Castlevania Chronicles', short: 'Chronicles', hero: 'Simon Belmont',
+  hp: [0x592E8, 16], hearts: [0x5A838, 'dec'], lives: [0x59292, 0], time: [0x59290, 2, 'bin'],
+  stage: { at: 0x5926C, label: function (v) { return 'Stage ' + v; } },
+  tips: ['Original Mode is the 1993 game as it was; Arrange Mode has new music and looks.',
+    'Whip the candles for hearts; hearts pay for the sub-weapon.',
+    'The clock runs down in every stage.']
 };
 })();

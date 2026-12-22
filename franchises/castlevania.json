@@ -5,8 +5,8 @@
   "version": "0.1",
   "keystore": "castlevaniacompanion",
   "agent": "CastlevaniaCompanion",
-  "icon": null,
-  "packs": ["castlevania"],
+  "icon": "castlevania-icon",
+  "packs": ["castlevania", "cvcl"],
   "systems": ["nes", "snes", "md", "gba", "nds", "psx", "gb"],
   "theme": "gothic"
 }

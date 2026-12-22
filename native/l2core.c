@@ -249,6 +249,12 @@ static const char *OPTIONS[][2] = {
   { "ppsspp_backend", "vulkan" }, { "ppsspp_internal_resolution", "480x272" }, { "ppsspp_language", "English" },
   { "ppsspp_enable_wlan", "disabled" }, { "ppsspp_enable_upnp", "disabled" }, { "ppsspp_analog_deadzone", "0.15" },
   { "ppsspp_analog_sensitivity", "1.00" }, { "ppsspp_button_preference", "Cross" },
+  /* clownmdemu: an American console (NTSC, overseas). Without the region option it runs as a Japanese one, and a
+   * region-locked USA game (Castlevania: Bloodlines) waits on its logo forever */
+  { "clownmdemu_overseas_region", "elsewhere" }, { "clownmdemu_tv_standard", "ntsc" },
+  /* PCSX ReARMed: a memory card in slot 1, kept by the app as the game's save (RETRO_MEMORY_SAVE_RAM), none in slot 2.
+   * Without the option the core puts no card in at all ("There is no MEMORY CARD in slot 1") */
+  { "pcsx_rearmed_memcard1", "libretro" }, { "pcsx_rearmed_memcard2", "none" },
 };
 static bool fe_env(unsigned cmd, void *d) {
   switch (cmd) {

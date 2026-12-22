@@ -5,7 +5,7 @@
 #   libcore_nes.so   FCEUmm
 #   libcore_gba.so   mGBA (its libretro target, without optional libraries; the GB core stays in, as its glue needs it)
 #   libcore_nds.so   melonDS (software renderer, ARM64 JIT on the device; no OpenGL)
-#   libcore_md.so    clownmdemu (Genesis / Mega Drive; all its C files come in through its unity.c)
+#   libcore_md.so    clownmdemu (Genesis / Mega Drive; all its C files come in through its unity.c; native/clownmdemu_patch.py)
 #   libcore_psx.so   PCSX ReARMed (PlayStation; the ARM64 recompiler and NEON renderer on the device, lightrec on the desktop)
 #   libcore_gb.so    SameBoy (Game Boy and Game Boy Color; its libretro port, with its cheat engine: native/sameboy_patch.py)
 #   libcore_n64.so   Mupen64Plus-Next (Nintendo 64) with paraLLEl-RDP (Vulkan) and paraLLEl-RSP, without GLideN64
@@ -57,9 +57,14 @@ core_link gba "-Wl,--whole-archive $O/mgba/mgba_libretro.a -Wl,--no-whole-archiv
 if [ "$T" = android ]; then MA="ARCH=arm64"; else MA="ARCH=x86_64 DISABLE_OPENGL=1"; fi
 make -C "$O/melonds" -j"$J" platform=unix $MA HAVE_WIFI=0 CC="$CC" CXX="$CXX" LD=true GIT_VERSION=" 4081e83" >/dev/null 2>"$O/melonds.log" || { tail -30 "$O/melonds.log"; exit 1; }
 core_link nds "$(find "$O/melonds" -name '*.o')" cxx
-# clownmdemu: one translation unit; built from the checkout itself (nothing is generated in it)
-if [ ! -f "$O/clownmdemu.o" ] || [ -n "$(find "$SRC/clownmdemu" -name '*.[ch]' -newer "$O/clownmdemu.o" -print -quit)" ]; then
-  $CC -O2 -fPIC -w -I"$SRC/clownmdemu/libretro-common/include" -c "$SRC/clownmdemu/unity.c" -o "$O/clownmdemu.o"
+# clownmdemu: one translation unit, built from a copy of the checkout patched by native/clownmdemu_patch.py (the palette
+# after a save state is loaded)
+CM=$O/clownmdemu-src
+if [ ! -f "$CM/.patched" ] || [ "$ROOT/native/clownmdemu_patch.py" -nt "$CM/.patched" ]; then
+  rm -rf "$CM"; cp -r "$SRC/clownmdemu" "$CM"; python3 "$ROOT/native/clownmdemu_patch.py" "$CM" || exit 1; touch "$CM/.patched"; rm -f "$O/clownmdemu.o"
+fi
+if [ ! -f "$O/clownmdemu.o" ]; then
+  $CC -O2 -fPIC -w -I"$CM/libretro-common/include" -c "$CM/unity.c" -o "$O/clownmdemu.o"
 fi
 core_link md "$O/clownmdemu.o"
 # PCSX ReARMed: its own makefile picks the recompiler from the target (ari64 on arm64); no physical CD drives. Its own

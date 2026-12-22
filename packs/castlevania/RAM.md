@@ -37,3 +37,149 @@ With no firmware.bin, libretro's melonDS made up a firmware whose Wi-Fi calibrat
 CRC). OoE stopped after its intro: a Wi-Fi icon on the top screen, a black lower screen, no input taken. melonDS
 0.9.5 fills that block, the user settings and the access-point slots. `native/melonds_patch.py` puts its code in.
 Afterwards OoE reached the name screen and played.
+
+## The classic games (classic.js)
+
+Mapped with `tests/probe.c` on the USA releases. Every address below was checked against the game's own screen: the HUD,
+the status screen or the STAGE card. A value was poked and the screen redrawn, or a real pickup, hit or death in
+the game moved it. Offsets are the app's: NES CPU RAM 0x000-0x7FF, SNES WRAM from 7E0000.
+
+### Castlevania (NES, USA Rev 1; CRC32 B668C7FC)
+| Offset | What | How checked |
+| --- | --- | --- |
+| 0045 | life, 0-64 (the bar is 16 steps of 4) | a hit took 16 |
+| 0071 | hearts (decimal) | 5 → 10 on whipping candles, as the HUD |
+| 002A | lives; the HUD shows one less | a death took one, the HUD went 03 → 02 |
+| 0042-0043 | time, BCD (0299) | a poke ran the timer out |
+| 0028 | stage, 0-18 (0 is the gate before stage 1; the HUD shows at least 01) | poked 5 + a death: STAGE 05 |
+| 015B | sub-weapon: 08 dagger, 09 cross, 0B holy water, 0D axe, 0F stopwatch | each value drawn in the HUD box; the dagger also by a pickup |
+| 0070 | whip: 0 leather, 1 short chain, 2 long chain | each value whipped and seen |
+
+### Castlevania II: Simon's Quest (NES, USA; C471E42D)
+A scan poked every RAM byte with FF and compared the status screen (START) with the unpoked one. These are the
+bytes that changed it:
+| Offset | What |
+| --- | --- |
+| 0048-0049 | hearts, BCD |
+| 0046-0047 | experience, BCD |
+| 008B | level |
+| 0083 / 0086 / 0085 | day count / hour / minute (BCD) |
+| 0082 | 1 at night (the palette turned at 18:00; 0086 read 0x18) |
+| 0434 | whip: 0 leather, 1 thorn, 2 chain, 3 morning star, 4 flame (the name on the status screen) |
+| 004A | weapons, bit 0-6: dagger, silver knife, golden knife, holy water, diamond, sacred flame, oak stake |
+| 0091 | bit 0-4: Dracula's rib, heart, eyeball, nail, ring; bits 5-6: the crystal (1 white, 2 blue, 3 red) |
+| 0092 | bit 0 silk bag, 1 magic cross, 2 laurels, 3 garlic; 004C / 004D the laurel / garlic counts |
+Life is not mapped yet.
+
+### Castlevania III: Dracula's Curse (NES, USA; ED2465BE)
+| Offset | What | How checked |
+| --- | --- | --- |
+| 003C | life, 0-64 | HUD bar |
+| 0084 | hearts, BCD | 5 → 10 on candles |
+| 0035 | lives (as the HUD) | a death: 02 → 01 |
+| 007E-007F | time, BCD | |
+| 0032 | block - 1 | poked + a game over and continue: BLK 3-, 2-, 4-, 5- |
+| 0039 / 003A | the two character slots: 0 Trevor, 1 Sypha, 2 Grant, 3 Alucard; 003A FF = no partner | the HUD portrait follows 003A |
+| 003B | the slot in play (SELECT flips it: the game's code `LDA $3B / EOR #1 / STA $3B`) | |
+| 0085 / 0086 | sub-weapon of slot 0 / 1: 1 axe, 2 cross, 3 dagger, 4 holy water, 5-7 Sypha's fire, ice and lightning, 8-A Grant's dagger, axe, holy water, B stopwatch | each drawn in the HUD box |
+| 008E | Trevor's whip: 0 leather, 1 chain, 2 morning star | each whipped and seen |
+Which number is which partner comes from the game's code: the checks for 2 move the player against walls (Grant
+climbs), the checks for 3 set the bat state (Alucard). This matches the order of the cast in the ending credits and
+the hooded portrait shown for 1.
+
+### Super Castlevania IV (SNES, USA; header SUPER CASTLEVANIA 4)
+| Offset | What | How checked |
+| --- | --- | --- |
+| 13F4 | life, 0-16 (13F6 the enemy's) | HUD bar |
+| 13F2 | hearts, BCD | poked, and 5 → 6 → 11 on candles |
+| 007C | lives; the HUD shows one less | a death: P=04 → 03 |
+| 13F0-13F1 | time, BCD | |
+| 008E | sub-weapon: 1 dagger, 2 axe, 3 holy water, 4 cross, 5 stopwatch | each drawn in the HUD box; the dagger also by a pickup |
+| 0092 | whip: 0 leather, 1 chain, 2 morning star (longer) | a pickup moved it 0 → 1; 2 whipped and seen |
+| 0086 | stage index; classic.js lists the BLOCK the HUD shows for each (1-1 to B-4) | every index 00-43 poked + a death, the HUD read |
+
+### Castlevania: Dracula X (SNES, USA; header CASTLEVANIA DRACULA X)
+| Offset | What | How checked |
+| --- | --- | --- |
+| 00A8 / 00AA | life / its maximum (16-bit, 64) | HUD bar |
+| 00A2 | hearts, BCD | HUD |
+| 009E | lives | pause screen; a death: 02 → 01 |
+| 00A4 | sub-weapon: 1 axe, 2 cross, 3 holy water, 4 dagger, 5 bible, 6 key | each drawn in the HUD |
+| 0078 | stage: 0-6 Stage 1-7, 7 Stage 4', 8-9 Stage 5' | poked + a game over and continue: the STAGE card |
+
+### Castlevania: Bloodlines (Genesis, USA; serial GM T-95076-00)
+Offsets into work RAM (FF0000), in the 68000's byte order. The app had to set clownmdemu to an American console
+(`clownmdemu_overseas_region`, `clownmdemu_tv_standard` in native/l2core.c): as a Japanese one, this region-locked game
+stops at the Konami logo. native/clownmdemu_patch.py redraws the palette after a save state is loaded (it stayed black).
+
+| Offset | What | How checked |
+| --- | --- | --- |
+| 9C11 | life (80 full; a hit takes 8) | real hits: 80 → 72 → 64 ...; a poke to 8 and one more hit: a death |
+| FB0E | gems (the hearts of this game), BCD; FB0F is a copy | real candles 0 → 1; poked 09 + one gem: the HUD shows 10 |
+| FB2F | lives (REST) | a death: 02 → 01 |
+| 9C1F | sub-weapon: 1 holy water, 2 axe, 3 boomerang | each poked and drawn in the HUD box; thrown with UP + attack |
+| FB09 | hero: 0 John Morris, 1 Eric Lecarde | a new game with each, picked on the start screen |
+| 90ED | stage less one | the game's code writes it from the high digit of the area's label; eight areas poked, the HUD read |
+| FA53 / FA55 | the HUD's tiles for the area number after the dash (tile 1 = digit 0, tile 0 = blank) | the same eight areas |
+
+Not mapped: the weapon's power level (a poke scan of the attack found no byte for it).
+
+### The Castlevania Adventure (Game Boy, USA; header CASTLEVANIA ADVE, checksum 6858)
+Game Boy offsets are the CPU's addresses (C000 is work RAM).
+
+| Offset | What | How checked |
+| --- | --- | --- |
+| C519 | life (10 full) | poked 4: the bar showed 4, then 3 after a hit |
+| C040 | lives (REST) | a death: 02 → 01 |
+| C041 | stage number | poked 2, 3, 4: the STAGE card showed 02, 03, 04 |
+| C436 / C437 | time left: seconds / minutes, BCD | the HUD clock |
+| C51C | whip: 0 leather, 1 chain | poked: the chain whip is longer, with a ball at the end |
+
+Not mapped: the score.
+
+### Castlevania II: Belmont's Revenge (Game Boy, USA and Europe; header CASTLEVANIA2 BEL, checksum 31E8)
+| Offset | What | How checked |
+| --- | --- | --- |
+| CC80-CC81 | time left, BCD | the HUD clock |
+| CC87 / CC88 | hearts: the HUD's digit tiles, units / tens (tile 4 is the digit 0) | poke scan with a pause and unpause to redraw the HUD |
+
+Not mapped: life and the stage (the probe could not drive the castle select).
+
+### Castlevania Legends (Game Boy, USA and Europe; header CASTLEVANIA, checksum 66F5)
+| Offset | What | How checked |
+| --- | --- | --- |
+| C753 | hearts, BCD | real pickups 0 → 1 → 2; poked 09 + two hearts: the HUD shows 11 |
+| C750-C751 | time left, BCD | the HUD clock |
+
+Not mapped: life, lives, the soul weapon and the stage.
+
+### Castlevania Chronicles (PS1, USA; serial SLUS-01384), Original Mode
+Offsets into main RAM (80000000).
+
+| Offset | What | How checked |
+| --- | --- | --- |
+| 592E8 | life (16 full) | poke scan: the PLAYER bar |
+| 5A838 | hearts | real candles 5 → 10 → 15 |
+| 59292 | lives (P-) | poked 5: the HUD shows P-05 |
+| 59290 | time left (16-bit) | follows the HUD clock (393 ... 379) |
+| 5926C | stage | poke scan: the STAGE number |
+
+Not mapped: the sub-weapon (none was in reach in stage 1), Arrange Mode.
+PS1 games found no memory card before this release: native/l2core.c now sets PCSX ReARMed's `pcsx_rearmed_memcard1`.
+
+### Castlevania: Symphony of the Night (PS1, USA; serial SLUS-00067)
+Offsets into main RAM (80000000). The probe played Richter's prologue to Alucard's start (Richter's life at 97BA0 and
+Dracula's at 76ED6 and then 77282 were found on the way, and poked to get through the fight).
+
+| Offset | What | How checked |
+| --- | --- | --- |
+| 97BA0 ... 97BB4 | HP, max HP, hearts, max hearts, MP, max MP (32-bit each) | the menu: 70/70, 10/50, 20/20; HP poked to 5: the bar |
+| 97BB8 ... 97BC4 | STR, CON, INT, LCK | the menu: 7, 6, 6, 6 |
+| 97BC8 ... 97BD4 | the bonuses from equipment to the same four | the menu: STR 7+4, CON 6+10 |
+| 97BE8 / 97BEC / 97BF0 | level, EXP, gold | poked: the menu showed them (EXP 1234 levelled Alucard up) |
+| 3C760 | rooms seen (the menu's ROOMS) | walking from room to room: 1 → 2 → 3, the menu showed 3 |
+| 97C00 ... 97C18 | equipment: right hand, left hand, head, body, cloak, two accessories (32-bit IDs) | every ID poked in and its name read off the Equip screen: hands 0-168, the rest 0-89 |
+| 97964 + n | relic n owned (1 or 3: owned, 3 is turned on) | each byte poked: the Relics screen showed that relic; 23 and 24 never show |
+
+Not mapped: the map percentage (the page shows the rooms count it is made from), the inverted castle (the probe did not
+get that far), the familiars' levels.

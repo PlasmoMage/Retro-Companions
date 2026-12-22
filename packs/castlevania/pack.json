@@ -1,13 +1,13 @@
 {
   "id": "castlevania",
   "name": "Castlevania Companion",
-  "about": "Six Castlevania games (USA): Harmony of Dissonance, Circle of the Moon and Aria of Sorrow (GBA); Dawn of Sorrow, Portrait of Ruin and Order of Ecclesia (DS). Status, souls and other collections, bosses and quests read live.",
+  "about": "Seventeen Castlevania games (USA), read live: Castlevania, Simon's Quest and Dracula's Curse (NES); Super Castlevania IV and Dracula X (SNES); Bloodlines (Genesis); The Adventure, Belmont's Revenge and Legends (Game Boy): life, hearts, sub-weapon, whip, stage, partner, Dracula's remains, day and night. Symphony of the Night (PS1): stats, equipment, relics, familiars, rooms; Chronicles (PS1). Harmony of Dissonance, Circle of the Moon and Aria of Sorrow (GBA); Dawn of Sorrow, Portrait of Ruin and Order of Ecclesia (DS): status, souls and other collections, bosses and quests.",
   "appId": "com.plasmomage.cvcompanion",
-  "version": "0.4",
+  "version": "0.5",
   "keystore": "cvcompanion",
   "agent": "CVCompanion",
   "filePrefix": "c",
-  "scripts": ["names.js", "data.js", "game.js"],
+  "scripts": ["names.js", "data.js", "classic.js", "sotn.js", "game.js"],
   "tickHz": 4,
   "writesMemory": false,
   "games": [
@@ -16,6 +16,17 @@
     { "id": 3, "system": "gba", "code": "A2CE", "header": "CASTLEVANIA2", "name": "Castlevania: Aria of Sorrow (GBA, USA)" },
     { "id": 4, "system": "nds", "code": "ACVE", "header": "CASTLEVANIA1", "name": "Castlevania: Dawn of Sorrow (DS, USA)" },
     { "id": 5, "system": "nds", "code": "ACBE", "header": "CASTLEVANIA2", "name": "Castlevania: Portrait of Ruin (DS, USA)" },
-    { "id": 6, "system": "nds", "code": "YR9E", "header": "CASTLEVANIA3", "name": "Castlevania: Order of Ecclesia (DS, USA)" }
+    { "id": 6, "system": "nds", "code": "YR9E", "header": "CASTLEVANIA3", "name": "Castlevania: Order of Ecclesia (DS, USA)" },
+    { "id": 7, "system": "nes", "crc32": "B668C7FC", "name": "Castlevania (NES, USA, Rev 1)" },
+    { "id": 8, "system": "nes", "crc32": "C471E42D", "name": "Castlevania II: Simon's Quest (NES, USA)" },
+    { "id": 9, "system": "nes", "crc32": "ED2465BE", "name": "Castlevania III: Dracula's Curse (NES, USA)" },
+    { "id": 10, "system": "snes", "header": "SUPER CASTLEVANIA 4", "region": 1, "name": "Super Castlevania IV (SNES, USA)" },
+    { "id": 11, "system": "snes", "header": "CASTLEVANIA DRACULA X", "region": 1, "name": "Castlevania: Dracula X (SNES, USA)" },
+    { "id": 12, "system": "md", "serial": "GM T-95076-00", "name": "Castlevania: Bloodlines (Genesis, USA)" },
+    { "id": 13, "system": "gb", "header": "CASTLEVANIA ADVE", "checksum": "6858", "name": "The Castlevania Adventure (Game Boy, USA)" },
+    { "id": 14, "system": "gb", "header": "CASTLEVANIA2 BEL", "checksum": "31E8", "name": "Castlevania II: Belmont's Revenge (Game Boy, USA and Europe)" },
+    { "id": 15, "system": "gb", "header": "CASTLEVANIA", "checksum": "66F5", "name": "Castlevania Legends (Game Boy, USA and Europe)" },
+    { "id": 16, "system": "psx", "serial": "SLUS-01384", "name": "Castlevania Chronicles (PS1, USA)" },
+    { "id": 17, "system": "psx", "serial": "SLUS-00067", "name": "Castlevania: Symphony of the Night (PS1, USA)" }
   ]
 }

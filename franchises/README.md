@@ -12,7 +12,7 @@ Each franchise app has its own application id, so it installs next to Retro Comp
 | File | App | App id | Packs | Systems | Theme |
 |---|---|---|---|---|---|
 | [megaman.json](megaman.json) | Mega Man Companion | `com.plasmomage.megamancompanion` | mm, mmx, mmz, mmzx, mmsf, mml, mmbn, mmcl | NES, SNES, GBA, DS, PS1, GB | Arcade Neon |
-| [castlevania.json](castlevania.json) | Castlevania Companion | `com.plasmomage.castlevaniacompanion` | castlevania | NES, SNES, Genesis, GBA, DS, PS1, GB | Gothic Classic |
+| [castlevania.json](castlevania.json) | Castlevania Companion | `com.plasmomage.castlevaniacompanion` | castlevania, cvcl | NES, SNES, Genesis, GBA, DS, PS1, GB | Gothic Classic |
 | [zelda.json](zelda.json) | Zelda Companion | `com.plasmomage.zeldacompanion` | zelda | NES, SNES, GBA, DS, GB | Arcane Grimoire |
 | [finalfantasy.json](finalfantasy.json) | Final Fantasy Companion | `com.plasmomage.finalfantasycompanion` | ff | NES, SNES, GBA, DS, PS1, GB | Arcane Grimoire |
 | [metroid.json](metroid.json) | Metroid Companion | `com.plasmomage.metroidcompanion` | metroid (not a pack yet) | NES, SNES, GBA, DS, GB | Arcade Neon |

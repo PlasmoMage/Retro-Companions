@@ -1,0 +1,19 @@
+{
+  "id": "cvcl",
+  "name": "Castlevania Checklists",
+  "about": "Hand-ticked checklists for the Castlevania games the app doesn't play: Lament of Innocence, Curse of Darkness, Lords of Shadow and Lords of Shadow 2, Harmony of Despair, Judgment, The Adventure ReBirth and Lords of Shadow: Mirror of Fate. No ROM needed.",
+  "version": "0.1",
+  "scripts": ["data.js", "game.js"],
+  "writesMemory": false,
+  "checklist": true,
+  "games": [
+    { "id": 1, "system": "checklist", "name": "Castlevania: Lament of Innocence", "label": "PS2", "year": 2003 },
+    { "id": 2, "system": "checklist", "name": "Castlevania: Curse of Darkness", "label": "PS2, Xbox", "year": 2005 },
+    { "id": 3, "system": "checklist", "name": "Castlevania Judgment", "label": "Wii", "year": 2008 },
+    { "id": 4, "system": "checklist", "name": "Castlevania: The Adventure ReBirth", "label": "Wii", "year": 2009 },
+    { "id": 5, "system": "checklist", "name": "Castlevania: Lords of Shadow", "label": "PS3, Xbox 360, PC", "year": 2010 },
+    { "id": 6, "system": "checklist", "name": "Castlevania: Harmony of Despair", "label": "Xbox 360, PS3", "year": 2010 },
+    { "id": 7, "system": "checklist", "name": "Castlevania: Lords of Shadow \u2013 Mirror of Fate", "label": "3DS", "year": 2013 },
+    { "id": 8, "system": "checklist", "name": "Castlevania: Lords of Shadow 2", "label": "PS3, Xbox 360, PC", "year": 2014 }
+  ]
+}

@@ -147,8 +147,8 @@ Status: **done** (a pack exists), **now** (its system is in the app; Game Boy an
 | VII, VIII, IX, Tactics; Anthology (V, VI), Origins (I, II), Chronicles (IV) | PS1 | now |
 | III, IV (DS remakes), Tactics A2, Revenant Wings, Crystal Chronicles: Ring of Fates and Echoes of Time, The 4 Heroes of Light | DS | now |
 | I, II, IV Complete Collection, Tactics: War of the Lions, Crisis Core, Dissidia, Dissidia 012 | PSP | PSP (`docs/PLAN_MORE_SYSTEMS.md`, #18) |
-| Crystal Chronicles | GC | checklist: done (zcl) |
-| Crystal Chronicles: The Crystal Bearers | Wii | checklist: done (zcl) |
+| Crystal Chronicles | GC | checklist (for now) |
+| Crystal Chronicles: The Crystal Bearers | Wii | checklist (for now) |
 | X, X-2, XII, XIII, XIII-2, Lightning Returns, XV, XVI, VII Remake, VII Rebirth, Type-0 HD | — | checklist |
 
 ### Metroid
@@ -160,9 +160,9 @@ Status: **done** (a pack exists), **now** (its system is in the app; Game Boy an
 | Super Metroid | SNES | now |
 | Metroid Fusion, Zero Mission | GBA | now |
 | Metroid Prime Hunters | DS | now |
-| Metroid Prime, Prime 2: Echoes | GC | checklist: done (zcl) |
-| Metroid Prime 3: Corruption, Other M | Wii | checklist: done (zcl) |
-| Samus Returns, Federation Force | 3DS | checklist: done (zcl) |
+| Metroid Prime, Prime 2: Echoes | GC | checklist (for now) |
+| Metroid Prime 3: Corruption, Other M | Wii | checklist (for now) |
+| Samus Returns, Federation Force | 3DS | checklist (for now) |
 | Dread, Prime Remastered, Prime 4: Beyond | — | checklist |
 
 ### Kirby
@@ -175,9 +175,9 @@ Status: **done** (a pack exists), **now** (its system is in the app; Game Boy an
 | Nightmare in Dream Land, The Amazing Mirror | GBA | now |
 | Canvas Curse, Squeak Squad, Super Star Ultra, Mass Attack | DS | now |
 | Kirby 64: The Crystal Shards | N64 | N64 |
-| Kirby Air Ride | GC | checklist: done (zcl) |
-| Kirby's Epic Yarn, Return to Dream Land | Wii | checklist: done (zcl) |
-| Triple Deluxe, Planet Robobot | 3DS | checklist: done (zcl) |
+| Kirby Air Ride | GC | checklist (for now) |
+| Kirby's Epic Yarn, Return to Dream Land | Wii | checklist (for now) |
+| Triple Deluxe, Planet Robobot | 3DS | checklist (for now) |
 | Rainbow Curse, Star Allies, Forgotten Land, Return to Dream Land Deluxe | — | checklist |
 
 ## Order

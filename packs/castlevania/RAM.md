@@ -106,3 +106,20 @@ the hooded portrait shown for 1.
 | 009E | lives | pause screen; a death: 02 → 01 |
 | 00A4 | sub-weapon: 1 axe, 2 cross, 3 holy water, 4 dagger, 5 bible, 6 key | each drawn in the HUD |
 | 0078 | stage: 0-6 Stage 1-7, 7 Stage 4', 8-9 Stage 5' | poked + a game over and continue: the STAGE card |
+
+### Castlevania: Bloodlines (Genesis, USA; serial GM T-95076-00)
+Offsets into work RAM (FF0000), in the 68000's byte order. The app had to set clownmdemu to an American console
+(`clownmdemu_overseas_region`, `clownmdemu_tv_standard` in native/l2core.c): as a Japanese one, this region-locked game
+stops at the Konami logo. native/clownmdemu_patch.py redraws the palette after a save state is loaded (it stayed black).
+
+| Offset | What | How checked |
+| --- | --- | --- |
+| 9C11 | life (80 full; a hit takes 8) | real hits: 80 → 72 → 64 ...; a poke to 8 and one more hit: a death |
+| FB0E | gems (the hearts of this game), BCD; FB0F is a copy | real candles 0 → 1; poked 09 + one gem: the HUD shows 10 |
+| FB2F | lives (REST) | a death: 02 → 01 |
+| 9C1F | sub-weapon: 1 holy water, 2 axe, 3 boomerang | each poked and drawn in the HUD box; thrown with UP + attack |
+| FB09 | hero: 0 John Morris, 1 Eric Lecarde | a new game with each, picked on the start screen |
+| 90ED | stage less one | the game's code writes it from the high digit of the area's label; eight areas poked, the HUD read |
+| FA53 / FA55 | the HUD's tiles for the area number after the dash (tile 1 = digit 0, tile 0 = blank) | the same eight areas |
+
+Not mapped: the weapon's power level (a poke scan of the attack found no byte for it).

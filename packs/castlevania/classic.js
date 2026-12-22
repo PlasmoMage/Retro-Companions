@@ -1,11 +1,13 @@
 // Castlevania pack: the classic games (NES, SNES, ...) read live. GPL-3.0-or-later.
 // Every address here was mapped with tests/probe.c on the USA release and checked against the game's own screen
-// (HUD, status screen or STAGE card); see RAM.md. Offsets are the app's: NES CPU RAM 0x000-0x7FF, SNES WRAM from 7E0000.
+// (HUD, status screen or STAGE card); see RAM.md. Offsets are the app's: NES CPU RAM 0x000-0x7FF, SNES WRAM from 7E0000,
+// Genesis work RAM from FF0000 in the 68000's byte order.
 // Names are written by hand from the games' screens.
 (function () {
 var C = CV.GAMES;
 // fields: hp [addr, max, bytes], hearts [addr, 'bcd'|'dec', bytes], lives [addr, shown = value + add], time [addr, bcd bytes],
-// sub [addr, {value: name}], whip [addr, [names]], stage {at, names: [...] or fn}, blocks [labels] reached by stage
+// sub [addr, {value: name}], whip [addr, [names]], stage {at, names: [...] or label fn (value, the bytes at also)}, blocks [labels]
+// reached by stage, who [addr, {value: hero}] (a game with two heroes)
 C[7] = {
   kind: 'classic', sys: 'nes', title: 'Castlevania', short: 'Castlevania', hero: 'Simon Belmont',
   hp: [0x45, 64], hearts: [0x71, 'dec'], lives: [0x2A, -1], time: [0x42, 2],
@@ -76,5 +78,22 @@ C[11] = {
     'Rescue Maria and Annette for the best ending; Annette waits behind one of the other paths.',
     'An item crash turns the sub-weapon into a big attack that costs more hearts.',
     'The key is also a sub-weapon slot: picking it up drops the one you hold.']
+};
+C[12] = {
+  kind: 'classic', sys: 'md', title: 'Castlevania: Bloodlines', short: 'Bloodlines', hero: 'John Morris',
+  who: [0xFB09, { 0: 'John Morris', 1: 'Eric Lecarde' }],
+  hp: [0x9C11, 80], hearts: [0xFB0E, 'bcd'], lives: [0xFB2F, 0],
+  sub: [0x9C1F, { 1: 'Holy Water', 2: 'Axe', 3: 'Boomerang' }],
+  // 0x90ED is the stage less one; the area number after the dash is read from the HUD's own tiles (tile 1 is the digit 0,
+  // tile 0 a blank): the game keeps no other copy of it
+  stage: { at: 0x90ED, also: [0xFA53, 0xFA55], label: function (v, t) {
+    var a = t && t[1] ? (t[0] ? (t[0] - 1) * 10 : 0) + t[1] - 1 : 0;
+    return 'Stage ' + (v + 1) + (a > 0 && a < 20 ? '-' + a : ''); } },
+  blocks: { word: 'A stage', of: function (v) { return v + 1; },
+    names: ['Stage 1 (Romania)', 'Stage 2 (Greece)', 'Stage 3 (Italy)', 'Stage 4 (Germany)', 'Stage 5 (France)', 'Stage 6 (England)'] },
+  tips: ['Pick John or Eric on the start screen: John’s whip can swing from ceilings, Eric’s spear reaches farther and he can jump higher.',
+    'The blue gems are the hearts of this game: sub-weapons spend them.',
+    'Press UP with the attack button to throw the sub-weapon.',
+    'The orbs some candles drop make the weapon stronger.']
 };
 })();

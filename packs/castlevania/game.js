@@ -170,7 +170,8 @@ function readClassic() {
   if (g.slots !== undefined) { L.chars = [u8(g.slots), u8(g.slots + 1)]; L.slot = slot; }
   if (g.sub) L.sub = u8(g.sub[0] + (g.sub[2] === 'slot' ? slot : 0));
   if (g.whip) L.whip = u8(g.whip[0]);
-  if (g.stage) L.stage = u8(g.stage.at);
+  if (g.stage) { L.stage = u8(g.stage.at); if (g.stage.also) L.stageAlso = g.stage.also.map(u8); }
+  if (g.who) L.who = u8(g.who[0]);
   if (g.exp) L.exp = bcdN(g.exp[0], g.exp[1]);
   if (g.level !== undefined) L.level = u8(g.level);
   if (g.clock) { var c = g.clock; L.day = bcd(u8(c.day)); L.hour = u8(c.hour); L.min = u8(c.min); L.night = u8(c.night) & 1; }
@@ -180,13 +181,14 @@ function readClassic() {
 }
 function stageName(v) {
   var st = G.stage;
-  if (st.label) return st.label(v);
+  if (st.label) return st.label(v, live && live.stageAlso);
   return st.names[v] !== undefined ? st.prefix + st.names[v] : '';
 }
 function classicStatus() {
   var L = live, h = '';
   if (!L || !L.started) return wait();
   var who = G.hero;
+  if (G.who && G.who[1][L.who]) who = G.who[1][L.who];
   if (L.chars) who = G.chars[L.chars[L.slot]] || G.hero;
   h += '<div class="card"><div class="top"><b>' + esc(who) + (L.level !== undefined ? ' · Lv ' + L.level : '') + '</b><span>' +
     (G.stage ? esc(stageName(L.stage)) : '') + '</span></div></div>';
@@ -227,7 +229,7 @@ function classicCollect() {
   if (G.blocks) {
     var at = G.blocks.of(live.stage, G);
     return section('Reached', G.blocks.names.map(function (n, i) { return [n, i + 1 <= at, i + 1 === at ? '◀ here' : '']; })) +
-      '<div class="dim">A block counts once you are in it; the one you are in is marked.</div>';
+      '<div class="dim">' + (G.blocks.word || 'A block') + ' counts once you are in it; the one you are in is marked.</div>';
   }
   return '<div class="card"><div class="top"><b>' + esc(stageName(live.stage)) + '</b><span>you are here</span></div></div>' +
     '<div class="dim">The paths split and meet again in this game, so the page shows where you are rather than a list.</div>';

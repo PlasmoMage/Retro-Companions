@@ -21,6 +21,7 @@
     { "id": 8, "system": "nes", "crc32": "C471E42D", "name": "Castlevania II: Simon's Quest (NES, USA)" },
     { "id": 9, "system": "nes", "crc32": "ED2465BE", "name": "Castlevania III: Dracula's Curse (NES, USA)" },
     { "id": 10, "system": "snes", "header": "SUPER CASTLEVANIA 4", "region": 1, "name": "Super Castlevania IV (SNES, USA)" },
-    { "id": 11, "system": "snes", "header": "CASTLEVANIA DRACULA X", "region": 1, "name": "Castlevania: Dracula X (SNES, USA)" }
+    { "id": 11, "system": "snes", "header": "CASTLEVANIA DRACULA X", "region": 1, "name": "Castlevania: Dracula X (SNES, USA)" },
+    { "id": 12, "system": "md", "serial": "GM T-95076-00", "name": "Castlevania: Bloodlines (Genesis, USA)" }
   ]
 }

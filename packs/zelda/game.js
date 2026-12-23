@@ -20,7 +20,7 @@ function won(L) { return L.won != null ? L.won : L.dungeons.filter(function (d, 
 function statusHtml(L) {
   if (!L || !L.ok) return waiting() + tipsHtml();
   var money = L.money || { n: 'rupees', v: L.rupees };
-  var h = '<div class="card"><div class="zlife">' + (L.life ? '<span class="zbig">' + (L.life.q / 4).toFixed(L.life.q % 4 ? 2 : 0).replace(/\.?0+$/, '') + ' / ' + L.life.max + '</span>' +
+  var h = '<div class="card"><div class="zlife">' + (L.life ? '<span class="zbig">' + (L.life.q % 4 ? (L.life.q / 4).toFixed(2).replace(/0$/, '') : String(L.life.q / 4)) + ' / ' + L.life.max + '</span>' +
     '<span class="dim">hearts</span>' : '') + '<span style="margin-left:auto" class="zbig">' + money.v + '</span><span class="dim">' + esc(money.n) + '</span></div>' +
     (L.life ? hearts(L.life.q, L.life.max) : '') +
     (L.bars || []).map(function (b) { return '<div class="zcount"><div class="t"><span>' + esc(b.n) + '</span></div>' + meter(b.v, b.max) + '</div>'; }).join('');
@@ -79,7 +79,7 @@ window.PACK = {
   name: 'Zelda',
   pages: [{ id: 'status', label: 'STATUS', short: 'ST' }, { id: 'dun', label: 'DUNGEONS', short: 'DUN' }, { id: 'quest', label: 'QUESTS', short: 'QST' }],
   cover: {
-    norom: "Choose your Zelda ROM to begin: The Legend of Zelda or Zelda II (NES), A Link to the Past (SNES or GBA), Link's Awakening (Game Boy), Link's Awakening DX, Oracle of Ages or Oracle of Seasons (Game Boy Color), Phantom Hourglass or Spirit Tracks (DS). USA versions.",
+    norom: "Choose your Zelda ROM to begin: The Legend of Zelda or Zelda II (NES), A Link to the Past (SNES or GBA), The Minish Cap (GBA), Link's Awakening (Game Boy), Link's Awakening DX, Oracle of Ages or Oracle of Seasons (Game Boy Color), Phantom Hourglass or Spirit Tracks (DS). USA versions.",
     badrom: 'That file is not one of the Zeldas this pack reads (USA versions; USA/Europe for Link\'s Awakening DX).'
   },
   disclaimer: 'Fan-made and not affiliated with Nintendo. No game files are included: you use your own.',

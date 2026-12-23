@@ -5,7 +5,7 @@ Part of [Retro Companions](../../README.md). Game pack: this folder. Built into 
 plays; also built into the one app (from 0.9, the three Game Boy Color games).
 
 A companion for **The Legend of Zelda** and **Zelda II: The Adventure of Link** (NES), **A Link to the Past** (SNES and
-GBA), **Link's Awakening** (Game Boy) and **Link's Awakening DX**, **Oracle of Ages** and **Oracle of Seasons** (Game Boy
+GBA), **The Minish Cap** (GBA), **Link's Awakening** (Game Boy) and **Link's Awakening DX**, **Oracle of Ages** and **Oracle of Seasons** (Game Boy
 Color), **Phantom Hourglass** and **Spirit Tracks** (DS), all read live. The Game Boy Color
 pages are the Zelda GBC Companion's ([`apps/zelda-gbc`](../../apps/zelda-gbc/README.md), now retired) moved into a pack.
 
@@ -26,6 +26,7 @@ not yet on a handheld (see [Checked](#checked)).
 <p align="center">
   <img src="docs/screenshots/links-awakening.png" width="32%" alt="Link's Awakening on the original Game Boy in Marin and Tarin's house on the top screen, its STATUS page on the bottom">
   <img src="docs/screenshots/a-link-to-the-past-gba.png" width="32%" alt="A Link to the Past on the GBA in Link's house on the top screen, its STATUS page on the bottom">
+  <img src="docs/screenshots/the-minish-cap.png" width="32%" alt="The Minish Cap outside Hyrule Castle on the top screen, its QUESTS page with figurines, shells and Kinstones on the bottom">
 </p>
 <p align="center">
   <img src="docs/screenshots/phantom-hourglass.png" width="32%" alt="Phantom Hourglass: the sea chart on the top screen with the STATUS page open over it; Link in Zauz's house below">
@@ -57,6 +58,7 @@ addresses, so the pages would read the wrong bytes: they are not matched, and pl
 | Oracle of Seasons | USA | `ZELDA DIN`, `AZ7E` | yes |
 | Link's Awakening | Game Boy, USA/Europe (built against v1.2) | `ZELDA`, not a Color game | yes |
 | A Link to the Past & Four Swords | GBA, USA | `AZLE` | yes (A Link to the Past; Four Swords has no page) |
+| The Minish Cap | GBA, USA | `BZME` | yes |
 | Phantom Hourglass | DS, USA | `AZEE` | yes |
 | Spirit Tracks | DS, USA (Rev 1; built against it) | `BKIE` | yes |
 
@@ -80,6 +82,12 @@ you are in shows in the top bar.
   cartridge, has no page.
 - **Link's Awakening** (Game Boy): the Link's Awakening DX page without what DX added (the Color Dungeon, the tunics,
   the photo album); the original keeps the same memory at the same addresses.
+- **The Minish Cap**: hearts and Pieces of Heart, rupees, every item with its upgrade (the sword by level, Remote
+  Bombs, Light Arrow, Magical Boomerang, Mirror Shield), bombs and arrows, bottles, the Grip Ring, Power Bracelets,
+  Flippers, Tiger Scrolls, Tingle Trophy and Carlov Medal, the four Elements (which tick their dungeons; the Ocarina of
+  Wind ticks the Fortress of Winds), the figurines (of 136), the Mysterious Shells, and the Kinstone pieces in the bag
+  by colour. Not read: maps, compasses and keys, which fusions are done, what is in the bottles. Memory map:
+  [RAM_CLASSIC.md](RAM_CLASSIC.md).
 - **Phantom Hourglass**: hearts, rupees, every item (bombs, arrows and bombchus with their bag sizes), the Phantom
   Hourglass and its time, the Ghost Key, the three Spirits and their levels, Spirit Gems, the four sea charts, the eight
   treasures and all 72 ship parts (with how many of each). Temples: Fire, Wind and Courage are ticked by their Spirit,
@@ -104,7 +112,7 @@ mapping.
 
 ## Files
 - `pack.json`: the games and the pack's settings. `data.js`: what each Game Boy Color game keeps in memory and how it is
-  read (moved from `apps/zelda-gbc/assets/games.js`; same addresses and names). `classic.js`: the NES, SNES and GBA games. `ds.js`: the DS games.
+  read (moved from `apps/zelda-gbc/assets/games.js`; same addresses and names). `classic.js`: the NES, SNES and GBA games. `ds.js`: the DS games. `minish.js`: The Minish Cap.
   `game.js`: the three pages. `style.css`:
   hearts, pills, dungeon cards.
 - `data.js` keeps the Zelda GBC Companion's own offsets (work RAM bank n at n * 0x1000, high RAM at 0x8000) and turns
@@ -114,7 +122,7 @@ mapping.
 - `tests/fixture.py` makes the test memory; `tests/dual_screenshot.py` the screenshots.
 
 ## Checked
-- `node tests/pack_preview.js packs/zelda N FILE.ram OUT 620 540` for each game (1-10): every page renders with no
+- `node tests/pack_preview.js packs/zelda N FILE.ram OUT 620 540` for each game (1-11): every page renders with no
   errors, no request leaves the page and nothing in the pack's HTML runs as script. Games 1-3 also with the memory from
   `python3 packs/zelda/tests/fixture.py OUT`.
 - Against the games, in the app's own emulators (`tests/probe.c`, USA ROMs): The Legend of Zelda, Zelda II and A Link
@@ -129,7 +137,9 @@ mapping.
   sets (Phantom Hourglass 08, 16, 20 and 24; Spirit Tracks 14-1, 18-1, 21-1 and 22-2) loaded in the app's DS emulator;
   the pages show the same hearts, rupees, items, ammo, Spirits and gems, treasures and parts as the game's own Collection
   screens, and each address was poked to see the game change ([RAM_DS.md](RAM_DS.md)). On the title screen both pages
-  wait for a file.
+  wait for a file. The Minish Cap: a save from just before the last dungeon loaded in the app's GBA emulator; hearts,
+  rupees, Pieces of Heart, shells, items, Elements and Kinstone counts were poked and the page matched the Items, Quest
+  Status and Kinstone Pieces screens; on the title and file screens the page waits for a file.
 
 ## Sources
 - The NES, SNES, GBA and DS addresses are this pack's own mapping with `tests/probe.c` (RAM_CLASSIC.md, RAM_DS.md).

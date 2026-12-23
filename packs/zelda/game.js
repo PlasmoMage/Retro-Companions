@@ -79,7 +79,7 @@ window.PACK = {
   name: 'Zelda',
   pages: [{ id: 'status', label: 'STATUS', short: 'ST' }, { id: 'dun', label: 'DUNGEONS', short: 'DUN' }, { id: 'quest', label: 'QUESTS', short: 'QST' }],
   cover: {
-    norom: "Choose your Zelda ROM to begin: The Legend of Zelda or Zelda II (NES), A Link to the Past (SNES), Link's Awakening DX, Oracle of Ages or Oracle of Seasons (Game Boy Color). USA versions.",
+    norom: "Choose your Zelda ROM to begin: The Legend of Zelda or Zelda II (NES), A Link to the Past (SNES or GBA), Link's Awakening (Game Boy), Link's Awakening DX, Oracle of Ages or Oracle of Seasons (Game Boy Color), Phantom Hourglass or Spirit Tracks (DS). USA versions.",
     badrom: 'That file is not one of the Zeldas this pack reads (USA versions; USA/Europe for Link\'s Awakening DX).'
   },
   disclaimer: 'Fan-made and not affiliated with Nintendo. No game files are included: you use your own.',

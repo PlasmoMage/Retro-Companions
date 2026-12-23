@@ -1,8 +1,8 @@
 {
   "id": "zelda",
   "name": "Zelda",
-  "about": "The Legend of Zelda and Zelda II (NES), A Link to the Past (SNES), Link's Awakening DX, Oracle of Ages and Oracle of Seasons (Game Boy Color), all USA, read live from the game: hearts, items, dungeons with their maps, compasses and keys, quests, rings and the trading sequence.",
-  "version": "0.4",
+  "about": "The Legend of Zelda and Zelda II (NES), A Link to the Past (SNES and GBA), Link's Awakening (Game Boy), Link's Awakening DX, Oracle of Ages and Oracle of Seasons (Game Boy Color), Phantom Hourglass and Spirit Tracks (DS), all USA, read live from the game: hearts, items, dungeons with their maps, compasses and keys, quests, rings, treasures, ship and train parts and the trading sequence.",
+  "version": "0.5",
   "scripts": [
     "data.js",
     "classic.js",

@@ -8,7 +8,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
 | Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.11.apk](mega-man/Mega-Man-Companion-0.11.apk) |
 | Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.1.apk](castlevania-companion/Castlevania-Companion-0.1.apk) |
-| Zelda Companion (NES, SNES, GB, GBC, GBA, DS; ten games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.2.apk](zelda-companion/Zelda-Companion-0.2.apk) |
+| Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | Retired, use Zelda Companion ([moving saves](#moving-from-zelda-gbc-companion-to-zelda-companion)); last: [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
@@ -111,6 +111,21 @@ version (no EXPORT SAVES), and keeps working as it is. They install side by side
   NAME being the ROM's file name without its extension. The battery save is the cartridge's own memory, the same bytes
   in both apps. States don't carry over (the two apps build SameBoy differently); ticks and settings don't either.
 
+## Zelda Companion: version 0.3
+The Minish Cap (GBA, USA) read live: eleven games in all. Same signing key as 0.1 and 0.2: installs over them and keeps
+your saves, states and settings. Android 7.0 or newer, arm64.
+
+- **The Minish Cap:** hearts and Pieces of Heart, rupees, every item with its upgrade (sword level, Remote Bombs, Light
+  Arrow, Magical Boomerang, Mirror Shield), bombs and arrows, bottles, Grip Ring, Power Bracelets, Flippers, Tiger
+  Scrolls, Tingle Trophy and Carlov Medal, the four Elements (ticking their dungeons), figurines (of 136), Mysterious
+  Shells and the Kinstone pieces in the bag by colour.
+- Not read: the dungeons' maps, compasses and keys, which Kinstone fusions are done, and what is in each bottle.
+- Fixed: a life of exactly 10 or 20 hearts showed as 1 or 2 on the STATUS page.
+- Test build: checked on a computer with the games (`tests/probe.c`), not yet on a handheld.
+
+SHA-256 of Zelda-Companion-0.3.apk: `b014d37547d4ff0237b054f2cead76be3a6d5c333f63664483692981bfa93e3b`
+Signing certificate SHA-256: `9320b1f7e62af192c92f01fd64d35b5fb00beb6990c705a280d85b3a1b9ce455`
+
 ## Zelda Companion: version 0.2
 Four more games read live: ten in all. Same signing key as 0.1, so it installs over it and keeps your saves, states and
 settings. Android 7.0 or newer, arm64.
@@ -125,7 +140,6 @@ settings. Android 7.0 or newer, arm64.
   the five temples, the sixteen treasures and all 32 train parts.
 - Not read: Phantom Hourglass's Goron, Ice and Mutoh temples are listed but not ticked; neither DS game shows the place
   you are in.
-- Still to come: The Minish Cap (GBA).
 - Test build: checked on a computer with the games (`tests/probe.c`, the DS games with saves loaded), not yet on a
   handheld.
 

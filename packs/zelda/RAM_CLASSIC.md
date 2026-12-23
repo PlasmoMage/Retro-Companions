@@ -100,3 +100,34 @@ The dungeon number (SNES 040C) was not found: walking from Link's house to Hyrul
 was not managed, so the page does not say which dungeon Link is in (map, compass, big key and kept keys still read from
 the save block). The probe's save states for this core only load in the process that saved them, so each check replays
 the game from power-on.
+
+## The Minish Cap (GBA, USA `BZME`)
+
+Checked with a save from just before Dark Hyrule Castle (all four Elements, 136 figurines), loaded in the app's GBA
+emulator (mGBA). The file being played is a block from AAC0 (EWRAM 02002AC0); on the title and file screens it is all
+zeros. Items, equipment and quest things are 2-bit fields from AB30: item n is byte AB30 + n/4, bits (n mod 4) × 2,
+1 when you have it; when an item is upgraded the game clears the old one (Bombs → Remote Bombs, Boomerang → Magical
+Boomerang), except the swords, which all stay set.
+
+| Offset | What | How it was checked |
+|---|---|---|
+| AAC0 | the file name, 6 bytes | reads "Memory", as on the file screen; zeros before a file is chosen |
+| AAE9 | Pieces of Heart toward the next container (0-3) | poked 2: the Quest Status screen shows 2/4 |
+| AAEA, AAEB | life and most life, eighths of a heart (A0 = 20 hearts) | poked 7A: 15¼ hearts on the status bar; 02 in AAEB empties the bar |
+| AAEC, AAED | bombs, arrows | poked: the counts on the Items screen follow |
+| AB00-AB01 | rupees | poked: the status bar counter runs to the new value |
+| AB02-AB03 | Mysterious Shells | poked 42 and 299: shown on the Quest Status screen (in the Carlov Medal's place once that is cleared) |
+| AB0E-AB1F | figurines: bits 1-136 (bit n is byte AB0E + n/8, bit n mod 8) | all 136 set in this save, which has the Carlov Medal (given for the whole set); no other 136-bit field in the file |
+| AB30 + ids 9-14 | swords: 9 Smith's Sword, 10 White Sword, 11 two Elements, 12 three Elements, 14 Four Sword (setting 13 shows "..." as the sword's name) | cleared one by one: the Items screen names the next sword down |
+| ids 15-39 | 15 Bombs, 16 Remote Bombs, 17 Bow, 18 Light Arrow, 19 Boomerang, 20 Magical Boomerang, 21 Small Shield, 22 Mirror Shield, 23 Flame Lantern, 25 Gust Jar, 26 Cane of Pacci, 27 Mole Mitts, 28 Roc's Cape, 29 Pegasus Boots, 31 Ocarina of Wind, 36-39 the four bottles | each cleared or set: the slot empties or changes, and the cursor names it |
+| ids 69, 70 | Tingle Trophy, Carlov Medal | cleared: the Kinstone Bag and the Mysterious Shells take their places |
+| ids 72-75 | Earth, Fire, Water and Wind Elements | each cleared: one empties, and the cursor names the other three |
+| ids 76-78 | Grip Ring, Power Bracelets, Flippers | each cleared: that one empties |
+| ids 80-87 | the eight Tiger Scrolls | each cleared: the count drops from 8 to 7 |
+| AB58-AB6A, AB6B-AB7D | the Kinstone Bag: up to 19 piece types, and each one's count 0x13 bytes on | poked a count: the Kinstone Pieces screen shows it; poked a type into a free entry with a count: a new piece appears |
+
+Kinstone piece types: 65-6D gold, 6E-70 red, 71-72 blue, 73-75 green (each type set in turn into the first entry and
+the screen's piece read); 63, 64 and 76-78 show nothing. The page names the pieces by colour and number, not by the
+shape's name. Not found: the dungeons' maps, compasses and keys (the save is past every dungeon but the last, and
+the overworld walk to one was not managed with scripted presses), which fusions are done, and what is in each
+bottle. Ids 8, 24 and 30 are left alone (setting 24 hangs the menu).

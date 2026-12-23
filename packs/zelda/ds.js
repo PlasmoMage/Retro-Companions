@@ -110,5 +110,82 @@
     }
   };
 
-  ZG.GAMES[9] = PH;
+  // ------------------------------------------------------------------ Spirit Tracks (DS)
+  // The live data: hearts at 0x26499C (current, then most, in quarters); a heap block from 0x264AE8 (starting 44 55)
+  // with the items at 0x264B00, the equipment at 0x264B02, rupees at 0x264B08, the quiver and bomb bag sizes at
+  // 0x264B10-0x264B11 and arrows and bombs at 0x264B12-0x264B13; train parts at 0x264B88 (32 bits, 4 per set);
+  // the story flags from 0x264EF4 and the treasures at 0x2687E0 (16 counts, 0xFFFF before the first is found).
+  var ST_SETS = ['Spirit', 'Wooden', 'Steel', 'Skull', 'Stagecoach', 'Dragon', 'Sweet', 'Golden'];
+  var ST_PARTS = [
+    ['Spirit Engine', 'Wooden Engine', 'Steel Engine', 'Skull Engine', 'Stagecoach Engine', 'Dragonhead Engine', 'Sweet Engine', 'Golden Engine'],
+    ['Practical Cannon', 'Wooden Cannon', 'Heavy Cannon', 'Skull Cannon', 'Tower Cannon', 'Dragon Cannon', 'Honey Cannon', 'Brawny Cannon'],
+    ['Solid Passenger Car', 'Wood Passenger Car', 'Sturdy Passenger Car', 'Skull Passenger Car', 'Quaint Passenger Car', 'Dragon Passenger Car', 'Cake Passenger Car', 'Royal Passenger Car'],
+    ['Trusty Freight Car', 'Wooden Freight Car', 'Efficient Freight Car', 'Skull Freight Car', 'Garden Freight Car', 'Dragon Freight Car', 'Pie Freight Car', 'Golden Freight Car']
+  ];
+  var ST_TREASURE = ['Demon Fossil', 'Stalfos Skull', 'Star Fragment', 'Bee Larvae', 'Wood Heart', 'Dark Pearl Loop', 'Pearl Necklace', 'Ruto Crown',
+    'Dragon Scale', 'Pirate Necklace', 'Palace Dish', 'Goron Amber', 'Mystic Jade', 'Ancient Gold Piece', 'Alchemy Stone', 'Regal Ring'];
+
+  var ST = {
+    title: 'Spirit Tracks', short: 'Spirit Tracks', color: '#3fa7c8', prize: 'Temple', showPrizes: false, prizeTotal: 5,
+    noFlags: true,
+    finalNote: 'Each temple boss brings back that realm\'s part of the Tower of Spirits; the Rail Map shows the tracks you can ride.',
+    dungeons: [
+      ['Forest Temple', '', 'Whirlwind', 'Stagnox', ''],
+      ['Snow Temple', '', 'Boomerang', 'Fraaz', ''],
+      ['Ocean Temple', '', 'Whip', 'Phytops', ''],
+      ['Fire Temple', '', 'Bow', 'Cragma', ''],
+      ['Sand Temple', '', 'Sand Wand', 'Skeldritch', ''],
+      ['Tower of Spirits', '', '', 'Byrne', '', 1, 'TOS']
+    ],
+    beak: '', bossKey: '', trade: null,
+    tips: [
+      'Zelda can take over a Phantom in the Tower of Spirits: draw her path on the touch screen.',
+      'Songs on the Spirit Flute are taught by the Lokomos at each sanctuary.',
+      'Treasures can be traded for train parts at the trading post, or sold for rupees.',
+      'Stamp stations are hidden around the world; a full Stamp Book earns prizes.',
+      'Catch rabbits with the Rabbit Net as you ride; each realm has its own kind.'
+    ],
+    read: function () {
+      var h = rd(0x264AE8, 0xA8), hp = rd(0x26499C, 2), fl = rd(0x264EF4, 0x1C), tr = rd(0x2687E0, 0x20);
+      if (!h || !hp || !fl || !tr) return null;
+      if (h[0] !== 0x44 || h[1] !== 0x55) return { ok: false };
+      var at = function (a) { return h[a - 0x264AE8]; };
+      var cur = hp[0], most = hp[1];
+      if (most < 12 || most > 80 || cur > most) return { ok: false };
+      var L = { ok: true };
+      L.life = { q: cur, max: most >> 2 };
+      L.rupees = at(0x264B08) | at(0x264B09) << 8;
+      var it = at(0x264B00), eq = at(0x264B02);
+      var quiver = [20, 30, 50][at(0x264B10)] || 20, bag = [10, 20, 30][at(0x264B11)] || 10;
+      L.items = [
+        { n: eq & 4 ? 'Lokomo Sword' : 'Sword', on: true }, { n: 'Shield', on: !!(eq & 1) },
+        { n: 'Whirlwind', on: !!(it & 1) }, { n: 'Boomerang', on: !!(it & 2) }, { n: 'Whip', on: !!(it & 4) },
+        { n: 'Bow', on: !!(it & 8), v: it & 8 ? at(0x264B12) + '/' + quiver : '' },
+        { n: 'Bombs', on: !!(it & 16), v: it & 16 ? at(0x264B13) + '/' + bag : '' },
+        { n: 'Sand Wand', on: !!(it & 32) }
+      ];
+      L.keys = [{ n: "Swordsman's Scroll 1", on: !!(eq & 16) }, { n: "Swordsman's Scroll 2", on: !!(eq & 32) }];
+      var fb = function (k) { return fl[k >> 3] >> (k & 7) & 1; };   // story flags from 0x264EF4
+      L.chips = [{ n: 'Rail Maps', items: [['Forest', 15], ['Snow', 16], ['Ocean', 17], ['Fire', 18]].map(function (m) { return { n: m[0] + ' Realm', on: !!fb(m[1]) }; }) }];
+      var done = [fb(4), fb(5), fb(6), fb(7), fl[0x1A] & 1, 0];
+      L.won = done[0] + done[1] + done[2] + done[3] + done[4];
+      L.dungeons = ST.dungeons.map(function (d, k) { return { done: !!done[k], keys: null, here: false }; });
+      var parts = rd(0x264B88, 4), pv = parts ? u32(parts, 0) : 0, found = 0;
+      L.lists = [{ n: 'Treasure', items: ST_TREASURE.map(function (n, k) { var v = u16(tr, k * 2); var has = v !== 0xFFFF; return { n: n, on: has && v > 0, v: has && v > 0 ? '×' + v : '' }; }) }];
+      ST_SETS.forEach(function (set, k) {
+        var items = ST_PARTS.map(function (names, part) { var on = pv / Math.pow(2, k * 4 + part) & 1; if (on) found++; return { n: names[k], on: !!on }; });
+        L.lists.push({ n: 'Train parts: ' + set + ' set', items: items });
+      });
+      L.counters = [
+        { n: 'Heart Containers', v: most >> 2, max: 20 },
+        { n: 'Temples cleared', v: L.won, max: 5 },
+        { n: 'Train parts', v: found, max: 32 },
+        { n: 'Rail Maps', v: fb(15) + fb(16) + fb(17) + fb(18), max: 4 }
+      ];
+      L.notes = [];
+      return L;
+    }
+  };
+
+  ZG.GAMES[9] = PH; ZG.GAMES[10] = ST;
 })();

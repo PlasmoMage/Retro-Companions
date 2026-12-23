@@ -75,6 +75,12 @@
       "system": "nds",
       "code": "AZEE",
       "name": "The Legend of Zelda: Phantom Hourglass (DS, USA)"
+    },
+    {
+      "id": 10,
+      "system": "nds",
+      "code": "BKIE",
+      "name": "The Legend of Zelda: Spirit Tracks (DS, USA)"
     }
   ]
 }

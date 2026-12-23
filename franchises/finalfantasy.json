@@ -5,7 +5,7 @@
   "version": "0.1",
   "keystore": "finalfantasycompanion",
   "agent": "FinalFantasyCompanion",
-  "icon": null,
+  "icon": "finalfantasy-icon",
   "packs": ["ff"],
   "systems": ["nes", "snes", "gba", "nds", "psx", "gb"],
   "theme": "grimoire"

@@ -1,30 +1,49 @@
-# Final Fantasy pack: notes and work-RAM leads
+# Final Fantasy pack: memory notes
 
-The pack has no live reading yet. Every page is a checklist ticked by hand, kept per game (and per half of Dawn of Souls).
-Following the mmx pack's rule, `data.js` holds no RAM addresses until they are checked with `tests/probe.c` or the
-DEBUG page's SNAPSHOT / SHOW CHANGES. The leads below come from commonly shared fan notes, **none checked yet**.
-Once one is confirmed, move it into a `ram` block in `data.js` and write it up like `docs/RAM_X1.md`.
+Final Fantasy II and III on the SNES are read live (`live.js`). Every other game is still a checklist ticked by hand.
 
-Offsets are into work RAM (SNES 7E0000 = 0), like everywhere else in this repo.
+The SNES addresses below were mapped for this pack with `tests/probe.c` on the USA Rev 1 ROMs: write a value with
+`poke`, open the game's own menu, and read what it shows. Nothing was copied from other notes or the ROM; some fan notes
+listed similar addresses as leads, and the probe confirmed them. Offsets are into work RAM (SNES 7E0000 = 0), like
+everywhere else in this repo.
 
 ## Final Fantasy II (SNES, USA Rev 1): header `FINAL FANTASY 2`, LoROM
 
-| Offset | Lead | Checked |
+Checked in Baron Castle with the field menu (main menu and Item screen).
+
+| Offset | What | How it was checked |
 |---|---|---|
-| `1000`-`113F` | Party: 5 records of 0x40 bytes. +00 character/job, +02 level, +07 HP (u16), +09 max HP, +0B MP, +0D max MP | no |
-| `1440`-`149F` | Inventory: 48 pairs of [item, count] | no |
-| `16A0` | Gil, 3 bytes little-endian | no |
+| `1000`-`113F` | Party: 5 slots of 0x40 bytes, slot 0 first. Empty slot: byte +00 is 0 | Kain written into slot 2 showed in the menu |
+| +00 | Character, low 6 bits (the top two bits changed nothing on screen): 1 Cecil, 2 Kain, 3 Rydia, 4 Tellah, 5 Edward, 6 Rosa, 7 Yang, 8 Palom, 9 Porom, 10 Tellah, 11 Cecil (Paladin), 12 Tellah, 13 Yang, 14 Cid, 15 Kain, 16 Rosa, 17 Rydia (adult), 18 Edge, 19 FuSoYa, 20 Kain, 21 Golbez, 22 Anna | each value written, the name read in the menu |
+| +01 | Job, low 4 bits: 0 Dark Knight, 1 Dragoon, 2 Caller, 3 Sage, 4 Bard, 5 White Wizard, 6 Karate, 7 Black Wizard, 8 White Wizard (Porom), 9 Paladin, 10 Chief, 11 Caller (adult), 12 Ninja, 13 Lunar | each value written, the job and portrait read |
+| +02 | Level | 42 written, 42 shown |
+| +07, +09 | HP, most HP (u16) | 100 written, 100 shown |
+| +0B, +0D | MP, most MP (u16) | as HP |
+| `1440`-`149F` | Bag: 48 pairs of [item, count] | items written, names read on the Item screen |
+| `16A0` | Gil, 3 bytes little-endian | 12345 written, 12345 GP shown |
+
+Story items read by the pack (item number: name on the Item screen): F0 SandRuby, EF Baron (key), F4 TwinHarp,
+F1 Earth (crystal), F2 Magma (key), F3 Luca (key), F5 Darkness (crystal), F6 Rat (tail), F7 Adamant, F9 Pink (tail),
+F8 Pan, FA Tower (key), C8 Crystal, EB Carrot, EC Pass, ED Whistle, EE Package. All 17 were put in the bag at once and
+read back in order. Spoon and Legend Sword are equipment and stay ticked by hand, like the summons and ships.
 
 ## Final Fantasy III (SNES, USA Rev 1): header `FINAL FANTASY 3`, HiROM
 
-| Offset | Lead | Checked |
+Checked in Narshe at the start (Terra, Wedge, Vicks) with the main menu, the Item screen and the Espers screen.
+
+| Offset | What | How it was checked |
 |---|---|---|
-| `1600`-`184F` | Characters: 16 records of 37 bytes. +00 actor, +02 name (6 bytes), +08 level, +09 HP (u16), +0B max HP, +0D MP, +0F max MP, +11 experience (3 bytes) | no |
-| `1860` | Gil, 3 bytes | no |
-| `1869`-`1968` | Inventory item ids (256) | no |
-| `1969`-`1A68` | Inventory counts (256) | no |
-| `1A69`-`1A6C` | Espers owned, one bit each in the game's esper order | no |
-| `1F64` | Current map (u16) | no |
+| `1600`-`184F` | Characters: 16 records of 37 bytes, Terra first; 14 and 15 are the guests (Wedge, Vicks at the start) | levels and HP found by value, then written |
+| +00 | Actor; `FF` when the character has not been met | records 1-13 are `FF` at the start |
+| +02 | Name, 6 letters in the game's text (A-Z from 0x80, a-z from 0x9A, 0-9 from 0xB4, `FF` ends it) | letters written, shown in the menu |
+| +08 | Level | 42 written, 42 shown |
+| +09, +0B | HP, most HP (u16) | the three start values (63, 68, 70) found here |
+| +0D, +0F | MP, most MP (u16) | Terra's 24 |
+| `1850`-`185F` | Party position of each character (changing it moves or hides them in the menu); not read by the pack | |
+| `1860` | Gil, 3 bytes little-endian | 12345 written, 12345 GP shown |
+| `1869`-`1968` | Bag: 256 item numbers (`FF` empty) | items written, names read on the Item screen |
+| `1969`-`1A68` | Their counts, same order | 5 and 7 written, shown |
+| `1A69`-`1A6C` | Espers, one bit each from bit 0 of `1A69`: Ramuh, Ifrit, Shiva, Siren, Terrato, Shoat, Maduin, Bismark, Stray, Palidor, Tritoch, Odin, Raiden, Bahamut, Alexandr, Crusader, Ragnarok, Kirin, ZoneSeek, Carbunkl, Phantom, Sraphim, Golem, Unicorn, Fenrir, Starlet, Phoenix | each of the 27 bits set on its own (and all with one cleared), the esper read on the Espers screen |
 
 ## Final Fantasy Mystic Quest (SNES, USA Rev 1): header `FF MYSTIC QUEST`, LoROM
 
@@ -34,7 +53,7 @@ Nothing mapped yet. Start with Benjamin's life (falls when hit in battle) and th
 
 1. `tools/build_native.sh host`, then run `out/host/probe <rom> <workdir>` with a script that plays to a save point.
 2. `peek` the offset, do one thing in the game (buy an item, take a hit), `peek` again.
-3. When it always follows, add it to `data.js` and show it on PARTY the way the mmx pack's `readLive()` does.
+3. When it always follows, read it in `live.js` (`FF.LIVE[game id]`) and write it up here.
 
 ## NES and GBA games
 

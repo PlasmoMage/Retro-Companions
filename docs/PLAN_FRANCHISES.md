@@ -74,6 +74,7 @@ On hold since Retro Companions 0.9 (packs as in that build). When it is picked u
 | cvcl | — | 0.1 | new: checklists for Lament of Innocence, Curse of Darkness, Lords of Shadow 1-2, Harmony of Despair, Judgment, ReBirth, Mirror of Fate |
 | zelda | 0.3 | 0.6 | The Legend of Zelda, Zelda II (NES), A Link to the Past (SNES and GBA), The Minish Cap (GBA), Link's Awakening (GB), Phantom Hourglass, Spirit Tracks (DS) |
 | zcl | — | 0.1 | new: checklists for twelve Zelda games (GameCube, Wii, 3DS, Switch) |
+| ff | 0.3 | 0.4 | Final Fantasy II and III (SNES) read live: party, gil, story items, espers |
 
 Also waiting in the app itself: the N64 and PSP cores (steps 9-11) are in the code and `app/pack.json` lists both
 systems, but no Retro Companions build has them yet. Nor the PS1 memory card (`pcsx_rearmed_memcard1`) and the Genesis fixes
@@ -143,7 +144,8 @@ Status: **done** (a pack exists), **now** (its system is in the app; Game Boy an
 | Games | System | Status |
 |---|---|---|
 | Final Fantasy | NES | done (ticked by hand) |
-| Final Fantasy II (IV), III (VI), Mystic Quest | SNES | done (ticked by hand) |
+| Final Fantasy II (IV), III (VI) | SNES | done (FF-1, live: party, gil, story items, espers) |
+| Mystic Quest | SNES | done (ticked by hand; live in FF-2) |
 | Dawn of Souls, IV, V and VI Advance, Tactics Advance | GBA | done (ticked by hand) |
 | VII, VIII, IX, Tactics; Anthology (V, VI), Origins (I, II), Chronicles (IV) | PS1 | now |
 | III, IV (DS remakes), Tactics A2, Revenant Wings, Crystal Chronicles: Ring of Fates and Echoes of Time, The 4 Heroes of Light | DS | now |
@@ -201,7 +203,7 @@ Each line is one session; its prompt has the same label in `PROMPTS_FRANCHISES.m
    **Z-4** checklists (including the GameCube, Wii and 3DS games), then retire Zelda GBC Companion. Done: Z-1 and Z-4 (Zelda Companion 0.1), Z-2 and Z-3 (Zelda Companion 0.2, PR #17; The Minish Cap in 0.3, PR #19)
 6. **FF-1** Final Fantasy app; live reading for the SNES games · **FF-2** live reading for the NES and GBA games ·
    **FF-3** VII · **FF-4** VIII, IX · **FF-5** Tactics, Anthology, Origins, Chronicles · **FF-6** the DS games ·
-   **FF-7** checklists (including the GameCube and Wii games), then retire FF Companion
+   **FF-7** checklists (including the GameCube and Wii games), then retire FF Companion. Done: FF-1 (Final Fantasy Companion 0.1, PR #20; Final Fantasy II and III live; Mystic Quest goes with FF-2)
 7. **MT-1** Metroid app: Metroid, Metroid II, Super Metroid · **MT-2** Fusion, Zero Mission, Prime Hunters ·
    **MT-3** checklists (including the GameCube, Wii and 3DS games)
 8. **K-1** Kirby app: Adventure, Dream Land 1-2, Super Star, Dream Land 3 · **K-2** GBA and DS games ·

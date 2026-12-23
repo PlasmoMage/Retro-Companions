@@ -1,13 +1,15 @@
 // GS Companion pack: game data for Golden Sun, The Lost Age (GBA) and Dark Dawn (DS). GPL-3.0-or-later.
 // Facts here are general game knowledge written by hand, checked against the Golden Sun Universe wiki (goldensunwiki.net)
-// where it had them; nothing is copied from the ROMs. None of it has been checked in play yet (checked: false), and no
-// memory addresses are used until they are checked: see packs/gs/RAM.md.
+// where it had them; nothing is copied from the ROMs. Memory addresses (live) were found with the games and checked against
+// their own menus: see packs/gs/RAM.md.
 //
 // Each game: { title, short, system, playable, checked, ... }
-//   party:     [[name, element, where they join], ...]            DJINN page
+//   party:     [[name, element, where they join, character slot in memory], ...]   DJINN page
 //   djinn:     { Venus: [[name, where], ...], Mercury, Mars, Jupiter }   DJINN page; "fight it" = you battle the Djinni
 //   summons:   [[name, [Venus, Mercury, Mars, Jupiter] Djinn needed, how you get it], ...]   DJINN page
-//   psy:       [[item or skill, what it gives, where], ...]        DJINN page (field Psynergy)
+//   psy:       [[item or skill, what it gives, where, read], ...]  DJINN page (field Psynergy); read is { i: item id } or
+//              { p: Psynergy id } (learned), how the page sees it in memory; none = ticked by hand
+//   live:      where the game keeps things in memory (packs/gs/RAM.md); djinnBit(e, i) gives a Djinni's place there
 //   places:    [[place, what happens, [things there], boss], ...]  MAP, the story path in order
 //   bosses:    [[boss, where, tip], ...]                           HELP, hidden until asked for
 //   missables: [...], tips: [...]                                  HELP
@@ -27,9 +29,12 @@ var GS = (function () {
   // ------------------------------------------------------------------ Golden Sun (GBA, 2001)
   var GS1 = {
     title: 'Golden Sun', short: 'GS', system: 'GBA', playable: true, checked: false,
+    // EWRAM 0x02000000 is offset 0x8000. Characters 0x14C bytes apart in the order Isaac, Garet, Ivan, Mia (party: c).
+    live: { sys: 'gba', flags: 0x8040, chars: 0x8500, map: 0x8400, foes: 0x38878, summons: 0x824C },
+    djinnBit: function (e, i) { return i; },
     party: [
-      ['Isaac', 'Venus', 'Vale (start)'], ['Garet', 'Mars', 'Vale (start)'],
-      ['Ivan', 'Jupiter', 'Vault; leaves, then rejoins in Goma Cave'], ['Mia', 'Mercury', 'Mercury Lighthouse']
+      ['Isaac', 'Venus', 'Vale (start)', 0], ['Garet', 'Mars', 'Vale (start)', 1],
+      ['Ivan', 'Jupiter', 'Vault; leaves, then rejoins in Goma Cave', 2], ['Mia', 'Mercury', 'Mercury Lighthouse', 3]
     ],
     djinn: {
       Venus: [['Flint', 'Given on first leaving Vale'], ['Granite', 'Kolima: fenced area behind a treehouse'], ['Quartz', 'Mogall Forest, late part: fight it'],
@@ -50,11 +55,11 @@ var GS = (function () {
     },
     summons: BASE_SUMMONS,
     psy: [
-      ['Catch Beads', 'Catch', 'After Sol Sanctum'], ['Orb of Force', 'Force', 'Fuchin Falls Cave'],
-      ['Douse Drop', 'Douse', 'Mogall Forest (Killer Ape)'], ['Frost Jewel', 'Frost', 'Altin Peak'],
-      ['Lifting Gem', 'Lift', 'Altin Peak (Hydros Statue)'], ['Reveal', 'Ivan learns it', 'Lama Temple'],
-      ['Halt Gem', 'Halt', 'Vale Cave (needs Lift)'], ['Cloak Ball', 'Cloak', 'Tolbi, from Babi after Colosso'],
-      ['Carry Stone', 'Carry', 'Late in the game']
+      ['Catch Beads', 'Catch', 'After Sol Sanctum', { i: 0xCF }], ['Orb of Force', 'Force', 'Fuchin Falls Cave', { i: 0xC8 }],
+      ['Douse Drop', 'Douse', 'Mogall Forest (Killer Ape)', { i: 0xC9 }], ['Frost Jewel', 'Frost', 'Altin Peak', { i: 0xCA }],
+      ['Lifting Gem', 'Lift', 'Altin Peak (Hydros Statue)', { i: 0xCB }], ['Reveal', 'Ivan learns it', 'Lama Temple', { p: 0x90 }],
+      ['Halt Gem', 'Halt', 'Vale Cave (needs Lift)', { i: 0xCC }], ['Cloak Ball', 'Cloak', 'Tolbi, from Babi after Colosso', { i: 0xCD }],
+      ['Carry Stone', 'Carry', 'Late in the game', { i: 0xCE }]
     ],
     places: [
       ['Vale and Sol Sanctum', 'Three years after the storm, Isaac and Garet follow Kraden into Sol Sanctum. The Elemental Stars are stolen and Jenna is taken.', ['Catch Beads', 'Flint (on leaving Vale)'], 'Mystery Man and Woman (you are meant to lose)'],
@@ -73,7 +78,7 @@ var GS = (function () {
       ['Kalay', 'Hammet\'s home town. Vale Cave and the Halt Gem are now in reach.', ['Halt Gem', 'Scorch (Kalay Tunnel)', 'Ground (Kalay Docks)'], ''],
       ['Ship to Tolbi', 'The ship stalls at sea.', [], 'Kraken'],
       ['Tolbi and Colosso', 'Babi\'s city. Ivan enters Colosso.', ['Cloak Ball', 'Ember'], ''],
-      ['Altmiller Cave', 'Optional cave west of Tolbi.', ['Squall'], ''],
+      ['Altmiller Cave (optional)', 'Optional cave west of Tolbi.', ['Squall'], ''],
       ['Lunpa Fortress', 'Sneak in with Cloak to find Hammet.', ['Tonic'], 'Toadonpa'],
       ['Suhalla Gate and Desert', 'The desert storm and its lizards.', ['Dew', 'Flash'], 'Storm Lizard, Tempest Lizard'],
       ['Lalivero and Babi Lighthouse', 'Babi\'s lighthouse and the tunnel to Venus Lighthouse.', ['Torch', 'Luff'], ''],
@@ -110,39 +115,45 @@ var GS = (function () {
     ]
   };
 
+  // Golden Sun's Djinn as The Lost Age lists them: Isaac's party brings them.
+  function GS1D(el) { return GS1.djinn[el].map(function (d) { return [d[0], 'Golden Sun Djinni: comes with Isaac\'s party (by password, or a fresh set at Contigo)']; }); }
+
   // ------------------------------------------------------------------ Golden Sun: The Lost Age (GBA, 2003)
   var TLA = {
     title: 'Golden Sun: The Lost Age', short: 'TLA', system: 'GBA', playable: true, checked: false,
+    // As Golden Sun's, 0x20 further on. Characters: Isaac, Garet, Ivan, Mia, Felix, Jenna, Sheba, Piers.
+    live: { sys: 'gba', flags: 0x8040, chars: 0x8520, map: 0x8420, foes: 0x388C8, summons: 0x824C, tablets: 16 },
+    // In memory each element's Golden Sun Djinn come first (0-6), then The Lost Age's (7-17); here they are listed after.
+    djinnBit: function (e, i) { return i < 11 ? i + 7 : i - 11; },
     party: [
-      ['Felix', 'Venus', 'Indra'], ['Jenna', 'Mars', 'Start'], ['Sheba', 'Jupiter', 'Indra'], ['Piers', 'Mercury', 'Kibombo'],
-      ['Isaac', 'Venus', 'Contigo (reunion)'], ['Garet', 'Mars', 'Contigo (reunion)'], ['Ivan', 'Jupiter', 'Contigo (reunion)'], ['Mia', 'Mercury', 'Contigo (reunion)']
+      ['Felix', 'Venus', 'Indra', 4], ['Jenna', 'Mars', 'Start', 5], ['Sheba', 'Jupiter', 'Indra', 6], ['Piers', 'Mercury', 'Kibombo', 7],
+      ['Isaac', 'Venus', 'Contigo (reunion)', 0], ['Garet', 'Mars', 'Contigo (reunion)', 1], ['Ivan', 'Jupiter', 'Contigo (reunion)', 2], ['Mia', 'Mercury', 'Contigo (reunion)', 3]
     ],
-    transfer: 'Isaac\'s party brings their 28 Djinn when they join (by password or as a fresh set).',
     djinn: {
       Venus: [['Echo', 'Given on first leaving Daila'], ['Iron', 'Indra forest west of Madra, world map: fight it'],
         ['Steel', 'Gabomba Statue, drop through the pink gear: fight it'], ['Mud', 'Gabomba Catacombs, hidden Cyclone portal: fight it'],
         ['Flower', 'Taopo Swamp (optional): fight it'], ['Meld', 'Islet Cave (optional, hidden), early part: fight it'],
         ['Petra', 'Hesperia north-east forest, world map: fight it'], ['Salt', 'Contigo, bare grass spot (Scoop)'],
         ['Geode', 'Atteka Inlet, lower left (Lift, Cyclone)'], ['Mold', 'Prox, upper screen, snow mound (Scoop)'],
-        ['Crystal', 'Yampi Desert Cave (optional): fight it']],
+        ['Crystal', 'Yampi Desert Cave (optional): fight it']].concat(GS1D('Venus')),
       Mercury: [['Fog', 'Kandorean Temple, rope with Lash: fight it'], ['Sour', 'Osenia world map, north-east of Mikasalla: fight it'],
         ['Spring', 'Comes with Piers, Kibombo'], ['Shade', 'Comes with Piers, Kibombo'],
         ['Chill', 'Lower Gondowan world map, south of Naribwe: fight it'], ['Steam', 'Aqua Rock, Parch the water source: fight it'],
         ['Rime', 'Lemuria: Cyclone and Tremor on the statue'], ['Gel', 'Kalt Island, around the ice pillar with Lash'],
         ['Eddy', 'Shaman Village Cave, boulder puzzle: fight it'], ['Balm', 'Mars Lighthouse, ice floor room: fight it'],
-        ['Serac', 'Islet Cave, later halls (Teleport): fight it']],
+        ['Serac', 'Islet Cave, later halls (Teleport): fight it']].concat(GS1D('Mercury')),
       Mars: [['Cannon', 'Dehkan Plateau: chase it, then Pound the pillar; fight it'], ['Spark', 'Mikasalla, upper screen: Scoop, then the cave below'],
         ['Kindle', 'Gondowan Cliffs, south-east of the tightrope: fight it'], ['Char', 'Madra: show the Healing Fungus to the old couple'],
         ['Coal', 'Izumo: show the Dancing Idol to Uzume (after Gaia Rock)'], ['Reflux', 'Tundaria Tower, sliding ice room: fight it'],
         ['Core', 'Atteka, west of Contigo, world map: fight it'], ['Tinder', 'Hesperia Settlement, far west (crate and ladders)'],
         ['Shine', 'Contigo, hollow stump (needs the Orb of Force from Golden Sun)'], ['Fury', 'Magma Rock 2F, lava lowered: fight it'],
-        ['Fugue', 'Mars Lighthouse, after the Flame Dragons: fight it']],
+        ['Fugue', 'Mars Lighthouse, after the Flame Dragons: fight it']].concat(GS1D('Mars')),
       Jupiter: [['Breath', 'Shrine of the Sea God: chase and trap it; fight it'], ['Blitz', 'Yampi Desert: Pound the pillars; fight it'],
         ['Ether', 'Garoh, with Maha after Reveal'], ['Waft', 'Kibombo Mountains after Gabomba (Frost, Growth): fight it'],
         ['Haze', 'Apojii Islands, far right ledge (Sand, Whirlwind)'], ['Wheeze', 'Tundaria world map, south-west of the tower: fight it'],
         ['Aroma', 'Shaman Village, after Trial Road'], ['Whorl', 'Jupiter Lighthouse, right tower puzzle: fight it'],
         ['Gasp', 'Trial Road, hidden area (Hover, Lift): fight it'], ['Lull', 'Loho rooftop, after the Magma Ball goes in the cannon'],
-        ['Gale', 'Treasure Isle (optional), deep part: fight it']]
+        ['Gale', 'Treasure Isle (optional), deep part: fight it']].concat(GS1D('Jupiter'))
     },
     summons: BASE_SUMMONS.concat([
       ['Zagan', [1, 0, 1, 0], 'Tablet: Indra Cavern'], ['Megaera', [0, 0, 1, 1], 'Tablet: Osenia Cavern (Scoop)'],
@@ -153,11 +164,11 @@ var GS = (function () {
       ['Iris', [0, 4, 9, 0], 'Tablet: beat Dullahan, Anemos Inner Sanctum']
     ]),
     psy: [
-      ['Lash Pebble', 'Lash', 'Kandorean Temple'], ['Pound Cube', 'Pound', 'Dehkan Plateau'],
-      ['Tremor Bit', 'Tremor', 'Madra Catacombs'], ['Cyclone Chip', 'Cyclone', 'Madra'], ['Scoop Gem', 'Scoop', 'Yampi Desert'],
-      ['Reveal', 'Sheba learns it', 'Air\'s Rock'], ['Burst Brooch', 'Burst', 'Tundaria Tower'], ['Sand', 'Felix learns it', 'Gaia Rock'],
-      ['Grindstone', 'Grind', 'Lemuria'], ['Hover Jade', 'Hover', 'Trial Road'], ['Blaze', 'Jenna learns it', 'Magma Rock'],
-      ['Teleport Lapis', 'Teleport', 'Mars Lighthouse']
+      ['Lash Pebble', 'Lash', 'Kandorean Temple', { i: 0xC6 }], ['Pound Cube', 'Pound', 'Dehkan Plateau', { i: 0xC7 }],
+      ['Tremor Bit', 'Tremor', 'Madra Catacombs', { i: 0xD0 }], ['Cyclone Chip', 'Cyclone', 'Madra', { i: 0xD2 }], ['Scoop Gem', 'Scoop', 'Yampi Desert', { i: 0xD1 }],
+      ['Reveal', 'Sheba learns it', 'Air\'s Rock', { p: 0x90 }], ['Burst Brooch', 'Burst', 'Tundaria Tower', { i: 0xD5 }], ['Sand', 'Felix learns it', 'Gaia Rock', { p: 0x8B }],
+      ['Grindstone', 'Grind', 'Lemuria', { i: 0xD6 }], ['Hover Jade', 'Hover', 'Trial Road', { i: 0xD7 }], ['Blaze', 'Jenna learns it', 'Magma Rock', { p: 0x9A }],
+      ['Teleport Lapis', 'Teleport', 'Mars Lighthouse', { i: 0xD9 }]
     ],
     places: [
       ['Indra and Idejima', 'Jenna wakes by the sea; Felix, Sheba and Kraden join her.', ['Felix and Sheba join'], ''],
@@ -220,10 +231,20 @@ var GS = (function () {
   // ------------------------------------------------------------------ Golden Sun: Dark Dawn (DS, 2010)
   var DD = {
     title: 'Golden Sun: Dark Dawn', short: 'DD', system: 'DS', playable: true, checked: false,
+    // Main RAM 0x02000000 is offset 0. Characters 0x15C bytes apart: Matthew, Karis, Tyrell, Rief, Amiti, Sveta, Eoleo, Himi.
+    live: { sys: 'nds', chars: 0x7B16C, party: 0x7A0F4 },
+    // Each character keeps a list of Djinn numbers: element * 32 + the place in these lists (the game's own order).
+    ids: {
+      Venus: ['Flint', 'Steel', 'Geode', 'Chain', 'Magnet', 'Pewter', 'Gears', 'Furrow', 'Bark', 'Chasm', 'Flower', 'Garland', 'Ivy', 'Vine', 'Brick', 'Buckle', 'Clover', 'Hemlock'],
+      Mercury: ['Sleet', 'Mist', 'Chill', 'Serac', 'Pincer', 'Claw', 'Spout', 'Geyser', 'Shell', 'Teardrop', 'Spring', 'Surge', 'Coral', 'Mellow', 'Rime', 'Foam', 'Torrent', 'Dewdrop'],
+      Mars: ['Fever', 'Fury', 'Sizzle', 'Glare', 'Wrath', 'Lava', 'Pepper', 'Chili', 'Tinder', 'Glow', 'Cinder', 'Flare', 'Forge', 'Stoke', 'Brand', 'Reflux', 'Fugue', 'Aurora'],
+      Jupiter: ['Gust', 'Waft', 'Bolt', 'Puff', 'Vortex', 'Sirocco', 'Simoom', 'Swift', 'Haze', 'Jolt', 'Breath', 'Lull', 'Doldrum', 'Ether', 'Wisp', 'Fleet', 'Breeze', 'Kite']
+    },
+    djinnBit: function (e, i) { return DD.ids[ELEMENTS[e]].indexOf(DD.djinn[ELEMENTS[e]][i][0]); },
     party: [
-      ['Matthew', 'Venus', 'Start'], ['Karis', 'Jupiter', 'Lookout Cabin'], ['Tyrell', 'Mars', 'Patcher\'s Place'],
-      ['Rief', 'Mercury', 'Konpa Ruins'], ['Amiti', 'Mercury', 'Ayuthay'], ['Sveta', 'Jupiter', 'Teppe Ruins (for a while), then Belinsk Ruins'],
-      ['Eoleo', 'Mars', 'Belinsk'], ['Himi', 'Venus', 'Yamata']
+      ['Matthew', 'Venus', 'Start', 0], ['Karis', 'Jupiter', 'Lookout Cabin', 1], ['Tyrell', 'Mars', 'Patcher\'s Place', 2],
+      ['Rief', 'Mercury', 'Konpa Ruins', 3], ['Amiti', 'Mercury', 'Ayuthay', 4], ['Sveta', 'Jupiter', 'Teppe Ruins (for a while), then Belinsk Ruins', 5],
+      ['Eoleo', 'Mars', 'Belinsk', 6], ['Himi', 'Venus', 'Yamata', 7]
     ],
     djinn: {
       Venus: [['Flint', 'Given on first leaving Goma Plateau'], ['Flower', 'Konpa Gate flower field: Whirlwind the flower'],
@@ -264,9 +285,9 @@ var GS = (function () {
     ]),
     summonNote: 'Costs in Dark Dawn are not written up yet, except Crystallux. More tablets are spread across the second half of the game.',
     psy: [
-      ['Gate Card', 'Opens the way on', 'Psynergy Training Grounds (Dim Dragon)'], ['Grip Crystal', 'Grip', 'Konpa Ruins'],
-      ['Sand Prince Stone', 'Arid Heat', 'Alchemy Well (Sand Prince)'], ['Ice Queen Stone', 'Cold Snap', 'Harapa Ruins (Ice Queen)'],
-      ['Crush Tusk', 'Crush', 'Kolima'], ['Slap Glove', 'Slap', 'Kolima Forest'], ['Roc Feather', 'Roc Feather', 'Talon Peak (Mountain Roc)']
+      ['Gate Card', 'Opens the way on', 'Psynergy Training Grounds (Dim Dragon)', { i: 0xF3 }], ['Grip Crystal', 'Grip', 'Konpa Ruins', { i: 0x111 }],
+      ['Sand Prince', 'Arid Heat', 'Alchemy Well (Sand Prince)', { i: 0x112 }], ['Ice Queen', 'Cold Snap', 'Harapa Ruins (Ice Queen)', { i: 0x114 }],
+      ['Crush Tusk', 'Crush', 'Kolima', { i: 0x115 }], ['Slap Glove', 'Slap', 'Kolima Forest'], ['Roc Feather', 'Roc Feather', 'Talon Peak (Mountain Roc)', { i: 0xFF }]
     ],
     places: [
       ['Lookout Cabin and Goma Plateau', 'Matthew, Karis and Tyrell set out; Isaac and Garet guide them through Tanglewood.', ['Karis joins'], 'Tangle Bloom'],
@@ -276,9 +297,9 @@ var GS = (function () {
       ['Konpa Ruins', 'The ruins hold the Grip Crystal. Leaving by the south cave is the first point of no return.', ['Grip Crystal', 'Jolt', 'Rief joins with Sleet'], 'Stealthy Scouts'],
       ['Konpa Shrine and Harapa', 'Douse the shrine fire; Harapa\'s sanctum.', ['Megaera tablet', 'Cinder'], ''],
       ['Passaj', 'Baghi gives you the Tree Flute. The Cloud Platform is the second point of no return.', ['Tree Flute'], ''],
-      ['Ayuthay and the Alchemy Well', 'The Sand Prince waits in the well. Amiti joins as you leave the palace.', ['Sand Prince Stone (Arid Heat)', 'Amiti joins with Mist, Mellow and Claw', 'Breath'], 'Sand Prince, Ku-Tsung and Ku-Embra'],
+      ['Ayuthay and the Alchemy Well', 'The Sand Prince waits in the well. Amiti joins as you leave the palace.', ['Sand Prince (Arid Heat)', 'Amiti joins with Mist, Mellow and Claw', 'Breath'], 'Sand Prince, Ku-Tsung and Ku-Embra'],
       ['Barai Temple and Kaocho', 'A temple of fire puzzles, then the city of Kaocho.', ['Surge', 'Steel', 'Sol Mask'], ''],
-      ['Harapa Ruins', 'Ice and the Ice Queen.', ['Ice Queen Stone (Cold Snap)', 'Serac'], 'Ice Queen'],
+      ['Harapa Ruins', 'Ice and the Ice Queen.', ['Ice Queen (Cold Snap)', 'Serac'], 'Ice Queen'],
       ['Passaj Mountain Climb', 'Climb with Cold Snap and Fireball.', ['Flora tablet', 'Bark', 'Brand'], ''],
       ['Craggy Peak and Teppe Ruins', 'Sveta joins for a while in Morgal, then leaves with her Djinn and items.', ['Doldrum', 'Vine'], ''],
       ['Kolima and the Phantasmal Bog', 'Kolima Village and the bog beneath the Dream Tree.', ['Crush Tusk', 'Glare', 'Garland'], 'Sludge'],
@@ -296,9 +317,9 @@ var GS = (function () {
       ['Tangle Bloom', 'Abandoned Mine', 'Isaac and Garet fight beside you.'],
       ['Dim Dragon', 'Psynergy Training Grounds', 'Beat it again as Dim Dragon Plus for the second chest.'],
       ['Stealthy Scouts', 'Konpa Cave', 'Three at once.'],
-      ['Sand Prince', 'Alchemy Well', 'Gives the Sand Prince Stone (Arid Heat).'],
+      ['Sand Prince', 'Alchemy Well', 'Gives the Sand Prince (Arid Heat).'],
       ['Ku-Tsung and Ku-Embra', 'Ayuthay', 'Two at once.'],
-      ['Ice Queen', 'Harapa Ruins', 'Gives the Ice Queen Stone (Cold Snap).'],
+      ['Ice Queen', 'Harapa Ruins', 'Gives the Ice Queen (Cold Snap).'],
       ['Sludge', 'Phantasmal Bog', 'Keep HP high.'],
       ['Mountain Roc', 'Talon Peak', 'Recovers 60 HP a turn, 150 in its stone form: hit hard.'],
       ['Blados and Chalis', 'Belinsk Ruins', 'Two at once.'],

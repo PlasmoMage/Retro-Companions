@@ -72,7 +72,7 @@ On hold since Retro Companions 0.9 (packs as in that build). When it is picked u
 | mmcl | — | 0.1 | new: checklists for Mega Man 9-11, X7, X8, Command Mission, Network Transmission |
 | castlevania | 0.4 | 0.5 | NES trio, Super Castlevania IV, Dracula X (SNES), Bloodlines (Genesis), Game Boy trio, Symphony of the Night and Chronicles (PS1) |
 | cvcl | — | 0.1 | new: checklists for Lament of Innocence, Curse of Darkness, Lords of Shadow 1-2, Harmony of Despair, Judgment, ReBirth, Mirror of Fate |
-| zelda | 0.3 | 0.5 | The Legend of Zelda, Zelda II (NES), A Link to the Past (SNES and GBA), Link's Awakening (GB), Phantom Hourglass, Spirit Tracks (DS) |
+| zelda | 0.3 | 0.6 | The Legend of Zelda, Zelda II (NES), A Link to the Past (SNES and GBA), The Minish Cap (GBA), Link's Awakening (GB), Phantom Hourglass, Spirit Tracks (DS) |
 | zcl | — | 0.1 | new: checklists for twelve Zelda games (GameCube, Wii, 3DS, Switch) |
 
 Also waiting in the app itself: the N64 and PSP cores (steps 9-11) are in the code and `app/pack.json` lists both
@@ -130,7 +130,7 @@ Status: **done** (a pack exists), **now** (its system is in the app; Game Boy an
 | A Link to the Past | SNES | done (Z-1, live) |
 | Link's Awakening (Game Boy) | GB | done (Z-2, live) |
 | A Link to the Past & Four Swords | GBA | done (Z-2, live; the dungeon you are in is not read) |
-| The Minish Cap | GBA | waiting: needs a save from later in the game to map Kinstones, figurines and shells |
+| The Minish Cap | GBA | done (Z-2, live: Kinstones, figurines, shells; maps, compasses and keys not read) |
 | Phantom Hourglass, Spirit Tracks | DS | done (Z-3, live; three Phantom Hourglass temples not ticked) |
 | Ocarina of Time, Majora's Mask | N64 | N64 |
 | The Wind Waker, Four Swords Adventures, Twilight Princess | GC | checklist: done (zcl) |
@@ -198,7 +198,7 @@ Each line is one session; its prompt has the same label in `PROMPTS_FRANCHISES.m
 4. **CV-1** Castlevania app, NES trio · **CV-2** Super IV, Dracula X, Bloodlines · **CV-3** Game Boy trio, Symphony of
    the Night, Chronicles · **CV-4** checklists (including the Wii and 3DS games), then retire CV Companion (CV-1 to CV-4 done: Castlevania Companion 0.1, PR #16; CV Companion's final build waits for its signing key; the six GBA/DS games not re-checked with ROMs)
 5. **Z-1** Zelda app, NES pair, A Link to the Past · **Z-2** Link's Awakening (GB), the GBA pair · **Z-3** DS pair ·
-   **Z-4** checklists (including the GameCube, Wii and 3DS games), then retire Zelda GBC Companion. Done: Z-1 and Z-4 (Zelda Companion 0.1), Z-2 and Z-3 (Zelda Companion 0.2, PR #17) except The Minish Cap, which waits for a save
+   **Z-4** checklists (including the GameCube, Wii and 3DS games), then retire Zelda GBC Companion. Done: Z-1 and Z-4 (Zelda Companion 0.1), Z-2 and Z-3 (Zelda Companion 0.2, PR #17; The Minish Cap in 0.3, PR #19)
 6. **FF-1** Final Fantasy app; live reading for the SNES games · **FF-2** live reading for the NES and GBA games ·
    **FF-3** VII · **FF-4** VIII, IX · **FF-5** Tactics, Anthology, Origins, Chronicles · **FF-6** the DS games ·
    **FF-7** checklists (including the GameCube and Wii games), then retire FF Companion

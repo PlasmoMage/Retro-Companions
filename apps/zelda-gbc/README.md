@@ -7,7 +7,9 @@ screen (Retroid Pocket 5) or two (Retroid Pocket Duo, AYN Thor). The game runs i
 Game Boy Color emulator (SameBoy); the companion page sits on the second screen, or beside the game on a single screen.
 Nothing from the games ships: you pick your own ROMs.
 
-**Version 0.2, test build.** Checked in the emulator on a computer, not yet on a handheld.
+**Retired: use [Zelda Companion](../../downloads/README.md#zelda-companion-version-01)**, which plays these three games and more
+([moving saves](../../downloads/README.md#moving-from-zelda-gbc-companion-to-zelda-companion)). Version 0.2 is the last; it
+keeps working as it is.
 
 ## Download
 **[Download Zelda-GBC-Companion-0.2.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/zelda/Zelda-GBC-Companion-0.2.apk)** (Android 6.0 or newer, arm64). Download it on the device and open it (allow installs from that app if Android asks).

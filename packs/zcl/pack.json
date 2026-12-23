@@ -1,0 +1,23 @@
+{
+  "id": "zcl",
+  "name": "Zelda Checklists",
+  "about": "Hand-ticked checklists for the Zelda games the app doesn't play: The Wind Waker, Four Swords Adventures, Twilight Princess, Skyward Sword, Ocarina of Time 3D, A Link Between Worlds, Majora's Mask 3D, Tri Force Heroes, Breath of the Wild, Link's Awakening (2019), Tears of the Kingdom and Echoes of Wisdom. No ROM needed.",
+  "version": "0.1",
+  "scripts": ["data.js", "game.js"],
+  "writesMemory": false,
+  "checklist": true,
+  "games": [
+    { "id": 1, "system": "checklist", "name": "The Legend of Zelda: The Wind Waker", "label": "GameCube", "year": 2003 },
+    { "id": 2, "system": "checklist", "name": "The Legend of Zelda: Four Swords Adventures", "label": "GameCube", "year": 2004 },
+    { "id": 3, "system": "checklist", "name": "The Legend of Zelda: Twilight Princess", "label": "GameCube", "year": 2006 },
+    { "id": 4, "system": "checklist", "name": "The Legend of Zelda: Skyward Sword", "label": "Wii", "year": 2011 },
+    { "id": 5, "system": "checklist", "name": "The Legend of Zelda: Ocarina of Time 3D", "label": "3DS", "year": 2011 },
+    { "id": 6, "system": "checklist", "name": "The Legend of Zelda: A Link Between Worlds", "label": "3DS", "year": 2013 },
+    { "id": 7, "system": "checklist", "name": "The Legend of Zelda: Majora's Mask 3D", "label": "3DS", "year": 2015 },
+    { "id": 8, "system": "checklist", "name": "The Legend of Zelda: Tri Force Heroes", "label": "3DS", "year": 2015 },
+    { "id": 9, "system": "checklist", "name": "The Legend of Zelda: Breath of the Wild", "label": "Switch, Wii U", "year": 2017 },
+    { "id": 10, "system": "checklist", "name": "The Legend of Zelda: Link's Awakening", "label": "Switch", "year": 2019 },
+    { "id": 11, "system": "checklist", "name": "The Legend of Zelda: Tears of the Kingdom", "label": "Switch", "year": 2023 },
+    { "id": 12, "system": "checklist", "name": "The Legend of Zelda: Echoes of Wisdom", "label": "Switch", "year": 2024 }
+  ]
+}

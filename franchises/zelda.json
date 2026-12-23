@@ -2,11 +2,11 @@
   "name": "Zelda Companion",
   "tagline": "Fan-made and unofficial",
   "appId": "com.plasmomage.zeldacompanion",
-  "version": "0.1",
+  "version": "0.2",
   "keystore": "zeldacompanion",
   "agent": "ZeldaCompanion",
-  "icon": null,
-  "packs": ["zelda"],
+  "icon": "zelda-icon",
+  "packs": ["zelda", "zcl"],
   "systems": ["nes", "snes", "gba", "nds", "gb"],
   "theme": "grimoire"
 }

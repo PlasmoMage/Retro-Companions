@@ -138,6 +138,25 @@ var ZG = (function () {
   };
 
 
+  // Link's Awakening on the original Game Boy keeps the same save block at the same addresses as DX (checked with
+  // tests/probe.c on the USA v1.2 ROM: B and A, hearts, rupees, the dungeon flags and instruments read the same). DX
+  // added the Color Dungeon, the tunics and the photo album, so those are left out here.
+  var LAGB = {
+    title: "Link's Awakening", short: 'Awakening', color: LA.color, prize: LA.prize, showPrizes: true, finalNote: LA.finalNote,
+    dungeons: LA.dungeons.slice(0, 8), beak: LA.beak, bossKey: LA.bossKey, trade: LA.trade,
+    tips: LA.tips.filter(function (t) { return !/Color Dungeon|Photos/.test(t); }),
+    read: function () {
+      var L = LA.read();
+      if (!L || !L.ok) return L;
+      if (L.here === 8) { L.here = -1; L.place = 'Indoors'; }
+      L.dungeons = L.dungeons.slice(0, 8);
+      L.items = L.items.filter(function (i) { return !/Tunic$/.test(i.n); });
+      L.counters = L.counters.filter(function (c) { return c.n !== 'Photographs'; });
+      L.lists = [];
+      return L;
+    }
+  };
+
   // ------------------------------------------------------------------ Oracle of Ages / Seasons
   // Both games share one engine; the save block at C600 has the same shape with a few fields moved. Everything below
   // C700 except wActiveGroup etc. (CC00 block). Treasures are a bitset over the ids in constants/common/treasure.s.
@@ -344,5 +363,5 @@ var ZG = (function () {
     }
   });
 
-  return { GAMES: { 1: LA, 2: AGES, 3: SEASONS }, NAMES: ['', "Link's Awakening DX", 'Oracle of Ages', 'Oracle of Seasons'], bytes: bytes, hex: hex, bcd: bcd, bits: bits, diffBytes: diffBytes, reader: reader, at: at };
+  return { GAMES: { 1: LA, 2: AGES, 3: SEASONS, 7: LAGB }, NAMES: ['', "Link's Awakening DX", 'Oracle of Ages', 'Oracle of Seasons'], bytes: bytes, hex: hex, bcd: bcd, bits: bits, diffBytes: diffBytes, reader: reader, at: at };
 })();

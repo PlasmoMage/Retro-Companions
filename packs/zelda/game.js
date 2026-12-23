@@ -1,6 +1,6 @@
 (function () {
-// Zelda pack (Retro Companions): the pages. GPL-3.0-or-later. Moved from the Zelda GBC Companion (apps/zelda-gbc/assets/app.js):
-// the same three tabs, drawn as the one app's pack pages (plain elements, no SVG: the hearts are CSS in style.css).
+// Zelda pack (Retro Companions): the pages. GPL-3.0-or-later. First made for the Zelda GBC Companion (apps/zelda-gbc/assets/app.js):
+// three tabs, drawn as the one app's pack pages (plain elements, no SVG: the hearts are CSS in style.css).
 // What each game keeps in memory, and how it is read, is in data.js (ZG).
 'use strict';
 var S = window.SHELL, esc = S.esc;
@@ -15,13 +15,18 @@ function waiting() { return '<div class="card"><div class="zbig">Waiting for a f
 function wrap(h) { return '<div class="zg zg' + gameId + '">' + h + '</div>'; }        // the game's colour (style.css)
 
 // ---------------------------------------------------------------- tabs
+// dungeons won: the game's own count where it keeps one (L.won), else the ticked rows that count
+function won(L) { return L.won != null ? L.won : L.dungeons.filter(function (d, k) { return d.done && !G.dungeons[k][5]; }).length; }
 function statusHtml(L) {
   if (!L || !L.ok) return waiting() + tipsHtml();
-  var h = '<div class="card"><div class="zlife"><span class="zbig">' + (L.life.q / 4).toFixed(L.life.q % 4 ? 2 : 0).replace(/\.?0+$/, '') + ' / ' + L.life.max + '</span>' +
-    '<span class="dim">hearts</span><span style="margin-left:auto" class="zbig">' + L.rupees + '</span><span class="dim">rupees</span></div>' + hearts(L.life.q, L.life.max);
+  var money = L.money || { n: 'rupees', v: L.rupees };
+  var h = '<div class="card"><div class="zlife">' + (L.life ? '<span class="zbig">' + (L.life.q / 4).toFixed(L.life.q % 4 ? 2 : 0).replace(/\.?0+$/, '') + ' / ' + L.life.max + '</span>' +
+    '<span class="dim">hearts</span>' : '') + '<span style="margin-left:auto" class="zbig">' + money.v + '</span><span class="dim">' + esc(money.n) + '</span></div>' +
+    (L.life ? hearts(L.life.q, L.life.max) : '') +
+    (L.bars || []).map(function (b) { return '<div class="zcount"><div class="t"><span>' + esc(b.n) + '</span></div>' + meter(b.v, b.max) + '</div>'; }).join('');
   if (L.buttons) h += '<div class="zbtns"><div><i>B</i>' + esc(L.buttons[0] || 'nothing') + '</div><div><i>A</i>' + esc(L.buttons[1] || 'nothing') + '</div></div>';
   h += '</div>';
-  if (G.showPrizes) h += '<h3>' + esc(G.prize) + 's <span class="zr">' + L.dungeons.filter(function (d, k) { return d.done && !G.dungeons[k][5]; }).length + ' / 8</span></h3><div class="zchips">' +
+  if (G.showPrizes) h += '<h3>' + esc(G.prize) + 's <span class="zr">' + won(L) + ' / 8</span></h3><div class="zchips">' +
     G.dungeons.map(function (d, k) { return d[1] && !d[5] ? pill({ n: d[1], on: L.dungeons[k].done }) : ''; }).join('') + '</div>';
   h += '<h3>Items</h3><div class="zchips">' + L.items.map(pill).join('') + '</div>';
   if (L.keys) h += '<h3>Key items</h3><div class="zchips">' + L.keys.map(pill).join('') + '</div>';
@@ -30,16 +35,16 @@ function statusHtml(L) {
   return h;
 }
 function dunHtml(L) {
-  var ok = L && L.ok, done = ok ? L.dungeons.filter(function (d, k) { return d.done && !G.dungeons[k][5]; }).length : 0;
-  var total = G.dungeons.filter(function (d) { return !d[5]; }).length;
+  var ok = L && L.ok, done = ok ? won(L) : 0;
+  var total = G.prizeTotal || G.dungeons.filter(function (d) { return !d[5]; }).length;
   var h = '<h3>' + esc(G.prize) + 's <span class="zr">' + (ok ? done + ' / ' + total : '') + '</span></h3>';
   if (!ok) h += '<div class="dim" style="margin-bottom:8px">Start a file to tick these off as you go.</div>';
   G.dungeons.forEach(function (d, k) {
     var s = ok ? L.dungeons[k] : null, flags = '';
-    if (s) {
+    if (s && !G.noFlags) {
       flags = [['Map', s.map], ['Compass', s.compass], [G.beak, s.beak], [G.bossKey, s.bossKey]].filter(function (f) { return f[0]; })
         .map(function (f) { return '<span' + (f[1] ? ' class="on"' : '') + '>' + esc(f[0]) + '</span>'; }).join('') +
-        '<span' + (s.keys ? ' class="on"' : '') + '>' + s.keys + ' small key' + (s.keys === 1 ? '' : 's') + '</span>';
+        (s.keys == null ? '' : '<span' + (s.keys ? ' class="on"' : '') + '>' + s.keys + ' small key' + (s.keys === 1 ? '' : 's') + '</span>');
     }
     h += '<div class="card zdun' + (s && s.done ? ' done' : '') + (s && s.here ? ' here' : '') + '"><span class="n">' + esc(d[6] || (k + 1)) + '</span>' +
       '<b>' + esc(d[0]) + (s && s.here ? ' <span class="dim">(you are here)</span>' : '') + '</b>' +
@@ -71,11 +76,11 @@ function questHtml(L) {
 function tipsHtml() { return '<h3>Tips</h3><ul>' + G.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; }
 
 window.PACK = {
-  name: 'Zelda GBC',
+  name: 'Zelda',
   pages: [{ id: 'status', label: 'STATUS', short: 'ST' }, { id: 'dun', label: 'DUNGEONS', short: 'DUN' }, { id: 'quest', label: 'QUESTS', short: 'QST' }],
   cover: {
-    norom: "Choose your Link's Awakening DX, Oracle of Ages or Oracle of Seasons ROM (Game Boy Color, USA) to begin.",
-    badrom: 'That file is not one of the three Game Boy Color Zeldas (USA, or USA/Europe for Link\'s Awakening DX).'
+    norom: "Choose your Zelda ROM to begin: The Legend of Zelda or Zelda II (NES), A Link to the Past (SNES or GBA), Link's Awakening (Game Boy), Link's Awakening DX, Oracle of Ages or Oracle of Seasons (Game Boy Color), Phantom Hourglass or Spirit Tracks (DS). USA versions.",
+    badrom: 'That file is not one of the Zeldas this pack reads (USA versions; USA/Europe for Link\'s Awakening DX).'
   },
   disclaimer: 'Fan-made and not affiliated with Nintendo. No game files are included: you use your own.',
   setGame: function (g) {

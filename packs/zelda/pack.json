@@ -1,14 +1,86 @@
 {
   "id": "zelda",
-  "name": "Zelda GBC",
-  "about": "Link's Awakening DX, Oracle of Ages and Oracle of Seasons (Game Boy Color, USA), read live from the game: hearts, items, dungeons, quests, rings and the trading sequence.",
-  "version": "0.3",
-  "scripts": ["data.js", "game.js"],
+  "name": "Zelda",
+  "about": "The Legend of Zelda and Zelda II (NES), A Link to the Past (SNES and GBA), Link's Awakening (Game Boy), Link's Awakening DX, Oracle of Ages and Oracle of Seasons (Game Boy Color), Phantom Hourglass and Spirit Tracks (DS), all USA, read live from the game: hearts, items, dungeons with their maps, compasses and keys, quests, rings, treasures, ship and train parts and the trading sequence.",
+  "version": "0.5",
+  "scripts": [
+    "data.js",
+    "classic.js",
+    "ds.js",
+    "game.js"
+  ],
   "tickHz": 6,
   "writesMemory": false,
   "games": [
-    { "id": 1, "system": "gb", "header": "ZELDA", "code": "AZLE", "name": "The Legend of Zelda: Link's Awakening DX (GBC, USA/Europe)" },
-    { "id": 2, "system": "gb", "header": "ZELDA NAYRU", "code": "AZ8E", "name": "The Legend of Zelda: Oracle of Ages (GBC, USA)" },
-    { "id": 3, "system": "gb", "header": "ZELDA DIN", "code": "AZ7E", "name": "The Legend of Zelda: Oracle of Seasons (GBC, USA)" }
+    {
+      "id": 1,
+      "system": "gb",
+      "header": "ZELDA",
+      "code": "AZLE",
+      "name": "The Legend of Zelda: Link's Awakening DX (GBC, USA/Europe)"
+    },
+    {
+      "id": 2,
+      "system": "gb",
+      "header": "ZELDA NAYRU",
+      "code": "AZ8E",
+      "name": "The Legend of Zelda: Oracle of Ages (GBC, USA)"
+    },
+    {
+      "id": 3,
+      "system": "gb",
+      "header": "ZELDA DIN",
+      "code": "AZ7E",
+      "name": "The Legend of Zelda: Oracle of Seasons (GBC, USA)"
+    },
+    {
+      "id": 4,
+      "system": "nes",
+      "crc32": "3FE272FB",
+      "name": "The Legend of Zelda (NES, USA)"
+    },
+    {
+      "id": 4,
+      "system": "nes",
+      "crc32": "EAF7ED72",
+      "name": "The Legend of Zelda (NES, USA, Rev 1)"
+    },
+    {
+      "id": 5,
+      "system": "nes",
+      "crc32": "BA322865",
+      "name": "Zelda II: The Adventure of Link (NES, USA)"
+    },
+    {
+      "id": 6,
+      "header": "THE LEGEND OF ZELDA",
+      "region": 1,
+      "name": "The Legend of Zelda: A Link to the Past (SNES, USA)"
+    },
+    {
+      "id": 7,
+      "system": "gb",
+      "header": "ZELDA",
+      "cgb": 0,
+      "name": "The Legend of Zelda: Link's Awakening (Game Boy, USA)"
+    },
+    {
+      "id": 8,
+      "system": "gba",
+      "code": "AZLE",
+      "name": "The Legend of Zelda: A Link to the Past & Four Swords (GBA, USA)"
+    },
+    {
+      "id": 9,
+      "system": "nds",
+      "code": "AZEE",
+      "name": "The Legend of Zelda: Phantom Hourglass (DS, USA)"
+    },
+    {
+      "id": 10,
+      "system": "nds",
+      "code": "BKIE",
+      "name": "The Legend of Zelda: Spirit Tracks (DS, USA)"
+    }
   ]
 }

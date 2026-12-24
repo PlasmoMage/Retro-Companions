@@ -1,8 +1,8 @@
 (function () {
 // The Final Fantasy pack: the PARTY, MAP and HELP pages, laid out like the Mega Man X pack's. GPL-3.0-or-later.
 // Game facts are in data.js (FF). The shell (assets/shell.js) does everything else; see docs/TEMPLATE.md.
-// Final Fantasy II and III on the SNES are also read live (live.js, RAM.md): the party, gil, story items and espers. The
-// rest is a checklist you tick by hand, kept per game.
+// Games with a reader in live.js (RAM.md) show the party, gil and what else is read on PARTY. The rest is a checklist
+// you tick by hand, kept per game.
 'use strict';
 var S = window.SHELL, esc = S.esc, store = S.store, ticked = S.ticked, tickBtn = S.tickBtn, count = S.count;
 var G = null, gid = 0, part = 0, openPlace = -1, live = null;
@@ -24,7 +24,8 @@ function head() { return partBar(); }
 // ---------------------------------------------------------------- PARTY: who has joined, and the game's collections
 function partyHtml() {
   var p = P(), h = head(), k, L = live && live.ok ? live : null;
-  if (FF.LIVE[gid]) h += L ? liveHtml(L) : '<div class="warn">Start or continue a game: the party and gil fill in from the game. The lists below are ticked by hand.</div>';
+  if (L && L.part != null && L.part !== part) h += '<div class="warn">The game running is ' + esc(G.partNames[L.part]) + ': pick it above to see its party.</div>';
+  else if (FF.LIVE[gid]) h += L ? liveHtml(L) : '<div class="warn">Start or continue a game: the party and gil fill in from the game. The lists below are ticked by hand.</div>';
   else h += '<div class="warn">Live reading is not wired up yet: tap to tick what you have. Ticks are kept for each game.</div>';
   h += '<h3>Party ' + count(pre() + 'c', p.party.length) + ' / ' + p.party.length + '</h3><div class="ticks">';
   for (k = 0; k < p.party.length; k++) h += tickBtn(pre() + 'c' + (k + 1), p.party[k][0]);
@@ -33,10 +34,11 @@ function partyHtml() {
   if (notes.length) h += '<div class="dim">' + notes.join(' &middot; ') + '</div>';
   p.collect.forEach(function (c, j) {
     var key = pre() + 'k' + j + '.';
-    if (L && L.espers && c.name === 'Espers') {                  // read from the game: shown, not ticked
-      var n = c.items.filter(function (x, i) { return L.espers[i]; }).length;
-      h += '<h3>Espers ' + n + ' / ' + c.items.length + ' <small class="dim">from the game</small></h3><div class="ticks">' +
-        c.items.map(function (x, i) { return '<button' + (L.espers[i] ? ' class="on"' : '') + '>' + esc(x) + '</button>'; }).join('') + '</div>' +
+    var got = L && L.collect && L.collect[c.name];              // read from the game: shown, not ticked
+    if (got) {
+      var n = c.items.filter(function (x, i) { return got[i]; }).length;
+      h += '<h3>' + esc(c.name) + ' ' + n + ' / ' + c.items.length + ' <small class="dim">from the game</small></h3><div class="ticks">' +
+        c.items.map(function (x, i) { return '<button' + (got[i] ? ' class="on"' : '') + '>' + esc(x) + '</button>'; }).join('') + '</div>' +
         (c.note ? '<div class="dim">' + esc(c.note) + '</div>' : '');
       return;
     }
@@ -48,12 +50,15 @@ function partyHtml() {
 }
 
 function liveHtml(L) {
-  var h = '<h3>' + (gid === 2 ? 'Characters met' : 'Party now') + ' <small class="dim">from the game</small></h3>';
+  var h = '<h3>' + esc(L.title || 'Party now') + ' <small class="dim">from the game</small></h3>';
   L.party.forEach(function (c) {
     h += '<div class="card"><b>' + esc(c.n) + '</b>' + (c.job ? ' <span class="dim">' + esc(c.job) + '</span>' : '') +
-      '<span style="float:right">Lv ' + c.lv + '</span><div class="dim">HP ' + c.hp + ' / ' + c.maxHp + (c.maxMp ? ' &middot; MP ' + c.mp + ' / ' + c.maxMp : '') + '</div></div>';
+      (c.lv != null ? '<span style="float:right">Lv ' + c.lv + '</span>' : '') + '<div class="dim">HP ' + c.hp + ' / ' + c.maxHp + (c.maxMp ? ' &middot; MP ' + c.mp + ' / ' + c.maxMp : '') + '</div></div>';
   });
-  h += '<div class="card"><b>' + L.gil + '</b> gil <span class="dim">&middot; ' + L.kinds + (L.kinds === 1 ? ' kind' : ' kinds') + ' of item in the bag</span></div>';
+  var more = (L.kinds != null ? [L.kinds + (L.kinds === 1 ? ' kind' : ' kinds') + ' of item in the bag'] : [])
+    .concat((L.counts || []).map(function (x) { return esc(x[0]) + ' ' + x[1] + (x[2] ? ' / ' + x[2] : ''); }));
+  if (L.gil != null) h += '<div class="card"><b>' + L.gil + '</b> ' + esc(L.money || 'gil') + (more.length ? ' <span class="dim">&middot; ' + more.join(' &middot; ') + '</span>' : '') + '</div>';
+  else if (more.length) h += '<div class="card dim">' + more.join(' &middot; ') + '</div>';
   (L.lists || []).forEach(function (l) {
     h += '<h3>' + esc(l.n) + ' <small class="dim">from the game</small></h3><div class="ticks">' +
       l.items.map(function (x) { return '<button' + (x.on ? ' class="on"' : '') + '>' + esc(x.n) + '</button>'; }).join('') + '</div>';

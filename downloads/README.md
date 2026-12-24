@@ -9,7 +9,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.11.apk](mega-man/Mega-Man-Companion-0.11.apk) |
 | Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.1.apk](castlevania-companion/Castlevania-Companion-0.1.apk) |
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
-| Final Fantasy Companion (NES, SNES, GBA; nine games, II and III read live) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.1.apk](final-fantasy-companion/Final-Fantasy-Companion-0.1.apk) |
+| Final Fantasy Companion (NES, SNES, GBA; nine games, all read live) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.2.apk](final-fantasy-companion/Final-Fantasy-Companion-0.2.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | Retired, use Zelda Companion ([moving saves](#moving-from-zelda-gbc-companion-to-zelda-companion)); last: [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
@@ -111,6 +111,26 @@ version (no EXPORT SAVES), and keeps working as it is. They install side by side
 - **With root:** copy `saves/la.sav` (or `ages.sav`, `seasons.sav`) into Zelda Companion's save folder as `NAME.srm`,
   NAME being the ROM's file name without its extension. The battery save is the cartridge's own memory, the same bytes
   in both apps. States don't carry over (the two apps build SameBoy differently); ticks and settings don't either.
+
+## Final Fantasy Companion: version 0.2
+All nine games now read live. Same signing key as 0.1: installs over it and keeps your saves, states and settings.
+Android 7.0 or newer, arm64.
+
+- **Final Fantasy (NES):** the four characters (name, class, level, HP; dead or stone marked), gil, orbs lit and the 17
+  story items.
+- **Mystic Quest (SNES):** Benjamin and his partner (name, level, life), GP, the 12 key items and the four coins.
+- **Dawn of Souls (GBA):** the party and gil of whichever game is running (Final Fantasy: class, level, HP and MP;
+  Final Fantasy II: HP and MP).
+- **IV Advance (GBA):** the party (name, job, level, HP and MP), gil, kinds of item in the bag and the 17 story items.
+- **V Advance (GBA):** the four (name, job, level, HP and MP) and gil.
+- **VI Advance (GBA):** whoever is in a party (name, level, HP and MP; guests marked) and gil.
+- **Tactics Advance (GBA):** clan name and level, every unit (job, level, HP and MP), clan funds and clan points.
+- Final Fantasy II and III as in 0.1. Not read, still ticked by hand: summons, ships, dragons, jobs, Totema, crystals,
+  Mystic Quest's weapons, VI Advance's espers, and the story path.
+- Test build: checked on a computer with the games (`tests/probe.c`), not yet on a handheld.
+
+SHA-256 of Final-Fantasy-Companion-0.2.apk: `bcfe0a6f17830bdeed2f63c6baaf045932d2642b8d51b14e9f11e0c2dddd6862`
+Signing certificate SHA-256: `fbd98ed25cb7f1dfa901927bdbe97eed5fc95981365f551b5cf59b692d7bfc5d`
 
 ## Final Fantasy Companion: version 0.1
 The Final Fantasy franchise app: the nine games of FF Companion 0.3 (Final Fantasy on the NES; Final Fantasy II, Final

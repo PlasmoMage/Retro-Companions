@@ -1,6 +1,6 @@
 # Final Fantasy pack: memory notes
 
-All nine games are read live (`live.js`); what is not read stays a checklist ticked by hand.
+All ten games are read live (`live.js`); what is not read stays a checklist ticked by hand.
 
 The addresses below were mapped for this pack with `tests/probe.c` on the USA ROMs (Rev 1 for the SNES games): write a value with
 `poke`, open the game's own menu, and read what it shows. Nothing was copied from other notes or the ROM; some fan notes
@@ -45,6 +45,51 @@ Checked in Narshe at the start (Terra, Wedge, Vicks) with the main menu, the Ite
 | `1869`-`1968` | Bag: 256 item numbers (`FF` empty) | items written, names read on the Item screen |
 | `1969`-`1A68` | Their counts, same order | 5 and 7 written, shown |
 | `1A69`-`1A6C` | Espers, one bit each from bit 0 of `1A69`: Ramuh, Ifrit, Shiva, Siren, Terrato, Shoat, Maduin, Bismark, Stray, Palidor, Tritoch, Odin, Raiden, Bahamut, Alexandr, Crusader, Ragnarok, Kirin, ZoneSeek, Carbunkl, Phantom, Sraphim, Golem, Unicorn, Fenrir, Starlet, Phoenix | each of the 27 bits set on its own (and all with one cleared), the esper read on the Espers screen |
+
+## Final Fantasy VII (PS1, USA): serials `SCUS-94163`, `SCUS-94164`, `SCUS-94165`
+
+Checked with disc 1 only. A new game was played to the first menu; the user's memory card save (disc 3, 70:18) cannot
+be loaded without disc 3, so its save data was written into memory over the new game's, byte for byte, and read in the
+game's menus. That works because the game keeps its save data in RAM exactly as on the card: card block + 0x200 is
+RAM `9C6E4`, 0x10F4 bytes (the save's checksum at +0 is CRC-16/CCITT, start FFFF, result inverted, over card block
+0x204-0x12F3; found by trying the usual CRC-16 forms, used only to test the disc byte). Offsets are into the 2 MB of
+main RAM (0x80000000 is 0). Text is one byte a letter: byte + 0x20 is the ASCII letter, `FF` ends.
+
+| Offset | What | How it was checked |
+|---|---|---|
+| `9C738` | Nine character records of 0x84 bytes: +00 the record's character (0 Cloud, 1 Barret, 2 Tifa, 3 Aeris, 4 Red XIII, 5 Yuffie, 6 Cait Sith, 7 Vincent, 8 Cid; records 6 and 7 hold 9 Young Cloud and 10 Sephiroth early on), +01 level, +0E limit level, +10 name (12 letters) | the new game's records read "Ex-SOLDIER", Barret, Tifa ...; the save's read Anthony, Cid, Barret in the menu with their levels |
+| +22 | Limit Breaks learned (u16): bits 0-1 level 1, 3-4 level 2, 6-7 level 3, 9 level 4 (Cait Sith: 0 Dice, 3 Slots; Vincent: 0, 3, 6, 9) | the save's 0xCB showed Braver, Cross-slash, Blade Beam, Meteorain, Finishing Touch on the Limit screen; 0x2FF written added Climhazzard and Omnislash |
+| +2C, +30 | HP, MP | the menu's 5255 and 690 for Anthony |
+| +38, +3A | Most HP, most MP | 5289 and 793 |
+| +3C | Experience (u32) | |
+| +40 | 16 materia slots: [id, AP 3 bytes], `FF` empty; AP `FFFFFF` is mastered | ids 00-5F written into Cloud's weapon and read on the Materia screen (table below) |
+| `9CBDC` | The party: three record numbers, `FF` empty | the new game's 00 FF FF (Cloud alone), the save's 00 08 01 (Anthony, Cid, Barret) |
+| `9CE60` | 200 materia in stock, as above | the save's three Enemy Skill materia found here |
+| `9D260` | Gil (u32) | 240 in the new game, 1104644 in the save: both shown in the menu |
+| `9D264` | Play time in seconds | |
+| `9D4A8` | Chocobo stalls 1-4, 16 bytes each; +0F the colour (3 black, 4 gold) | the save's stalls named BLACK and GOLD hold 3 and 4; other colours not seen |
+| `9D588` | Disc (1-3) | 3 in the save; written 2 into a copy of the card (checksum fixed), the game asked for disc 2 |
+| `9D5A8` | The six stall names, 6 letters each | BLACK, GOLD |
+| `9D5F0` | The place shown at the bottom of the menu | "Platform" in the new game, "Bottom of Nothern Cave" (the game's spelling) in the save |
+
+Materia ids (read on the Materia screen): 00 MP Plus, 01 HP Plus, 02 Speed Plus, 03 Magic Plus, 04 Luck Plus, 05 EXP
+Plus, 06 Gil Plus, 07 Enemy Away, 08 Enemy Lure, 09 Chocobo Lure, 0A Pre-Emptive, 0B Long Range, 0C Mega All, 0D
+Counter Attack, 0E Slash-All, 0F Double Cut, 10 Cover, 11 Underwater, 12 HP<->MP, 13 W-Magic, 14 W-Summon, 15 W-Item,
+17 All, 18 Counter, 19 Magic Counter, 1A MP Turbo, 1B MP Absorb, 1C HP Absorb, 1D Elemental, 1E Added Effect, 1F Sneak
+Attack, 20 Final Attack, 21 Added Cut, 22 Steal as well, 23 Quadra Magic, 24 Steal, 25 Sense, 27 Throw, 28 Morph, 29
+Deathblow, 2A Manipulate, 2B Mime, 2C Enemy Skill, 30 Master Command, 31 Fire, 32 Ice, 33 Earth, 34 Lightning, 35
+Restore, 36 Heal, 37 Revive, 38 Seal, 39 Mystify, 3A Transform, 3B Exit, 3C Poison, 3D Gravity, 3E Barrier, 40 Comet,
+41 Time, 44 Destruct, 45 Contain, 46 Full Cure, 47 Shield, 48 Ultima, 49 Master Magic, 4A Choco/Mog, 4B Shiva, 4C
+Ifrit, 4D Ramuh, 4E Titan, 4F Odin, 50 Leviathan, 51 Bahamut, 52 Kjata, 53 Alexander, 54 Phoenix, 55 Neo Bahamut, 56
+Hades, 57 Typoon, 58 Bahamut ZERO, 59 Knights of Round, 5A Master Summon. The others show no name.
+
+Enemy Skill materia keeps its learned skills as the 24 AP bits, bit 0 first: on the Materia screen the stars light in
+bit order, and bit 8 alone showed Flame Thrower, the ninth skill. Mastered (`FFFFFF`) has all 24.
+
+Not read: Gold Saucer points (no menu shows them, and the Gold Saucer is not reachable from the save without its disc),
+stalls 5-6's colours, blue and green chocobos (no such colour in the save to check), the ultimate weapons and the
+missables (the page shows the disc; the HELP list says which disc each belongs to). Discs 2 and 3 are matched by their
+serials but were not run.
 
 ## Final Fantasy Mystic Quest (SNES, USA Rev 1): header `FF MYSTIC QUEST`, LoROM
 
@@ -157,6 +202,7 @@ file's CRC32 without its 16-byte header, the GBA game code at 0xAC and title at 
 Offsets for these games follow RetroAchievements' layout (`native/l2core.h`), so an address found here also works in an
 achievement and the other way round:
 
+- PS1: the 2 MB of main RAM (a RAM address 0x80012345 is offset 0x012345).
 - NES: the CPU's address space. RAM is 0000-07FF and cartridge RAM 6000-7FFF; Final Fantasy keeps its party in
   cartridge RAM, from about 6100.
 - GBA: IWRAM 00000-07FFF, EWRAM 08000-47FFF.

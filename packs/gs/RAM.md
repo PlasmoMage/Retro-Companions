@@ -1,8 +1,9 @@
 # Golden Sun pack: memory notes
 
-Nothing is read from the games yet. Every page is ticked by hand until the addresses below are found and checked the
-same way as Mega Man X's (`docs/RAM_X1.md`): with `tests/probe.c` (`tools/build_native.sh host`) or the DEBUG page's
-SNAPSHOT / SHOW CHANGES. All three can be checked now: the base has the GBA (mGBA) and DS (melonDS) cores.
+Found with `tests/probe.c` (mGBA for the two GBA games, melonDS for Dark Dawn) on real saves from the three games, and
+checked against each game's own menus (Djinn screen, Psynergy lists, Items, the file-select summary and battle text).
+Offsets are the ones the pack reads (`S.mem`): GBA 0x00000-0x07FFF IWRAM, 0x08000-0x47FFF EWRAM (so 0x02000000 is 0x8000);
+DS main RAM from 0x02000000 = 0 (see `docs/TEMPLATE.md`).
 
 ## The ROMs
 
@@ -12,24 +13,99 @@ SNAPSHOT / SHOW CHANGES. All three can be checked now: the base has the GBA (mGB
 | 2 | Golden Sun: The Lost Age (USA, Europe) | GBA | `AGFE` (0xAC) | `GOLDEN_SUN_B` (0xA0) |
 | 3 | Golden Sun: Dark Dawn (USA, Australia) | DS | `BO5E` (0x0C) | `GOLDENSUN_DD` (0x00) |
 
-All three are in `games` in `pack.json`; Dark Dawn has `"system": "nds"`.
+## Golden Sun and The Lost Age (GBA)
 
-## Where the memory will come from
+The two games share one layout; The Lost Age has the characters and map number 0x20 bytes further on.
 
-- **GBA** (Golden Sun, The Lost Age): mGBA, with offsets in the RetroAchievements layout: 0x00000-0x07FFF IWRAM,
-  0x08000-0x47FFF EWRAM (see the table in `docs/TEMPLATE.md`).
-- **DS** (Dark Dawn): melonDS. Main RAM is 4 MB at
-  0x02000000.
+| What | Golden Sun | The Lost Age | Notes |
+|---|---|---|---|
+| Save header | 02000000 | 02000000 | player name (0 on the title and file screens: the page reads nothing then), 0x18: Djinn per element (4 bytes), 0x1C: the active party, 0xFF after the last |
+| Story flags | 02000040 | 02000040 | flag N is byte N/8, bit N%8 |
+| Party joined | flags 0-7 | flags 0-7 | one per character, in the character order below |
+| Djinn owned | flags 0x30 + element × 20 + n | same | element: Venus, Mercury, Mars, Jupiter; n as in the character block |
+| Map number (16-bit) | 02000400 | 02000420 | 0x1FE in battle |
+| Summons the party knows (32-bit) | 0200024C | 0200024C | the 16 elemental summons by tier (Venus, Mercury, Mars, Jupiter, Ramses, Nereid, ...), then The Lost Age's 13 tablets from bit 16 |
+| Characters | 02000500 | 02000520 | 0x14C bytes each: Isaac, Garet, Ivan, Mia, Felix, Jenna, Sheba, Piers |
+| Enemies in battle | 02030878 | 020308C8 | 0x14C bytes each, the same layout as a character; left from the last battle when out of one |
 
-## What to look for first
+A character block:
 
-1. Djinn owned: likely bit fields per character and element in the two GBA games (not checked). One bit per Djinni would let
-   the DJINN page tick itself, and the summon list follow.
-2. Story flags: one per MAP place, so the title bar can show the next place without ticking.
-3. The current map or area number, for "you are here" on MAP.
-4. Party HP and PP, and the enemy's HP in battle, for a live card like Mega Man X's boss bar.
-5. Field Psynergy items held (bag contents) for the Psynergy list.
+| Offset | What |
+|---|---|
+| +0x00 | name, 15 bytes (the player can rename the lead: "xcode", "Daley" in the saves used) |
+| +0x0F | level |
+| +0x34, +0x36 | max HP, max PP (16-bit, with class and Djinn) |
+| +0x38, +0x3A | HP, PP |
+| +0x58 | Psynergy, 32 × 32-bit: the Psynergy number in the low 10 bits; 0x4000 = given by an item, 0x8000 = from the class |
+| +0xD8 | items, 15 × 16-bit: item number in the low 9 bits; 0x200 = equipped (Psynergy items always are); count - 1 from bit 11 |
+| +0xF8 | Djinn held, 4 × 32-bit (Venus, Mercury, Mars, Jupiter), bit n = the element's Djinni n |
+| +0x108 | Djinn set, 4 × 32-bit, as above; held and not set = on standby or recovering |
+| +0x118 | Djinn held per element (4 bytes), then set per element (4 bytes) |
 
-Find each with ⚙ → DEBUG: snapshot, do one thing in the game (catch a Djinni, enter a town), show changes, repeat.
-The RetroAchievements sets for these games already name many such addresses, which is a quick way to get leads;
-check each one in the game before using it.
+Djinn numbers per element: Golden Sun's seven in the game's order (Venus: Flint, Granite, Quartz, Vine, Sap, Ground,
+Bane; Mercury: Fizz, Sleet, Mist, Spritz, Hail, Tonic, Dew; Mars: Forge, Fever, Corona, Scorch, Ember, Flash, Torch;
+Jupiter: Gust, Breeze, Zephyr, Smog, Kite, Squall, Luff), then The Lost Age's eleven from 7 in the order `data.js`
+lists them. All 72 were checked on The Lost Age's Djinn screen; the totals match the file-select screen in every save.
+Set and standby: pressing R on a Djinni in The Lost Age's Djinn screen cleared its bit at +0x108 and lowered the set
+count at +0x11C.
+
+Psynergy items (checked on the Items and Psynergy screens):
+
+| Item | Number | Gives (Psynergy number) |
+|---|---|---|
+| Orb of Force, Douse Drop, Frost Jewel, Lifting Gem | 0xC8, 0xC9, 0xCA, 0xCB | Force 0x8E, Douse 0x21, Frost 0x18, Lift 0x8F |
+| Halt Gem, Cloak Ball, Carry Stone, Catch Beads | 0xCC, 0xCD, 0xCE, 0xCF | Halt 0x91, Cloak 0x92, Carry 0x93, Catch 0x94 |
+| Lash Pebble, Pound Cube | 0xC6, 0xC7 | Lash 0x85, Pound 0x86 |
+| Tremor Bit, Scoop Gem, Cyclone Chip | 0xD0, 0xD1, 0xD2 | Tremor 0x87, Scoop 0x88, Cyclone 0x89 |
+| Burst Brooch, Grindstone, Hover Jade, Teleport Lapis | 0xD5, 0xD6, 0xD7, 0xD9 | Burst 0x97, Grind 0x98, Hover 0x99, Teleport 0x9C |
+
+Learned field Psynergy the page reads: Reveal 0x90 (Ivan in Golden Sun, Sheba in The Lost Age), Mind Read 0x8D, Sand
+0x8B (Felix), Blaze 0x9A (Jenna); Move 0x8C, Retreat 0x95. The page looks at items, not Psynergy, for the items: a
+character who already knows the Psynergy (Mia and Frost) doesn't get the item's copy in their list.
+
+Checked in battle: an Orc Captain (Golden Sun, 231 HP, 188 after Ivan's 43 damage) and a Numb Ant (The Lost Age, 101 HP,
+0 when beaten); the map number read 0x1FE in both. The summon bits matched the Golden Sun save's Djinn exactly (4 Venus,
+4 Mercury, 2 Mars and 3 Jupiter give bits 0-9, 11, 12 and 13), and The Lost Age's first tablet bit was the only one set
+in a save just after Indra Cavern (Zagan). The order of the other tablet bits (after `data.js`) is only partly checked:
+a save in the Anemos Inner Sanctum lacks bit 28 (Iris, won there) and bits 18-20.
+
+## Golden Sun: Dark Dawn (DS)
+
+| What | Address | Notes |
+|---|---|---|
+| Party order | 0207A0F4 | 8 bytes, character numbers (0xFF after the last, not yet seen with fewer than 8); then Djinn per element, 4 × 16-bit |
+| Characters | 0207B16C | 0x15C bytes each: Matthew, Karis, Tyrell, Rief, Amiti, Sveta, Eoleo, Himi |
+
+The same addresses were in the 4 MB taken from the owner's DeSmuME save state and in melonDS, so they are not moved
+around at run time.
+
+| Offset | What |
+|---|---|
+| +0x00 | name, 16 UTF-16 characters |
+| +0x28 | level |
+| +0x4E, +0x50 | max HP, max PP |
+| +0x52, +0x54 | HP, PP |
+| +0xB0 | items, 15 × 16-bit, as on the GBA (item number in the low 9 bits, 0x200 equipped, count - 1 from bit 11) |
+| +0xD4 | Djinn, one byte each in the order the Djinn screen lists them: element × 32 + number, +0x80 when set |
+| +0xE0 | how many Djinn the character holds |
+
+Djinn numbers per element are in `data.js` (`ids`); all 72 were read off the Djinn screen, which lists each character's
+Djinn in memory order (the three not set, Gust, Swift and Aurora, are the three shown in red).
+
+Psynergy items (Items screen): Gate Card 0xF3, Roc Feather 0xFF, Grip Crystal 0x111, Sand Prince 0x112 (Arid Heat),
+Ice Queen 0x114 (Cold Snap), Crush Tusk 0x115. The Slap item was not in the save used, so it is ticked by hand.
+
+Not found yet: enemy HP in battle (the save is in a town far from any battle), summon tablets, and the story's own
+progress flags. The page leaves those to hand ticks.
+
+## How the story path ticks itself
+
+There is no single "chapter" value in any of the three games that was checked. The MAP page instead marks a place done
+when something it lists there is read from the game: a Djinni held, a Psynergy item held or Psynergy learned, someone in
+the party, a summon tablet (The Lost Age). A party member or a Psynergy item also marks every earlier place on the main
+path (optional places excepted). The last place on the path is only ever ticked by hand.
+
+## Finding more
+
+⚙ → DEBUG: snapshot, do one thing in the game, show changes, repeat; or `tests/probe.c` with `ram FILE` dumps compared
+in Python. A Golden Sun or Lost Age save state from the probe loads only after the game has run a few hundred frames.

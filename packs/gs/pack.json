@@ -1,14 +1,14 @@
 {
   "id": "gs",
   "name": "GS Companion",
-  "about": "Golden Sun and The Lost Age (GBA, USA/Europe) and Dark Dawn (DS, USA): Djinn, summons, story path place by place, boss tips. Ticked by hand.",
+  "about": "Golden Sun and The Lost Age (GBA, USA/Europe) and Dark Dawn (DS, USA): Djinn (set or on standby), summons, party, field Psynergy items and the story path, read from the game as you play; enemy HP in battle (GBA); boss tips.",
   "appId": "com.plasmomage.gscompanion",
-  "version": "0.1",
+  "version": "0.2",
   "keystore": "gscompanion",
   "agent": "GSCompanion",
   "filePrefix": "g",
   "scripts": ["data.js", "game.js"],
-  "tickHz": 2,
+  "tickHz": 4,
   "writesMemory": false,
   "games": [
     { "id": 1, "system": "gba", "code": "AGSE", "header": "Golden_Sun_A", "name": "Golden Sun (GBA, USA, Europe)" },

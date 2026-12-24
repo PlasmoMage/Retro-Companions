@@ -73,7 +73,7 @@ Test build: checked on a computer, not yet on a handheld.
 | Mega Man Battle Network | All ten games (GBA, USA) | Live, as in the [MMBN Companion](../packs/mmbn/README.md); chip data from your ROM |
 | Final Fantasy | Nine games on NES, SNES and GBA (USA) | Ticked by hand, as in the [FF Companion](../packs/ff/README.md) |
 | Castlevania | Three on GBA, three on DS (USA); pack 0.5 adds three NES, two SNES, one Genesis, three Game Boy and two PS1 games (in the next build) | Live: [packs/castlevania](../packs/castlevania/README.md), as in Castlevania Companion |
-| Golden Sun | Golden Sun and The Lost Age (GBA), Dark Dawn (DS) | Ticked by hand, as in the [GS Companion](../packs/gs/README.md) |
+| Golden Sun | Golden Sun and The Lost Age (GBA), Dark Dawn (DS) | Read live: Djinn (set or on standby), party, Psynergy items, summon tablets, enemy HP (GBA); the story path ticks itself ([GS pack](../packs/gs/README.md)) |
 | Shining Force | Shining Force I and II (Genesis, USA) | Live: [packs/sf](../packs/sf/README.md) |
 | Spyro | Spyro the Dragon, Spyro 2, Year of the Dragon (PS1, USA) | Live: [packs/spyro](../packs/spyro/README.md) |
 | Crash Bandicoot | Crash Bandicoot, Crash Bandicoot 2: Cortex Strikes Back, Crash Bandicoot 3: Warped (PS1, USA) | Live: [packs/crash](../packs/crash/README.md) |

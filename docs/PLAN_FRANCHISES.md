@@ -74,7 +74,7 @@ On hold since Retro Companions 0.9 (packs as in that build). When it is picked u
 | cvcl | — | 0.1 | new: checklists for Lament of Innocence, Curse of Darkness, Lords of Shadow 1-2, Harmony of Despair, Judgment, ReBirth, Mirror of Fate |
 | zelda | 0.3 | 0.6 | The Legend of Zelda, Zelda II (NES), A Link to the Past (SNES and GBA), The Minish Cap (GBA), Link's Awakening (GB), Phantom Hourglass, Spirit Tracks (DS) |
 | zcl | — | 0.1 | new: checklists for twelve Zelda games (GameCube, Wii, 3DS, Switch) |
-| ff | 0.3 | 0.6 | all ten games read live (Final Fantasy VII added, PS1): party, gil; story items, espers, key items, coins, the clan, materia, Enemy Skills, Limit Breaks, chocobos where kept |
+| ff | 0.3 | 0.7 | all twelve games read live (Final Fantasy VII, VIII and IX added, PS1): party, gil; story items, espers, key items, coins, the clan, materia, Enemy Skills, Limit Breaks, chocobos, GFs, magic, cards where kept |
 
 Also waiting in the app itself: the N64 and PSP cores (steps 9-11) are in the code and `app/pack.json` lists both
 systems, but no Retro Companions build has them yet. Nor the PS1 memory card (`pcsx_rearmed_memcard1`) and the Genesis fixes
@@ -148,7 +148,8 @@ Status: **done** (a pack exists), **now** (its system is in the app; Game Boy an
 | Mystic Quest | SNES | done (FF-2, live: party, GP, key items, coins) |
 | Dawn of Souls, IV, V and VI Advance, Tactics Advance | GBA | done (FF-2, live: party, gil; IV's story items; Tactics' clan) |
 | VII | PS1 | done (FF-3, live: party, gil, materia, Enemy Skills, Limit Breaks, chocobos; checked on disc 1 only) |
-| VIII, IX, Tactics; Anthology (V, VI), Origins (I, II), Chronicles (IV) | PS1 | now |
+| VIII, IX | PS1 | done (FF-4, live: VIII party, gil, GFs, magic, cards; IX party, gil; checked on disc 1 only) |
+| Tactics; Anthology (V, VI), Origins (I, II), Chronicles (IV) | PS1 | now |
 | III, IV (DS remakes), Tactics A2, Revenant Wings, Crystal Chronicles: Ring of Fates and Echoes of Time, The 4 Heroes of Light | DS | now |
 | I, II, IV Complete Collection, Tactics: War of the Lions, Crisis Core, Dissidia, Dissidia 012 | PSP | PSP (`docs/PLAN_MORE_SYSTEMS.md`, #18) |
 | Crystal Chronicles | GC | checklist (for now) |
@@ -204,7 +205,7 @@ Each line is one session; its prompt has the same label in `PROMPTS_FRANCHISES.m
    **Z-4** checklists (including the GameCube, Wii and 3DS games), then retire Zelda GBC Companion. Done: Z-1 and Z-4 (Zelda Companion 0.1), Z-2 and Z-3 (Zelda Companion 0.2, PR #17; The Minish Cap in 0.3, PR #19)
 6. **FF-1** Final Fantasy app; live reading for the SNES games · **FF-2** live reading for the NES and GBA games ·
    **FF-3** VII · **FF-4** VIII, IX · **FF-5** Tactics, Anthology, Origins, Chronicles · **FF-6** the DS games ·
-   **FF-7** checklists (including the GameCube and Wii games), then retire FF Companion. Done: FF-1 (Final Fantasy Companion 0.1; Final Fantasy II and III live), FF-2 (Final Fantasy Companion 0.2, PR #20; the NES game, Mystic Quest and the five GBA games live), FF-3 (Final Fantasy Companion 0.3, PR #22; Final Fantasy VII live; discs 2 and 3 not run)
+   **FF-7** checklists (including the GameCube and Wii games), then retire FF Companion. Done: FF-1 (Final Fantasy Companion 0.1; Final Fantasy II and III live), FF-2 (Final Fantasy Companion 0.2, PR #20; the NES game, Mystic Quest and the five GBA games live), FF-3 (Final Fantasy Companion 0.3, PR #22; Final Fantasy VII live; discs 2 and 3 not run), FF-4 (Final Fantasy Companion 0.4; VIII and IX live; other discs not run, IX's save does not load in the emulator)
 7. **MT-1** Metroid app: Metroid, Metroid II, Super Metroid · **MT-2** Fusion, Zero Mission, Prime Hunters ·
    **MT-3** checklists (including the GameCube, Wii and 3DS games)
 8. **K-1** Kirby app: Adventure, Dream Land 1-2, Super Star, Dream Land 3 · **K-2** GBA and DS games ·

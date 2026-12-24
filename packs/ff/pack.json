@@ -1,9 +1,9 @@
 {
   "id": "ff",
   "name": "FF Companion",
-  "about": "Ten Final Fantasy games (USA): NES Final Fantasy; SNES II, III and Mystic Quest; GBA Dawn of Souls, IV, V and VI Advance and Tactics Advance; PS1 Final Fantasy VII. Party, story path place by place, boss tips. All ten read live: party, levels, HP and MP, gil; story items, espers, key items, coins, materia, Enemy Skills, Limit Breaks and chocobos where the game keeps them.",
+  "about": "Twelve Final Fantasy games (USA): NES Final Fantasy; SNES II, III and Mystic Quest; GBA Dawn of Souls, IV, V and VI Advance and Tactics Advance; PS1 Final Fantasy VII, VIII and IX. Party, story path place by place, boss tips. All twelve read live: party, levels, HP and MP, gil; story items, espers, key items, coins, materia, Enemy Skills, Limit Breaks, chocobos, GFs, magic and cards where the game keeps them.",
   "appId": "com.plasmomage.ffcompanion",
-  "version": "0.6",
+  "version": "0.7",
   "keystore": "ffcompanion",
   "agent": "FFCompanion",
   "filePrefix": "f",
@@ -22,6 +22,14 @@
     { "id": 9, "system": "gba", "code": "AFXE", "header": "FFTA_USVER.", "name": "Final Fantasy Tactics Advance (GBA, USA)" },
     { "id": 10, "system": "psx", "serial": "SCUS-94163", "name": "Final Fantasy VII (PS1, USA, disc 1)" },
     { "id": 10, "system": "psx", "serial": "SCUS-94164", "name": "Final Fantasy VII (PS1, USA, disc 2)" },
-    { "id": 10, "system": "psx", "serial": "SCUS-94165", "name": "Final Fantasy VII (PS1, USA, disc 3)" }
+    { "id": 10, "system": "psx", "serial": "SCUS-94165", "name": "Final Fantasy VII (PS1, USA, disc 3)" },
+    { "id": 11, "system": "psx", "serial": "SLUS-00892", "name": "Final Fantasy VIII (PS1, USA, disc 1)" },
+    { "id": 11, "system": "psx", "serial": "SLUS-00908", "name": "Final Fantasy VIII (PS1, USA, disc 2)" },
+    { "id": 11, "system": "psx", "serial": "SLUS-00909", "name": "Final Fantasy VIII (PS1, USA, disc 3)" },
+    { "id": 11, "system": "psx", "serial": "SLUS-00910", "name": "Final Fantasy VIII (PS1, USA, disc 4)" },
+    { "id": 12, "system": "psx", "serial": "SLUS-01251", "name": "Final Fantasy IX (PS1, USA, disc 1)" },
+    { "id": 12, "system": "psx", "serial": "SLUS-01295", "name": "Final Fantasy IX (PS1, USA, disc 2)" },
+    { "id": 12, "system": "psx", "serial": "SLUS-01296", "name": "Final Fantasy IX (PS1, USA, disc 3)" },
+    { "id": 12, "system": "psx", "serial": "SLUS-01297", "name": "Final Fantasy IX (PS1, USA, disc 4)" }
   ]
 }

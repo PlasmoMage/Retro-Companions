@@ -442,5 +442,105 @@
       lists: birds.length ? [{ n: 'Chocobos in the stables', items: birds }] : [] };
   }
 
-  FF.LIVE = { 1: ff4, 2: ff6, 3: ffmq, 4: ff1, 5: dos, 6: ff4a, 7: ff5a, 8: ff6a, 9: ffta, 10: ff7 };
+  // ---------------------------------------------------------------- Final Fantasy VIII (PS1, USA)
+  // The save data sits in main RAM from 0x77374, laid out as on the memory card (card block + 0x17C). Text: 0x45-0x5E
+  // are A-Z, 0x5F-0x78 a-z, 0x3B '.', 0x20 a space, 0 ends. 0x7737A: always FF 08 (the save's mark). 0x77390: Squall's
+  // name, 0x7739C: Rinoa's (12 letters each). 0x773C8: 16 GFs of 0x44 bytes: +00 name, +11 owned (1). 0x77808: eight
+  // characters of 0x98 bytes: +00 HP now, +04 experience (u32; a level every 1000), +08 who it is (0 Squall, 1 Zell,
+  // 2 Irvine, 3 Quistis, 4 Rinoa, 5 Selphie, 6 Seifer, 7 Edea; in the dreams 8 Laguna, 9 Kiros, 10 Ward in records 0, 1
+  // and 5), +10 32 magic slots of [id, count]. 0x77E6C: the party (record numbers, FF empty). 0x77E84: gil (u32).
+  // 0x78658: 77 cards of levels 1-7, the count in bits 0-6. 0x786A5: the 33 rare cards (levels 8-10), F0 when yours.
+  var FF8_WHO = ['Squall', 'Zell', 'Irvine', 'Quistis', 'Rinoa', 'Selphie', 'Seifer', 'Edea', 'Laguna', 'Kiros', 'Ward'];
+  function ff8text(b, o, n) {
+    var s = '';
+    for (var i = 0; i < n; i++) {
+      var c = b[o + i];
+      if (c === 0) break;
+      if (c >= 0x45 && c <= 0x5E) s += String.fromCharCode(c - 4);
+      else if (c >= 0x5F && c <= 0x78) s += String.fromCharCode(c + 2);
+      else if (c === 0x3B) s += '.';
+      else if (c === 0x20) s += ' ';
+      else s += '?';
+    }
+    return s.trim();
+  }
+  function ff8() {
+    var B = 0x77374, sv = rd(B, 0x786D0 - B);
+    if (!sv) return null;
+    if (sv[6] !== 0xFF || sv[7] !== 0x08) return { ok: false };
+    var R = 0x77808 - B, k, j;
+    for (k = 0; k < 8; k++) {
+      var id = sv[R + k * 0x98 + 8];
+      if (id !== k && !(k === 0 && id === 8) && !(k === 1 && id === 9) && !(k === 5 && id === 10)) return { ok: false };
+    }
+    var g = u32(sv, 0x77E84 - B);
+    if (g > 99999999) return { ok: false };
+    var party = [];
+    for (j = 0; j < 3; j++) {
+      var r = sv[0x77E6C - B + j];
+      if (r === 0xFF) continue;
+      if (r > 7) return { ok: false };
+      var o = R + r * 0x98, who = sv[o + 8], hp = u16(sv, o), ex = u32(sv, o + 4);
+      if (hp > 9999 || ex > 99999999) return { ok: false };
+      var n = who === 0 ? ff8text(sv, 0x77390 - B, 12) : who === 4 ? ff8text(sv, 0x7739C - B, 12) : '';
+      party.push({ n: n || FF8_WHO[who], job: n && n !== FF8_WHO[who] ? FF8_WHO[who] : '', lv: Math.min(100, Math.floor(ex / 1000) + 1), hp: hp });
+    }
+    if (!party.length) return { ok: false };
+    var collect = {}, gf = [], magic = [], cards = [];
+    for (k = 0; k < 16; k++) gf.push(sv[0x773C8 - B + k * 0x44 + 0x11] === 1);
+    collect.GFs = gf;
+    for (j = 0; j < 56; j++) magic.push(false);
+    for (k = 0; k < 8; k++) for (j = 0; j < 32; j++) {
+      var m = sv[R + k * 0x98 + 0x10 + j * 2];
+      if (m >= 1 && m <= 56 && sv[R + k * 0x98 + 0x11 + j * 2] > 0) magic[m - 1] = true;
+    }
+    collect.Magic = magic;
+    for (j = 0; j < 77; j++) cards.push((sv[0x78658 - B + j] & 0x7F) > 0);
+    collect['Cards, levels 1-5'] = cards.slice(0, 55);
+    collect['Cards, levels 6-7'] = cards.slice(55);
+    var rare = [];
+    for (j = 0; j < 33; j++) rare.push(sv[0x786A5 - B + j] === 0xF0);
+    collect['Cards, levels 8-9 (rare)'] = rare.slice(0, 22);
+    collect['Cards, level 10 (rare)'] = rare.slice(22);
+    var nc = cards.filter(Boolean).length + rare.filter(Boolean).length;
+    return { ok: true, party: party, gil: g, counts: [['kinds of card', nc, 110]], collect: collect };
+  }
+
+  // ---------------------------------------------------------------- Final Fantasy IX (PS1, USA)
+  // In RAM the save data is not laid out as on the card (the card packs it), so these offsets come from a new game and
+  // from the user's card records written into it. Text: byte + 0x31 is the letter (A-Z 10-29, a-z 30-49), FF ends. 0x8B28C: nine characters
+  // of 0x90 bytes (Zidane, Vivi, Garnet, Steiner, Freya, then three that change hands, then Beatrix): +00 name (10),
+  // +0B level, +10 HP, +12 MP, +17 magic stones free, +18 most HP, +1A most MP, +1F magic stones. 0x8B79C: the party,
+  // four pointers to those records (0 empty). 0x8B7B0: gil (u32).
+  function ff9text(b, o, n) {
+    var s = '';
+    for (var i = 0; i < n; i++) {
+      var c = b[o + i];
+      if (c === 0xFF) break;
+      if (c > 0x60) return null;
+      s += (c >= 0x10 && c <= 0x29) || (c >= 0x30 && c <= 0x49) ? String.fromCharCode(c + 0x31) : '?';
+    }
+    return s.trim();
+  }
+  function ff9() {
+    var B = 0x8B28C, sv = rd(B, 0x8B7B4 - B);
+    if (!sv) return null;
+    var party = [];
+    for (var i = 0; i < 4; i++) {
+      var p = u32(sv, 0x8B79C - B + i * 4);
+      if (p === 0) continue;
+      var k = (p - 0x8008B28C) / 0x90;
+      if (k < 0 || k > 8 || k !== Math.floor(k)) return { ok: false };
+      var o = k * 0x90, n = ff9text(sv, o, 10);
+      var c = { n: n || '?', lv: sv[o + 0x0B], hp: u16(sv, o + 0x10), maxHp: u16(sv, o + 0x18), mp: u16(sv, o + 0x12), maxMp: u16(sv, o + 0x1A),
+        job: 'Magic stones ' + sv[o + 0x17] + ' / ' + sv[o + 0x1F] };
+      if (!n || !sane(c) || sv[o + 0x17] > sv[o + 0x1F] || sv[o + 0x1F] > 99) return { ok: false };
+      party.push(c);
+    }
+    var g = u32(sv, 0x8B7B0 - B);
+    if (!party.length || g > 9999999) return { ok: false };
+    return { ok: true, party: party, gil: g };
+  }
+
+  FF.LIVE = { 1: ff4, 2: ff6, 3: ffmq, 4: ff1, 5: dos, 6: ff4a, 7: ff5a, 8: ff6a, 9: ffta, 10: ff7, 11: ff8, 12: ff9 };
 })();

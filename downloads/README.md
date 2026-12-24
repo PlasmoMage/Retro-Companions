@@ -9,7 +9,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.11.apk](mega-man/Mega-Man-Companion-0.11.apk) |
 | Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.1.apk](castlevania-companion/Castlevania-Companion-0.1.apk) |
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
-| Final Fantasy Companion (NES, SNES, GBA, PS1; ten games, all read live) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.3.apk](final-fantasy-companion/Final-Fantasy-Companion-0.3.apk) |
+| Final Fantasy Companion (NES, SNES, GBA, PS1; twelve games, all read live) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.4.apk](final-fantasy-companion/Final-Fantasy-Companion-0.4.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | Retired, use Zelda Companion ([moving saves](#moving-from-zelda-gbc-companion-to-zelda-companion)); last: [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
@@ -111,6 +111,22 @@ version (no EXPORT SAVES), and keeps working as it is. They install side by side
 - **With root:** copy `saves/la.sav` (or `ages.sav`, `seasons.sav`) into Zelda Companion's save folder as `NAME.srm`,
   NAME being the ROM's file name without its extension. The battery save is the cartridge's own memory, the same bytes
   in both apps. States don't carry over (the two apps build SameBoy differently); ticks and settings don't either.
+
+## Final Fantasy Companion: version 0.4
+Final Fantasy VIII and IX (PS1, USA, all four discs each) join and read live. Same signing key as before: installs over
+0.3 and keeps your saves, states and settings. Android 7.0 or newer, arm64.
+
+- **Final Fantasy VIII:** the party (name, level, HP), gil and how many kinds of card you hold; the 16 GFs, the 56 kinds
+  of magic anyone holds and all 110 Triple Triad cards lit on PARTY.
+- **Final Fantasy IX:** the party (name, level, HP and MP, magic stones) and gil.
+- Ticked by hand: the story path by disc, bosses, things you can miss; in IX the eidolons, Chocobo Hot and Cold,
+  Stellazzio coins, side games and abilities.
+- The other ten games as in 0.3.
+- Test build: checked on a computer with disc 1 of each game (`tests/probe.c`), not yet on a handheld; the other
+  discs not run.
+
+SHA-256 of Final-Fantasy-Companion-0.4.apk: `523cf6f9c272c2348f2b19cfc8e5a135883b0eb8c0e42153a5cfc19f17929c2c`
+Signing certificate SHA-256: `fbd98ed25cb7f1dfa901927bdbe97eed5fc95981365f551b5cf59b692d7bfc5d`
 
 ## Final Fantasy Companion: version 0.3
 Final Fantasy VII (PS1, USA, all three discs) joins and reads live. Same signing key as 0.1 and 0.2: installs over them

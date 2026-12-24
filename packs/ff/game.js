@@ -53,7 +53,7 @@ function liveHtml(L) {
   var h = '<h3>' + esc(L.title || 'Party now') + ' <small class="dim">from the game</small></h3>';
   L.party.forEach(function (c) {
     h += '<div class="card"><b>' + esc(c.n) + '</b>' + (c.job ? ' <span class="dim">' + esc(c.job) + '</span>' : '') +
-      (c.lv != null ? '<span style="float:right">Lv ' + c.lv + '</span>' : '') + '<div class="dim">HP ' + c.hp + ' / ' + c.maxHp + (c.maxMp ? ' &middot; MP ' + c.mp + ' / ' + c.maxMp : '') + '</div></div>';
+      (c.lv != null ? '<span style="float:right">Lv ' + c.lv + '</span>' : '') + '<div class="dim">HP ' + c.hp + (c.maxHp != null ? ' / ' + c.maxHp : '') + (c.maxMp ? ' &middot; MP ' + c.mp + ' / ' + c.maxMp : '') + '</div></div>';
   });
   var more = (L.kinds != null ? [L.kinds + (L.kinds === 1 ? ' kind' : ' kinds') + ' of item in the bag'] : [])
     .concat((L.counts || []).map(function (x) { return esc(x[0]) + ' ' + x[1] + (x[2] ? ' / ' + x[2] : ''); }));

@@ -19,6 +19,9 @@
     { "id": 6, "system": "gba", "code": "BZ4E", "header": "FF4ADVANCE", "name": "Final Fantasy IV Advance (GBA, USA)" },
     { "id": 7, "system": "gba", "code": "BZ5E", "header": "FF5ADVANCE", "name": "Final Fantasy V Advance (GBA, USA)" },
     { "id": 8, "system": "gba", "code": "BZ6E", "header": "FF6ADVANCE", "name": "Final Fantasy VI Advance (GBA, USA)" },
-    { "id": 9, "system": "gba", "code": "AFXE", "header": "FFTA_USVER.", "name": "Final Fantasy Tactics Advance (GBA, USA)" }
+    { "id": 9, "system": "gba", "code": "AFXE", "header": "FFTA_USVER.", "name": "Final Fantasy Tactics Advance (GBA, USA)" },
+    { "id": 10, "system": "psx", "serial": "SCUS-94163", "name": "Final Fantasy VII (PS1, USA, disc 1)" },
+    { "id": 10, "system": "psx", "serial": "SCUS-94164", "name": "Final Fantasy VII (PS1, USA, disc 2)" },
+    { "id": 10, "system": "psx", "serial": "SCUS-94165", "name": "Final Fantasy VII (PS1, USA, disc 3)" }
   ]
 }

@@ -611,6 +611,83 @@ var FF = (function () {
     ]
   };
 
+  // ------------------------------------------------------------------ Final Fantasy Tactics (PS1)
+  var FFT = {
+    party: [
+      ['Ramza', ''], ['Delita', 'a guest in Chapter 1'], ['Agrias', 'joins in Chapter 2'], ['Mustadio', 'joins in Chapter 2'],
+      ['Rafa', 'joins in Chapter 3'], ['Malak', 'joins in Chapter 3'], ['Orlandu', 'joins in Chapter 4'],
+      ['Meliadoul', 'joins in Chapter 4'], ['Beowulf', 'side quest, Chapter 4'], ['Reis', 'side quest, Chapter 4'],
+      ['Worker 8', 'side quest in Goug, Chapter 4'], ['Cloud', 'side quest, Chapter 4'], ['Byblos', 'in Midlight\'s Deep']
+    ],
+    collect: [
+      { name: 'Jobs', note: 'Each job opens from levels in the ones before it.',
+        items: ['Squire', 'Chemist', 'Knight', 'Archer', 'Monk', 'Priest', 'Wizard', 'Time Mage', 'Summoner', 'Thief',
+          'Mediator', 'Oracle', 'Geomancer', 'Lancer', 'Samurai', 'Ninja', 'Calculator', 'Bard', 'Dancer', 'Mime'] },
+      { name: 'Zodiac Stones', items: ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius',
+          'Capricorn', 'Aquarius', 'Pisces', 'Serpentarius'] },
+      { name: 'Side places', items: ['Midlight\'s Deep (Warjilis)', 'Goug (Worker 8)', 'Zarghidas (the flower seller)', 'Lionel (Beowulf\'s errands)'] }
+    ],
+    places: [
+      ['Prologue: Orbonne Monastery', 'Ramza guards Princess Ovelia as a mercenary.', [], ''],
+      ['Chapter 1: Gariland and Mandalia Plains', 'A flashback: Ramza and Delita as cadets, and the Death Corps.', ['Algus joins'], ''],
+      ['Chapter 1: Igros, Sweegy Woods and Dorter', 'Chasing the Death Corps for Marquis Elmdor.', [], ''],
+      ['Chapter 1: Thieves Fort, Lenalia Plateau and Fovoham Plains', 'The Death Corps leaders.', [], 'Miluda, Wiegraf'],
+      ['Chapter 1: Ziekden Fortress', 'Delita\'s sister is taken; the flashback ends.', [], 'Algus'],
+      ['Chapter 2: Orbonne Monastery to Zaland', 'Ramza and Agrias protect Ovelia; Mustadio is chased by the church.', ['Agrias joins', 'Mustadio joins'], ''],
+      ['Chapter 2: Zirekile Falls and Goug', 'Gafgarion turns; Mustadio\'s father in Goug.', [], 'Gafgarion'],
+      ['Chapter 2: Lionel Castle', 'Cardinal Draclau and the first Lucavi.', [], 'Gafgarion, Queklain'],
+      ['Chapter 3: Goland, Lesalia and the Underground Book Storage', 'The church hunts the stones.', [], 'Zalmo, Izlude'],
+      ['Chapter 3: Yardow and Riovanes Castle', 'Rafa and Malak; Wiegraf alone with Ramza.', ['Rafa joins', 'Malak joins'], 'Wiegraf, Velius'],
+      ['Chapter 4: Bervenia, Zeirchele Falls and Limberry Castle', 'Delita and Ovelia; Elmdor.', ['Meliadoul joins'], 'Elmdor, Zalera'],
+      ['Chapter 4: Igros Castle and St. Murond Temple', 'Ramza\'s brothers.', ['Orlandu joins'], 'Adramelk'],
+      ['Chapter 4: Murond Death City to the Graveyard of Airships', 'The last road.', [], 'Hashmalum, Altima']
+    ],
+    bosses: [
+      ['Wiegraf', 'Fovoham Plains, Riovanes Castle', 'At Riovanes Ramza fights him alone, then Velius right after: give Ramza strong gear and healing first.'],
+      ['Algus', 'Ziekden Fortress', 'Fast and fragile: hit him from range.'],
+      ['Gafgarion', 'Zirekile Falls, Lionel Castle', 'His sword drains life: keep your units healthy.'],
+      ['Queklain', 'Lionel Castle', 'Its Nightmare puts units to sleep: bring items that cure sleep.'],
+      ['Elmdor', 'Limberry Castle', 'Hard to hit: magic and guns help.'],
+      ['Altima', 'Graveyard of Airships', 'Two forms in a row: keep healers and Phoenix Downs ready.']
+    ],
+    missables: [
+      'Before Riovanes Castle, save to a second file: Ramza must win alone against Wiegraf, and a single save can leave you stuck.',
+      'Gafgarion leaves with what he wears.',
+      'Some special characters (Beowulf, Reis, Cloud, Worker 8, Byblos) come only from Chapter 4 side quests.'
+    ],
+    tips: [
+      'Brave and Faith shape a unit: high Faith makes magic stronger both ways; Brave under 10 makes a unit leave.',
+      'Units can learn abilities from a job and use them in another: mix jobs.',
+      'Propositions in bars send idle units on errands for money and items.'
+    ]
+  };
+
+  // Final Fantasy Anthology (PS1) names the people and jobs as below, read from its menus. Places and bosses keep the
+  // GBA names used above.
+  var FF5_PS1_NAMES = {
+    'Lenna': 'Reina', 'Mystic Knight': 'Sorcerer', 'Dragoon': 'Lancer', 'Ranger': 'Hunter', 'Beastmaster': 'Trainer',
+    'Freelancer': 'Bare'
+  };
+  function ff5ps1() {
+    var o = renamed(FF5, FF5_PS1_NAMES);
+    o.collect = o.collect.map(function (c) { return c.name === 'More jobs' ? { name: c.name, items: ['Mime'] } : c; });
+    o.tips = o.tips.concat(['This translation calls money GP and the Freelancer job Bare. Places and bosses here use the GBA names.']);
+    return o;
+  }
+
+  // Final Fantasy Origins (PS1): Dawn of Souls took its translation from Origins, so its names are used for both
+  // games; Guy is Gus. No bonus dungeons, and Final Fantasy I keeps the spell charges per level.
+  function origins1() {
+    var o = renamed(FF1, FF1_GBA_NAMES);
+    o.tips = o.tips.concat(['Origins keeps the original spell charges per level of magic. Easy mode makes levels and items come faster.']);
+    return o;
+  }
+  function origins2() {
+    var o = renamed(FF2, { 'Guy': 'Gus' });
+    o.collect = o.collect.filter(function (c) { return c.name.indexOf('GBA') < 0; });
+    return o;
+  }
+
   function merge(base, extra) {
     var o = JSON.parse(JSON.stringify(base));
     Object.keys(extra).forEach(function (k) { o[k] = (o[k] || []).concat(extra[k]); });
@@ -636,7 +713,15 @@ var FF = (function () {
     9: { title: 'Final Fantasy Tactics Advance', short: 'FFTA', system: 'GBA', checked: false, parts: [FFTA] },
     10: { title: 'Final Fantasy VII', short: 'FF VII', system: 'PS1', checked: false, parts: [FF7] },
     11: { title: 'Final Fantasy VIII', short: 'FF VIII', system: 'PS1', checked: false, parts: [FF8] },
-    12: { title: 'Final Fantasy IX', short: 'FF IX', system: 'PS1', checked: false, parts: [FF9] }
+    12: { title: 'Final Fantasy IX', short: 'FF IX', system: 'PS1', checked: false, parts: [FF9] },
+    13: { title: 'Final Fantasy V (Anthology)', short: 'FF V', system: 'PS1', checked: false, parts: [ff5ps1()] },
+    14: { title: 'Final Fantasy Origins', short: 'Origins', system: 'PS1', checked: false, parts: [origins1(), origins2()],
+          partNames: ['FF I', 'FF II'] },
+    15: { title: 'Final Fantasy Tactics', short: 'FFT', system: 'PS1', checked: false, parts: [FFT] },
+    16: { title: 'Final Fantasy VI (Anthology)', short: 'FF VI', system: 'PS1', checked: false,
+          parts: [merge(FF6, { tips: ['Not read from the game yet: ticked by hand.'] })] },
+    17: { title: 'Final Fantasy IV (Chronicles)', short: 'FF IV', system: 'PS1', checked: false,
+          parts: [merge(FF4, { tips: ['Not read from the game yet: ticked by hand. Written with the GBA names.'] })] }
   };
 
   return { GAMES: GAMES, renamed: renamed };

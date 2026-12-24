@@ -1,6 +1,6 @@
 # Final Fantasy pack: memory notes
 
-All twelve games are read live (`live.js`); what is not read stays a checklist ticked by hand.
+Fifteen of the seventeen games are read live (`live.js`; Final Fantasy VI from Anthology and IV from Chronicles are not yet); what is not read stays a checklist ticked by hand.
 
 The addresses below were mapped for this pack with `tests/probe.c` on the USA ROMs (Rev 1 for the SNES games): write a value with
 `poke`, open the game's own menu, and read what it shows. Nothing was copied from other notes or the ROM; some fan notes
@@ -45,6 +45,45 @@ Checked in Narshe at the start (Terra, Wedge, Vicks) with the main menu, the Ite
 | `1869`-`1968` | Bag: 256 item numbers (`FF` empty) | items written, names read on the Item screen |
 | `1969`-`1A68` | Their counts, same order | 5 and 7 written, shown |
 | `1A69`-`1A6C` | Espers, one bit each from bit 0 of `1A69`: Ramuh, Ifrit, Shiva, Siren, Terrato, Shoat, Maduin, Bismark, Stray, Palidor, Tritoch, Odin, Raiden, Bahamut, Alexandr, Crusader, Ragnarok, Kirin, ZoneSeek, Carbunkl, Phantom, Sraphim, Golem, Unicorn, Fenrir, Starlet, Phoenix | each of the 27 bits set on its own (and all with one cleared), the esper read on the Espers screen |
+
+## Final Fantasy V (Final Fantasy Anthology, PS1, USA): serial `SLUS-00879`
+
+Checked with the user's memory card save (Interdimensional Rift, 40:05). The PS1 game keeps the SNES game's memory at
+`2E000`, so the offsets below are `2E000` + the SNES address. Text: A-Z `02`-`1B`, a-z `1C`-`35`, `FF` ends.
+
+| Offset | What | How it was checked |
+|---|---|---|
+| `2E500` | The four party members, 0x50 bytes each: +00 who (low 3 bits: 0 Bartz, 1 Reina, 2 Galuf, 3 Faris, 4 Krile), +01 job, +02 level, +06 HP, +08 most HP, +0A MP, +0C most MP | levels 51, 50, 51, 51, HP 3878, 3631, 3741, 3832 and MP as on the load screen and in the menu |
+| `2E947` | GP (3 bytes) | 1499512 |
+| `2E990` | The five names, 6 letters each | Bartz, Reina, Galuf, Faris, Krile |
+
+Jobs, read in the menu after writing 0-21 into the four +01 bytes: 0 Knight, 1 Monk, 2 Thief, 3 Lancer, 4 Ninja, 5 Samurai,
+6 Berserker, 7 Hunter, 8 Sorcerer, 9 White Mage, 10 Black Mage, 11 Time Mage, 12 Summoner, 13 Blue Mage, 14 Red Mage,
+15 Trainer, 16 Chemist, 17 Geomancer, 18 Bard, 19 Dancer, 20 Mime, 21 Bare (the menu shortens some names).
+
+## Final Fantasy Origins (PS1, USA): serial `SLUS-01541`
+
+Checked with the user's memory card saves: Final Fantasy files 3 (Pravoka) and 7 (Temple), Final Fantasy II file 1
+(Mysidia, 35:55), the second one loaded twice from a fresh start. Each game runs its own program, so the two blocks are
+never valid together.
+
+| Offset | What | How it was checked |
+|---|---|---|
+| `BDE54` | Final Fantasy: four characters of 0x50 bytes: +00 name (8; A-Z `A1`-`BA`, a-z `BB`-`D4`, `FF` ends), +08 class, +0A level, +0C experience (u32), +10 HP, +12 most HP, +14 spell charges now for levels 1-8, +1C most charges | levels, HP and charges as in the menu for both saves; letters written into two names; classes 0-11 written and read in the menu (Warrior, Thief, Monk, Red Mage, White Mage, Black Mage, Knight, Ninja, Master, Red Wizard, White Wizard, Black Wizard) |
+| `BE070` | Final Fantasy: gil (u32); `BE078` steps | 509749 and 17172 |
+| `AF5EA` | Final Fantasy II: four characters of 0x76 bytes: +00 name (8; A-Z `0A`-`23`, a-z `24`-`3D`, `FF` ends), +08 HP, +0A most HP, +0C MP, +0E most MP | Firion 3337, Maria 2936, Gus 4326, Leon 1391 and their MP as in the menu |
+| `AF7C4` | Final Fantasy II: gil (u32) | 709411 |
+
+## Final Fantasy Tactics (PS1, USA): serial `SCUS-94221`
+
+The user's memory card held no Tactics save, so this is a new game played to the battle at Gariland (Chapter 1).
+
+| Offset | What | How it was checked |
+|---|---|---|
+| `57F74` | The roster, 20 units of 0x100 bytes (16-19 guests): +01 the slot's number (`FF` empty), +02 job, +16 level, +17 Brave, +18 Faith, +BE name (A-Z `0A`-`23`, a-z `24`-`3D`, `FE` ends) | Ramza Lv 1, Brave 70, Faith 70 on the battle preparation screen; the six recruits and Delita (slot 16) by name |
+
+Not read: jobs (the preparation screen does not redraw after a write, and the party screen on the world map comes only
+after winning at Gariland), HP and MP (worked out from job and gear), War Funds, the chapter.
 
 ## Final Fantasy VIII (PS1, USA): serials `SLUS-00892`, `SLUS-00908`, `SLUS-00909`, `SLUS-00910`
 

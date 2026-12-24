@@ -542,5 +542,127 @@
     return { ok: true, party: party, gil: g };
   }
 
-  FF.LIVE = { 1: ff4, 2: ff6, 3: ffmq, 4: ff1, 5: dos, 6: ff4a, 7: ff5a, 8: ff6a, 9: ffta, 10: ff7, 11: ff8, 12: ff9 };
+  // ---------------------------------------------------------------- Final Fantasy V (Final Fantasy Anthology, PS1, USA)
+  // The PS1 game keeps the SNES game's memory at 0x2E000. +0500: the four party members, 0x50 bytes each: +00 who
+  // (low 3 bits: Bartz, Reina, Galuf, Faris, Krile), +01 job (the list below), +02 level, +06 HP, +08 most HP,
+  // +0A MP, +0C most MP. +0947: GP (3 bytes). +0990: the five names, 6 letters each (A-Z from 0x02, a-z from 0x1C,
+  // FF ends).
+  var FF5P_JOB = ['Knight', 'Monk', 'Thief', 'Lancer', 'Ninja', 'Samurai', 'Berserker', 'Hunter', 'Sorcerer', 'White Mage',
+    'Black Mage', 'Time Mage', 'Summoner', 'Blue Mage', 'Red Mage', 'Trainer', 'Chemist', 'Geomancer', 'Bard', 'Dancer',
+    'Mime', 'Bare'];
+  function ff5ptext(b, o) {
+    var s = '';
+    for (var i = 0; i < 6; i++) {
+      var c = b[o + i];
+      if (c === 0xFF) break;
+      if (c >= 0x02 && c <= 0x1B) s += String.fromCharCode(63 + c);
+      else if (c >= 0x1C && c <= 0x35) s += String.fromCharCode(69 + c);
+      else return null;
+    }
+    return s || null;
+  }
+  function ff5p() {
+    var B = 0x2E500, w = rd(B, 0x9AE - 0x500);
+    if (!w) return null;
+    var party = [];
+    for (var i = 0; i < 4; i++) {
+      var b = i * 0x50, k = w[b] & 7;
+      if (k > 4) return { ok: false };
+      var c = { n: ff5ptext(w, 0x990 - 0x500 + k * 6), job: FF5P_JOB[w[b + 1]], lv: w[b + 2],
+        hp: u16(w, b + 6), maxHp: u16(w, b + 8), mp: u16(w, b + 0x0A), maxMp: u16(w, b + 0x0C) };
+      if (!c.n || !c.job || !sane(c)) return { ok: false };
+      party.push(c);
+    }
+    var g = w[0x447] | w[0x448] << 8 | w[0x449] << 16;
+    if (g > 9999999) return { ok: false };
+    return { ok: true, party: party, gil: g, money: 'GP' };
+  }
+
+  // ---------------------------------------------------------------- Final Fantasy Origins (PS1, USA)
+  // Each game loads its own program, so only one of the two blocks below is valid at a time.
+  // Final Fantasy I: four characters of 0x50 bytes from 0xBDE54: +00 name (8; A-Z from 0xA1, a-z from 0xBB, FF ends),
+  // +08 class (FF1_GBA_CLASS), +0A level, +0C experience (u32), +10 HP, +12 most HP, +14 spell charges now for levels
+  // 1-8, +1C most charges. 0xBE070: gil (u32).
+  // Final Fantasy II: four characters of 0x76 bytes from 0xAF5EA: +00 name (8; A-Z from 0x0A, a-z from 0x24, FF ends),
+  // +08 HP, +0A most HP, +0C MP, +0E most MP. An empty slot has no name. 0xAF7C4: gil (u32).
+  function oname(b, o, A, a) {
+    var s = '';
+    for (var i = 0; i < 8; i++) {
+      var c = b[o + i];
+      if (c === 0xFF) break;
+      if (c >= A && c < A + 26) s += String.fromCharCode(65 + c - A);
+      else if (c >= a && c < a + 26) s += String.fromCharCode(97 + c - a);
+      else return null;
+    }
+    return s;
+  }
+  function orig1() {
+    var b = rd(0xBDE54, 0x220);
+    if (!b) return null;
+    var party = [];
+    for (var i = 0; i < 4; i++) {
+      var o = i * 0x50, n = oname(b, o, 0xA1, 0xBB), ch = [];
+      for (var l = 0; l < 8; l++) if (b[o + 0x1C + l]) ch.push(b[o + 0x14 + l] + '/' + b[o + 0x1C + l]);
+      var c = { n: n, job: FF1_GBA_CLASS[b[o + 8]] + (ch.length ? ' · charges ' + ch.join(' ') : ''), lv: b[o + 0x0A],
+        hp: u16(b, o + 0x10), maxHp: u16(b, o + 0x12), mp: 0, maxMp: 0 };
+      if (!n || !FF1_GBA_CLASS[b[o + 8]] || b[o + 9] || !sane(c) || c.lv > 50) return null;
+      for (var q = 0; q < 8; q++) if (b[o + 0x14 + q] > b[o + 0x1C + q] || b[o + 0x1C + q] > 9) return null;
+      party.push(c);
+    }
+    var v = u32(b, 0x21C);
+    return v <= 999999 ? { ok: true, part: 0, party: party, gil: v } : null;
+  }
+  function orig2() {
+    var b = rd(0xAF5EA, 0x1DE);
+    if (!b) return null;
+    var party = [];
+    for (var i = 0; i < 4; i++) {
+      var o = i * 0x76, n = oname(b, o, 0x0A, 0x24);
+      if (n === '' && i) continue;
+      var c = { n: n, lv: null, hp: u16(b, o + 8), maxHp: u16(b, o + 0x0A), mp: u16(b, o + 0x0C), maxMp: u16(b, o + 0x0E) };
+      if (!n || !sane(c)) return null;
+      party.push(c);
+    }
+    var v = u32(b, 0x1DA);
+    return v <= 999999 ? { ok: true, part: 1, party: party, gil: v } : null;
+  }
+  function origins() {
+    if (!rd(0xBDE54, 4)) return null;
+    return orig1() || orig2() || { ok: false };
+  }
+
+  // ---------------------------------------------------------------- Final Fantasy Tactics (PS1, USA)
+  // 0x57F74: the roster, 20 units of 0x100 bytes (16-19 hold guests). +01 the slot's own number (FF empty), +02 job,
+  // +16 level, +17 Brave, +18 Faith, +BE name (A-Z from 0x0A, a-z from 0x24, FE ends). HP and MP are worked out from
+  // job and gear, so they are not kept here.
+  function fftname(b, o) {
+    var s = '';
+    for (var i = 0; i < 16; i++) {
+      var c = b[o + i];
+      if (c === 0xFE) break;
+      if (c >= 0x0A && c <= 0x23) s += String.fromCharCode(55 + c);
+      else if (c >= 0x24 && c <= 0x3D) s += String.fromCharCode(c + 61);
+      else if (c <= 9) s += c;
+      else if (c === 0xFA) s += ' ';
+      else return null;
+    }
+    return s || null;
+  }
+  function fft() {
+    var b = rd(0x57F74, 0x1400);
+    if (!b) return null;
+    var party = [], n = 0;
+    for (var k = 0; k < 20; k++) {
+      var o = k * 0x100, slot = b[o + 1];
+      if (slot === 0xFF) continue;
+      var name = fftname(b, o + 0xBE), lv = b[o + 0x16], br = b[o + 0x17], fa = b[o + 0x18];
+      if (slot !== k || !name || lv < 1 || lv > 99 || br > 100 || fa > 100) return { ok: false };
+      party.push({ n: name, lv: lv, hp: null, job: 'Brave ' + br + ' · Faith ' + fa + (k >= 16 ? ' · guest' : '') });
+      if (k < 16) n++;
+    }
+    if (!party.length || b[1] !== 0) return { ok: false };
+    return { ok: true, title: 'Units', party: party, counts: [['Units', n, 16]] };
+  }
+
+  FF.LIVE = { 1: ff4, 2: ff6, 3: ffmq, 4: ff1, 5: dos, 6: ff4a, 7: ff5a, 8: ff6a, 9: ffta, 10: ff7, 11: ff8, 12: ff9, 13: ff5p, 14: origins, 15: fft };
 })();

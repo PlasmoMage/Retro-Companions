@@ -1,4 +1,4 @@
-// FF Companion pack: game data for the Final Fantasy games on SNES, NES and GBA. GPL-3.0-or-later.
+// FF Companion pack: game data for the Final Fantasy games on NES, SNES, GBA and PS1. GPL-3.0-or-later.
 // Facts here are general game knowledge written by hand; nothing is copied from the ROMs. None of it has been checked in play
 // yet (checked: false), and no work-RAM addresses are used until they are checked with tests/probe.c: see packs/ff/RAM.md.
 //
@@ -375,6 +375,93 @@ var FF = (function () {
     ]
   };
 
+  // ------------------------------------------------------------------ Final Fantasy VII (PS1, USA; three discs)
+  var FF7 = {
+    party: [
+      ['Cloud', ''], ['Barret', 'gun arm: shoots from the back row'], ['Tifa', ''], ['Aeris', 'leaves at the end of disc 1'],
+      ['Red XIII', ''], ['Yuffie', 'optional: met in a forest fight'], ['Cait Sith', ''],
+      ['Vincent', 'optional: Shinra Mansion basement, Nibelheim'], ['Cid', '']
+    ],
+    collect: [
+      { name: 'Summon materia', note: 'Knights of Round is in a cave on an island reached by a gold chocobo.',
+        items: ['Choco/Mog', 'Shiva', 'Ifrit', 'Ramuh', 'Titan', 'Odin', 'Leviathan', 'Bahamut', 'Kjata', 'Alexander', 'Phoenix',
+          'Neo Bahamut', 'Hades', 'Typoon', 'Bahamut ZERO', 'Knights of Round'] },
+      { name: 'Enemy Skills', note: 'Equip Enemy Skill materia and be hit by the skill (some need Manipulate) to learn it.',
+        items: ['Frog Song', 'L4 Suicide', 'Magic Hammer', 'White Wind', 'Big Guard', 'Angel Whisper', 'Dragon Force', 'Death Force',
+          'Flame Thrower', 'Laser', 'Matra Magic', 'Bad Breath', 'Beta', 'Aqualung', 'Trine', 'Magic Breath', '????', 'Goblin Punch',
+          'Chocobuckle', 'L5 Death', 'Death Sentence', 'Roulette', 'Shadow Flare', 'Pandora\'s Box'] },
+      { name: 'Rare materia', items: ['Mime', 'W-Magic', 'W-Summon', 'W-Item', 'Quadra Magic', 'Ultima', 'Full Cure', 'HP<->MP',
+          'Underwater', 'Enemy Skill', 'Master Command', 'Master Magic', 'Master Summon'] },
+      { name: 'Cloud\'s Limit Breaks', items: ['Braver', 'Cross-slash', 'Blade Beam', 'Climhazzard', 'Meteorain', 'Finishing Touch', 'Omnislash'] },
+      { name: 'Barret\'s Limit Breaks', items: ['Big Shot', 'Mindblow', 'Grenade Bomb', 'Hammerblow', 'Satellite Beam', 'Ungarmax', 'Catastrophe'] },
+      { name: 'Tifa\'s Limit Breaks', items: ['Beat Rush', 'Somersault', 'Waterkick', 'Meteodrive', 'Dolphin Blow', 'Meteor Strike', 'Final Heaven'] },
+      { name: 'Aeris\'s Limit Breaks', items: ['Healing Wind', 'Seal Evil', 'Breath of the Earth', 'Fury Brand', 'Planet Protector', 'Pulse of Life', 'Great Gospel'] },
+      { name: 'Red XIII\'s Limit Breaks', items: ['Sled Fang', 'Lunatic High', 'Blood Fang', 'Stardust Ray', 'Howling Moon', 'Earth Rave', 'Cosmo Memory'] },
+      { name: 'Yuffie\'s Limit Breaks', items: ['Greased Lightning', 'Clear Tranquil', 'Landscaper', 'Bloodfest', 'Gauntlet', 'Doom of the Living', 'All Creation'] },
+      { name: 'Cait Sith\'s Limit Breaks', items: ['Dice', 'Slots'] },
+      { name: 'Vincent\'s Limit Breaks', items: ['Galian Beast', 'Death Gigas', 'Hellmasker', 'Chaos'] },
+      { name: 'Cid\'s Limit Breaks', items: ['Boost Jump', 'Dynamite', 'Hyper Jump', 'Dragon', 'Dragon Dive', 'Big Brawl', 'Highwind'] },
+      { name: 'Chocobos', note: 'Bred at the Chocobo Farm from raced chocobos and nuts. Blue crosses rivers, green climbs mountains, black does both, gold crosses the sea.',
+        items: ['Blue', 'Green', 'Black', 'Gold'] },
+      { name: 'Gold Saucer', items: ['Battle Square', 'Chocobo Square (race)', 'Wonder Square', 'Speed Square', 'Event Square (the play)',
+          'Round Square (the date)', 'Ghost Square'] },
+      { name: 'Ultimate weapons', items: ['Ultima Weapon (Cloud)', 'Missing Score (Barret)', 'Premium Heart (Tifa)', 'Princess Guard (Aeris)',
+          'Limited Moon (Red XIII)', 'Conformer (Yuffie)', 'HP Shout (Cait Sith)', 'Death Penalty (Vincent)', 'Venus Gospel (Cid)'] }
+    ],
+    places: [
+      ['Disc 1: Mako Reactor 1', 'AVALANCHE bombs the first reactor.', ['Restore materia'], 'Guard Scorpion'],
+      ['Disc 1: Sector 7 and Mako Reactor 5', 'The second bombing goes wrong; Cloud falls into the church in Sector 5.', [], 'Air Buster'],
+      ['Disc 1: Sector 5, Wall Market and the sewer', 'Aeris joins; Cloud dresses up to get into Don Corneo\'s mansion.', ['Aeris joins'], 'Aps'],
+      ['Disc 1: Sector 7 pillar', 'Shinra drops the plate on Sector 7.', [], 'Reno'],
+      ['Disc 1: Shinra Building', 'Climb to the top to save Aeris; President Shinra is killed.', ['Red XIII joins'], 'Sample:H0512, Hundred Gunner, Rufus, Motor Ball'],
+      ['Disc 1: Kalm', 'Cloud tells the story of Nibelheim five years ago.', [], ''],
+      ['Disc 1: Chocobo Farm, Mythril Mine, Fort Condor', 'Buy Chocobo Lure to cross the marsh past the Midgar Zolom.', ['Chocobo Lure'], ''],
+      ['Disc 1: Junon and the cargo ship', 'Rufus\'s parade, then stow away to Costa del Sol.', [], 'Bottomswell, Jenova BIRTH'],
+      ['Disc 1: Costa del Sol, Mt. Corel, North Corel', 'Barret\'s home town, burnt by Shinra.', [], ''],
+      ['Disc 1: Gold Saucer and Corel Prison', 'Framed for the killings at the Gold Saucer; Barret faces Dyne in the desert prison.', ['Cait Sith joins'], 'Dyne'],
+      ['Disc 1: Gongaga', 'Zack\'s home town and a ruined reactor.', [], 'Reno and Rude'],
+      ['Disc 1: Cosmo Canyon', 'Red XIII\'s home; the Cave of the Gi.', [], 'Gi Nattak'],
+      ['Disc 1: Nibelheim and Mt. Nibel', 'The rebuilt village. Vincent sleeps in the Shinra Mansion basement.', ['Vincent (optional)'], 'Materia Keeper'],
+      ['Disc 1: Rocket Town', 'Cid joins and the Tiny Bronco escapes.', ['Cid joins', 'Tiny Bronco'], 'Palmer'],
+      ['Disc 1: Wutai (optional)', 'Yuffie runs off with the party\'s materia.', [], 'Rapps'],
+      ['Disc 1: Temple of the Ancients', 'The Black Materia. Get the Keystone from Dio at the Gold Saucer first.', ['Keystone'], 'Red Dragon, Demons Gate'],
+      ['Disc 1: Bone Village, Sleeping Forest, Forgotten Capital', 'Dig up the Lunar Harp to pass the forest; Aeris is lost.', ['Lunar Harp'], 'Jenova LIFE'],
+      ['Disc 2: Icicle Inn, Great Glacier, Gaea\'s Cliff', 'Snowboard down, cross the glacier and climb the cliff.', [], 'Schizo'],
+      ['Disc 2: Northern Crater', 'Cloud hands over the Black Materia; Meteor is called.', [], 'Jenova DEATH'],
+      ['Disc 2: Junon', 'Tifa escapes her execution; the Highwind is yours.', ['Highwind'], ''],
+      ['Disc 2: Mideel', 'Cloud is found in the town, lost in mako poisoning.', [], ''],
+      ['Disc 2: the Huge Materia', 'North Corel train, Fort Condor, the underwater reactor at Junon and the rocket at Rocket Town.', [], 'Carry Armor, Rude'],
+      ['Disc 2: Mideel (again)', 'The Ultimate Weapon attacks; Tifa sets Cloud\'s memories right in the Lifestream.', ['Cloud rejoins'], ''],
+      ['Disc 2: Midgar', 'Diamond Weapon\'s attack; stop Hojo at the Mako Cannon.', [], 'Proud Clod, Hojo'],
+      ['Disc 3: Northern Crater', 'The way down to Sephiroth; a last chance to save at the bottom.', [], 'Jenova SYNTHESIS, Bizarro Sephiroth, Safer Sephiroth']
+    ],
+    bosses: [
+      ['Guard Scorpion', 'Mako Reactor 1', 'Do not attack while its tail is up: it answers with a counter. Bolt hits it hard.'],
+      ['Air Buster', 'Mako Reactor 5', 'Weak to lightning; hit it from behind.'],
+      ['Aps', 'Sector 5 sewer', 'Weak to fire.'],
+      ['Reno', 'Sector 7 pillar', 'Break the Pyramid he traps someone in.'],
+      ['Bottomswell', 'Junon', 'It flies out of reach of short weapons: use magic, Barret or the Enemy Skill. Break the Waterpolo bubble.'],
+      ['Materia Keeper', 'Mt. Nibel', 'It absorbs fire; it uses Trine, an Enemy Skill to learn here.'],
+      ['Demons Gate', 'Temple of the Ancients', 'Hits hard: Big Guard and healing every turn.'],
+      ['Schizo', 'Gaea\'s Cliff', 'Two heads: one is fire, one is ice. Use the opposite element on each.'],
+      ['Carry Armor', 'Underwater reactor, Junon', 'Take down both arms first: they grab party members.'],
+      ['Safer Sephiroth', 'Northern Crater', 'Have healing for Supernova; Knights of Round and Omnislash end it quickly.']
+    ],
+    missables: [
+      'Disc 1: Aeris leaves for good at the end of the disc. Take her materia off before the Forgotten Capital, and learn Great Gospel before then if you want it.',
+      'Disc 1: Get the Keystone from Dio at the Gold Saucer before the Temple of the Ancients: the story waits for it.',
+      'Disc 2: Losing at Fort Condor or letting the North Corel train get away costs that piece of Huge Materia.',
+      'Before disc 3: Yuffie and Vincent can still be found late, but the side stories in Wutai and the Shinra Mansion are best done before the end.'
+    ],
+    tips: [
+      'Materia grows as you fight: master a materia and it splits off a new copy.',
+      'All-materia joined to a spell hits every enemy; Enemy Skill materia learns from monsters.',
+      'Limit Breaks: kill enough enemies with a character to unlock the next of a level; the last one of each needs a manual item.',
+      'Battle Square at the Gold Saucer: points buy Omnislash and W-Summon.',
+      'Racing and breeding chocobos is the way to the gold chocobo and Knights of Round.'
+    ]
+  };
+
   function merge(base, extra) {
     var o = JSON.parse(JSON.stringify(base));
     Object.keys(extra).forEach(function (k) { o[k] = (o[k] || []).concat(extra[k]); });
@@ -397,7 +484,8 @@ var FF = (function () {
     8: { title: 'Final Fantasy VI Advance', short: 'FF VI', system: 'GBA', checked: false,
          parts: [merge(renamed(FF6, FF6_GBA_NAMES), { collect: [{ name: 'GBA espers', items: ['Leviathan', 'Gilgamesh', 'Cactuar', 'Diabolos'] },
            { name: 'GBA bonus', items: ['Dragons\' Den', 'Soul Shrine'] }] })] },
-    9: { title: 'Final Fantasy Tactics Advance', short: 'FFTA', system: 'GBA', checked: false, parts: [FFTA] }
+    9: { title: 'Final Fantasy Tactics Advance', short: 'FFTA', system: 'GBA', checked: false, parts: [FFTA] },
+    10: { title: 'Final Fantasy VII', short: 'FF VII', system: 'PS1', checked: false, parts: [FF7] }
   };
 
   return { GAMES: GAMES, renamed: renamed };

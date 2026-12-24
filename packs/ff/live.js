@@ -362,5 +362,85 @@
     return dos1() || dos2() || { ok: false };
   }
 
-  FF.LIVE = { 1: ff4, 2: ff6, 3: ffmq, 4: ff1, 5: dos, 6: ff4a, 7: ff5a, 8: ff6a, 9: ffta };
+  // ---------------------------------------------------------------- Final Fantasy VII (PS1, USA)
+  // The save data sits in main RAM from 0x9C6E4, laid out as on the memory card (card block + 0x200). Text: byte + 0x20
+  // is the letter, 0xFF ends. 0x9C738: nine characters of 0x84 bytes (the record's own id at +00: 0 Cloud ... 8 Cid;
+  // records 6 and 7 hold Young Cloud (9) and Sephiroth (10) until Cait Sith and Vincent join): +01 level, +10 name
+  // (12), +22 Limit Breaks learned (bits 0-1 level 1, 3-4 level 2, 6-7 level 3, 9 level 4), +2C HP, +30 MP, +38 most HP,
+  // +3A most MP, +40 sixteen materia slots of [id, AP x3]. 0x9CBDC: the three in the party (record numbers, FF empty).
+  // 0x9CE60: 200 materia in stock. Enemy Skill materia (id 2C) keeps the 24 skills it has learned as AP bits, FFFFFF
+  // when mastered. 0x9D260: gil (u32). 0x9D4A8: chocobo stalls 1-4, 16 bytes each, +0F colour (3 black, 4 gold);
+  // 0x9D5A8: the six stall names (6 letters each). 0x9D588: disc (1-3). 0x9D5F0: the place name shown in the menu.
+  var FF7_LIMIT_BITS = [0, 1, 3, 4, 6, 7, 9];
+  var FF7_LIMIT_LIST = ['Cloud\'s Limit Breaks', 'Barret\'s Limit Breaks', 'Tifa\'s Limit Breaks', 'Aeris\'s Limit Breaks',
+    'Red XIII\'s Limit Breaks', 'Yuffie\'s Limit Breaks', null, 'Vincent\'s Limit Breaks', 'Cid\'s Limit Breaks'];
+  var FF7_RARE = [0x2B, 0x13, 0x14, 0x15, 0x23, 0x48, 0x46, 0x12, 0x11, 0x2C, 0x30, 0x49, 0x5A];
+  function ff7text(b, o, n) {                                       // null when it is not text
+    var s = '';
+    for (var i = 0; i < n; i++) {
+      var c = b[o + i];
+      if (c === 0xFF) break;
+      if (c > 0x5E) return null;
+      s += String.fromCharCode(c + 0x20);
+    }
+    return s.trim();
+  }
+  function ff7() {
+    var B = 0x9C6E4, sv = rd(B, 0x10F4);
+    if (!sv) return null;
+    var R = 0x9C738 - B, P = 0x9CBDC - B;
+    for (var k = 0; k < 9; k++) {
+      var id = sv[R + k * 0x84];
+      if (id !== k && !(k === 6 && id === 9) && !(k === 7 && id === 10)) return { ok: false };
+    }
+    var disc = sv[0x9D588 - B], g = u32(sv, 0x9D260 - B);
+    if (disc < 1 || disc > 3 || g > 999999999) return { ok: false };
+    var party = [];
+    for (var i = 0; i < 3; i++) {
+      var k2 = sv[P + i];
+      if (k2 === 0xFF) continue;
+      if (k2 === 9 || k2 === 10) k2 -= 3;
+      if (k2 > 8) return { ok: false };
+      var o = R + k2 * 0x84, n = ff7text(sv, o + 0x10, 12);
+      var c = { n: n || '?', job: 'Limit level ' + sv[o + 0x0E], lv: sv[o + 1],
+        hp: u16(sv, o + 0x2C), maxHp: u16(sv, o + 0x38), mp: u16(sv, o + 0x30), maxMp: u16(sv, o + 0x3A) };
+      if (n === null || !sane(c)) return { ok: false };
+      party.push(c);
+    }
+    if (!party.length) return { ok: false };
+    // every materia: the nine characters' slots and the stock
+    var have = {}, eskill = 0, j;
+    function mat(o) {
+      var m = sv[o];
+      if (m === 0xFF) return;
+      have[m] = true;
+      if (m === 0x2C) eskill |= (sv[o + 1] === 0xFF && sv[o + 2] === 0xFF && sv[o + 3] === 0xFF) ? 0xFFFFFF : sv[o + 1] | sv[o + 2] << 8 | sv[o + 3] << 16;
+    }
+    for (k = 0; k < 9; k++) for (j = 0; j < 16; j++) mat(R + k * 0x84 + 0x40 + j * 4);
+    for (j = 0; j < 200; j++) mat(0x9CE60 - B + j * 4);
+    var collect = {}, bits = [];
+    collect['Summon materia'] = []; for (j = 0x4A; j <= 0x59; j++) collect['Summon materia'].push(!!have[j]);
+    collect['Rare materia'] = FF7_RARE.map(function (x) { return !!have[x]; });
+    for (j = 0; j < 24; j++) bits.push(!!(eskill & (1 << j)));
+    collect['Enemy Skills'] = bits;
+    for (k = 0; k < 9; k++) {
+      var rid = sv[R + k * 0x84], lim = u16(sv, R + k * 0x84 + 0x22);
+      if (rid !== k) continue;
+      if (k === 6) collect['Cait Sith\'s Limit Breaks'] = [!!(lim & 1), !!(lim & 8)];
+      else if (k === 7) collect[FF7_LIMIT_LIST[7]] = [0, 3, 6, 9].map(function (x) { return !!(lim & (1 << x)); });
+      else collect[FF7_LIMIT_LIST[k]] = FF7_LIMIT_BITS.map(function (x) { return !!(lim & (1 << x)); });
+    }
+    var birds = [];
+    for (j = 0; j < 6; j++) {
+      var bn = ff7text(sv, 0x9D5A8 - B + j * 6, 6);
+      if (!bn) continue;
+      var col = j < 4 ? ({ 3: ' (black)', 4: ' (gold)' })[sv[0x9D4A8 - B + j * 16 + 15]] || '' : '';
+      birds.push({ n: bn + col, on: true });
+    }
+    var place = ff7text(sv, 0x9D5F0 - B, 24);
+    return { ok: true, title: 'Disc ' + disc + (place ? ' \u00b7 ' + place : ''), party: party, gil: g, collect: collect,
+      lists: birds.length ? [{ n: 'Chocobos in the stables', items: birds }] : [] };
+  }
+
+  FF.LIVE = { 1: ff4, 2: ff6, 3: ffmq, 4: ff1, 5: dos, 6: ff4a, 7: ff5a, 8: ff6a, 9: ffta, 10: ff7 };
 })();

@@ -71,7 +71,7 @@ Test build: checked on a computer, not yet on a handheld.
 | Mega Man | Mega Man 1-6 (NES, USA) | Live, as in the [Mega Man Companion](../packs/mm/README.md) |
 | Mega Man X | Mega Man X, X2 and X3 (SNES, USA) | Live, as in the [MMX Companion](../packs/mmx/README.md) |
 | Mega Man Battle Network | All ten games (GBA, USA) | Live, as in the [MMBN Companion](../packs/mmbn/README.md); chip data from your ROM |
-| Final Fantasy | Nine games on NES, SNES and GBA (USA) | Read live: party, levels, HP and MP, gil in all nine; story items, espers, key items, coins and the clan where the game keeps them ([ff pack](../packs/ff/README.md)) |
+| Final Fantasy | Ten games on NES, SNES, GBA and PS1 (USA) | Read live: party, levels, HP and MP, gil in all ten; story items, espers, key items, coins, the clan, materia, Enemy Skills, Limit Breaks and chocobos where the game keeps them ([ff pack](../packs/ff/README.md)) |
 | Castlevania | Three on GBA, three on DS (USA); pack 0.5 adds three NES, two SNES, one Genesis, three Game Boy and two PS1 games (in the next build) | Live: [packs/castlevania](../packs/castlevania/README.md), as in Castlevania Companion |
 | Golden Sun | Golden Sun and The Lost Age (GBA), Dark Dawn (DS) | Read live: Djinn (set or on standby), party, Psynergy items, summon tablets, enemy HP (GBA); the story path ticks itself ([GS pack](../packs/gs/README.md)) |
 | Shining Force | Shining Force I and II (Genesis, USA) | Live: [packs/sf](../packs/sf/README.md) |

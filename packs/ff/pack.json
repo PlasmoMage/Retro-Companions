@@ -1,13 +1,13 @@
 {
   "id": "ff",
   "name": "FF Companion",
-  "about": "Nine Final Fantasy games (USA): NES Final Fantasy; SNES II, III and Mystic Quest; GBA Dawn of Souls, IV, V and VI Advance and Tactics Advance. Party, story path place by place, boss tips; ticked by hand.",
+  "about": "Nine Final Fantasy games (USA): NES Final Fantasy; SNES II, III and Mystic Quest; GBA Dawn of Souls, IV, V and VI Advance and Tactics Advance. Party, story path place by place, boss tips. All nine read live: party, levels, HP and MP, gil; story items, espers, key items and coins where the game keeps them.",
   "appId": "com.plasmomage.ffcompanion",
-  "version": "0.3",
+  "version": "0.5",
   "keystore": "ffcompanion",
   "agent": "FFCompanion",
   "filePrefix": "f",
-  "scripts": ["data.js", "game.js"],
+  "scripts": ["data.js", "live.js", "game.js"],
   "tickHz": 2,
   "writesMemory": false,
   "games": [

@@ -1,12 +1,14 @@
 # FF Companion (Final Fantasy)
 
 Part of [Retro Companions](../../README.md). Game pack: this folder. It is the pack of **Final Fantasy Companion**
-(the franchise app, `franchises/finalfantasy.json`) and of the one app.
+(the franchise app, `franchises/finalfantasy.json`) and of the one app. Final Fantasy Companion also carries the
+[Final Fantasy Checklists](../ffcl/README.md) (from 0.9) for the games no emulator here plays.
 
 A companion for twenty-five Final Fantasy games (USA).
 
-**Final Fantasy Companion 0.8**: [download Final-Fantasy-Companion-0.8.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy-companion/Final-Fantasy-Companion-0.8.apk) (also in `downloads/final-fantasy-companion/`). Android 7.0 or newer.
-The older per-series app, FF Companion 0.3, is still in `downloads/final-fantasy/`; it gets no new versions.
+**Final Fantasy Companion 0.9**: [download Final-Fantasy-Companion-0.9.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy-companion/Final-Fantasy-Companion-0.9.apk) (also in `downloads/final-fantasy-companion/`). Android 7.0 or newer.
+The older per-series app, FF Companion 0.3, is retired: it gets no new versions and stays in `downloads/final-fantasy/`
+([moving saves](../../downloads/README.md#moving-from-ff-companion-to-final-fantasy-companion)).
 
 ## What works now
 - **Twenty-five games, one app:** on NES Final Fantasy; on SNES Final Fantasy II, Final Fantasy III and Mystic Quest; on GBA Dawn of Souls (I & II), IV Advance, V Advance, VI Advance and Tactics Advance; on PS1 Final Fantasy VII, VIII and IX (all their discs), Tactics, Origins (I and II), V and VI from Anthology and IV from Chronicles; on DS Final Fantasy III and IV, The 4 Heroes of Light, Tactics A2: Grimoire of the Rift, XII: Revenant Wings, Crystal Chronicles: Echoes of Time and Ring of Fates, and Fables: Chocobo Tales. The app recognises which one you picked: SNES by the cartridge header, NES by a checksum of the file, GBA and DS by the game code, PS1 by the disc's serial. Each game keeps its own saves and save states.

@@ -1,0 +1,24 @@
+{
+  "id": "ffcl",
+  "name": "Final Fantasy Checklists",
+  "about": "Hand-ticked checklists for the Final Fantasy games the app doesn't play: Crystal Chronicles, The Crystal Bearers, X, X-2, XII, XIII, XIII-2, Lightning Returns, XV, XVI, VII Remake, VII Rebirth and Type-0 HD. No ROM needed.",
+  "version": "0.1",
+  "scripts": ["data.js", "game.js"],
+  "writesMemory": false,
+  "checklist": true,
+  "games": [
+    { "id": 1, "system": "checklist", "name": "Final Fantasy Crystal Chronicles", "label": "GameCube", "year": 2004 },
+    { "id": 2, "system": "checklist", "name": "Final Fantasy Crystal Chronicles: The Crystal Bearers", "label": "Wii", "year": 2009 },
+    { "id": 3, "system": "checklist", "name": "Final Fantasy X", "label": "PS2", "year": 2001 },
+    { "id": 4, "system": "checklist", "name": "Final Fantasy X-2", "label": "PS2", "year": 2003 },
+    { "id": 5, "system": "checklist", "name": "Final Fantasy XII", "label": "PS2", "year": 2006 },
+    { "id": 6, "system": "checklist", "name": "Final Fantasy XIII", "label": "PS3, Xbox 360", "year": 2010 },
+    { "id": 7, "system": "checklist", "name": "Final Fantasy XIII-2", "label": "PS3, Xbox 360", "year": 2012 },
+    { "id": 8, "system": "checklist", "name": "Lightning Returns: Final Fantasy XIII", "label": "PS3, Xbox 360", "year": 2014 },
+    { "id": 9, "system": "checklist", "name": "Final Fantasy Type-0 HD", "label": "PS4, Xbox One", "year": 2015 },
+    { "id": 10, "system": "checklist", "name": "Final Fantasy XV", "label": "PS4, Xbox One", "year": 2016 },
+    { "id": 11, "system": "checklist", "name": "Final Fantasy VII Remake", "label": "PS4", "year": 2020 },
+    { "id": 12, "system": "checklist", "name": "Final Fantasy XVI", "label": "PS5", "year": 2023 },
+    { "id": 13, "system": "checklist", "name": "Final Fantasy VII Rebirth", "label": "PS5", "year": 2024 }
+  ]
+}

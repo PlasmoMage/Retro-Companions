@@ -9,13 +9,13 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.11.apk](mega-man/Mega-Man-Companion-0.11.apk) |
 | Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.1.apk](castlevania-companion/Castlevania-Companion-0.1.apk) |
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
-| Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.8.apk](final-fantasy-companion/Final-Fantasy-Companion-0.8.apk) |
+| Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.9.apk](final-fantasy-companion/Final-Fantasy-Companion-0.9.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | Retired, use Zelda Companion ([moving saves](#moving-from-zelda-gbc-companion-to-zelda-companion)); last: [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
 | 4. Mega Man Battle Network (GBA) | `battle-network/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMBN-Companion-0.3.apk](battle-network/MMBN-Companion-0.3.apk) |
 | 5. Kirby (NES/GB/GBC/GBA) | `kirby/` | Planned |
-| 6. Final Fantasy (NES/SNES/GBA) | `final-fantasy/` | [FF-Companion-0.3.apk](final-fantasy/FF-Companion-0.3.apk) |
+| 6. Final Fantasy (NES/SNES/GBA) | `final-fantasy/` | Retired, use Final Fantasy Companion ([moving saves](#moving-from-ff-companion-to-final-fantasy-companion)); last: [FF-Companion-0.3.apk](final-fantasy/FF-Companion-0.3.apk) |
 | 7. Castlevania (GBA/NDS) | `castlevania/` | Retired, use Castlevania Companion ([moving saves](#moving-from-cv-companion-to-castlevania-companion)); last: [CV-Companion-0.3.apk](castlevania/CV-Companion-0.3.apk) |
 | 8. Spyro the Dragon (PS1) | in the one app | Retro Companions 0.8 ([pack](../packs/spyro/README.md)) |
 | 9. Resident Evil (PS1) | in the one app | Retro Companions 0.9 ([pack](../packs/re/README.md)) |
@@ -111,6 +111,37 @@ version (no EXPORT SAVES), and keeps working as it is. They install side by side
 - **With root:** copy `saves/la.sav` (or `ages.sav`, `seasons.sav`) into Zelda Companion's save folder as `NAME.srm`,
   NAME being the ROM's file name without its extension. The battery save is the cartridge's own memory, the same bytes
   in both apps. States don't carry over (the two apps build SameBoy differently); ticks and settings don't either.
+
+## Moving from FF Companion to Final Fantasy Companion
+
+Final Fantasy Companion plays the nine games FF Companion did (and sixteen more), so FF Companion is retired; it gets
+no new version (no EXPORT SAVES), and keeps working as it is. They install side by side (`com.plasmomage.ffcompanion`
+and `com.plasmomage.finalfantasycompanion`): keep the old one until your saves are across.
+
+- FF Companion 0.3 keeps each game's battery save as `saves/f1.srm` ... `saves/f9.srm` (1 Final Fantasy II, 2 Final
+  Fantasy III, 3 Mystic Quest, 4 Final Fantasy, 5 Dawn of Souls, 6 IV Advance, 7 V Advance, 8 VI Advance, 9 Tactics
+  Advance) and its states in `states/f1/` ... `states/f9/`, in the app's private storage (`/data/data/APP ID/files/`),
+  which Android gives no way to copy out without root (`allowBackup` is off and it is not a debug build).
+- **Without root:** a save can't be moved. Finish a file you are in the middle of in the old app, or start it again in
+  Final Fantasy Companion.
+- **With root:** copy `saves/fN.srm` into Final Fantasy Companion's save folder (SETTINGS) as `NAME.srm`, NAME being
+  the ROM's file name without its extension, and `states/fN/` as `states/NAME/`. The battery save is the cartridge's own
+  memory, the same bytes in both apps. Both apps use the same bsnes, FCEUmm and mGBA builds, so the states should load;
+  if one doesn't, the battery save does. Ticks and settings don't carry over.
+
+## Final Fantasy Companion: version 0.9
+Final Fantasy Checklists join: thirteen Final Fantasy games the app doesn't play, as lists to tick by hand beside a
+console or a PC, with no ROM needed. FF Companion is retired (see above). Same signing key as before: installs over 0.8
+and keeps your saves, states and settings. Android 7.0 or newer, arm64.
+
+- **Checklists:** Crystal Chronicles (GameCube), The Crystal Bearers (Wii), X, X-2, XII, XIII, XIII-2, Lightning
+  Returns, Type-0 HD, XV, VII Remake, XVI and VII Rebirth: story chapters or places, aeons, espers, eidolons, astrals and
+  eikons, dresspheres and jobs, Class Zero, downloadable stories. Listed in the library under "Checklists, no ROM needed".
+- The twenty-five games as in 0.8.
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Final-Fantasy-Companion-0.9.apk: `d3a6371b0ac06394bbca5d725243f596aa8b0b7f8304061440c33816d34d4897`
+Signing certificate SHA-256: `fbd98ed25cb7f1dfa901927bdbe97eed5fc95981365f551b5cf59b692d7bfc5d`
 
 ## Final Fantasy Companion: version 0.8
 Final Fantasy IV (DS) joins and reads live, the last of the DS games. Same signing key as before: installs over 0.7

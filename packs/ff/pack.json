@@ -1,9 +1,9 @@
 {
   "id": "ff",
   "name": "FF Companion",
-  "about": "Seventeen Final Fantasy games (USA): NES Final Fantasy; SNES II, III and Mystic Quest; GBA Dawn of Souls, IV, V and VI Advance and Tactics Advance; PS1 VII, VIII, IX, Tactics, Origins, and V and VI (Anthology) and IV (Chronicles). Party, story path place by place, boss tips. All seventeen read live: party, levels, HP and MP, gil; story items, espers, key items, coins, materia, Enemy Skills, Limit Breaks, chocobos, GFs, magic, cards, Tactics units and jobs where the game keeps them. The rest is ticked by hand.",
+  "about": "Twenty Final Fantasy games (USA): NES Final Fantasy; SNES II, III and Mystic Quest; GBA Dawn of Souls, IV, V and VI Advance and Tactics Advance; PS1 VII, VIII, IX, Tactics, Origins, and V and VI (Anthology) and IV (Chronicles); DS III, Crystal Chronicles: Echoes of Time and Fables: Chocobo Tales. Party, story path place by place, boss tips. All twenty read live: party, levels, HP and MP, gil; story items, espers, key items, coins, materia, Enemy Skills, Limit Breaks, chocobos, GFs, magic, cards, Tactics units and jobs, Pop-Up Duel cards where the game keeps them. The rest is ticked by hand.",
   "appId": "com.plasmomage.ffcompanion",
-  "version": "0.8",
+  "version": "0.9",
   "keystore": "ffcompanion",
   "agent": "FFCompanion",
   "filePrefix": "f",
@@ -35,6 +35,9 @@
     { "id": 14, "system": "psx", "serial": "SLUS-01541", "name": "Final Fantasy Origins (PS1, USA)" },
     { "id": 15, "system": "psx", "serial": "SCUS-94221", "name": "Final Fantasy Tactics (PS1, USA)" },
     { "id": 16, "system": "psx", "serial": "SLUS-00900", "name": "Final Fantasy Anthology: Final Fantasy VI (PS1, USA)" },
-    { "id": 17, "system": "psx", "serial": "SLUS-01360", "name": "Final Fantasy Chronicles: Final Fantasy IV (PS1, USA)" }
+    { "id": 17, "system": "psx", "serial": "SLUS-01360", "name": "Final Fantasy Chronicles: Final Fantasy IV (PS1, USA)" },
+    { "id": 18, "system": "nds", "code": "AFFE", "header": "FF3", "name": "Final Fantasy III (DS, USA)" },
+    { "id": 19, "system": "nds", "code": "CFIE", "header": "FFCC EOT", "name": "Final Fantasy Crystal Chronicles: Echoes of Time (DS, USA)" },
+    { "id": 20, "system": "nds", "code": "AEHE", "header": "CHOCOBOTALES", "name": "Final Fantasy Fables: Chocobo Tales (DS, USA)" }
   ]
 }

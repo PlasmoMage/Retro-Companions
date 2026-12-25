@@ -1,6 +1,6 @@
 # Final Fantasy pack: memory notes
 
-Fifteen of the seventeen games are read live (`live.js`; Final Fantasy VI from Anthology and IV from Chronicles are not yet); what is not read stays a checklist ticked by hand.
+All seventeen games are read live (`live.js`); what is not read stays a checklist ticked by hand.
 
 The addresses below were mapped for this pack with `tests/probe.c` on the USA ROMs (Rev 1 for the SNES games): write a value with
 `poke`, open the game's own menu, and read what it shows. Nothing was copied from other notes or the ROM; some fan notes
@@ -76,14 +76,56 @@ never valid together.
 
 ## Final Fantasy Tactics (PS1, USA): serial `SCUS-94221`
 
-The user's memory card held no Tactics save, so this is a new game played to the battle at Gariland (Chapter 1).
+Mapped first on a new game played to the battle at Gariland (Chapter 1), then checked with the user's second memory
+card (File 01, Bed Desert, Ramza Lv 99, 99:04).
 
 | Offset | What | How it was checked |
 |---|---|---|
-| `57F74` | The roster, 20 units of 0x100 bytes (16-19 guests): +01 the slot's number (`FF` empty), +02 job, +16 level, +17 Brave, +18 Faith, +BE name (A-Z `0A`-`23`, a-z `24`-`3D`, `FE` ends) | Ramza Lv 1, Brave 70, Faith 70 on the battle preparation screen; the six recruits and Delita (slot 16) by name |
+| `57F74` | The roster, 20 units of 0x100 bytes (16-19 guests): +01 the slot's number (`FF` empty), +02 job, +16 level, +17 Brave, +18 Faith, +BE name (A-Z `0A`-`23`, a-z `24`-`3D`, `FE` ends) | Ramza Lv 1, Brave 70, Faith 70 on the battle preparation screen; the six recruits and Delita (slot 16) by name; in the save, all 16 units with level, Brave and Faith as on the Formation screen |
+| `577CC` | War Funds (u32) | 35975 on the world map; writing `01` into the low byte showed 35841 |
 
-Not read: jobs (the preparation screen does not redraw after a write, and the party screen on the world map comes only
-after winning at Gariland), HP and MP (worked out from job and gear), War Funds, the chapter.
+Jobs (+02), each written into a unit on the world map and read on the Formation screen: `4A` Squire, `4B` Chemist,
+`4C` Knight, `4D` Archer, `4E` Monk, `4F` Priest, `50` Wizard, `51` Time Mage, `52` Summoner, `53` Thief, `54` Mediator,
+`55` Oracle, `56` Geomancer, `57` Lancer, `58` Samurai, `59` Ninja, `5A` Calculator, `5B` Bard, `5C` Dancer, `5D` Mime;
+and the special ones in the save: `16` Engineer, `1A` Hell Knight, `1E` Holy Knight, `1F` Temple Knight, `29` Heaven
+Knight, `48` Holy Dragon, `60` Red Chocobo, `91` Steel Giant. Other special jobs (Ramza's own early on, for one) show no
+job on the page.
+
+Not read: HP and MP (worked out from job and gear), the chapter.
+
+## Final Fantasy VI (Final Fantasy Anthology, PS1, USA): serial `SLUS-00900`
+
+The user's save (Lv 99 throughout, 19:03) is listed on the load screen but the game calls it broken, so this is a new
+game played into Narshe, with the save's character records, GP, items and espers written into its memory. The PS1
+game keeps the SNES game's memory at `2E000`, laid out as on the SNES (see Final Fantasy III above); the save keeps the
+same block from `1400` on.
+
+| Offset | What | How it was checked |
+|---|---|---|
+| `2F600` | The 16 characters, 37 bytes each, as on the SNES (+00 actor, `FF` not met; +02 name, 6 letters; +08 level, +09 HP, +0B most HP, +0D MP, +0F most MP; the top two bits of most HP and MP are flags) | Terra Lv 3, HP 55/63, Wedge and Biggs (slots 14, 15) Lv 2, HP 68 and 61, as in the first battle; with the save's records written in, Terra HP 9999, MP 999/999 in battle |
+| `2F860` | GP (3 bytes) | 3000 at the start, 3096 after a battle that found 96 GP; 9999999 in the save |
+| `2F869` | Items, as on the SNES (256 numbers, counts 0x100 later) | the save's bag written in: Tonic, Potion, X-Potion, Tincture, 99 each, in the battle Item list |
+| `2FA69` | Espers, one bit each, as on the SNES | not checked on screen (the Espers menu is not open this early); the save has 26 of 27 |
+
+Letters: A-Z `20`-`39`, a-z `3A`-`53`, 0-9 `54`-`5D`, `5E` !, `5F` ?, `FF` ends (a name written as "Te019!" showed in
+battle).
+
+## Final Fantasy IV (Final Fantasy Chronicles, PS1, USA): serial `SLUS-01360`
+
+Checked with the user's memory card save (22:20). The PS1 game keeps the SNES game's memory at `D0000`, laid out as on
+the SNES (Final Fantasy II above), with the same character, job and item numbers.
+
+| Offset | What | How it was checked |
+|---|---|---|
+| `D1000` | Five party slots of 0x40 bytes, as on the SNES | Cecil Paladin Lv 69 HP 5325, Kain Dragoon 69 5053, Edge Ninja 69 4231, Rosa White Mage 67 3915, Rydia Summoner 65 2726, and MP, as in the menu |
+| `D1440` | The bag, [item, count] pairs | in the order of the Item screen (HiPotion 99, Ether1 37 ...) |
+| `D16A0` | Gil (3 bytes) | 7602275 |
+
+Jobs, written into the slots and read in the menu (it shortens them): 0 Knight (Dark Knight), 1 Dragoon, 2 Summoner,
+3 Sage, 4 Bard, 5 White Mage, 6 Monk, 7 Black Mage, 8 White Mage, 9 Paladin, 10 Engineer, 11 Summoner, 12 Ninja,
+13 Lunar. Story items written into the bag and read on the Item screen (8 letters at most): Sand Ruby, Baron Key, Twin
+Harp, Earth (Crystal), Magma (named Magma Key on the page, as on the SNES), Necklace, Dark (Crystal), Rat Tail, Adamant,
+Pink Tail, Pan, Tower Key, Crystal, Gysahl, Pass, Whistle, Bomb Ring.
 
 ## Final Fantasy VIII (PS1, USA): serials `SLUS-00892`, `SLUS-00908`, `SLUS-00909`, `SLUS-00910`
 

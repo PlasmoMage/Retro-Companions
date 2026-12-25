@@ -9,7 +9,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.11.apk](mega-man/Mega-Man-Companion-0.11.apk) |
 | Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.1.apk](castlevania-companion/Castlevania-Companion-0.1.apk) |
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
-| Final Fantasy Companion (NES, SNES, GBA, PS1; seventeen games, fifteen read live) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.5.apk](final-fantasy-companion/Final-Fantasy-Companion-0.5.apk) |
+| Final Fantasy Companion (NES, SNES, GBA, PS1; seventeen games, all read live) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.5.apk](final-fantasy-companion/Final-Fantasy-Companion-0.5.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | Retired, use Zelda Companion ([moving saves](#moving-from-zelda-gbc-companion-to-zelda-companion)); last: [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
@@ -119,13 +119,15 @@ signing key as before: installs over 0.4 and keeps your saves, states and settin
 - **Final Fantasy V (Anthology):** the four (name, job, level, HP and MP, in this translation's names) and GP, read live.
 - **Final Fantasy Origins:** in Final Fantasy the four characters (name, class, level, HP, spell charges) and gil; in
   Final Fantasy II the party (name, HP and MP) and gil, read live.
-- **Final Fantasy Tactics:** the roster (name, level, Brave and Faith; guests marked), read live; jobs, Zodiac Stones,
-  the story path by chapter, bosses and things you can miss ticked by hand.
-- **Final Fantasy VI (Anthology) and IV (Chronicles):** recognised and ticked by hand; not read from the game yet.
+- **Final Fantasy Tactics:** the roster (name, job, level, Brave and Faith; guests marked) and War Funds, read live;
+  Zodiac Stones, the story path by chapter, bosses and things you can miss ticked by hand.
+- **Final Fantasy VI (Anthology):** as Final Fantasy III on the SNES: every character met, GP, items and espers.
+- **Final Fantasy IV (Chronicles):** as Final Fantasy II on the SNES, in this translation's names: the party, gil and
+  the 17 story items.
 - The other twelve games as in 0.4.
 - Test build: checked on a computer (`tests/probe.c`), not yet on a handheld.
 
-SHA-256 of Final-Fantasy-Companion-0.5.apk: `91959625da84a1146993cfba45e822b40babdbe9fa81c7716e51e16faeaba676`
+SHA-256 of Final-Fantasy-Companion-0.5.apk: `8b1f546691cf7aa59e3ce01ad9f73b6c2bfe44e28f8bd7ab17e66ad37d40283f`
 Signing certificate SHA-256: `fbd98ed25cb7f1dfa901927bdbe97eed5fc95981365f551b5cf59b692d7bfc5d`
 
 ## Final Fantasy Companion: version 0.4

@@ -1,7 +1,7 @@
 {
   "id": "ff",
   "name": "FF Companion",
-  "about": "Seventeen Final Fantasy games (USA): NES Final Fantasy; SNES II, III and Mystic Quest; GBA Dawn of Souls, IV, V and VI Advance and Tactics Advance; PS1 VII, VIII, IX, Tactics, Origins, and V and VI (Anthology) and IV (Chronicles). Party, story path place by place, boss tips. Fifteen read live: party, levels, HP and MP, gil; story items, espers, key items, coins, materia, Enemy Skills, Limit Breaks, chocobos, GFs, magic, cards and Tactics units where the game keeps them. The rest is ticked by hand.",
+  "about": "Seventeen Final Fantasy games (USA): NES Final Fantasy; SNES II, III and Mystic Quest; GBA Dawn of Souls, IV, V and VI Advance and Tactics Advance; PS1 VII, VIII, IX, Tactics, Origins, and V and VI (Anthology) and IV (Chronicles). Party, story path place by place, boss tips. All seventeen read live: party, levels, HP and MP, gil; story items, espers, key items, coins, materia, Enemy Skills, Limit Breaks, chocobos, GFs, magic, cards, Tactics units and jobs where the game keeps them. The rest is ticked by hand.",
   "appId": "com.plasmomage.ffcompanion",
   "version": "0.8",
   "keystore": "ffcompanion",

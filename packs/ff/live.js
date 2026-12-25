@@ -24,14 +24,15 @@
     [0xF3, 'Luca Key'], [0xF5, 'Dark Crystal'], [0xF6, 'Rat Tail'], [0xF7, 'Adamantite'], [0xF9, 'Pink Tail'], [0xF8, 'Pan'],
     [0xFA, 'Tower Key'], [0xC8, 'Crystal'], [0xEB, 'Carrot'], [0xEC, 'Pass'], [0xED, 'Whistle'], [0xEE, 'Package']];
 
-  function ff4() {
-    var p = rd(0x1000, 0x140), inv = rd(0x1440, 0x60), g = rd(0x16A0, 3);
+  function ff4() { return ff4at(0, FF4_JOB, FF4_KEY); }
+  function ff4at(B, JOB, KEY) {
+    var p = rd(B + 0x1000, 0x140), inv = rd(B + 0x1440, 0x60), g = rd(B + 0x16A0, 3);
     if (!p || !inv || !g) return null;
     var party = [];
     for (var k = 0; k < 5; k++) {
       var b = k * 0x40, who = p[b] & 0x3F;
       if (!who) continue;
-      var c = { n: FF4_WHO[who], job: FF4_JOB[p[b + 1] & 0x0F] || '', lv: p[b + 2],
+      var c = { n: FF4_WHO[who], job: JOB[p[b + 1] & 0x0F] || '', lv: p[b + 2],
         hp: u16(p, b + 7), maxHp: u16(p, b + 9), mp: u16(p, b + 0x0B), maxMp: u16(p, b + 0x0D) };
       if (!c.n || !sane(c)) return { ok: false };
       party.push(c);
@@ -41,9 +42,19 @@
     for (var i = 0; i < 48; i++) { var id = inv[i * 2], c = inv[i * 2 + 1]; if (id && id < 0xFE && c) { have[id] = (have[id] || 0) + c; kinds++; } }
     return {
       ok: true, party: party, gil: gil(g), kinds: kinds,
-      lists: [{ n: 'Story items in the bag', items: FF4_KEY.map(function (x) { return { n: x[1], on: !!have[x[0]] }; }) }]
+      lists: [{ n: 'Story items in the bag', items: KEY.map(function (x) { return { n: x[1], on: !!have[x[0]] }; }) }]
     };
   }
+
+  // Final Fantasy IV (Final Fantasy Chronicles, PS1, USA): the SNES game's memory at 0xD0000, laid out as above, with the
+  // same character, job and item numbers. Only the names differ: jobs and story items as this translation's menus show
+  // them (the menus shorten some; Magma is named as on the SNES).
+  var FF4C_JOB = ['Dark Knight', 'Dragoon', 'Summoner', 'Sage', 'Bard', 'White Mage', 'Monk', 'Black Mage', 'White Mage',
+    'Paladin', 'Engineer', 'Summoner', 'Ninja', 'Lunarian'];
+  var FF4C_KEY = [[0xF0, 'Sand Ruby'], [0xEF, 'Baron Key'], [0xF4, 'Twin Harp'], [0xF1, 'Earth Crystal'], [0xF2, 'Magma Key'],
+    [0xF3, 'Necklace'], [0xF5, 'Dark Crystal'], [0xF6, 'Rat Tail'], [0xF7, 'Adamant'], [0xF9, 'Pink Tail'], [0xF8, 'Pan'],
+    [0xFA, 'Tower Key'], [0xC8, 'Crystal'], [0xEB, 'Gysahl'], [0xEC, 'Pass'], [0xED, 'Whistle'], [0xEE, 'Bomb Ring']];
+  function ff4c() { return ff4at(0xD0000, FF4C_JOB, FF4C_KEY); }
 
   // ---------------------------------------------------------------- Final Fantasy III (VI)
   // 0x1600: 16 characters of 37 bytes. +0 actor (0xFF: not met yet), +2 name (6 bytes, the game's letters), +8 level,
@@ -578,6 +589,45 @@
     return { ok: true, party: party, gil: g, money: 'GP' };
   }
 
+  // ---------------------------------------------------------------- Final Fantasy VI (Final Fantasy Anthology, PS1, USA)
+  // The PS1 game keeps the SNES game's memory at 0x2E000, laid out as on the SNES (ff6 above): +1600 the 16 characters,
+  // +1860 GP, +1869 items, +1A69 espers. Only the letters differ: A-Z from 0x20, a-z from 0x3A, 0-9 from 0x54, 0x5E !,
+  // 0x5F ?, FF ends. Most HP and MP keep flags in their top two bits; the game shows at most 9999 and 999.
+  function ff6pname(b, o) {
+    var s = '';
+    for (var i = 0; i < 6; i++) {
+      var c = b[o + i];
+      if (c === 0xFF) break;
+      if (c >= 0x20 && c <= 0x39) s += String.fromCharCode(65 + c - 0x20);
+      else if (c >= 0x3A && c <= 0x53) s += String.fromCharCode(97 + c - 0x3A);
+      else if (c >= 0x54 && c <= 0x5D) s += String(c - 0x54);
+      else if (c === 0x5E) s += '!';
+      else if (c === 0x5F) s += '?';
+      else return null;
+    }
+    return s || null;
+  }
+  function ff6p() {
+    var B = 0x2E000, ch = rd(B + 0x1600, 37 * 16), g = rd(B + 0x1860, 3), it = rd(B + 0x1869, 0x200), es = rd(B + 0x1A69, 4);
+    if (!ch || !g || !it || !es) return null;
+    var party = [];
+    for (var k = 0; k < 16; k++) {
+      var b = k * 37;
+      if (ch[b] === 0xFF) continue;
+      var c = { n: ff6pname(ch, b + 2), job: k >= 14 ? 'guest' : '', lv: ch[b + 8],
+        hp: u16(ch, b + 9), maxHp: Math.min(u16(ch, b + 0x0B) & 0x3FFF, 9999),
+        mp: u16(ch, b + 0x0D), maxMp: Math.min(u16(ch, b + 0x0F) & 0x3FFF, 999) };
+      if (c.n === null || !sane(c)) return { ok: false };
+      party.push(c);
+    }
+    if (!party.length || gil(g) < 0) return { ok: false };
+    var kinds = 0;
+    for (var i = 0; i < 256; i++) if (it[i] !== 0xFF && it[0x100 + i]) kinds++;
+    var have = [];
+    for (var j = 0; j < 27; j++) have.push(!!(es[j >> 3] >> (j & 7) & 1));
+    return { ok: true, title: 'Characters met', party: party, gil: gil(g), money: 'GP', kinds: kinds, collect: { Espers: have } };
+  }
+
   // ---------------------------------------------------------------- Final Fantasy Origins (PS1, USA)
   // Each game loads its own program, so only one of the two blocks below is valid at a time.
   // Final Fantasy I: four characters of 0x50 bytes from 0xBDE54: +00 name (8; A-Z from 0xA1, a-z from 0xBB, FF ends),
@@ -634,7 +684,14 @@
   // ---------------------------------------------------------------- Final Fantasy Tactics (PS1, USA)
   // 0x57F74: the roster, 20 units of 0x100 bytes (16-19 hold guests). +01 the slot's own number (FF empty), +02 job,
   // +16 level, +17 Brave, +18 Faith, +BE name (A-Z from 0x0A, a-z from 0x24, FE ends). HP and MP are worked out from
-  // job and gear, so they are not kept here.
+  // job and gear, so they are not kept here. 0x577CC (0x7A8 before the roster): War Funds (u32).
+  // Jobs, each written into a unit and read on the Formation screen: 0x4A-0x5D the twenty jobs anyone can take, in the
+  // order below; the special characters' own jobs seen so far are in FFT_SPECIAL. Others show no job.
+  var FFT_JOB = ['Squire', 'Chemist', 'Knight', 'Archer', 'Monk', 'Priest', 'Wizard', 'Time Mage', 'Summoner', 'Thief',
+    'Mediator', 'Oracle', 'Geomancer', 'Lancer', 'Samurai', 'Ninja', 'Calculator', 'Bard', 'Dancer', 'Mime'];
+  var FFT_SPECIAL = { 0x16: 'Engineer', 0x1A: 'Hell Knight', 0x1E: 'Holy Knight', 0x1F: 'Temple Knight', 0x29: 'Heaven Knight',
+    0x48: 'Holy Dragon', 0x60: 'Red Chocobo', 0x91: 'Steel Giant' };
+  function fftjob(j) { return j >= 0x4A && j <= 0x5D ? FFT_JOB[j - 0x4A] : FFT_SPECIAL[j] || ''; }
   function fftname(b, o) {
     var s = '';
     for (var i = 0; i < 16; i++) {
@@ -649,20 +706,22 @@
     return s || null;
   }
   function fft() {
-    var b = rd(0x57F74, 0x1400);
-    if (!b) return null;
+    var b = rd(0x57F74, 0x1400), f = rd(0x577CC, 4);
+    if (!b || !f) return null;
     var party = [], n = 0;
     for (var k = 0; k < 20; k++) {
       var o = k * 0x100, slot = b[o + 1];
       if (slot === 0xFF) continue;
       var name = fftname(b, o + 0xBE), lv = b[o + 0x16], br = b[o + 0x17], fa = b[o + 0x18];
       if (slot !== k || !name || lv < 1 || lv > 99 || br > 100 || fa > 100) return { ok: false };
-      party.push({ n: name, lv: lv, hp: null, job: 'Brave ' + br + ' · Faith ' + fa + (k >= 16 ? ' · guest' : '') });
+      var jb = fftjob(b[o + 2]);
+      party.push({ n: name, lv: lv, hp: null, job: (jb ? jb + ' · ' : '') + 'Brave ' + br + ' · Faith ' + fa + (k >= 16 ? ' · guest' : '') });
       if (k < 16) n++;
     }
-    if (!party.length || b[1] !== 0) return { ok: false };
-    return { ok: true, title: 'Units', party: party, counts: [['Units', n, 16]] };
+    var funds = u32(f, 0);
+    if (!party.length || b[1] !== 0 || funds > 99999999) return { ok: false };
+    return { ok: true, title: 'Units', party: party, gil: funds, money: 'War Funds', counts: [['Units', n, 16]] };
   }
 
-  FF.LIVE = { 1: ff4, 2: ff6, 3: ffmq, 4: ff1, 5: dos, 6: ff4a, 7: ff5a, 8: ff6a, 9: ffta, 10: ff7, 11: ff8, 12: ff9, 13: ff5p, 14: origins, 15: fft };
+  FF.LIVE = { 1: ff4, 2: ff6, 3: ffmq, 4: ff1, 5: dos, 6: ff4a, 7: ff5a, 8: ff6a, 9: ffta, 10: ff7, 11: ff8, 12: ff9, 13: ff5p, 14: origins, 15: fft, 16: ff6p, 17: ff4c };
 })();

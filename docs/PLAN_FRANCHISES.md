@@ -74,7 +74,7 @@ On hold since Retro Companions 0.9 (packs as in that build). When it is picked u
 | cvcl | — | 0.1 | new: checklists for Lament of Innocence, Curse of Darkness, Lords of Shadow 1-2, Harmony of Despair, Judgment, ReBirth, Mirror of Fate |
 | zelda | 0.3 | 0.6 | The Legend of Zelda, Zelda II (NES), A Link to the Past (SNES and GBA), The Minish Cap (GBA), Link's Awakening (GB), Phantom Hourglass, Spirit Tracks (DS) |
 | zcl | — | 0.1 | new: checklists for twelve Zelda games (GameCube, Wii, 3DS, Switch) |
-| ff | 0.3 | 0.9 | twenty games, all read live (PS1 VII, VIII, IX, Tactics, Origins, Anthology's V and VI, Chronicles' IV; DS III, Echoes of Time, Chocobo Tales added): party, gil; story items, espers, key items, coins, the clan, materia, Enemy Skills, Limit Breaks, chocobos, GFs, magic, cards, Tactics units, jobs and War Funds where kept |
+| ff | 0.3 | 1.0 | twenty-four games, all read live (PS1 VII, VIII, IX, Tactics, Origins, Anthology's V and VI, Chronicles' IV; DS III, Echoes of Time, Chocobo Tales, 4 Heroes of Light, Tactics A2, Revenant Wings, Ring of Fates added): party, gil; story items, espers, key items, coins, the clan, materia, Enemy Skills, Limit Breaks, chocobos, GFs, magic, cards, Tactics units, jobs and War Funds, clans and talents where kept |
 
 Also waiting in the app itself: the N64 and PSP cores (steps 9-11) are in the code and `app/pack.json` lists both
 systems, but no Retro Companions build has them yet. Nor the PS1 memory card (`pcsx_rearmed_memcard1`) and the Genesis fixes
@@ -151,7 +151,8 @@ Status: **done** (a pack exists), **now** (its system is in the app; Game Boy an
 | VIII, IX | PS1 | done (FF-4, live: VIII party, gil, GFs, magic, cards; IX party, gil; checked on disc 1 only) |
 | Tactics; Anthology (V, VI), Origins (I, II), Chronicles (IV) | PS1 | done (FF-5, live: V and VI party, GP; Origins I and II party, gil; IV party, gil, story items; Tactics roster, jobs, War Funds) |
 | III (DS), Crystal Chronicles: Echoes of Time, Fables: Chocobo Tales | DS | done (FF-6, live: III party, jobs, gil; Echoes of Time party, gil; Chocobo Tales name, play time, cards) |
-| IV (DS remake), Tactics A2, Revenant Wings, Crystal Chronicles: Ring of Fates, The 4 Heroes of Light | DS | FF-6: saves received, ROMs waited for |
+| The 4 Heroes of Light, Tactics A2, Revenant Wings, Crystal Chronicles: Ring of Fates | DS | done (FF-6, Final Fantasy Companion 0.7, live: 4 Heroes names, HP, gold; Tactics A2 clan, units, gil, CP, talents; Revenant Wings clan, leaders, gil; Ring of Fates party, gil) |
+| IV (DS remake) | DS | FF-6: save received, ROM waited for |
 | I, II, IV Complete Collection, Tactics: War of the Lions, Crisis Core, Dissidia, Dissidia 012 | PSP | PSP (`docs/PLAN_MORE_SYSTEMS.md`, #18) |
 | Crystal Chronicles | GC | checklist (for now) |
 | Crystal Chronicles: The Crystal Bearers | Wii | checklist (for now) |
@@ -206,7 +207,7 @@ Each line is one session; its prompt has the same label in `PROMPTS_FRANCHISES.m
    **Z-4** checklists (including the GameCube, Wii and 3DS games), then retire Zelda GBC Companion. Done: Z-1 and Z-4 (Zelda Companion 0.1), Z-2 and Z-3 (Zelda Companion 0.2, PR #17; The Minish Cap in 0.3, PR #19)
 6. **FF-1** Final Fantasy app; live reading for the SNES games · **FF-2** live reading for the NES and GBA games ·
    **FF-3** VII · **FF-4** VIII, IX · **FF-5** Tactics, Anthology, Origins, Chronicles · **FF-6** the DS games ·
-   **FF-7** checklists (including the GameCube and Wii games), then retire FF Companion. Done: FF-1 (Final Fantasy Companion 0.1; Final Fantasy II and III live), FF-2 (Final Fantasy Companion 0.2, PR #20; the NES game, Mystic Quest and the five GBA games live), FF-3 (Final Fantasy Companion 0.3, PR #22; Final Fantasy VII live; discs 2 and 3 not run), FF-4 (Final Fantasy Companion 0.4; VIII and IX live; other discs not run, IX's save does not load in the emulator), FF-5 (Final Fantasy Companion 0.5: PR #23, then PR #24 with Anthology's VI, Chronicles' IV and Tactics jobs and War Funds; VI's espers not checked on screen); FF-6 in part (Final Fantasy Companion 0.6, PR #25: III (DS), Echoes of Time, Chocobo Tales live; IV DS, Tactics A2, Revenant Wings, Ring of Fates and 4 Heroes of Light wait for their ROMs)
+   **FF-7** checklists (including the GameCube and Wii games), then retire FF Companion. Done: FF-1 (Final Fantasy Companion 0.1; Final Fantasy II and III live), FF-2 (Final Fantasy Companion 0.2, PR #20; the NES game, Mystic Quest and the five GBA games live), FF-3 (Final Fantasy Companion 0.3, PR #22; Final Fantasy VII live; discs 2 and 3 not run), FF-4 (Final Fantasy Companion 0.4; VIII and IX live; other discs not run, IX's save does not load in the emulator), FF-5 (Final Fantasy Companion 0.5: PR #23, then PR #24 with Anthology's VI, Chronicles' IV and Tactics jobs and War Funds; VI's espers not checked on screen); FF-6 in part (Final Fantasy Companion 0.6, PR #25: III (DS), Echoes of Time, Chocobo Tales live; then Final Fantasy Companion 0.7 in the same PR: 4 Heroes of Light, Tactics A2, Revenant Wings, Ring of Fates live; IV (DS) waits for its ROM)
 7. **MT-1** Metroid app: Metroid, Metroid II, Super Metroid · **MT-2** Fusion, Zero Mission, Prime Hunters ·
    **MT-3** checklists (including the GameCube, Wii and 3DS games)
 8. **K-1** Kirby app: Adventure, Dream Land 1-2, Super Star, Dream Land 3 · **K-2** GBA and DS games ·

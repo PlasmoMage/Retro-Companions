@@ -2,7 +2,7 @@
   "name": "Final Fantasy Companion",
   "tagline": "Fan-made and unofficial",
   "appId": "com.plasmomage.finalfantasycompanion",
-  "version": "0.7",
+  "version": "0.8",
   "keystore": "finalfantasycompanion",
   "agent": "FinalFantasyCompanion",
   "icon": "finalfantasy-icon",

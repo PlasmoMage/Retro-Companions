@@ -861,7 +861,10 @@ var FF = (function () {
     21: { title: 'Final Fantasy: The 4 Heroes of Light', short: '4 Heroes', system: 'DS', checked: false, parts: [HEROES] },
     22: { title: 'Final Fantasy Tactics A2: Grimoire of the Rift', short: 'FFTA2', system: 'DS', checked: false, parts: [FFTA2] },
     23: { title: 'Final Fantasy XII: Revenant Wings', short: 'RW', system: 'DS', checked: false, parts: [REVENANT] },
-    24: { title: 'Crystal Chronicles: Ring of Fates', short: 'RoF', system: 'DS', checked: false, parts: [RINGFATES] }
+    24: { title: 'Crystal Chronicles: Ring of Fates', short: 'RoF', system: 'DS', checked: false, parts: [RINGFATES] },
+    25: { title: 'Final Fantasy IV (DS)', short: 'FF IV', system: 'DS', checked: false,
+          parts: [merge(FF4, { tips: ['Augments are abilities given to a character; several come from party members as they leave.',
+            'Whyt, Rydia\'s own eidolon, grows through the touch-screen mini-games.'] })] }
   };
 
   return { GAMES: GAMES, renamed: renamed };

@@ -897,5 +897,33 @@
     return v <= 99999999 ? { ok: true, party: party, gil: v } : { ok: false };
   }
 
-  FF.LIVE = { 1: ff4, 2: ff6, 3: ffmq, 4: ff1, 5: dos, 6: ff4a, 7: ff5a, 8: ff6a, 9: ffta, 10: ff7, 11: ff8, 12: ff9, 13: ff5p, 14: origins, 15: fft, 16: ff6p, 17: ff4c, 18: ff3ds, 19: eot, 20: fables, 21: heroes, 22: a2, 23: rw, 24: rof };
+  // ---------------------------------------------------------------- Final Fantasy IV (DS, USA)
+  // DS main RAM at 0. 0xD6140: one record per character, 0x1C0 bytes each, by number (FF4DS_WHO): +04 level, +0E most
+  // HP, +10 HP, +18 MP, +1C most MP (level, HP, most HP and MP written and read on the X menu; most MP matched it).
+  // 0xD60D0: who is in the party, 0x14 bytes a place (+00 number, +01 level then), as of the last save or quicksave: the game rewrites
+  // it when saving, and the X menu does not read it. 0xD8288: gil (u32; written and read on the X menu).
+  var FF4DS_WHO = [['Cecil', 'Dark Knight'], ['Cecil', 'Paladin'], ['Kain', 'Dragoon'], ['Rosa', 'White Mage'], ['Rydia', 'Summoner'],
+    ['Rydia', 'Summoner'], ['Tellah', 'Sage'], ['Porom', 'White Mage'], ['Palom', 'Black Mage'], ['Edward', 'Bard'], ['Yang', 'Monk'],
+    ['Cid', 'Engineer'], ['Edge', 'Ninja'], ['FuSoYa', 'Lunarian'], ['Golbez', '']];
+  function ff4ds() {
+    var p = rd(0xD60D0, 0x14 * 5), b = rd(0xD6140, 0x1C0 * 15), g = rd(0xD8288, 4);
+    if (!p || !b || !g) return null;
+    var party = [], seen = {};
+    for (var k = 0; k < 5; k++) {
+      var w = p[k * 0x14];
+      if (w >= FF4DS_WHO.length) break;
+      if (seen[w] || !p[k * 0x14 + 1]) return { ok: false };      // the title screen has zeros here
+      seen[w] = 1;
+      var o = w * 0x1C0;
+      var c = { n: FF4DS_WHO[w][0], job: FF4DS_WHO[w][1], lv: b[o + 4], hp: u16(b, o + 0x10), maxHp: u16(b, o + 0x0E),
+        mp: u16(b, o + 0x18), maxMp: u16(b, o + 0x1C) };
+      if (!sane(c)) return { ok: false };
+      party.push(c);
+    }
+    var v = u32(g, 0);
+    if (!party.length || v > 9999999) return { ok: false };
+    return { ok: true, title: 'Party (as last saved)', party: party, gil: v };
+  }
+
+  FF.LIVE = { 1: ff4, 2: ff6, 3: ffmq, 4: ff1, 5: dos, 6: ff4a, 7: ff5a, 8: ff6a, 9: ffta, 10: ff7, 11: ff8, 12: ff9, 13: ff5p, 14: origins, 15: fft, 16: ff6p, 17: ff4c, 18: ff3ds, 19: eot, 20: fables, 21: heroes, 22: a2, 23: rw, 24: rof, 25: ff4ds };
 })();

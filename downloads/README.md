@@ -9,7 +9,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.11.apk](mega-man/Mega-Man-Companion-0.11.apk) |
 | Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.1.apk](castlevania-companion/Castlevania-Companion-0.1.apk) |
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
-| Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-four games, all read live) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.7.apk](final-fantasy-companion/Final-Fantasy-Companion-0.7.apk) |
+| Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.8.apk](final-fantasy-companion/Final-Fantasy-Companion-0.8.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | Retired, use Zelda Companion ([moving saves](#moving-from-zelda-gbc-companion-to-zelda-companion)); last: [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
@@ -112,6 +112,19 @@ version (no EXPORT SAVES), and keeps working as it is. They install side by side
   NAME being the ROM's file name without its extension. The battery save is the cartridge's own memory, the same bytes
   in both apps. States don't carry over (the two apps build SameBoy differently); ticks and settings don't either.
 
+## Final Fantasy Companion: version 0.8
+Final Fantasy IV (DS) joins and reads live, the last of the DS games. Same signing key as before: installs over 0.7
+and keeps your saves, states and settings. Android 7.0 or newer, arm64.
+
+- **Final Fantasy IV (DS):** the party as last saved (name, job), with each one's level, HP and MP as they are now,
+  and gil, read live; the party, summons, key items, ships, story path, bosses and tips as for the other versions of IV, with tips on
+  augments and Whyt.
+- The other twenty-four games as in 0.7.
+- Test build: checked on a computer (`tests/probe.c`), not yet on a handheld.
+
+SHA-256 of Final-Fantasy-Companion-0.8.apk: `7973a3536cc2c63cb11e60961d7036e6c6c1c286db4b802eb0cfcab703e1e8d4`
+Signing certificate SHA-256: `fbd98ed25cb7f1dfa901927bdbe97eed5fc95981365f551b5cf59b692d7bfc5d`
+
 ## Final Fantasy Companion: version 0.7
 Four more DS games join and read live: The 4 Heroes of Light, Tactics A2: Grimoire of the Rift, XII: Revenant Wings
 and Crystal Chronicles: Ring of Fates. Same signing key as before: installs over 0.6 and keeps your saves, states and
@@ -123,7 +136,7 @@ settings. Android 7.0 or newer, arm64.
   characters by name), gil, clan points and the four clan talents, read live; tips on laws, quests and auctions.
 - **XII: Revenant Wings:** the clan's name, the leaders who have joined and gil, read live; tips.
 - **Crystal Chronicles: Ring of Fates:** the party (name, level, HP, SP) and gil, read live; tips.
-- The other twenty games as in 0.6. Final Fantasy IV (DS) waits for its ROM.
+- The other twenty games as in 0.6.
 - Test build: checked on a computer (`tests/probe.c`), not yet on a handheld.
 
 SHA-256 of Final-Fantasy-Companion-0.7.apk: `613b929d21ad61b9538a1dd246bbd6129bf3ca2c89b53a1f86fddd6a9bea94d1`

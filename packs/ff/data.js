@@ -718,10 +718,8 @@ var FF = (function () {
     14: { title: 'Final Fantasy Origins', short: 'Origins', system: 'PS1', checked: false, parts: [origins1(), origins2()],
           partNames: ['FF I', 'FF II'] },
     15: { title: 'Final Fantasy Tactics', short: 'FFT', system: 'PS1', checked: false, parts: [FFT] },
-    16: { title: 'Final Fantasy VI (Anthology)', short: 'FF VI', system: 'PS1', checked: false,
-          parts: [merge(FF6, { tips: ['Not read from the game yet: ticked by hand.'] })] },
-    17: { title: 'Final Fantasy IV (Chronicles)', short: 'FF IV', system: 'PS1', checked: false,
-          parts: [merge(FF4, { tips: ['Not read from the game yet: ticked by hand. Written with the GBA names.'] })] }
+    16: { title: 'Final Fantasy VI (Anthology)', short: 'FF VI', system: 'PS1', checked: false, parts: [FF6] },
+    17: { title: 'Final Fantasy IV (Chronicles)', short: 'FF IV', system: 'PS1', checked: false, parts: [FF4] }
   };
 
   return { GAMES: GAMES, renamed: renamed };

@@ -9,7 +9,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.11.apk](mega-man/Mega-Man-Companion-0.11.apk) |
 | Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.1.apk](castlevania-companion/Castlevania-Companion-0.1.apk) |
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
-| Final Fantasy Companion (NES, SNES, GBA, PS1; seventeen games, all read live) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.5.apk](final-fantasy-companion/Final-Fantasy-Companion-0.5.apk) |
+| Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-four games, all read live) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.7.apk](final-fantasy-companion/Final-Fantasy-Companion-0.7.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | Retired, use Zelda Companion ([moving saves](#moving-from-zelda-gbc-companion-to-zelda-companion)); last: [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
@@ -111,6 +111,38 @@ version (no EXPORT SAVES), and keeps working as it is. They install side by side
 - **With root:** copy `saves/la.sav` (or `ages.sav`, `seasons.sav`) into Zelda Companion's save folder as `NAME.srm`,
   NAME being the ROM's file name without its extension. The battery save is the cartridge's own memory, the same bytes
   in both apps. States don't carry over (the two apps build SameBoy differently); ticks and settings don't either.
+
+## Final Fantasy Companion: version 0.7
+Four more DS games join and read live: The 4 Heroes of Light, Tactics A2: Grimoire of the Rift, XII: Revenant Wings
+and Crystal Chronicles: Ring of Fates. Same signing key as before: installs over 0.6 and keeps your saves, states and
+settings. Android 7.0 or newer, arm64.
+
+- **The 4 Heroes of Light:** Brandt, Jusqua, Yunita and Aire (name, HP) and gold, read live; tips on AP, crowns and
+  the bag.
+- **Tactics A2: Grimoire of the Rift:** the clan's name, every unit in roster order (level, HP and MP; story
+  characters by name), gil, clan points and the four clan talents, read live; tips on laws, quests and auctions.
+- **XII: Revenant Wings:** the clan's name, the leaders who have joined and gil, read live; tips.
+- **Crystal Chronicles: Ring of Fates:** the party (name, level, HP, SP) and gil, read live; tips.
+- The other twenty games as in 0.6. Final Fantasy IV (DS) waits for its ROM.
+- Test build: checked on a computer (`tests/probe.c`), not yet on a handheld.
+
+SHA-256 of Final-Fantasy-Companion-0.7.apk: `613b929d21ad61b9538a1dd246bbd6129bf3ca2c89b53a1f86fddd6a9bea94d1`
+Signing certificate SHA-256: `fbd98ed25cb7f1dfa901927bdbe97eed5fc95981365f551b5cf59b692d7bfc5d`
+
+## Final Fantasy Companion: version 0.6
+Three DS games join and read live: Final Fantasy III, Crystal Chronicles: Echoes of Time and Fables: Chocobo Tales.
+Same signing key as before: installs over 0.5 and keeps your saves, states and settings. Android 7.0 or newer, arm64.
+
+- **Final Fantasy III (DS):** the four heroes (name, job, level, HP) and gil, read live; crystals, the 23 jobs, the
+  story path, bosses and tips ticked by hand.
+- **Crystal Chronicles: Echoes of Time:** the party (name, level, HP, MP) and gil, read live; tribes and tips.
+- **Fables: Chocobo Tales:** the player's name, play time as last saved and how many of the 122 Pop-Up Duel cards you
+  hold, read live; tips.
+- The other seventeen games as in 0.5.
+- Test build: checked on a computer (`tests/probe.c`), not yet on a handheld.
+
+SHA-256 of Final-Fantasy-Companion-0.6.apk: `ca351e5fa9354bc819654aafd35de8413d1700dd19e2d5450c26d6e566b0b76b`
+Signing certificate SHA-256: `fbd98ed25cb7f1dfa901927bdbe97eed5fc95981365f551b5cf59b692d7bfc5d`
 
 ## Final Fantasy Companion: version 0.5
 Five more PS1 games: Final Fantasy Tactics, Origins (I and II), V and VI from Anthology and IV from Chronicles. Same

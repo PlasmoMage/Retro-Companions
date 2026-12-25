@@ -1,7 +1,8 @@
 // Final Fantasy pack: what is read from the running game. GPL-3.0-or-later.
 // Every address here was found with tests/probe.c in the USA games, by poking a byte and watching the game's own menus
 // change (RAM.md says how each one was checked). Offsets are the one app's (RetroAchievements') layout: SNES work RAM
-// 7E0000 = 0, the NES CPU's address space, GBA IWRAM at 0 and EWRAM at 0x8000. Names are written by hand.
+// 7E0000 = 0, the NES CPU's address space, GBA IWRAM at 0 and EWRAM at 0x8000, PS1 and DS main RAM at 0. Names are
+// written by hand.
 // A reader returns { ok, party: [{ n, job, lv, hp, maxHp, mp, maxMp }], gil, kinds, lists: [{ n, items: [{ n, on }] }],
 // collect: { 'list name in data.js': [true/false per item] }, counts: [[label, n, of]] }; game.js shows them on PARTY.
 (function () {
@@ -723,5 +724,178 @@
     return { ok: true, title: 'Units', party: party, gil: funds, money: 'War Funds', counts: [['Units', n, 16]] };
   }
 
-  FF.LIVE = { 1: ff4, 2: ff6, 3: ffmq, 4: ff1, 5: dos, 6: ff4a, 7: ff5a, 8: ff6a, 9: ffta, 10: ff7, 11: ff8, 12: ff9, 13: ff5p, 14: origins, 15: fft, 16: ff6p, 17: ff4c };
+  // ---------------------------------------------------------------- Final Fantasy III (DS, USA)
+  // DS main RAM at 0. 0x993D9: the four heroes, 0x2EC bytes each: +00 name (ASCII, 0 ends), +0D who (0-3), +0E level,
+  // +17 HP (u32), +1B most HP (u32), +FB job (FF3DS_JOB; each number written into a hero and read on the menu).
+  // 0x9AC90: gil (u32). Magic is spell charges per level, so no MP is shown.
+  var FF3DS_JOB = ['Freelancer', 'Onion Knight', 'Warrior', 'Monk', 'White Mage', 'Black Mage', 'Red Mage', 'Ranger', 'Knight',
+    'Thief', 'Scholar', 'Geomancer', 'Dragoon', 'Viking', 'Dark Knight', 'Evoker', 'Bard', 'Black Belt', 'Devout', 'Magus',
+    'Summoner', 'Sage', 'Ninja'];
+  function ascii(b, o, n) {                                         // null when it is not a name
+    var s = '';
+    for (var i = 0; i < n; i++) {
+      var c = b[o + i];
+      if (c === 0) break;
+      if (c < 0x20 || c > 0x7E) return null;
+      s += String.fromCharCode(c);
+    }
+    return s || null;
+  }
+  function ff3ds() {
+    var b = rd(0x993D9, 0x2EC * 4), g = rd(0x9AC90, 4);
+    if (!b || !g) return null;
+    var party = [];
+    for (var k = 0; k < 4; k++) {
+      var o = k * 0x2EC, n = ascii(b, o, 13), hp = u32(b, o + 0x17), mx = u32(b, o + 0x1B);
+      var c = { n: n, job: FF3DS_JOB[b[o + 0xFB]], lv: b[o + 0x0E], hp: hp, maxHp: mx, mp: 0, maxMp: 0 };
+      if (!n || b[o + 0x0D] > 3 || !c.job || !sane(c)) return { ok: false };
+      party.push(c);
+    }
+    var v = u32(g, 0);
+    return v <= 9999999 ? { ok: true, party: party, gil: v } : { ok: false };
+  }
+
+  // ---------------------------------------------------------------- Final Fantasy Crystal Chronicles: Echoes of Time (DS, USA)
+  // DS main RAM at 0. 0x123060: the party, 0x23C bytes each (up to 4 here; an empty one has no name): +00 HP (u32),
+  // +16 MP, +18 most MP, +5B level, +5C name (UTF-16, 0 ends). Most HP is worked out from gear, so it is not shown.
+  // 0x123788: gil (u32).
+  function utf16(b, o, n) {                                         // null when it is not a name
+    var s = '';
+    for (var i = 0; i < n; i++) {
+      var c = b[o + i * 2] | b[o + i * 2 + 1] << 8;
+      if (c === 0) break;
+      if (c < 0x20 || (c > 0x7E && c < 0xA0) || c > 0x17F) return null;
+      s += String.fromCharCode(c);
+    }
+    return s;
+  }
+  function eot() {
+    var b = rd(0x123060, 0x23C * 4), g = rd(0x123788, 4);
+    if (!b || !g) return null;
+    var party = [];
+    for (var k = 0; k < 4; k++) {
+      var o = k * 0x23C, n = utf16(b, o + 0x5C, 16);
+      if (n === '' && k) break;
+      var c = { n: n, lv: b[o + 0x5B], hp: u32(b, o), mp: u16(b, o + 0x16), maxMp: u16(b, o + 0x18) };
+      if (!n || c.lv < 1 || c.lv > 99 || c.hp > 9999 || c.mp > c.maxMp || c.maxMp > 9999) return { ok: false };
+      party.push(c);
+    }
+    var v = u32(g, 0);
+    return v <= 99999999 ? { ok: true, party: party, gil: v } : { ok: false };
+  }
+
+  // ---------------------------------------------------------------- Final Fantasy Fables: Chocobo Tales (DS, USA)
+  // DS main RAM at 0. 0xA33C0: the save data from +38 on, laid out as in the cartridge save (+00-37 stay 0); the game's
+  // own screens read it. +38 play time in seconds (u32, as last saved), +3C the player's name (UTF-16, 0 ends), +DC the
+  // Pop-Up Duel cards held, one bit each in 16 bytes (122 cards; clearing a byte took 8 off the Cards screen). The
+  // title screen keeps the name CHOCO there with no time, so a game shows once it has been saved.
+  function fables() {
+    var b = rd(0xA33C0, 0xEC);
+    if (!b) return null;
+    for (var i = 0; i < 0x38; i++) if (b[i]) return { ok: false };
+    var n = utf16(b, 0x3C, 8), t = u32(b, 0x38), cards = 0;
+    if (!n || t < 1 || t > 360000000) return { ok: false };
+    for (var j = 0xDC; j < 0xEC; j++) for (var x = b[j]; x; x >>= 1) cards += x & 1;
+    var hm = Math.floor(t / 3600) + ':' + ('0' + Math.floor(t / 60) % 60).slice(-2);
+    return { ok: true, title: 'Player', party: [{ n: n, job: 'play time ' + hm + ' (as last saved)' }], counts: [['Pop-Up Duel cards', cards, 122]] };
+  }
+
+  // ---------------------------------------------------------------- Final Fantasy: The 4 Heroes of Light (DS, USA)
+  // DS main RAM at 0. 0xDC6B0 holds the save data as laid out on the cartridge. 0xDC782: the heroes, 0x128 bytes each
+  // (here Yunita, Brandt, Jusqua, Aire): +00 HP, +02 most HP (each written and read beside the name on the field),
+  // +0A name (UTF-16, 0 ends). 0xDE18C: gold (u32; written and read in the gold box of the X menu).
+  function heroes() {
+    var b = rd(0xDC782, 0x128 * 4), g = rd(0xDE18C, 4);
+    if (!b || !g) return null;
+    var party = [];
+    for (var k = 0; k < 4; k++) {
+      var o = k * 0x128, n = utf16(b, o + 0x0A, 8);
+      var c = { n: n, lv: null, hp: u16(b, o), maxHp: u16(b, o + 2), mp: 0, maxMp: 0 };
+      if (!n || !sane(c)) return { ok: false };
+      party.push(c);
+    }
+    var v = u32(g, 0);
+    return v <= 99999999 ? { ok: true, title: 'Heroes', party: party, gil: v, money: 'gold' } : { ok: false };
+  }
+
+  // ---------------------------------------------------------------- Final Fantasy Tactics A2: Grimoire of the Rift (DS, USA)
+  // DS main RAM at 0. 0x12B0B8: the clan's name in the game's letters (A-Z from 0x02, a-z from 0x1C, 0 ends).
+  // 0x12B0CC: the clan's units in roster order, 0x11C bytes each (an empty one has level 0): +00 a name the player typed
+  // (Luso's; the others keep stray bytes there, so it counts only when it reads as letters), +59 who it is (A2NAME), +6E level, +88 HP, +8A most HP, +8C MP, +8E most MP (levels,
+  // HP and MP matched each unit's page; HP written and read there). 0x12D6FC: gil (u32), 0x12D700: clan points (u32),
+  // 0x12D704: the four clan talents (Negotiation, Aptitude, Teamwork, Adaptability).
+  var A2NAME = { 1: 'Luso', 2: 'Cid', 3: 'Adelle', 4: 'Hurdy', 5: 'Vaan', 6: 'Penelo', 9: 'Illua', 18: 'Ewen', 19: 'Lennart' };
+  function a2text(b, o, n) {                                        // null when it is not a name
+    var s = '';
+    for (var i = 0; i < n; i++) {
+      var c = b[o + i];
+      if (c === 0) break;
+      if (c >= 0x02 && c <= 0x1B) s += String.fromCharCode(c + 63);
+      else if (c >= 0x1C && c <= 0x35) s += String.fromCharCode(c + 69);
+      else return null;
+    }
+    return s;
+  }
+  function a2() {
+    var b = rd(0x12B0B8, 0x14 + 0x11C * 24), g = rd(0x12D6FC, 12);
+    if (!b || !g) return null;
+    var clan = a2text(b, 0, 0x14), party = [];
+    if (!clan) return { ok: false };
+    for (var k = 0; k < 24; k++) {
+      var o = 0x14 + k * 0x11C, lv = b[o + 0x6E];
+      if (!lv && k) break;
+      var typed = a2text(b, o, 0x10);
+      var c = { n: typed || A2NAME[b[o + 0x59]] || 'Clan member', lv: lv, hp: u16(b, o + 0x88), maxHp: u16(b, o + 0x8A),
+        mp: u16(b, o + 0x8C), maxMp: u16(b, o + 0x8E) };
+      if (!sane(c)) return { ok: false };
+      party.push(c);
+    }
+    var v = u32(g, 0), cp = u32(g, 4);
+    if (v > 99999999 || cp > 99999999) return { ok: false };
+    return { ok: true, title: 'Clan ' + clan, party: party, gil: v,
+      counts: [['Clan points', cp, 0], ['Negotiation', g[8], 0], ['Aptitude', g[9], 0], ['Teamwork', g[10], 0], ['Adaptability', g[11], 0]] };
+  }
+
+  // ---------------------------------------------------------------- Final Fantasy XII: Revenant Wings (DS, USA)
+  // DS main RAM at 0. 0x73618: gil (u32; the value on the load screen), 0x73624: the clan's name (ASCII, 0 ends),
+  // 0x73644: the leaders who have joined, in the order the status pages show them (u16 each, 0 ends; RWNAME).
+  // Levels and HP are worked out from experience and gear, so they are not shown.
+  var RWNAME = { 1: 'Vaan', 2: 'Penelo', 3: 'Balthier', 4: 'Fran', 5: 'Kytes', 6: 'Filo', 7: 'Llyud', 8: 'Basch', 9: 'Ashe' };
+  function rw() {
+    var b = rd(0x73618, 0x50);
+    if (!b) return null;
+    var clan = ascii(b, 0x0C, 16), party = [];
+    if (!clan) return { ok: false };
+    for (var k = 0; k < 12; k++) {
+      var w = u16(b, 0x2C + k * 2);
+      if (!w) break;
+      if (!RWNAME[w]) return { ok: false };
+      party.push({ n: RWNAME[w] });
+    }
+    var v = u32(b, 0);
+    if (!party.length || v > 99999999) return { ok: false };
+    return { ok: true, title: 'Clan ' + clan + ': leaders', party: party, gil: v };
+  }
+
+  // ---------------------------------------------------------------- Final Fantasy Crystal Chronicles: Ring of Fates (DS, USA)
+  // DS main RAM at 0. 0x12F19C: the party, 0x9A4 bytes each (up to 4; an empty one has no name): +00 HP, +0A SP,
+  // +0C most SP, +0E level, +984 name (ASCII, 0 ends). Levels match the load screen and HP the field. Most HP is
+  // worked out from gear, so it is not shown. 0x131820: gil (u32; written and read on the START menu).
+  function rof() {
+    var b = rd(0x12F19C, 0x9A4 * 4), g = rd(0x131820, 4);
+    if (!b || !g) return null;
+    var party = [];
+    for (var k = 0; k < 4; k++) {
+      var o = k * 0x9A4, n = ascii(b, o + 0x984, 16);
+      if (!n && k) break;
+      var c = { n: n, lv: u16(b, o + 0x0E), hp: u16(b, o) }, sp = u16(b, o + 0x0A), msp = u16(b, o + 0x0C);
+      if (!n || c.lv < 1 || c.lv > 99 || c.hp > 9999 || sp > msp || msp > 9999) return { ok: false };
+      c.job = 'SP ' + sp + ' / ' + msp;
+      party.push(c);
+    }
+    var v = u32(g, 0);
+    return v <= 99999999 ? { ok: true, party: party, gil: v } : { ok: false };
+  }
+
+  FF.LIVE = { 1: ff4, 2: ff6, 3: ffmq, 4: ff1, 5: dos, 6: ff4a, 7: ff5a, 8: ff6a, 9: ffta, 10: ff7, 11: ff8, 12: ff9, 13: ff5p, 14: origins, 15: fft, 16: ff6p, 17: ff4c, 18: ff3ds, 19: eot, 20: fables, 21: heroes, 22: a2, 23: rw, 24: rof };
 })();

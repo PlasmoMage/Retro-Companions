@@ -1,4 +1,4 @@
-// FF Companion pack: game data for the Final Fantasy games on NES, SNES, GBA and PS1. GPL-3.0-or-later.
+// FF Companion pack: game data for the Final Fantasy games on NES, SNES, GBA, PS1 and DS. GPL-3.0-or-later.
 // Facts here are general game knowledge written by hand; nothing is copied from the ROMs. None of it has been checked in play
 // yet (checked: false), and no work-RAM addresses are used until they are checked with tests/probe.c: see packs/ff/RAM.md.
 //
@@ -694,6 +694,141 @@ var FF = (function () {
     return o;
   }
 
+  // ------------------------------------------------------------------ Final Fantasy III (DS)
+  // The jobs are listed in the game's own order (the Job screen's).
+  var FF3DS = {
+    party: [
+      ['Luneth', 'found by the Wind Crystal at the start'], ['Arc', 'Luneth\'s friend from Ur'], ['Refia', 'from Kazus'],
+      ['Ingus', 'a soldier of Castle Sasune']
+    ],
+    collect: [
+      { name: 'Crystals', note: 'Each crystal gives the heroes new jobs.', items: ['Wind Crystal', 'Fire Crystal', 'Water Crystal', 'Earth Crystal'] },
+      { name: 'Jobs', note: 'Freelancer is the job you start in; Ninja and Sage come last, at the end of the game. Onion Knight was opened by Mognet mail.',
+        items: ['Freelancer', 'Onion Knight', 'Warrior', 'Monk', 'White Mage', 'Black Mage', 'Red Mage', 'Ranger', 'Knight', 'Thief',
+          'Scholar', 'Geomancer', 'Dragoon', 'Viking', 'Dark Knight', 'Evoker', 'Bard', 'Black Belt', 'Devout', 'Magus', 'Summoner',
+          'Sage', 'Ninja'] }
+    ],
+    places: [
+      ['Altar Cave', 'Luneth falls into the cave under Ur and finds the Wind Crystal, which chooses him.', ['Wind Crystal'], 'Land Turtle'],
+      ['Ur', 'Luneth\'s home village; Arc joins.', [], ''],
+      ['Kazus', 'A town cursed by the Djinn: its people are ghosts. Refia joins.', [], ''],
+      ['Castle Sasune and the Sealed Cave', 'Ingus and Princess Sara; the Djinn waits in the Sealed Cave.', [], 'Djinn'],
+      ['Canaan and the Dragon\'s Peak', 'Desch, a man with no memory, joins for a while.', [], ''],
+      ['Tower of Owen', 'Desch remembers who he is.', [], 'Medusa'],
+      ['The Fire Crystal', 'The second crystal and its jobs.', ['Fire Crystal'], ''],
+      ['The surface world', 'The airship leaves the Floating Continent: a far larger world lies below it.', [], ''],
+      ['The Water Crystal', 'Aria, the maiden of the Water Crystal, travels with the heroes.', ['Water Crystal'], ''],
+      ['The Earth Crystal', 'The last of the four crystals.', ['Earth Crystal'], ''],
+      ['Eureka', 'The hidden place where the last jobs wait.', [], ''],
+      ['Crystal Tower', 'Xande\'s tower.', [], 'Xande'],
+      ['World of Darkness', 'The last dungeon, past the four dark crystals.', [], 'Cloud of Darkness']
+    ],
+    bosses: [
+      ['Land Turtle', 'Altar Cave', 'The first boss: heal between rounds and keep attacking.'],
+      ['Djinn', 'Sealed Cave', 'Weak to ice: Blizzard spells and items do the most.'],
+      ['Medusa', 'Tower of Owen', 'Turns members to stone: carry Golden Needles.'],
+      ['Xande', 'Crystal Tower', 'A long fight: keep healers on their feet.'],
+      ['Cloud of Darkness', 'World of Darkness', 'Her strongest attack hits everyone: heal often and use your best jobs.']
+    ],
+    missables: [
+      'The Crystal Tower and the World of Darkness are one long run with no save point: keep a save from before them, and Quicksave on the way.'
+    ],
+    tips: [
+      'A job change leaves a hero weaker for a few fights while they settle in: change jobs before a dungeon, not inside it.',
+      'Job levels rise as a hero acts in a job and make it stronger; levels in one job do not carry to another.',
+      'Magic is bought in shops and cast with charges per spell level, refilled by rest at an inn or a Tent.'
+    ]
+  };
+
+  // ------------------------------------------------------------------ Final Fantasy Crystal Chronicles: Echoes of Time (DS)
+  var FFCC_EOT = {
+    party: [['Your hero', 'made at the start: Clavat, Lilty, Yuke or Selkie']],
+    collect: [
+      { name: 'Tribes', note: 'Clavats are balanced, Lilties hit hard, Yukes are mages, Selkies are quick.',
+        items: ['Clavat', 'Lilty', 'Yuke', 'Selkie'] }
+    ],
+    places: [],
+    bosses: [],
+    missables: [],
+    tips: [
+      'Magic is aimed with a circle on the screen; cast the same or different spells on one spot to join them into stronger ones.',
+      'Anything that can be lifted can be thrown: many puzzles need a block, a bomb or a friend carried across.',
+      'Up to four players can share a game, and the DS game plays with the Wii one.'
+    ]
+  };
+
+  // ------------------------------------------------------------------ Final Fantasy Fables: Chocobo Tales (DS)
+  var FABLES = {
+    party: [['Chocobo', 'the hero'], ['Shirma', 'a white mage from the farm'], ['Croma', 'a young black mage']],
+    collect: [],
+    places: [],
+    bosses: [],
+    missables: [],
+    tips: [
+      'Pop-Up Duel cards come from the story and the mini-games; the companion reads how many you hold.',
+      'Menu, Cards shows every card you hold, and its Deck button picks the cards you duel with.'
+    ]
+  };
+
+  // ------------------------------------------------------------------ Final Fantasy: The 4 Heroes of Light (DS)
+  var HEROES = {
+    party: [['Brandt', 'leaves Horne on his fourteenth birthday'], ['Jusqua', 'his friend'], ['Yunita', 'a girl from Horne'],
+      ['Aire', 'the princess of Horne']],
+    collect: [],
+    places: [],
+    bosses: [],
+    missables: [],
+    tips: [
+      'Every action costs AP; Boost spends a turn to gain AP for a stronger turn later.',
+      'Crowns are the jobs: put one on to change job, and gems make it stronger.',
+      'The bag holds 15 things at a time, shown by the number beside it.'
+    ]
+  };
+
+  // ------------------------------------------------------------------ Final Fantasy Tactics A2: Grimoire of the Rift (DS)
+  var FFTA2 = {
+    party: [['Luso', 'drawn into Ivalice by a book'], ['Cid', 'leader of the clan Luso joins'], ['Adelle', 'a thief who joins Luso']],
+    collect: [],
+    places: [],
+    bosses: [],
+    missables: [],
+    tips: [
+      'Each battle has a Judge\'s law: keep it for a bonus at the end; break it and the clan privilege for that fight is lost.',
+      'Quests are taken at the Pub; their loot turns into new gear at the Bazaar.',
+      'Areas won at the Auction House give the clan bonuses.',
+      'Clan talents grow as quests are done; some quests ask for a talent level.'
+    ]
+  };
+
+  // ------------------------------------------------------------------ Final Fantasy XII: Revenant Wings (DS)
+  var REVENANT = {
+    party: [['Vaan', 'sky pirate'], ['Penelo', 'sky pirate'], ['Kytes', 'Vaan\'s friend'], ['Filo', 'a girl who joins the crew'],
+      ['Llyud', 'an aegyl'], ['Balthier', 'sky pirate'], ['Fran', 'Balthier\'s partner'], ['Basch', 'judge magister'], ['Ashe', 'queen of Dalmasca']],
+    collect: [],
+    places: [],
+    bosses: [],
+    missables: [],
+    tips: [
+      'Melee units beat ranged ones, ranged beat flying, and flying beat melee.',
+      'Menu, Ring of Pacts picks the espers a battle can summon.',
+      'Leaders are melee, ranged or flying: their status page says which, with their weakness and resistance.'
+    ]
+  };
+
+  // ------------------------------------------------------------------ Final Fantasy Crystal Chronicles: Ring of Fates (DS)
+  var RINGFATES = {
+    party: [['Yuri', 'a Clavat boy'], ['Chelinka', 'his twin sister'], ['Alhanalem', 'joins on the way'], ['Meeth', 'joins on the way'],
+      ['Gnash', 'joins on the way']],
+    collect: [],
+    places: [],
+    bosses: [],
+    missables: [],
+    tips: [
+      'Spells are cast from magicite picked up on the way; cast on one spot together they join into a stronger spell.',
+      'Story Mode, Multiplay and the Mog Trader are on the title menu.'
+    ]
+  };
+
   var GAMES = {
     1: { title: 'Final Fantasy II (SNES)', short: 'FF II', system: 'SNES', checked: false,
          parts: [renamed(FF4, FF4_SNES_NAMES)] },
@@ -719,7 +854,14 @@ var FF = (function () {
           partNames: ['FF I', 'FF II'] },
     15: { title: 'Final Fantasy Tactics', short: 'FFT', system: 'PS1', checked: false, parts: [FFT] },
     16: { title: 'Final Fantasy VI (Anthology)', short: 'FF VI', system: 'PS1', checked: false, parts: [FF6] },
-    17: { title: 'Final Fantasy IV (Chronicles)', short: 'FF IV', system: 'PS1', checked: false, parts: [FF4] }
+    17: { title: 'Final Fantasy IV (Chronicles)', short: 'FF IV', system: 'PS1', checked: false, parts: [FF4] },
+    18: { title: 'Final Fantasy III (DS)', short: 'FF III', system: 'DS', checked: false, parts: [FF3DS] },
+    19: { title: 'Crystal Chronicles: Echoes of Time', short: 'EoT', system: 'DS', checked: false, parts: [FFCC_EOT] },
+    20: { title: 'Final Fantasy Fables: Chocobo Tales', short: 'Fables', system: 'DS', checked: false, parts: [FABLES] },
+    21: { title: 'Final Fantasy: The 4 Heroes of Light', short: '4 Heroes', system: 'DS', checked: false, parts: [HEROES] },
+    22: { title: 'Final Fantasy Tactics A2: Grimoire of the Rift', short: 'FFTA2', system: 'DS', checked: false, parts: [FFTA2] },
+    23: { title: 'Final Fantasy XII: Revenant Wings', short: 'RW', system: 'DS', checked: false, parts: [REVENANT] },
+    24: { title: 'Crystal Chronicles: Ring of Fates', short: 'RoF', system: 'DS', checked: false, parts: [RINGFATES] }
   };
 
   return { GAMES: GAMES, renamed: renamed };

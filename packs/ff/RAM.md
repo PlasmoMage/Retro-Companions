@@ -1,6 +1,6 @@
 # Final Fantasy pack: memory notes
 
-All ten games are read live (`live.js`); what is not read stays a checklist ticked by hand.
+Fifteen of the seventeen games are read live (`live.js`; Final Fantasy VI from Anthology and IV from Chronicles are not yet); what is not read stays a checklist ticked by hand.
 
 The addresses below were mapped for this pack with `tests/probe.c` on the USA ROMs (Rev 1 for the SNES games): write a value with
 `poke`, open the game's own menu, and read what it shows. Nothing was copied from other notes or the ROM; some fan notes
@@ -45,6 +45,90 @@ Checked in Narshe at the start (Terra, Wedge, Vicks) with the main menu, the Ite
 | `1869`-`1968` | Bag: 256 item numbers (`FF` empty) | items written, names read on the Item screen |
 | `1969`-`1A68` | Their counts, same order | 5 and 7 written, shown |
 | `1A69`-`1A6C` | Espers, one bit each from bit 0 of `1A69`: Ramuh, Ifrit, Shiva, Siren, Terrato, Shoat, Maduin, Bismark, Stray, Palidor, Tritoch, Odin, Raiden, Bahamut, Alexandr, Crusader, Ragnarok, Kirin, ZoneSeek, Carbunkl, Phantom, Sraphim, Golem, Unicorn, Fenrir, Starlet, Phoenix | each of the 27 bits set on its own (and all with one cleared), the esper read on the Espers screen |
+
+## Final Fantasy V (Final Fantasy Anthology, PS1, USA): serial `SLUS-00879`
+
+Checked with the user's memory card save (Interdimensional Rift, 40:05). The PS1 game keeps the SNES game's memory at
+`2E000`, so the offsets below are `2E000` + the SNES address. Text: A-Z `02`-`1B`, a-z `1C`-`35`, `FF` ends.
+
+| Offset | What | How it was checked |
+|---|---|---|
+| `2E500` | The four party members, 0x50 bytes each: +00 who (low 3 bits: 0 Bartz, 1 Reina, 2 Galuf, 3 Faris, 4 Krile), +01 job, +02 level, +06 HP, +08 most HP, +0A MP, +0C most MP | levels 51, 50, 51, 51, HP 3878, 3631, 3741, 3832 and MP as on the load screen and in the menu |
+| `2E947` | GP (3 bytes) | 1499512 |
+| `2E990` | The five names, 6 letters each | Bartz, Reina, Galuf, Faris, Krile |
+
+Jobs, read in the menu after writing 0-21 into the four +01 bytes: 0 Knight, 1 Monk, 2 Thief, 3 Lancer, 4 Ninja, 5 Samurai,
+6 Berserker, 7 Hunter, 8 Sorcerer, 9 White Mage, 10 Black Mage, 11 Time Mage, 12 Summoner, 13 Blue Mage, 14 Red Mage,
+15 Trainer, 16 Chemist, 17 Geomancer, 18 Bard, 19 Dancer, 20 Mime, 21 Bare (the menu shortens some names).
+
+## Final Fantasy Origins (PS1, USA): serial `SLUS-01541`
+
+Checked with the user's memory card saves: Final Fantasy files 3 (Pravoka) and 7 (Temple), Final Fantasy II file 1
+(Mysidia, 35:55), the second one loaded twice from a fresh start. Each game runs its own program, so the two blocks are
+never valid together.
+
+| Offset | What | How it was checked |
+|---|---|---|
+| `BDE54` | Final Fantasy: four characters of 0x50 bytes: +00 name (8; A-Z `A1`-`BA`, a-z `BB`-`D4`, `FF` ends), +08 class, +0A level, +0C experience (u32), +10 HP, +12 most HP, +14 spell charges now for levels 1-8, +1C most charges | levels, HP and charges as in the menu for both saves; letters written into two names; classes 0-11 written and read in the menu (Warrior, Thief, Monk, Red Mage, White Mage, Black Mage, Knight, Ninja, Master, Red Wizard, White Wizard, Black Wizard) |
+| `BE070` | Final Fantasy: gil (u32); `BE078` steps | 509749 and 17172 |
+| `AF5EA` | Final Fantasy II: four characters of 0x76 bytes: +00 name (8; A-Z `0A`-`23`, a-z `24`-`3D`, `FF` ends), +08 HP, +0A most HP, +0C MP, +0E most MP | Firion 3337, Maria 2936, Gus 4326, Leon 1391 and their MP as in the menu |
+| `AF7C4` | Final Fantasy II: gil (u32) | 709411 |
+
+## Final Fantasy Tactics (PS1, USA): serial `SCUS-94221`
+
+The user's memory card held no Tactics save, so this is a new game played to the battle at Gariland (Chapter 1).
+
+| Offset | What | How it was checked |
+|---|---|---|
+| `57F74` | The roster, 20 units of 0x100 bytes (16-19 guests): +01 the slot's number (`FF` empty), +02 job, +16 level, +17 Brave, +18 Faith, +BE name (A-Z `0A`-`23`, a-z `24`-`3D`, `FE` ends) | Ramza Lv 1, Brave 70, Faith 70 on the battle preparation screen; the six recruits and Delita (slot 16) by name |
+
+Not read: jobs (the preparation screen does not redraw after a write, and the party screen on the world map comes only
+after winning at Gariland), HP and MP (worked out from job and gear), War Funds, the chapter.
+
+## Final Fantasy VIII (PS1, USA): serials `SLUS-00892`, `SLUS-00908`, `SLUS-00909`, `SLUS-00910`
+
+Checked with disc 1 and the user's memory card (save 05, Deling City, 6:57). The game keeps its save data in RAM as on
+the card: card block + 0x17C is RAM `77374`. Text: `45`-`5E` are A-Z, `5F`-`78` a-z, `3B` a dot, `20` a space, `00`
+ends.
+
+| Offset | What | How it was checked |
+|---|---|---|
+| `7737A` | Always `FF 08` in every save on the card: used to tell the game is running | |
+| `77390`, `7739C` | Squall's and Rinoa's names (12 letters) | the names the user chose, as in the menu |
+| `773C8` | 16 GFs of 0x44 bytes (Quezacotl ... Eden): +00 name, +11 owned (1) | the save has 1 for Quezacotl, Shiva and Ifrit, as on the GF screen; 1 written for Siren and Brothers made them appear |
+| `77808` | 8 characters of 0x98 bytes: +00 HP now, +04 experience (a level every 1000), +08 who it is (0 Squall, 1 Zell, 2 Irvine, 3 Quistis, 4 Rinoa, 5 Selphie, 6 Seifer, 7 Edea; 8 Laguna, 9 Kiros, 10 Ward in records 0, 1 and 5 during the dreams, seen in a Laguna save), +10 32 magic slots of [id, count] | HP 297, 405, 292, 241, 170, 653 and levels 8, 8, 8, 8, 13, 11 as in the menu; Zell's Blizzaga 80, Blizzard 100 |
+| `77E6C` | The party: three record numbers, `FF` empty | 01 03 05: Zell, Quistis, Selphie |
+| `77E84` | Gil (u32) | 5000 |
+| `78658` | 77 cards of levels 1-7, one byte each: the count in bits 0-6 | 42 counted = 41 monster + 1 boss on the Card screen |
+| `786A5` | 33 rare cards of levels 8-10: who holds each, `F0` the player | four `F0`: Angelo, MiniMog, Ifrit, Zell, as on the Card screen |
+| `786C6` | 33 bits: rare cards seen (only shown on the Card screen) | |
+
+Magic ids (read on the Magic screen after writing 1-64 into Zell's slots): 1 Fire, 2 Fira, 3 Firaga, 4 Blizzard, 5
+Blizzara, 6 Blizzaga, 7 Thunder, 8 Thundara, 9 Thundaga, 10 Water, 11 Aero, 12 Bio, 13 Demi, 14 Holy, 15 Flare, 16
+Meteor, 17 Quake, 18 Tornado, 19 Ultima, 20 Apocalypse, 21 Cure, 22 Cura, 23 Curaga, 24 Life, 25 Full-life, 26 Regen,
+27 Esuna, 28 Dispel, 29 Protect, 30 Shell, 31 Reflect, 32 Aura, 33 Double, 34 Triple, 35 Haste, 36 Slow, 37 Stop, 38
+Blind, 39 Confuse, 40 Sleep, 41 Silence, 42 Break, 43 Death, 44 Drain, 45 Pain, 46 Berserk, 47 Float, 48 Zombie, 49
+Meltdown, 50 Scan, 51 Full-cure, 52 Wall, 53 Rapture, 54 Percent, 55 Catastrophe, 56 The End. The card order is the
+Card screen's (all 110 shown after writing every count and the seen bits).
+
+Not read: the disc (the save's own copy is only refreshed when saving), max HP (worked out from junctions, not kept),
+the SeeD rank. Discs 2-4 are matched by serial but were not run.
+
+## Final Fantasy IX (PS1, USA): serials `SLUS-01251`, `SLUS-01295`, `SLUS-01296`, `SLUS-01297`
+
+The user's save (disc 1, Dali, 99:55) would not load in the emulator: the memory card read stops at 0% whatever the core
+options (its built-in BIOS, as no BIOS file is used). The card does not hold the save as RAM does (it is packed), but
+the nine character records are the same, so they were written from the card into a new game (Prima Vista, 4 minutes in)
+and read in its menu. Text: byte + 0x31 is the letter (A-Z `10`-`29`, a-z `30`-`49`), `FF` ends.
+
+| Offset | What | How it was checked |
+|---|---|---|
+| `8B28C` | 9 characters of 0x90 bytes (Zidane, Vivi, Garnet, Steiner, Freya, three that change hands, Beatrix): +00 name, +0B level, +10 HP, +12 MP, +17 magic stones free, +18 most HP, +1A most MP, +1F magic stones | the card's records gave Zidane Lv 50, HP 3412, MP 215, stones 22/45 in the menu; 77 written at Vivi's +0B showed Lv 77 |
+| `8B79C` | The party: four pointers to those records (0 empty) | the new game has only Zidane's; Garnet's, Vivi's and Steiner's written in made all four appear (the card keeps the party as four numbers instead) |
+| `8B7B0` | Gil (u32) | 500 in the new game; 6028798 written showed in the menu |
+
+Not read: abilities (each record keeps AP per ability slot, but not how much each needs), Chocobo Hot and Cold and the
+Chocographs (not reachable in a new game), the disc and the place. Discs 2-4 are matched by serial but were not run.
 
 ## Final Fantasy VII (PS1, USA): serials `SCUS-94163`, `SCUS-94164`, `SCUS-94165`
 

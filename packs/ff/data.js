@@ -462,6 +462,232 @@ var FF = (function () {
     ]
   };
 
+  var FF8 = {
+    party: [
+      ['Squall', ''], ['Zell', ''], ['Irvine', 'joins at Galbadia Garden'], ['Quistis', ''], ['Rinoa', 'joins in Timber'],
+      ['Selphie', 'joins before Dollet'], ['Seifer', 'only for the Dollet mission'], ['Edea', 'joins on disc 3'],
+      ['Laguna', 'in the dreams'], ['Kiros', 'in the dreams'], ['Ward', 'in the dreams']
+    ],
+    collect: [
+      { name: 'GFs', note: 'Draw a GF from a boss before you win: the boss does not come back.',
+        items: ['Quezacotl', 'Shiva', 'Ifrit', 'Siren', 'Brothers', 'Diablos', 'Carbuncle', 'Leviathan', 'Pandemona', 'Cerberus',
+          'Alexander', 'Doomtrain', 'Bahamut', 'Cactuar', 'Tonberry', 'Eden'] },
+      { name: 'Other summons', note: 'They come on their own in battle and cannot be junctioned.',
+        items: ['Odin', 'Gilgamesh', 'Phoenix'] },
+      { name: 'Magic', note: 'Lit when anyone holds at least one. Draw it from enemies and draw points, or refine it from items and cards.',
+        items: ['Fire', 'Fira', 'Firaga', 'Blizzard', 'Blizzara', 'Blizzaga', 'Thunder', 'Thundara', 'Thundaga', 'Water', 'Aero', 'Bio',
+          'Demi', 'Holy', 'Flare', 'Meteor', 'Quake', 'Tornado', 'Ultima', 'Apocalypse', 'Cure', 'Cura', 'Curaga', 'Life', 'Full-life',
+          'Regen', 'Esuna', 'Dispel', 'Protect', 'Shell', 'Reflect', 'Aura', 'Double', 'Triple', 'Haste', 'Slow', 'Stop', 'Blind',
+          'Confuse', 'Sleep', 'Silence', 'Break', 'Death', 'Drain', 'Pain', 'Berserk', 'Float', 'Zombie', 'Meltdown', 'Scan',
+          'Full-cure', 'Wall', 'Rapture', 'Percent', 'Catastrophe', 'The End'] },
+      { name: 'Cards, levels 1-5', note: 'Triple Triad: challenge anyone with a card game to play; Card Mod turns cards into items.',
+        items: ['Geezard', 'Funguar', 'Bite Bug', 'Red Bat', 'Blobra', 'Gayla', 'Gesper', 'Fastitocalon-F', 'Blood Soul',
+          'Caterchipillar', 'Cockatrice', 'Grat', 'Buel', 'Mesmerize', 'Glacial Eye', 'Belhelmel', 'Thrustaevis', 'Anacondaur',
+          'Creeps', 'Grendel', 'Jelleye', 'Grand Mantis', 'Forbidden', 'Armadodo', 'Tri-Face', 'Fastitocalon', 'Snow Lion', 'Ochu',
+          'SAM08G', 'Death Claw', 'Cactuar', 'Tonberry', 'Abyss Worm', 'Turtapod', 'Vysage', 'T-Rexaur', 'Bomb', 'Blitz', 'Wendigo',
+          'Torama', 'Imp', 'Blue Dragon', 'Adamantoise', 'Hexadragon', 'Iron Giant', 'Behemoth', 'Chimera', 'PuPu', 'Elastoid',
+          'GIM47N', 'Malboro', 'Ruby Dragon', 'Elnoyle', 'Tonberry King', 'Wedge, Biggs'] },
+      { name: 'Cards, levels 6-7', items: ['Fujin, Raijin', 'Elvoret', 'X-ATM092', 'Granaldo', 'Gerogero', 'Iguion', 'Abadon', 'Trauma',
+          'Oilboyle', 'Shumi Tribe', 'Krysta', 'Propagator', 'Jumbo Cactuar', 'Tri-Point', 'Gargantua', 'Mobile Type 8', 'Sphinxara',
+          'Tiamat', 'BGH251F2', 'Red Giant', 'Catoblepas', 'Ultima Weapon'] },
+      { name: 'Cards, levels 8-9 (rare)', note: 'One of each in the world: win them from the people who hold them.',
+        items: ['Chubby Chocobo', 'Angelo', 'Gilgamesh', 'MiniMog', 'Chicobo', 'Quezacotl', 'Shiva', 'Ifrit', 'Siren', 'Sacred',
+          'Minotaur', 'Carbuncle', 'Diablos', 'Leviathan', 'Odin', 'Pandemona', 'Cerberus', 'Alexander', 'Phoenix', 'Bahamut',
+          'Doomtrain', 'Eden'] },
+      { name: 'Cards, level 10 (rare)', items: ['Ward', 'Kiros', 'Laguna', 'Selphie', 'Quistis', 'Irvine', 'Zell', 'Rinoa', 'Edea',
+          'Seifer', 'Squall'] }
+    ],
+    places: [
+      ['Disc 1: Balamb Garden', 'Squall wakes in the infirmary. Quistis takes him to the Fire Cavern for the SeeD exam.', ['Quezacotl', 'Shiva', 'Magical Lamp (Diablos)'], ''],
+      ['Disc 1: Fire Cavern', 'Beat the fire spirit inside the time limit.', ['Ifrit'], 'Ifrit'],
+      ['Disc 1: Dollet', 'The field exam: hold the town square, then the communication tower on the hill.', ['Siren (draw it)'], 'Biggs and Wedge, Elvoret, X-ATM092'],
+      ['Disc 1: Balamb Garden (graduation)', 'SeeD at last, and the dance.', [], ''],
+      ['Disc 1: Timber', 'Help the Forest Owls take President Deling\'s train; Rinoa joins. First of Laguna\'s dreams.', ['Rinoa joins'], ''],
+      ['Disc 1: Tomb of the Unknown King (optional)', 'A maze of corridors near Galbadia Garden.', ['Brothers'], 'Sacred, Minotaur'],
+      ['Disc 1: Galbadia Garden', 'Through the forest; Irvine joins as the sniper.', ['Irvine joins'], ''],
+      ['Disc 1: Deling City', 'The plan to shoot the sorceress at her parade.', ['Carbuncle (draw it)'], 'Iguion, Seifer, Edea'],
+      ['Disc 2: D-District Prison', 'Escape the desert prison floor by floor.', [], 'Biggs and Wedge'],
+      ['Disc 2: Missile Base', 'Selphie\'s team stops the missiles aimed at Trabia and Balamb.', [], 'BGH251F2'],
+      ['Disc 2: Balamb Garden (MD Level)', 'Squall\'s team gets the Garden moving.', ['Leviathan (draw it)'], 'NORG'],
+      ['Disc 2: Fisherman\'s Horizon', 'The Garden crashes into the town on the long bridge.', [], 'Iron Giants'],
+      ['Disc 2: Balamb Town', 'Take the town back from Raijin and Fujin.', ['Pandemona (draw it)'], 'Raijin, Fujin'],
+      ['Disc 2: Trabia Garden', 'Selphie\'s home, ruined by missiles; the orphanage comes back to the party.', [], ''],
+      ['Disc 2: Galbadia Garden', 'The two Gardens clash.', ['Cerberus', 'Alexander (draw it from Edea)'], 'Cerberus, Fujin and Raijin, Seifer, Edea'],
+      ['Disc 3: Edea\'s House and the White SeeD Ship', 'Look for Ellone; Rinoa does not wake.', [], ''],
+      ['Disc 3: Great Salt Lake and Esthar', 'Carry Rinoa across the lake to the hidden city.', [], 'Abadon'],
+      ['Disc 3: Lunar Base and space', 'The Lunar Cry; Rinoa and Squall in space, then the Ragnarok.', [], 'Propagators'],
+      ['Disc 3: Sorceress Memorial and Edea\'s House', 'Squall goes back for Rinoa.', [], ''],
+      ['Disc 3: Lunatic Pandora', 'Inside the floating structure to stop Adel.', [], 'Fujin and Raijin, Mobile Type 8, Seifer, Adel'],
+      ['Disc 4: Ultimecia Castle', 'Win back the party\'s abilities one guardian at a time.', ['Abilities back'], 'Sphinxara, Tri-Point, Krysta, Gargantua, Red Giant, Catoblepas, Trauma, Tiamat, Ultimecia']
+    ],
+    bosses: [
+      ['Ifrit', 'Fire Cavern', 'Blizzard from Shiva and ice magic; draw Cure from it.'],
+      ['Elvoret', 'Dollet tower', 'Draw Siren from it before it falls; thunder works well.'],
+      ['X-ATM092', 'Dollet', 'You can run from it: hit it until it kneels, then run to the beach.'],
+      ['Edea', 'Deling City', 'Draw Carbuncle from Iguion first; Carbuncle\'s Reflect keeps Edea\'s magic off the party.'],
+      ['NORG', 'Balamb Garden', 'Draw Leviathan from it before you win.'],
+      ['Fujin', 'Balamb Town', 'Draw Pandemona from Fujin.'],
+      ['Edea', 'Galbadia Garden', 'Draw Alexander from her.'],
+      ['Abadon', 'Great Salt Lake', 'It is undead: Phoenix Downs and Life hit it hard.'],
+      ['Adel', 'Lunatic Pandora', 'Rinoa is held in front of her: hit Adel without killing Rinoa.'],
+      ['Ultimecia', 'Ultimecia Castle', 'Several forms one after another, and the fighters are picked at random: junction everyone well.']
+    ],
+    missables: [
+      'Disc 1: Siren is drawn only from Elvoret at Dollet, and Carbuncle from Iguion at Deling City.',
+      'Disc 2: Leviathan from NORG, Pandemona from Fujin at Balamb, Alexander from Edea at Galbadia Garden: draw them before winning.',
+      'Disc 3: Odin waits in the Centra Ruins with a time limit; beaten, he joins and later gives way to Gilgamesh.',
+      'Disc 4: only Ultimecia Castle and the world outside remain. Towns, card players and the rare cards they hold are gone.'
+    ],
+    tips: [
+      'Junction magic to stats: 100 of a strong spell is worth more than levels. Enemies level up with you.',
+      'Draw from every boss: many hold GFs or rare magic.',
+      'Card Mod (Quezacotl) turns cards into items that refine into strong magic.',
+      'Your SeeD rank pays a salary as you walk; the written tests in the menu raise it.',
+      'Limit Breaks come more often at low HP or with Aura.'
+    ]
+  };
+
+  var FF9 = {
+    party: [
+      ['Zidane', ''], ['Vivi', ''], ['Garnet (Dagger)', ''], ['Steiner', ''], ['Freya', 'joins in Lindblum'],
+      ['Quina', 'joins in Qu\'s Marsh'], ['Eiko', 'joins in Conde Petie'], ['Amarant', 'joins in Conde Petie'],
+      ['Beatrix', 'a guest on disc 3']
+    ],
+    collect: [
+      { name: 'Garnet\'s eidolons', items: ['Shiva', 'Ifrit', 'Ramuh', 'Atomos', 'Odin', 'Leviathan', 'Bahamut', 'Ark'] },
+      { name: 'Eiko\'s eidolons', items: ['Carbuncle', 'Fenrir', 'Phoenix', 'Madeen'] },
+      { name: 'Chocobo Hot and Cold', note: 'Dig with Choco in the Chocobo Forest; Chocographs lead to treasure and new places.',
+        items: ['Chocobo\'s Forest', 'Chocobo\'s Lagoon', 'Chocobo\'s Air Garden', 'Chocobo\'s Paradise', 'Choco can cross reefs',
+          'Choco can climb mountains', 'Choco can cross the sea', 'Choco can fly'] },
+      { name: 'Stellazzio coins', note: 'Take them to Queen Stella in Treno.',
+        items: ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius',
+          'Pisces', 'Ophiuchus'] },
+      { name: 'Side games', items: ['Tetra Master', 'Frog catching (Quina)', 'Mognet letters', 'Stiltzkin\'s bundles',
+          'Friendly monsters', 'Ragtime Mouse quiz', 'Treno auction', 'Hippaul racing (Alexandria)'] }
+    ],
+    places: [
+      ['Disc 1: Prima Vista and Alexandria', 'The Tantalus troupe plays "I Want to Be Your Canary" to kidnap Princess Garnet.', ['Vivi', 'Steiner', 'Garnet'], 'Baku, Steiner, Bomb'],
+      ['Disc 1: Evil Forest', 'The theater ship crashes into a forest that holds people.', [], 'Prison Cage, Plant Brain'],
+      ['Disc 1: Ice Cavern', 'A frozen way out of the Mist.', [], 'Black Waltz No. 1, Sealion'],
+      ['Disc 1: Dali', 'A village with a windmill and a secret under it.', [], ''],
+      ['Disc 1: Cargo ship to Lindblum', 'Black mages crew the airship.', [], 'Black Waltz No. 2'],
+      ['Disc 1: Lindblum', 'Regent Cid is a bug; the Festival of the Hunt.', ['Freya joins'], 'Zaghnol'],
+      ['Disc 1: Gizamaluke\'s Grotto and Burmecia', 'Alexandria attacks the rat kingdom.', [], 'Gizamaluke, Beatrix'],
+      ['Disc 2: South Gate and Treno', 'Garnet and Steiner head home by cable car.', [], 'Black Waltz No. 3'],
+      ['Disc 2: Cleyra', 'The city in the sandstorm tree.', [], 'Antlion, Beatrix'],
+      ['Disc 2: Red Rose and Alexandria', 'Queen Brahne turns Odin on Cleyra.', ['Atomos'], 'Zorn and Thorn, Beatrix'],
+      ['Disc 2: Pinnacle Rocks and Lindblum', 'Ramuh tests Garnet; Lindblum lies in ruins.', ['Ramuh'], ''],
+      ['Disc 2: Qu\'s Marsh and Fossil Roo', 'Quina joins; through the old mine to the Outer Continent.', ['Quina joins'], 'Lani, Ralvurahva'],
+      ['Disc 2: Conde Petie and the Black Mage Village', 'Dwarves, a wedding and a village of black mages.', ['Eiko joins'], ''],
+      ['Disc 2: Madain Sari and the Iifa Tree', 'Eiko\'s ruined home; the tree that makes the Mist.', ['Amarant joins'], 'Lani, Scarlet Hair, Soulcage'],
+      ['Disc 3: Alexandria', 'Garnet is crowned; Kuja brings Bahamut.', [], 'Ralvurahva'],
+      ['Disc 3: Oeilvert and the Desert Palace', 'Kuja\'s errands and stones.', [], 'Valia Pira, Ark'],
+      ['Disc 3: Esto Gaza and Mount Gulug', 'Rescue Eiko from Kuja.', [], 'Red Dragon, Meltigemini'],
+      ['Disc 3: Ipsen\'s Castle and the four shrines', 'Mirrors open the way to Terra.', [], 'Taharka, Earth, Water, Fire and Wind guardians'],
+      ['Disc 3: Terra, Bran Bal and Pandemonium', 'Where Zidane came from.', [], 'Amdusias, Abadon, Shell Dragon, Silver Dragon, Garland, Kuja'],
+      ['Disc 4: Memoria and the Crystal World', 'The last dungeon; the past of the planet.', [], 'Deathguise, Lich, Maliris, Kraken, Tiamat, Kuja, Necron']
+    ],
+    bosses: [
+      ['Plant Brain', 'Evil Forest', 'Weak to fire: Steiner\'s and Vivi\'s Magic Sword or Fire.'],
+      ['Black Waltz No. 3', 'South Gate', 'Steiner and Garnet: heal often.'],
+      ['Beatrix', 'Burmecia, Cleyra, Alexandria', 'You cannot win; stay alive until she ends it.'],
+      ['Soulcage', 'Iifa Tree', 'It is undead: Life or a Phoenix Down hurts it badly.'],
+      ['Valia Pira', 'Desert Palace', 'Only some of the party can fight: give them the right abilities first.'],
+      ['Kuja', 'Pandemonium and the Crystal World', 'Ultima at the end of the last fight is part of the story.'],
+      ['Necron', 'Crystal World', 'Heal against Grand Cross; Auto-Life and Reflect help.'],
+      ['Ozma', 'Chocobo\'s Air Garden (optional)', 'Very hard: Doom, Holy and Curse. Easier after the Chocobo Hot and Cold treasures.']
+    ],
+    missables: [
+      'Excalibur II: reach the last save point in Memoria in less than 12 hours of play time.',
+      'Stiltzkin the moogle sells a bundle each time you meet him, cheaper than buying the items one by one; the offer goes when he moves on.',
+      'Quina\'s frogs: always leave a male and a female in Qu\'s Marsh so they breed.',
+      'Disc 4: Ozma, Hades and the last Chocobo Hot and Cold treasures are best done before Memoria.'
+    ],
+    tips: [
+      'Abilities come from equipment: wear it until the ability is learned (AP).',
+      'Garnet loses her eidolons for a while on disc 2; Eiko\'s summons fill the gap.',
+      'Trance fills as a character takes hits.',
+      'Magic stones decide how many abilities a character can turn on at once.'
+    ]
+  };
+
+  // ------------------------------------------------------------------ Final Fantasy Tactics (PS1)
+  var FFT = {
+    party: [
+      ['Ramza', ''], ['Delita', 'a guest in Chapter 1'], ['Agrias', 'joins in Chapter 2'], ['Mustadio', 'joins in Chapter 2'],
+      ['Rafa', 'joins in Chapter 3'], ['Malak', 'joins in Chapter 3'], ['Orlandu', 'joins in Chapter 4'],
+      ['Meliadoul', 'joins in Chapter 4'], ['Beowulf', 'side quest, Chapter 4'], ['Reis', 'side quest, Chapter 4'],
+      ['Worker 8', 'side quest in Goug, Chapter 4'], ['Cloud', 'side quest, Chapter 4'], ['Byblos', 'in Midlight\'s Deep']
+    ],
+    collect: [
+      { name: 'Jobs', note: 'Each job opens from levels in the ones before it.',
+        items: ['Squire', 'Chemist', 'Knight', 'Archer', 'Monk', 'Priest', 'Wizard', 'Time Mage', 'Summoner', 'Thief',
+          'Mediator', 'Oracle', 'Geomancer', 'Lancer', 'Samurai', 'Ninja', 'Calculator', 'Bard', 'Dancer', 'Mime'] },
+      { name: 'Zodiac Stones', items: ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius',
+          'Capricorn', 'Aquarius', 'Pisces', 'Serpentarius'] },
+      { name: 'Side places', items: ['Midlight\'s Deep (Warjilis)', 'Goug (Worker 8)', 'Zarghidas (the flower seller)', 'Lionel (Beowulf\'s errands)'] }
+    ],
+    places: [
+      ['Prologue: Orbonne Monastery', 'Ramza guards Princess Ovelia as a mercenary.', [], ''],
+      ['Chapter 1: Gariland and Mandalia Plains', 'A flashback: Ramza and Delita as cadets, and the Death Corps.', ['Algus joins'], ''],
+      ['Chapter 1: Igros, Sweegy Woods and Dorter', 'Chasing the Death Corps for Marquis Elmdor.', [], ''],
+      ['Chapter 1: Thieves Fort, Lenalia Plateau and Fovoham Plains', 'The Death Corps leaders.', [], 'Miluda, Wiegraf'],
+      ['Chapter 1: Ziekden Fortress', 'Delita\'s sister is taken; the flashback ends.', [], 'Algus'],
+      ['Chapter 2: Orbonne Monastery to Zaland', 'Ramza and Agrias protect Ovelia; Mustadio is chased by the church.', ['Agrias joins', 'Mustadio joins'], ''],
+      ['Chapter 2: Zirekile Falls and Goug', 'Gafgarion turns; Mustadio\'s father in Goug.', [], 'Gafgarion'],
+      ['Chapter 2: Lionel Castle', 'Cardinal Draclau and the first Lucavi.', [], 'Gafgarion, Queklain'],
+      ['Chapter 3: Goland, Lesalia and the Underground Book Storage', 'The church hunts the stones.', [], 'Zalmo, Izlude'],
+      ['Chapter 3: Yardow and Riovanes Castle', 'Rafa and Malak; Wiegraf alone with Ramza.', ['Rafa joins', 'Malak joins'], 'Wiegraf, Velius'],
+      ['Chapter 4: Bervenia, Zeirchele Falls and Limberry Castle', 'Delita and Ovelia; Elmdor.', ['Meliadoul joins'], 'Elmdor, Zalera'],
+      ['Chapter 4: Igros Castle and St. Murond Temple', 'Ramza\'s brothers.', ['Orlandu joins'], 'Adramelk'],
+      ['Chapter 4: Murond Death City to the Graveyard of Airships', 'The last road.', [], 'Hashmalum, Altima']
+    ],
+    bosses: [
+      ['Wiegraf', 'Fovoham Plains, Riovanes Castle', 'At Riovanes Ramza fights him alone, then Velius right after: give Ramza strong gear and healing first.'],
+      ['Algus', 'Ziekden Fortress', 'Fast and fragile: hit him from range.'],
+      ['Gafgarion', 'Zirekile Falls, Lionel Castle', 'His sword drains life: keep your units healthy.'],
+      ['Queklain', 'Lionel Castle', 'Its Nightmare puts units to sleep: bring items that cure sleep.'],
+      ['Elmdor', 'Limberry Castle', 'Hard to hit: magic and guns help.'],
+      ['Altima', 'Graveyard of Airships', 'Two forms in a row: keep healers and Phoenix Downs ready.']
+    ],
+    missables: [
+      'Before Riovanes Castle, save to a second file: Ramza must win alone against Wiegraf, and a single save can leave you stuck.',
+      'Gafgarion leaves with what he wears.',
+      'Some special characters (Beowulf, Reis, Cloud, Worker 8, Byblos) come only from Chapter 4 side quests.'
+    ],
+    tips: [
+      'Brave and Faith shape a unit: high Faith makes magic stronger both ways; Brave under 10 makes a unit leave.',
+      'Units can learn abilities from a job and use them in another: mix jobs.',
+      'Propositions in bars send idle units on errands for money and items.'
+    ]
+  };
+
+  // Final Fantasy Anthology (PS1) names the people and jobs as below, read from its menus. Places and bosses keep the
+  // GBA names used above.
+  var FF5_PS1_NAMES = {
+    'Lenna': 'Reina', 'Mystic Knight': 'Sorcerer', 'Dragoon': 'Lancer', 'Ranger': 'Hunter', 'Beastmaster': 'Trainer',
+    'Freelancer': 'Bare'
+  };
+  function ff5ps1() {
+    var o = renamed(FF5, FF5_PS1_NAMES);
+    o.collect = o.collect.map(function (c) { return c.name === 'More jobs' ? { name: c.name, items: ['Mime'] } : c; });
+    o.tips = o.tips.concat(['This translation calls money GP and the Freelancer job Bare. Places and bosses here use the GBA names.']);
+    return o;
+  }
+
+  // Final Fantasy Origins (PS1): Dawn of Souls took its translation from Origins, so its names are used for both
+  // games; Guy is Gus. No bonus dungeons, and Final Fantasy I keeps the spell charges per level.
+  function origins1() {
+    var o = renamed(FF1, FF1_GBA_NAMES);
+    o.tips = o.tips.concat(['Origins keeps the original spell charges per level of magic. Easy mode makes levels and items come faster.']);
+    return o;
+  }
+  function origins2() {
+    var o = renamed(FF2, { 'Guy': 'Gus' });
+    o.collect = o.collect.filter(function (c) { return c.name.indexOf('GBA') < 0; });
+    return o;
+  }
+
   function merge(base, extra) {
     var o = JSON.parse(JSON.stringify(base));
     Object.keys(extra).forEach(function (k) { o[k] = (o[k] || []).concat(extra[k]); });
@@ -485,7 +711,17 @@ var FF = (function () {
          parts: [merge(renamed(FF6, FF6_GBA_NAMES), { collect: [{ name: 'GBA espers', items: ['Leviathan', 'Gilgamesh', 'Cactuar', 'Diabolos'] },
            { name: 'GBA bonus', items: ['Dragons\' Den', 'Soul Shrine'] }] })] },
     9: { title: 'Final Fantasy Tactics Advance', short: 'FFTA', system: 'GBA', checked: false, parts: [FFTA] },
-    10: { title: 'Final Fantasy VII', short: 'FF VII', system: 'PS1', checked: false, parts: [FF7] }
+    10: { title: 'Final Fantasy VII', short: 'FF VII', system: 'PS1', checked: false, parts: [FF7] },
+    11: { title: 'Final Fantasy VIII', short: 'FF VIII', system: 'PS1', checked: false, parts: [FF8] },
+    12: { title: 'Final Fantasy IX', short: 'FF IX', system: 'PS1', checked: false, parts: [FF9] },
+    13: { title: 'Final Fantasy V (Anthology)', short: 'FF V', system: 'PS1', checked: false, parts: [ff5ps1()] },
+    14: { title: 'Final Fantasy Origins', short: 'Origins', system: 'PS1', checked: false, parts: [origins1(), origins2()],
+          partNames: ['FF I', 'FF II'] },
+    15: { title: 'Final Fantasy Tactics', short: 'FFT', system: 'PS1', checked: false, parts: [FFT] },
+    16: { title: 'Final Fantasy VI (Anthology)', short: 'FF VI', system: 'PS1', checked: false,
+          parts: [merge(FF6, { tips: ['Not read from the game yet: ticked by hand.'] })] },
+    17: { title: 'Final Fantasy IV (Chronicles)', short: 'FF IV', system: 'PS1', checked: false,
+          parts: [merge(FF4, { tips: ['Not read from the game yet: ticked by hand. Written with the GBA names.'] })] }
   };
 
   return { GAMES: GAMES, renamed: renamed };

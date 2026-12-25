@@ -3,15 +3,15 @@
 Part of [Retro Companions](../../README.md). Game pack: this folder. It is the pack of **Final Fantasy Companion**
 (the franchise app, `franchises/finalfantasy.json`) and of the one app.
 
-A companion for ten Final Fantasy games (USA).
+A companion for seventeen Final Fantasy games (USA).
 
-**Final Fantasy Companion 0.3**: [download Final-Fantasy-Companion-0.3.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy-companion/Final-Fantasy-Companion-0.3.apk) (also in `downloads/final-fantasy-companion/`). Android 7.0 or newer.
+**Final Fantasy Companion 0.5**: [download Final-Fantasy-Companion-0.5.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy-companion/Final-Fantasy-Companion-0.5.apk) (also in `downloads/final-fantasy-companion/`). Android 7.0 or newer.
 The older per-series app, FF Companion 0.3, is still in `downloads/final-fantasy/`; it gets no new versions.
 
 ## What works now
-- **Ten games, one app:** on NES Final Fantasy; on SNES Final Fantasy II, Final Fantasy III and Mystic Quest; on GBA Dawn of Souls (I & II), IV Advance, V Advance, VI Advance and Tactics Advance; on PS1 Final Fantasy VII (all three discs). The app recognises which one you picked: SNES by the cartridge header, NES by a checksum of the file, GBA by the game code, PS1 by the disc's serial. Each game keeps its own saves and save states.
+- **Seventeen games, one app:** on NES Final Fantasy; on SNES Final Fantasy II, Final Fantasy III and Mystic Quest; on GBA Dawn of Souls (I & II), IV Advance, V Advance, VI Advance and Tactics Advance; on PS1 Final Fantasy VII, VIII and IX (all their discs), Tactics, Origins (I and II), V and VI from Anthology and IV from Chronicles. The app recognises which one you picked: SNES by the cartridge header, NES by a checksum of the file, GBA by the game code, PS1 by the disc's serial. Each game keeps its own saves and save states.
 - Bottom bar, laid out like Mega Man X's: PARTY (who has joined, plus each game's collections: summons, espers, jobs, key items, crystals), MAP (the story path place by place, with what to get and the boss; the next place shows in the top bar), HELP (boss tips hidden until you ask, things not to miss, tips).
-- **Read live (pack 0.6), all ten games:**
+- **Read live (pack 0.8), fifteen games:**
   - **Final Fantasy (NES):** the four characters (name, class, level, HP; dead or stone marked), gil, how many orbs are lit, and the 17 story items lit on PARTY as you get them.
   - **Final Fantasy II (SNES):** the party as it stands (name, job, level, HP and MP), gil, how many kinds of item are in the bag, and which of 17 story items are in it (Sand Ruby, Baron Key, Twin Harp, Earth Crystal, Magma Key, Luca Key, Dark Crystal, Rat Tail, Adamantite, Pink Tail, Pan, Tower Key, Crystal, Carrot, Pass, Whistle, Package).
   - **Final Fantasy III (SNES):** every character met so far (name as you typed it, level, HP and MP; Wedge, Vicks and other guests marked), gil, how many kinds of item are in the bag, and all 27 espers, lit on PARTY as you get them.
@@ -22,26 +22,35 @@ The older per-series app, FF Companion 0.3, is still in `downloads/final-fantasy
   - **VI Advance (GBA):** whoever is in a party (name, level, HP and MP; guests and the other parties marked) and gil.
   - **Tactics Advance (GBA):** the clan's name and level, every unit in the Party screen's order (job, level, HP and MP; the leader by name, the others by number, as the game keeps only the leader's name), clan funds and clan points.
   - **Final Fantasy VII (PS1):** the disc and the place shown in the menu, the party (name, limit level, level, HP and MP), gil; on PARTY, the 16 summon materia and 13 rare materia (Mime, W-Magic, Ultima, the three Master materia ...) owned or equipped by anyone, the 24 Enemy Skills learned on any Enemy Skill materia, every character's Limit Breaks learned, and the chocobos in the stables by name (black and gold marked).
+  - **Final Fantasy VIII (PS1):** the party (name, level, HP; Squall's and Rinoa's names as you typed them), gil, how many kinds of card you hold; on PARTY, the 16 GFs, the 56 kinds of magic anyone holds and all 110 Triple Triad cards.
+  - **Final Fantasy IX (PS1):** the party (name, level, HP and MP, magic stones) and gil.
+  - **Final Fantasy V (Anthology, PS1):** the four (name, job, level, HP and MP; this translation's names: Reina, Bare, Lancer ...) and GP.
+  - **Final Fantasy Origins (PS1):** as Dawn of Souls: in Final Fantasy the four characters (name, class, level, HP, spell charges per level) and gil; in Final Fantasy II the party (name, HP and MP) and gil.
+  - **Final Fantasy Tactics (PS1):** every unit in the roster (name, level, Brave and Faith; guests marked) and how many there are. Not yet: jobs and War Funds.
+  - **Not read yet:** Final Fantasy VI (Anthology) and IV (Chronicles), ticked by hand only: their discs were not available.
   - Before a game is loaded the page says so and shows the hand lists.
-- Ticked by hand, per game: everything else (summons, ships, dragons, jobs, Totema, crystals, the story path; in Final Fantasy VII the chocobo colours bred, the Gold Saucer, the ultimate weapons and the things to get on each disc before they are gone). The lists are written from general knowledge of the games.
+- Ticked by hand, per game: everything else (summons, ships, dragons, jobs, Totema, crystals, the story path; in Final Fantasy VII the chocobo colours bred, the Gold Saucer, the ultimate weapons and the things to get on each disc before they are gone; in VIII the summons that cannot be junctioned; in IX the eidolons, Chocobo Hot and Cold, Stellazzio coins, side games and abilities; in Tactics the jobs, Zodiac Stones and side places). The lists are written from general knowledge of the games.
 - Memory map and how each address was checked: [RAM.md](RAM.md).
 
 ## Screenshots
 On a two-screen handheld (mock-up). Final Fantasy II and III: the party, gil and items were set with the probe. The
 GBA games: IV, V, VI Advance and Tactics Advance from save files, Dawn of Souls from a new game; the NES game and Mystic
-Quest from a new game. Final Fantasy VII: a memory card save from disc 3, written into memory on disc 1.
+Quest from a new game. Final Fantasy VII: a memory card save from disc 3, written into memory on disc 1. Final Fantasy VIII: a memory card save, loaded. Final Fantasy IX: the characters of a memory card save written into a new game. Final Fantasy V (Anthology) and Origins: memory card saves, loaded. Tactics: a new game, with Ramza's name written over the placeholder.
 
 ![Final Fantasy](docs/screenshots/final-fantasy.png) ![Final Fantasy II](docs/screenshots/final-fantasy-ii.png)
 ![Final Fantasy III](docs/screenshots/final-fantasy-iii.png) ![Mystic Quest](docs/screenshots/mystic-quest.png)
 ![Dawn of Souls](docs/screenshots/dawn-of-souls.png) ![Final Fantasy IV Advance](docs/screenshots/final-fantasy-iv-advance.png)
 ![Final Fantasy V Advance](docs/screenshots/final-fantasy-v-advance.png) ![Final Fantasy VI Advance](docs/screenshots/final-fantasy-vi-advance.png)
 ![Final Fantasy Tactics Advance](docs/screenshots/final-fantasy-tactics-advance.png) ![Final Fantasy VII](docs/screenshots/final-fantasy-vii.png)
+![Final Fantasy VIII](docs/screenshots/final-fantasy-viii.png) ![Final Fantasy IX](docs/screenshots/final-fantasy-ix.png)
+![Final Fantasy V (Anthology)](docs/screenshots/final-fantasy-v-anthology.png) ![Final Fantasy Origins](docs/screenshots/final-fantasy-origins.png)
+![Final Fantasy Tactics](docs/screenshots/final-fantasy-tactics.png)
 
 ## Checks
-- `tests/pack_preview.js packs/ff N RAM OUT 620 540` for all ten games: no page errors.
+- `tests/pack_preview.js packs/ff N RAM OUT 620 540` for all seventeen games: no page errors.
 - `tests/old_app_compare.js` against FF Companion 0.3: the hand lists render as in the old app; the live part is new.
 - Every game: values written with `tests/probe.c` and read in the game's own menus, then the same memory shown on the page (RAM.md).
-- Final Fantasy VII was run from disc 1 only; discs 2 and 3 are matched by serial but not run.
+- Final Fantasy VII, VIII and IX were run from disc 1 only; the other discs are matched by serial but not run. Final Fantasy IX's save would not load in the emulator (RAM.md). Tactics was played only to the start of Chapter 1.
 - Each reader against the other games' memory, and against all-zero, all-`FF` and random memory: nothing read.
 
 ## Building

@@ -770,6 +770,65 @@ var FF = (function () {
     ]
   };
 
+  // ------------------------------------------------------------------ Final Fantasy: The 4 Heroes of Light (DS)
+  var HEROES = {
+    party: [['Brandt', 'leaves Horne on his fourteenth birthday'], ['Jusqua', 'his friend'], ['Yunita', 'a girl from Horne'],
+      ['Aire', 'the princess of Horne']],
+    collect: [],
+    places: [],
+    bosses: [],
+    missables: [],
+    tips: [
+      'Every action costs AP; Boost spends a turn to gain AP for a stronger turn later.',
+      'Crowns are the jobs: put one on to change job, and gems make it stronger.',
+      'The bag holds 15 things at a time, shown by the number beside it.'
+    ]
+  };
+
+  // ------------------------------------------------------------------ Final Fantasy Tactics A2: Grimoire of the Rift (DS)
+  var FFTA2 = {
+    party: [['Luso', 'drawn into Ivalice by a book'], ['Cid', 'leader of the clan Luso joins'], ['Adelle', 'a thief who joins Luso']],
+    collect: [],
+    places: [],
+    bosses: [],
+    missables: [],
+    tips: [
+      'Each battle has a Judge\'s law: keep it for a bonus at the end; break it and the clan privilege for that fight is lost.',
+      'Quests are taken at the Pub; their loot turns into new gear at the Bazaar.',
+      'Areas won at the Auction House give the clan bonuses.',
+      'Clan talents grow as quests are done; some quests ask for a talent level.'
+    ]
+  };
+
+  // ------------------------------------------------------------------ Final Fantasy XII: Revenant Wings (DS)
+  var REVENANT = {
+    party: [['Vaan', 'sky pirate'], ['Penelo', 'sky pirate'], ['Kytes', 'Vaan\'s friend'], ['Filo', 'a girl who joins the crew'],
+      ['Llyud', 'an aegyl'], ['Balthier', 'sky pirate'], ['Fran', 'Balthier\'s partner'], ['Basch', 'judge magister'], ['Ashe', 'queen of Dalmasca']],
+    collect: [],
+    places: [],
+    bosses: [],
+    missables: [],
+    tips: [
+      'Melee units beat ranged ones, ranged beat flying, and flying beat melee.',
+      'Menu, Ring of Pacts picks the espers a battle can summon.',
+      'Leaders are melee, ranged or flying: their status page says which, with their weakness and resistance.'
+    ]
+  };
+
+  // ------------------------------------------------------------------ Final Fantasy Crystal Chronicles: Ring of Fates (DS)
+  var RINGFATES = {
+    party: [['Yuri', 'a Clavat boy'], ['Chelinka', 'his twin sister'], ['Alhanalem', 'joins on the way'], ['Meeth', 'joins on the way'],
+      ['Gnash', 'joins on the way']],
+    collect: [],
+    places: [],
+    bosses: [],
+    missables: [],
+    tips: [
+      'Spells are cast from magicite picked up on the way; cast on one spot together they join into a stronger spell.',
+      'Story Mode, Multiplay and the Mog Trader are on the title menu.'
+    ]
+  };
+
   var GAMES = {
     1: { title: 'Final Fantasy II (SNES)', short: 'FF II', system: 'SNES', checked: false,
          parts: [renamed(FF4, FF4_SNES_NAMES)] },
@@ -798,7 +857,11 @@ var FF = (function () {
     17: { title: 'Final Fantasy IV (Chronicles)', short: 'FF IV', system: 'PS1', checked: false, parts: [FF4] },
     18: { title: 'Final Fantasy III (DS)', short: 'FF III', system: 'DS', checked: false, parts: [FF3DS] },
     19: { title: 'Crystal Chronicles: Echoes of Time', short: 'EoT', system: 'DS', checked: false, parts: [FFCC_EOT] },
-    20: { title: 'Final Fantasy Fables: Chocobo Tales', short: 'Fables', system: 'DS', checked: false, parts: [FABLES] }
+    20: { title: 'Final Fantasy Fables: Chocobo Tales', short: 'Fables', system: 'DS', checked: false, parts: [FABLES] },
+    21: { title: 'Final Fantasy: The 4 Heroes of Light', short: '4 Heroes', system: 'DS', checked: false, parts: [HEROES] },
+    22: { title: 'Final Fantasy Tactics A2: Grimoire of the Rift', short: 'FFTA2', system: 'DS', checked: false, parts: [FFTA2] },
+    23: { title: 'Final Fantasy XII: Revenant Wings', short: 'RW', system: 'DS', checked: false, parts: [REVENANT] },
+    24: { title: 'Crystal Chronicles: Ring of Fates', short: 'RoF', system: 'DS', checked: false, parts: [RINGFATES] }
   };
 
   return { GAMES: GAMES, renamed: renamed };

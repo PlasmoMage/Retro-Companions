@@ -1,6 +1,6 @@
 # Final Fantasy pack: memory notes
 
-All twenty games are read live (`live.js`); what is not read stays a checklist ticked by hand.
+All twenty-four games are read live (`live.js`); what is not read stays a checklist ticked by hand.
 
 The addresses below were mapped for this pack with `tests/probe.c` on the USA ROMs (Rev 1 for the SNES games): write a value with
 `poke`, open the game's own menu, and read what it shows. Nothing was copied from other notes or the ROM; some fan notes
@@ -168,6 +168,58 @@ game's own screens read it there. The same address after a second boot.
 | `A33F8` | Play time in seconds (u32), as last saved | 80002 = 22:13:22, as on the file screen; it does not count up while playing |
 | `A33FC` | The player's name (UTF-16, 0 ends) | Mitch; on the title screen it holds CHOCO with no play time |
 | `A349C` | Pop-Up Duel cards held, one bit each, 16 bytes | 122 bits set, and the Cards screen says 122/122; clearing `A349E` made it 114/122 |
+
+## Final Fantasy: The 4 Heroes of Light (DS, USA): game code `BFXE`, header `4HEROSLIGHT`
+
+Checked with the user's save (an early one: Brandt alone, level 1, 0 gold). `DC6B0` holds the cartridge save as it is
+laid out on the card (8151 of its first 8192 bytes equal to the save file). States saved after the save is loaded
+would not load again in the probe, so every check starts from the title screen and loads the save.
+
+| Offset | What | How it was checked |
+|---|---|---|
+| `DC782` | The heroes, 0x128 bytes each (Yunita, Brandt, Jusqua, Aire): +00 HP, +02 most HP, +0A name (UTF-16, 0 ends) | Brandt HP 30/30 on the field; 17 written to +00 showed HP 17, 80 written to +02 showed 80 after the slash |
+| `DE18C` | Gold (u32) | 1420 zero words near the save each written with a different number; the gold box on the X menu showed 2182, the one written here |
+
+The level was not found (no byte in Brandt's record changed the Lv. 1 on the field), so it is not shown.
+
+## Final Fantasy Tactics A2: Grimoire of the Rift (DS, USA): game code `A6FE`, header `FFTA2-NA`
+
+Checked with the user's save (slot 1: Luso Lv 23, clan Gully, 13 members). Letters: A-Z from 0x02, a-z from 0x1C, 0 ends.
+
+| Offset | What | How it was checked |
+|---|---|---|
+| `12B0B8` | The clan's name | Gully, as on the clan screen |
+| `12B0CC` | The units in roster order, 0x11C bytes each (level 0: no unit): +00 a typed name (Luso's), +59 who (1 Luso, 2 Cid, 3 Adelle, 4 Hurdy, 5 Vaan, 6 Penelo, 9 Illua, 18 Ewen, 19 Lennart; recruits have other numbers), +5D roster number, +6E level, +88 HP, +8A most HP, +8C MP, +8E most MP | The 13 levels, HPs and Luso's MP 0/128 as on the units' pages (paged with R); 356 written to Luso's HP showed 356/262 |
+| `12D6FC` | Gil (u32), then clan points (u32), then the four talents (Negotiation, Aptitude, Teamwork, Adaptability, a byte each) | 7552 gil, 1861 CP, talents 73, 99, 81, 99, as on the clan screen |
+
+The other units keep stray bytes where Luso's name is, so a name counts only when it reads as letters. Recruits the
+companion has no name for show as Clan member. Jobs were not mapped: writing the bytes that looked like a job
+changed the page in ways that did not fit, so no job is shown.
+
+## Final Fantasy XII: Revenant Wings (DS, USA): game code `AXFE`, header `FFXIIREWINGS`
+
+Checked with the user's save (Clan Galbana, chapter 10, 1,174,255 gil, every leader at level 99).
+
+| Offset | What | How it was checked |
+|---|---|---|
+| `73618` | Gil (u32) | 1174255, as on the load screen; the only place in memory with that number. No in-game screen after loading shows gil, so it was not written and read back |
+| `73624` | The clan's name (ASCII, 0 ends) | Galbana, as on the load screen |
+| `73644` | The leaders who have joined (u16 each, 0 ends): 1 Vaan, 2 Penelo, 3 Balthier, 4 Fran, 5 Kytes, 6 Filo, 7 Llyud, 8 Basch, 9 Ashe | 1, 2, 5, 6, 7, 3, 4, 8, 9: the order the Equip pages show when paged with the arrow. Writing it on the airship did not change the menu already built, so the match is by order only |
+
+Levels and HP are worked out from experience and gear (the experience is stored, at `6CECC` on, 0x30 bytes apart,
+but capped differently for each leader), so they are not shown.
+
+## Final Fantasy Crystal Chronicles: Ring of Fates (DS, USA): game code `AFXE`, header `FFCC ROF`
+
+Checked with the user's save (file 1: Lv 27/26/27/29). The game code is the same as Tactics Advance's on the GBA; the
+system tells them apart.
+
+| Offset | What | How it was checked |
+|---|---|---|
+| `12F19C` | The party, 0x9A4 bytes each (no name: no one): +00 HP, +0A SP, +0C most SP, +0E level, +984 name (ASCII, 0 ends) | Yuri, Alhanalem, Gnash, Meeth with levels 27, 26, 27, 29 as on the load screen; HP 256, 224, 251, 274 as on the field; Yuri's SP 228/228 and level 27 on the START menu |
+| `131820` | Gil (u32) | 4410 on the START menu; writing its low byte showed 4403 (`12648C` and `12BA58` hold the same number: writing them changed nothing) |
+
++04 holds a most HP smaller than the HP for Gnash (229 against 251): it is worked out with the gear, so it is not shown.
 
 ## Final Fantasy VIII (PS1, USA): serials `SLUS-00892`, `SLUS-00908`, `SLUS-00909`, `SLUS-00910`
 

@@ -1,9 +1,9 @@
 {
   "id": "ff",
   "name": "FF Companion",
-  "about": "Twenty Final Fantasy games (USA): NES Final Fantasy; SNES II, III and Mystic Quest; GBA Dawn of Souls, IV, V and VI Advance and Tactics Advance; PS1 VII, VIII, IX, Tactics, Origins, and V and VI (Anthology) and IV (Chronicles); DS III, Crystal Chronicles: Echoes of Time and Fables: Chocobo Tales. Party, story path place by place, boss tips. All twenty read live: party, levels, HP and MP, gil; story items, espers, key items, coins, materia, Enemy Skills, Limit Breaks, chocobos, GFs, magic, cards, Tactics units and jobs, Pop-Up Duel cards where the game keeps them. The rest is ticked by hand.",
+  "about": "Twenty-four Final Fantasy games (USA): NES Final Fantasy; SNES II, III and Mystic Quest; GBA Dawn of Souls, IV, V and VI Advance and Tactics Advance; PS1 VII, VIII, IX, Tactics, Origins, and V and VI (Anthology) and IV (Chronicles); DS III, The 4 Heroes of Light, Tactics A2, XII: Revenant Wings, Crystal Chronicles: Echoes of Time and Ring of Fates, and Fables: Chocobo Tales. Party, story path place by place, boss tips. All twenty-four read live: party, levels, HP and MP, gil; story items, espers, key items, coins, materia, Enemy Skills, Limit Breaks, chocobos, GFs, magic, cards, Tactics units and jobs, clan points and talents, Pop-Up Duel cards where the game keeps them. The rest is ticked by hand.",
   "appId": "com.plasmomage.ffcompanion",
-  "version": "0.9",
+  "version": "1.0",
   "keystore": "ffcompanion",
   "agent": "FFCompanion",
   "filePrefix": "f",
@@ -38,6 +38,10 @@
     { "id": 17, "system": "psx", "serial": "SLUS-01360", "name": "Final Fantasy Chronicles: Final Fantasy IV (PS1, USA)" },
     { "id": 18, "system": "nds", "code": "AFFE", "header": "FF3", "name": "Final Fantasy III (DS, USA)" },
     { "id": 19, "system": "nds", "code": "CFIE", "header": "FFCC EOT", "name": "Final Fantasy Crystal Chronicles: Echoes of Time (DS, USA)" },
-    { "id": 20, "system": "nds", "code": "AEHE", "header": "CHOCOBOTALES", "name": "Final Fantasy Fables: Chocobo Tales (DS, USA)" }
+    { "id": 20, "system": "nds", "code": "AEHE", "header": "CHOCOBOTALES", "name": "Final Fantasy Fables: Chocobo Tales (DS, USA)" },
+    { "id": 21, "system": "nds", "code": "BFXE", "header": "4HEROSLIGHT", "name": "Final Fantasy: The 4 Heroes of Light (DS, USA)" },
+    { "id": 22, "system": "nds", "code": "A6FE", "header": "FFTA2-NA", "name": "Final Fantasy Tactics A2: Grimoire of the Rift (DS, USA)" },
+    { "id": 23, "system": "nds", "code": "AXFE", "header": "FFXIIREWINGS", "name": "Final Fantasy XII: Revenant Wings (DS, USA)" },
+    { "id": 24, "system": "nds", "code": "AFXE", "header": "FFCC ROF", "name": "Final Fantasy Crystal Chronicles: Ring of Fates (DS, USA)" }
   ]
 }

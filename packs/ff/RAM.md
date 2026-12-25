@@ -1,6 +1,6 @@
 # Final Fantasy pack: memory notes
 
-All twenty-four games are read live (`live.js`); what is not read stays a checklist ticked by hand.
+All twenty-five games are read live (`live.js`); what is not read stays a checklist ticked by hand.
 
 The addresses below were mapped for this pack with `tests/probe.c` on the USA ROMs (Rev 1 for the SNES games): write a value with
 `poke`, open the game's own menu, and read what it shows. Nothing was copied from other notes or the ROM; some fan notes
@@ -168,6 +168,20 @@ game's own screens read it there. The same address after a second boot.
 | `A33F8` | Play time in seconds (u32), as last saved | 80002 = 22:13:22, as on the file screen; it does not count up while playing |
 | `A33FC` | The player's name (UTF-16, 0 ends) | Mitch; on the title screen it holds CHOCO with no play time |
 | `A349C` | Pop-Up Duel cards held, one bit each, 16 bytes | 122 bits set, and the Cards screen says 122/122; clearing `A349E` made it 114/122 |
+
+## Final Fantasy IV (DS, USA): game code `YF4E`, header `FF4`
+
+Checked with the user's save (slot 1: Tower of Babil, Cecil and Rosa Lv 33, Kain and Rydia Lv 32, Yang Lv 22, 111148 gil).
+
+| Offset | What | How it was checked |
+|---|---|---|
+| `D6140` | One record per character, 0x1C0 bytes, by number (0 Cecil as Dark Knight, 1 Cecil as Paladin, 2 Kain, 3 Rosa, 4 and 5 Rydia, 6 Tellah, 7 Porom, 8 Palom, 9 Edward, 10 Yang, 11 Cid, 12 Edge, 13 FuSoYa, 14 Golbez): +04 level, +0E most HP, +10 HP, +18 MP, +1C most MP | Cecil: 42 written to +04 showed Lv 42; 1001 to +0E showed 1001/1001; 512 to +10 showed 512/1918; 10 to +18 showed MP 10. +1C equals most MP on the X menu for all five, but writing it changed nothing (the game works it out again) |
+| `D60D0` | Who is in the party, 0x14 bytes a place: +00 number, +01 level, then HP and MP as saved | Rydia, Yang, Cecil, Kain, Rosa, as on the X menu. Writing it changed nothing on the menu; a quicksave wrote it again from the live party, so it follows the last save |
+| `D8288` | Gil (u32) | 111148 on the X menu; writing its low byte showed 111153 (`D6134` and `139050` hold copies: writing them changed nothing) |
+
+The party list the X menu reads was not found (no list of the five numbers in memory, and no party flag in the records),
+so the companion shows the party as last saved, with each one's level, HP and MP as they are now. At the title screen
+the list is all zeros; the companion then reads nothing.
 
 ## Final Fantasy: The 4 Heroes of Light (DS, USA): game code `BFXE`, header `4HEROSLIGHT`
 

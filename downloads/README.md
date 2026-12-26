@@ -10,7 +10,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.1.apk](castlevania-companion/Castlevania-Companion-0.1.apk) |
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
 | Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.9.apk](final-fantasy-companion/Final-Fantasy-Companion-0.9.apk) |
-| Metroid Companion (NES, SNES, GB, GBA, DS; six games read live) | `metroid-companion/` | [Metroid-Companion-0.2.apk](metroid-companion/Metroid-Companion-0.2.apk) |
+| Metroid Companion (NES, SNES, GB, GBA, DS; six games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.3.apk](metroid-companion/Metroid-Companion-0.3.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | Retired, use Zelda Companion ([moving saves](#moving-from-zelda-gbc-companion-to-zelda-companion)); last: [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
@@ -113,6 +113,18 @@ version (no EXPORT SAVES), and keeps working as it is. They install side by side
   NAME being the ROM's file name without its extension. The battery save is the cartridge's own memory, the same bytes
   in both apps. States don't carry over (the two apps build SameBoy differently); ticks and settings don't either.
 
+## Metroid Companion: version 0.3
+Checklists for the Metroid games the app doesn't play. Android 7.0 or newer, arm64. Installs over 0.2.
+
+- **Checklists (no ROM):** Metroid Prime and Prime 2: Echoes (GameCube), Prime 3: Corruption and Other M (Wii),
+  Federation Force and Samus Returns (3DS), Dread, Prime Remastered and Prime 4: Beyond (Switch): areas, bosses,
+  artifacts, keys and equipment, ticked by hand ([mtcl](../packs/mtcl/README.md)). Some lists are short for now.
+- The six games read live are as in 0.2.
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Metroid-Companion-0.3.apk: `9b4e481e668a04d76f7f75e5e2bfef3a000c073df614c68e89d0fa207e66b38a`
+Signing certificate SHA-256: `213ce88aa3f2c65fa6bdc5eec2b9a74128c36bf3ee25edd2dd8f6b229b12e269`
+
 ## Metroid Companion: version 0.2
 Three more games read live: six in all. Android 7.0 or newer, arm64. Installs over 0.1.
 
@@ -123,7 +135,7 @@ Three more games read live: six in all. Android 7.0 or newer, arm64. Installs ov
 - **DS:** Metroid Prime Hunters: energy, energy tanks, missiles and capacity. Bosses, the six rival hunters, the
   weapons and the eight Octoliths are ticked by hand.
 - Bosses ticked by hand in all six games, with tips for each.
-- Not read yet: Metroid II's items, Prime Hunters' weapons, Octoliths and Universal Ammo. Still to come: checklists.
+- Not read yet: Metroid II's items, Prime Hunters' weapons, Octoliths and Universal Ammo. Still to come: checklists (in 0.3).
 - Test build: checked on a computer with the games (`tests/probe.c`), not yet on a handheld.
 
 SHA-256 of Metroid-Companion-0.2.apk: `ef56873c28a4c378dad12327e3f42981b1cb328115389f394b53c7321363fbaa`

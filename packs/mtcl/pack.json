@@ -1,0 +1,20 @@
+{
+  "id": "mtcl",
+  "name": "Metroid Checklists",
+  "about": "Hand-ticked checklists for the Metroid games the app doesn't play: Metroid Prime, Prime 2: Echoes, Prime 3: Corruption, Other M, Federation Force, Samus Returns, Dread, Prime Remastered and Prime 4: Beyond. No ROM needed.",
+  "version": "0.1",
+  "scripts": ["data.js", "game.js"],
+  "writesMemory": false,
+  "checklist": true,
+  "games": [
+    { "id": 1, "system": "checklist", "name": "Metroid Prime", "label": "GameCube", "year": 2002 },
+    { "id": 2, "system": "checklist", "name": "Metroid Prime 2: Echoes", "label": "GameCube", "year": 2004 },
+    { "id": 3, "system": "checklist", "name": "Metroid Prime 3: Corruption", "label": "Wii", "year": 2007 },
+    { "id": 4, "system": "checklist", "name": "Metroid: Other M", "label": "Wii", "year": 2010 },
+    { "id": 5, "system": "checklist", "name": "Metroid Prime: Federation Force", "label": "3DS", "year": 2016 },
+    { "id": 6, "system": "checklist", "name": "Metroid: Samus Returns", "label": "3DS", "year": 2017 },
+    { "id": 7, "system": "checklist", "name": "Metroid Dread", "label": "Switch", "year": 2021 },
+    { "id": 8, "system": "checklist", "name": "Metroid Prime Remastered", "label": "Switch", "year": 2023 },
+    { "id": 9, "system": "checklist", "name": "Metroid Prime 4: Beyond", "label": "Switch", "year": 2025 }
+  ]
+}

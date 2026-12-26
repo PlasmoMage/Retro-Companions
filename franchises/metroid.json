@@ -2,11 +2,11 @@
   "name": "Metroid Companion",
   "tagline": "Fan-made and unofficial",
   "appId": "com.plasmomage.metroidcompanion",
-  "version": "0.2",
+  "version": "0.3",
   "keystore": "metroidcompanion",
   "agent": "MetroidCompanion",
   "icon": "metroid-icon",
-  "packs": ["metroid"],
+  "packs": ["metroid", "mtcl"],
   "systems": ["nes", "snes", "gba", "nds", "gb"],
   "theme": "neon"
 }

@@ -3,7 +3,7 @@
 Part of [Retro Companions](../../README.md). Game pack: this folder. It is the pack of **Metroid Companion** (the
 franchise app, `franchises/metroid.json`, first in 0.1) and of the one app.
 
-**Metroid Companion 0.2**: [download Metroid-Companion-0.2.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/metroid-companion/Metroid-Companion-0.2.apk) (also in `downloads/metroid-companion/`). Android 7.0 or newer, arm64.
+**Metroid Companion 0.3**: [download Metroid-Companion-0.3.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/metroid-companion/Metroid-Companion-0.3.apk) (also in `downloads/metroid-companion/`). Android 7.0 or newer, arm64.
 
 A companion for six Metroid games (USA), read live from the game as you play:
 
@@ -51,6 +51,6 @@ that RAM from the NES core's memory map (`native/l2core.c`).
 - Metroid Prime Hunters: the weapons and Octoliths were not found in memory, so they are ticked by hand; Universal
   Ammo is not read (see RAM.md). Checked on Rev 1, on Celestial Archives only.
 - Bosses are ticked by hand in all six games. Super Metroid's Speed Booster bit is the only item not seen on screen.
-- Still to come in this app (the plan's MT-3): checklists for the games no emulator here plays.
+- The games no emulator here plays have checklists in [mtcl](../mtcl/README.md) (from Metroid Companion 0.3).
 
 Fan-made and not affiliated with Nintendo. No game files are included: you use your own.

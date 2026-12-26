@@ -76,7 +76,7 @@ On hold since Retro Companions 0.9 (packs as in that build). When it is picked u
 | zcl | — | 0.1 | new: checklists for twelve Zelda games (GameCube, Wii, 3DS, Switch) |
 | ff | 0.3 | 1.1 | twenty-five games, all read live (PS1 VII, VIII, IX, Tactics, Origins, Anthology's V and VI, Chronicles' IV; DS III, IV, Echoes of Time, Chocobo Tales, 4 Heroes of Light, Tactics A2, Revenant Wings, Ring of Fates added): party, gil; story items, espers, key items, coins, the clan, materia, Enemy Skills, Limit Breaks, chocobos, GFs, magic, cards, Tactics units, jobs and War Funds, clans and talents where kept |
 | ffcl | — | 0.1 | new: checklists for Crystal Chronicles, The Crystal Bearers, X, X-2, XII, XIII, XIII-2, Lightning Returns, Type-0 HD, XV, VII Remake, XVI, VII Rebirth |
-| metroid | — | 0.1 | new: Metroid (NES), Metroid II (GB), Super Metroid (SNES) read live |
+| metroid | — | 0.2 | new: Metroid (NES), Metroid II (GB), Super Metroid (SNES), Fusion and Zero Mission (GBA), Prime Hunters (DS) read live |
 
 Also waiting in the app itself: the NES region list's 6000-7FFF from the core's memory map (from Metroid Companion
 0.1; cart RAM without a battery). The N64 and PSP cores (steps 9-11) are in the code and `app/pack.json` lists both
@@ -212,7 +212,7 @@ Each line is one session; its prompt has the same label in `PROMPTS_FRANCHISES.m
    **FF-3** VII · **FF-4** VIII, IX · **FF-5** Tactics, Anthology, Origins, Chronicles · **FF-6** the DS games ·
    **FF-7** checklists (including the GameCube and Wii games), then retire FF Companion. Done: FF-1 (Final Fantasy Companion 0.1; Final Fantasy II and III live), FF-2 (Final Fantasy Companion 0.2, PR #20; the NES game, Mystic Quest and the five GBA games live), FF-3 (Final Fantasy Companion 0.3, PR #22; Final Fantasy VII live; discs 2 and 3 not run), FF-4 (Final Fantasy Companion 0.4; VIII and IX live; other discs not run, IX's save does not load in the emulator), FF-5 (Final Fantasy Companion 0.5: PR #23, then PR #24 with Anthology's VI, Chronicles' IV and Tactics jobs and War Funds; VI's espers not checked on screen); FF-6 in part (Final Fantasy Companion 0.6, PR #25: III (DS), Echoes of Time, Chocobo Tales live; then Final Fantasy Companion 0.7 in the same PR: 4 Heroes of Light, Tactics A2, Revenant Wings, Ring of Fates live; then Final Fantasy Companion 0.8, PR #26: IV (DS) live. FF-6 done); FF-7 (Final Fantasy Companion 0.9, PR #26: ffcl checklists for thirteen games; FF Companion retired with no new version, saves movable with root only). Final Fantasy done
 7. **MT-1** Metroid app: Metroid, Metroid II, Super Metroid · **MT-2** Fusion, Zero Mission, Prime Hunters ·
-   **MT-3** checklists (including the GameCube, Wii and 3DS games). Done: MT-1 (Metroid Companion 0.1, PR #27; Metroid II's items ticked by hand until a later save settles D045's bits)
+   **MT-3** checklists (including the GameCube, Wii and 3DS games). Done: MT-1 (Metroid Companion 0.1, PR #27; Metroid II's items ticked by hand until a later save settles D045's bits), MT-2 (Metroid Companion 0.2, PR #27: Fusion and Zero Mission live; Prime Hunters energy, tanks and missiles live, weapons and Octoliths by hand). Metroid Prime Pinball (DS) ROM supplied but not in the plan
 8. **K-1** Kirby app: Adventure, Dream Land 1-2, Super Star, Dream Land 3 · **K-2** GBA and DS games ·
    **K-3** checklists (including the GameCube, Wii and 3DS games)
 

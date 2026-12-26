@@ -77,12 +77,13 @@ On hold since Retro Companions 0.9 (packs as in that build). When it is picked u
 | ff | 0.3 | 1.1 | twenty-five games, all read live (PS1 VII, VIII, IX, Tactics, Origins, Anthology's V and VI, Chronicles' IV; DS III, IV, Echoes of Time, Chocobo Tales, 4 Heroes of Light, Tactics A2, Revenant Wings, Ring of Fates added): party, gil; story items, espers, key items, coins, the clan, materia, Enemy Skills, Limit Breaks, chocobos, GFs, magic, cards, Tactics units, jobs and War Funds, clans and talents where kept |
 | ffcl | — | 0.1 | new: checklists for Crystal Chronicles, The Crystal Bearers, X, X-2, XII, XIII, XIII-2, Lightning Returns, Type-0 HD, XV, VII Remake, XVI, VII Rebirth |
 | metroid | — | 0.4 | new: Metroid (NES), Metroid II (GB), Super Metroid (SNES), Fusion and Zero Mission (GBA), Prime Hunters (DS) read live; 0.3: Metroid II items, Hunters weapons, Universal Ammo and artifacts; 0.4: Metroid Prime Pinball (DS) score and balls |
+| kirby | — | 0.1 | new: Kirby's Dream Land 3 (SNES) read live (percentage, Heart Stars, levels open); Kirby Super Star (SNES), Kirby's Adventure (NES), Kirby's Dream Land 1-2 (GB) ticked by hand |
 | mtcl | — | 0.2 | new: checklists for Metroid Prime, Prime 2, Prime 3, Other M, Federation Force, Samus Returns, Dread, Prime Remastered, Prime 4: Beyond; 0.2: lists filled in from the user's guides |
 
 Also waiting in the app itself: the NES region list's 6000-7FFF from the core's memory map (from Metroid Companion
 0.1; cart RAM without a battery). The N64 and PSP cores (steps 9-11) are in the code and `app/pack.json` lists both
 systems, but no Retro Companions build has them yet. Nor the PS1 memory card (`pcsx_rearmed_memcard1`) and the Genesis fixes
-(American console, palette after a state load) from Castlevania Companion 0.1.
+(American console, palette after a state load) from Castlevania Companion 0.1. Nor the SNES address space of 0x60000 with cartridge RAM (an SA-1's BW-RAM) at 0x20000 (`native/bsnes_patch.py`, from Kirby Companion 0.1; the kirby pack needs it).
 
 ## The games
 
@@ -181,9 +182,9 @@ Status: **done** (a pack exists), **now** (its system is in the app; Game Boy an
 
 | Games | System | Status |
 |---|---|---|
-| Kirby's Dream Land, Dream Land 2 | GB | now |
-| Kirby's Adventure | NES | now |
-| Kirby Super Star, Kirby's Dream Land 3 | SNES | now |
+| Kirby's Dream Land, Dream Land 2 | GB | done (by hand; Dream Land 2 waits for a full save) |
+| Kirby's Adventure | NES | done (by hand; waits for a save) |
+| Kirby Super Star, Kirby's Dream Land 3 | SNES | done (Dream Land 3 live; Super Star by hand, waits for a save with progress) |
 | Nightmare in Dream Land, The Amazing Mirror | GBA | now |
 | Canvas Curse, Squeak Squad, Super Star Ultra, Mass Attack | DS | now |
 | Kirby 64: The Crystal Shards | N64 | N64 |
@@ -216,7 +217,7 @@ Each line is one session; its prompt has the same label in `PROMPTS_FRANCHISES.m
 7. **MT-1** Metroid app: Metroid, Metroid II, Super Metroid · **MT-2** Fusion, Zero Mission, Prime Hunters ·
    **MT-3** checklists (including the GameCube, Wii and 3DS games). Done: MT-1 (Metroid Companion 0.1, PR #27; Metroid II's items ticked by hand until a later save settles D045's bits), MT-2 (Metroid Companion 0.2, PR #27: Fusion and Zero Mission live; Prime Hunters energy, tanks and missiles live, weapons and Octoliths by hand). MT-3 (Metroid Companion 0.3, PR #27: mtcl checklists for nine games; some lists short, noted in the pack). Metroid done. MT-4 (user's saves): Metroid Companion 0.4, PR #28: Metroid II items and beam, Hunters weapons, Universal Ammo and artifacts read live; Hunters Octoliths still by hand; GameFAQs guides refuse automated reads, so the short mtcl lists wait for guide text supplied as files; the Federation Force link was a wiki (not used); the second Hunters ROM was the Korean release (not used). Metroid Prime Pinball (DS) ROM supplied but not in the plan. MT-5 (the user's guides and request): Metroid Companion 0.5, PR #28: Prime Pinball read live (score and balls; artifacts, tables and bosses by hand, its artifact count not found), mtcl 0.2 with Prime 2/3/4, Samus Returns and Dread lists checked against the user's GameFAQs guides; Federation Force and the missile expansions one by one still not listed
 8. **K-1** Kirby app: Adventure, Dream Land 1-2, Super Star, Dream Land 3 · **K-2** GBA and DS games ·
-   **K-3** checklists (including the GameCube, Wii and 3DS games)
+   **K-3** checklists (including the GameCube, Wii and 3DS games). Done: K-1 (Kirby Companion 0.1, PR #29: Dream Land 3 read live from its SA-1 BW-RAM, with the user's save; Super Star, Adventure and Dream Land 1-2 ticked by hand. No saves with progress for Adventure and Super Star; the Dream Land 2 save supplied is 228 bytes short and could not be cross-checked; Dream Land has no save. The user's .sps file is a Nightmare in Dream Land save, for K-2; a Kirby 64 save came without its ROM)
 
 **Newer cores** (then each franchise gets a session for its games on that system)
 

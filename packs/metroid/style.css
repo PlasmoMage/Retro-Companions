@@ -1,0 +1,15 @@
+/* Metroid pack: energy tanks, ammo meters and equipment pills. Class names start with t so they leave the shell's alone;
+   colours come from the page's theme (assets/themes.css). */
+.tg{--ac:var(--orange)}
+.tg h3{color:var(--ac)}.tg .tr{color:var(--dim);font-weight:400;float:right}
+.tbig{font-size:26px;font-weight:700}
+.tlife{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ttanks{display:flex;flex-wrap:wrap;gap:3px}
+.ttank{display:inline-block;width:14px;height:14px;border:2px solid var(--ac);border-radius:2px}
+.ttank.on{background:var(--ac)}
+.tchips{display:flex;flex-wrap:wrap;gap:5px}
+.tpill{display:inline-block;padding:6px 9px;border-radius:6px;border:1px solid var(--line);color:var(--mute);font-weight:600;font-size:13px}
+.tpill.on{background:var(--ac);border-color:var(--ac);color:var(--on-hue)}
+.tpill.on.off{background:transparent;color:var(--fg);border-style:dashed}
+.tmeter{display:block;height:8px;background:var(--track);border-radius:4px;overflow:hidden;margin-top:4px}.tmeter b{display:block;height:100%;background:var(--ac)}
+.tcount{margin-top:8px}.tcount .t{display:flex;justify-content:space-between;font-size:14px}.tcount .t b{white-space:nowrap}

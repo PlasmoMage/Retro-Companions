@@ -15,7 +15,7 @@ Each franchise app has its own application id, so it installs next to Retro Comp
 | [castlevania.json](castlevania.json) | Castlevania Companion | `com.plasmomage.castlevaniacompanion` | castlevania, cvcl | NES, SNES, Genesis, GBA, DS, PS1, GB | Gothic Classic |
 | [zelda.json](zelda.json) | Zelda Companion | `com.plasmomage.zeldacompanion` | zelda, zcl | NES, SNES, GBA, DS, GB | Arcane Grimoire |
 | [finalfantasy.json](finalfantasy.json) | Final Fantasy Companion | `com.plasmomage.finalfantasycompanion` | ff | NES, SNES, GBA, DS, PS1, GB | Arcane Grimoire |
-| [metroid.json](metroid.json) | Metroid Companion | `com.plasmomage.metroidcompanion` | metroid (not a pack yet) | NES, SNES, GBA, DS, GB | Arcade Neon |
+| [metroid.json](metroid.json) | Metroid Companion | `com.plasmomage.metroidcompanion` | metroid, mtcl | NES, SNES, GBA, DS, GB | Arcade Neon |
 | [kirby.json](kirby.json) | Kirby Companion | `com.plasmomage.kirbycompanion` | kirby (not a pack yet) | NES, SNES, GBA, DS, GB | Retro Pixel |
 
 Released: Mega Man Companion 0.11 ([downloads](../downloads/README.md#mega-man-companion-version-011)). The others are not released yet. The systems are the ones of each series' games that the one app can already play
@@ -45,7 +45,8 @@ always wins. The all-in-one app starts in Modern Slate.
 Icons: the project owner supplies each app's icon (no publisher logos or character art). Until then the build uses the
 one app's icon. Mega Man Companion's (0.2 on) is `megaman-icon/`, drawn from plain shapes (a life bar, a charged shot,
 a bolt) by `tools/megaman_icon.py`; Zelda Companion's is `zelda-icon/`, drawn the same way (a sword, three hearts, a key)
-by `tools/zelda_icon.py`. Final Fantasy Companion's `finalfantasy-icon/` is FF Companion's icon (`packs/ff/res`, supplied by
+by `tools/zelda_icon.py`; Metroid Companion's is `metroid-icon/` (a missile, a planet, energy tanks) by
+`tools/metroid_icon.py`. Final Fantasy Companion's `finalfantasy-icon/` is FF Companion's icon (`packs/ff/res`, supplied by
 the project owner). Replace a folder to change it.
 
 ## Building

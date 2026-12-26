@@ -122,7 +122,13 @@ struct sysdesc { const char *name; uint32_t space; struct region r[NREGION]; int
 static const struct sysdesc SYSTEMS[] = {
   { "snes", 0x20000, { { 0x00000, 0x20000, RETRO_MEMORY_SYSTEM_RAM, 0 } } },           /* work RAM, 7E0000 - 7FFFFF */
   { "nes",  0x10000, { { 0x0000, 0x0800, RETRO_MEMORY_SYSTEM_RAM, 0 },                  /* the CPU's address space */
-                       { 0x6000, 0x2000, RETRO_MEMORY_SAVE_RAM, 0 } } },                 /* cartridge RAM (battery carts) */
+                       { 0x6000, 0x2000, RETRO_MEMORY_SAVE_RAM, 0 },                     /* cartridge RAM (battery carts) */
+                       /* cartridge RAM without a battery (Metroid keeps Samus's items there): where the core's memory
+                        * map puts it, in its 1 KB pieces; on a battery cart these are the same bytes as above */
+                       { 0x6000, 0x400, MAPPED, 0x6000 }, { 0x6400, 0x400, MAPPED, 0x6400 },
+                       { 0x6800, 0x400, MAPPED, 0x6800 }, { 0x6C00, 0x400, MAPPED, 0x6C00 },
+                       { 0x7000, 0x400, MAPPED, 0x7000 }, { 0x7400, 0x400, MAPPED, 0x7400 },
+                       { 0x7800, 0x400, MAPPED, 0x7800 }, { 0x7C00, 0x400, MAPPED, 0x7C00 } } },
   { "gba",  0x48000, { { 0x00000, 0x08000, MAPPED, 0x03000000 },                         /* IWRAM */
                        { 0x08000, 0x40000, MAPPED, 0x02000000 } } },                     /* EWRAM */
   { "nds",  0x400000, { { 0x000000, 0x400000, RETRO_MEMORY_SYSTEM_RAM, 0 } } },          /* main RAM, 02000000 - 023FFFFF */

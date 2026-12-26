@@ -80,9 +80,13 @@ Test build: checked on a computer, not yet on a handheld.
 | Digimon World | Digimon World 1, 2 and 3, Digimon Digital Card Battle (PS1, USA) | Live: [packs/digimon](../packs/digimon/README.md) |
 | Resident Evil | Resident Evil 2, Leon's disc (PS1, USA) | Live: [packs/re](../packs/re/README.md) |
 | Zelda | The Legend of Zelda, Zelda II (NES), A Link to the Past (SNES), Link's Awakening DX, Oracle of Ages, Oracle of Seasons (GBC); USA | Live: [packs/zelda](../packs/zelda/README.md) |
+| Metroid | Metroid (NES), Metroid II (GB), Super Metroid (SNES), Metroid Fusion and Zero Mission (GBA), Metroid Prime Hunters (DS); USA | Live: [packs/metroid](../packs/metroid/README.md), built into Metroid Companion; the one app gets it once the pack is in the catalog |
 
 ## Versions
 
+- **NES cartridge RAM without a battery** (in Metroid Companion 0.1; the next builds of the other apps get it): the
+  app reads 6000-7FFF from the NES core's memory map too, so games like Metroid that keep their state there are read.
+  Battery games read the same bytes as before.
 - **Fixes** (in Castlevania Companion 0.1; the next Retro Companions and Mega Man Companion builds get them): PS1 games
   had no memory card, because PCSX ReARMed's `pcsx_rearmed_memcard1` option was never set, so they could not save in the
   game; slot 1 now holds a card kept as the game's save (`.srm`), slot 2 none. Genesis: clownmdemu runs as an American

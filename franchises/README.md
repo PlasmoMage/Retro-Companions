@@ -15,7 +15,7 @@ Each franchise app has its own application id, so it installs next to Retro Comp
 | [castlevania.json](castlevania.json) | Castlevania Companion | `com.plasmomage.castlevaniacompanion` | castlevania, cvcl | NES, SNES, Genesis, GBA, DS, PS1, GB | Gothic Classic |
 | [zelda.json](zelda.json) | Zelda Companion | `com.plasmomage.zeldacompanion` | zelda, zcl | NES, SNES, GBA, DS, GB | Arcane Grimoire |
 | [finalfantasy.json](finalfantasy.json) | Final Fantasy Companion | `com.plasmomage.finalfantasycompanion` | ff | NES, SNES, GBA, DS, PS1, GB | Arcane Grimoire |
-| [metroid.json](metroid.json) | Metroid Companion | `com.plasmomage.metroidcompanion` | metroid | NES, SNES, GB (GBA and DS come with Fusion, Zero Mission and Prime Hunters) | Arcade Neon |
+| [metroid.json](metroid.json) | Metroid Companion | `com.plasmomage.metroidcompanion` | metroid | NES, SNES, GBA, DS, GB | Arcade Neon |
 | [kirby.json](kirby.json) | Kirby Companion | `com.plasmomage.kirbycompanion` | kirby (not a pack yet) | NES, SNES, GBA, DS, GB | Retro Pixel |
 
 Released: Mega Man Companion 0.11 ([downloads](../downloads/README.md#mega-man-companion-version-011)). The others are not released yet. The systems are the ones of each series' games that the one app can already play

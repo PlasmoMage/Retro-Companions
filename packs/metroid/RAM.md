@@ -1,8 +1,15 @@
 # Metroid pack: memory map
 
 Every address was found by me with `tests/probe.c` on the USA ROMs, in a new game of each, by poking a byte and
-watching the game: its status bar, Samus's suit, her shots and moves. Offsets are the app's (`native/l2core.c`): the
-NES CPU address, the Game Boy CPU address, and for the SNES the work RAM offset (7E0000 = 0).
+watching the game: its status bar, its pause screen, Samus's suit, her shots and moves. Offsets are the app's
+(`native/l2core.c`): the NES CPU address, the Game Boy CPU address, for the SNES the work RAM offset (7E0000 = 0), for
+the GBA the bus address with IWRAM at 0 (03001310 is 0x1310), for the DS main RAM (020DB06E is 0xDB06E).
+
+| Game | ROM | Code | CRC32 |
+|---|---|---|---|
+| Metroid Fusion | Metroid Fusion (USA) | `AMTE` | `6C75479C` |
+| Metroid: Zero Mission | Metroid - Zero Mission (USA, Australia) | `BMXE` | `5C61A844` |
+| Metroid Prime Hunters | Metroid Prime - Hunters (USA) (Rev 1) | `AMHE` | (64 MB) |
 
 ## Metroid (NES)
 
@@ -52,7 +59,50 @@ A save from later in the game would settle them.
 waits until the energy capacity is a real one (99 plus a multiple of 100). The edited-save trick to land on Zebes did
 not work (the game always starts a new file on Ceres), so everything was checked on Ceres Station.
 
+## Metroid Fusion (GBA)
+
+GBA states load only after the core has run about 60 frames, so every probe script ran 60 frames first.
+
+| Address | What | How it was checked |
+|---|---|---|
+| 03001310 / 03001312 | energy / capacity (16-bit) | poked 200 / 299: two full tanks and 00; 301 / 399 shows 301/399 on the status screen |
+| 03001314 / 03001316 | missiles / capacity (16-bit) | poked 23 / 40: the status screen shows 23/40 |
+| 03001318 / 03001319 | Power Bombs / capacity | poked 4 / 15: 4/15 |
+| 0300131A | beams: 01 Charge, 02 Wide, 04 Plasma, 08 Wave, 10 Ice | each bit alone, then the status screen (START, R): one name each |
+| 0300131B | 01 Missiles, 02 Super, 04 Ice Missile, 08 Diffusion, 10 Bombs, 20 Power Bombs | as above; 02, 04 and 08 show only with 01, 20 only with 10 |
+| 0300131C | 01 Hi-Jump, 02 Speed Booster, 04 Space Jump, 08 Screw Attack, 10 Varia, 20 Gravity, 40 Morph Ball | as above; Varia and Gravity also change the suit's colour |
+
+A new game starts with 10 missiles and 10 Power Bombs in the counts before Samus has either: the page shows a count
+only once its ability is there, as the game does.
+
+## Metroid: Zero Mission (GBA)
+
+| Address | What | How it was checked |
+|---|---|---|
+| 03001530 / 03001536 | energy capacity / energy (16-bit) | poked 299 / 200: the status screen shows 200/299 |
+| 03001532 / 03001538 | missile capacity / missiles (16-bit) | 40 / 23: NORMAL 23/40 |
+| 03001534 / 0300153A | Super Missile capacity / Super Missiles | 10 / 6: SUPER 6/10 |
+| 03001535 / 0300153B | Power Bomb capacity / Power Bombs | 5 / 3: the status bar shows 3 |
+| 0300153C | collected: 01 Long, 02 Ice, 04 Wave, 08 Plasma, 10 Charge, 80 Bombs | each bit alone, then the status screen; Plasma shows as an unknown item |
+| 0300153D | the same beams switched on | 153C=04 alone fires a plain shot; with 153D=04 the shot is the Wave Beam's |
+| 0300153E | collected: 01 Hi-Jump, 02 Speed Booster, 04 Space Jump, 08 Screw Attack, 10 Varia, 20 Gravity, 40 Morph Ball, 80 Power Grip | each bit alone, then the status screen; Space Jump and Gravity show as unknown items |
+| 0300153F | the same switched on | 10 and 20 alone turn the suit orange (Varia) and purple (Gravity) |
+
+## Metroid Prime Hunters (DS)
+
+| Address | What | How it was checked |
+|---|---|---|
+| 020DB06E / 020DB070 | energy / capacity (16-bit) | poked 45: the energy reads 45 once the game redraws its bar (pause and back); 200 / 299: 00 and two full tanks |
+| 020DB0E2 / 020DB0E6 | missiles / capacity, in tenths (16-bit) | 30 / 100: the lower screen shows 03 over 10; 230 / 400: 23 over 40 |
+
+The status bar redraws only when a value changes in play, so each poke was followed by START twice. Everything in
+020DB0D0-020DB140 was written with FF in turn (`tests/poke_scan.c`): only the missile bytes changed the lower screen.
+The block is zero on the ship and in the menus, which the page treats as "waiting". 020DB0E0 and 020DB0E4 hold 400
+and 400 in a new game and are probably Universal Ammo; the status bar shows that only with a weapon that uses it, so
+it is not read. Weapons and Octoliths were not found (the stored copy at 020E8640 is not the live one), so they are
+ticked by hand. Checked on Celestial Archives only.
+
 ## Checked
 
-- `node` with the pack's `data.js` on each game's dump: the values poked above, and "waiting" on each title screen.
-- `tests/pack_preview.js packs/metroid N DUMP OUT 620 540` for the three games: no page errors, nothing cut off.
+- `node` with the pack's `data.js` on each game's dump: the values poked above; each dump reads only as its own game, and every title screen (and Hunters' ship) as "waiting".
+- `tests/pack_preview.js packs/metroid N DUMP OUT 620 540` for the six games (403 x 540 for the DS game's drawer): no page errors, nothing cut off.

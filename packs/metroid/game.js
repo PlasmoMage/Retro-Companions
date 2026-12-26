@@ -1,6 +1,6 @@
 (function () {
 // Metroid pack (Metroid Companion): the pages. GPL-3.0-or-later. STATUS reads the game live (data.js, MT); BOSSES is
-// ticked by hand (the bosses, and for Metroid II the items, which are not read yet).
+// ticked by hand (the bosses, and the items no game keeps where they can be read yet).
 'use strict';
 var S = window.SHELL, esc = S.esc;
 var gameId = 0, G = null, live = null;
@@ -21,10 +21,12 @@ function statusHtml(L) {
   });
   if (L.metroids != null) h += '<div class="tcount"><div class="t"><span>Metroids left</span><b>' + L.metroids + '</b></div></div>';
   h += '</div>';
-  if (L.items) h += '<h3>Equipment</h3><div class="tchips">' + L.items.map(pill).join('') + '</div>';
-  if (L.beams) h += '<h3>Beams</h3><div class="tchips">' + L.beams.map(pill).join('') + '</div>';
+  var groups = L.groups || [['Equipment', L.items], ['Beams', L.beams]];
+  groups.forEach(function (g) { if (g[1]) h += '<h3>' + esc(g[0]) + '</h3><div class="tchips">' + g[1].map(pill).join('') + '</div>'; });
   if (G.collect) h += '<div class="dim">Metroid II\u2019s items are ticked by hand on the BOSSES page for now.</div>';
-  if ([].concat(L.items || [], L.beams || []).some(function (x) { return x.off; })) h += '<div class="dim">Dimmed: collected but switched off on the pause screen.</div>';
+  if (groups.some(function (g) { return (g[1] || []).some(function (x) { return x.off; }); }))
+    h += '<div class="dim">' + esc(G.offNote || 'Dimmed: collected but switched off on the pause screen.') + '</div>';
+  if (G.liveNote) h += '<div class="dim">' + esc(G.liveNote) + '</div>';
   return h;
 }
 function ticks(title, key, list) {
@@ -33,9 +35,10 @@ function ticks(title, key, list) {
   return h + '</div>';
 }
 function bossHtml() {
-  var h = '<div class="dim">Tick these as you go: the game does not show them on its status bar.</div>' + ticks('Bosses', 'b', G.bosses);
+  var h = '<div class="dim">Tick these as you go: the game does not show them on its status bar.</div>' + (G.bosses.length ? ticks('Bosses', 'b', G.bosses) : '');
   if (G.collect) h += ticks('Items', 'i', G.collect);
   if (G.places) h += ticks('Areas reached', 'p', G.places);
+  (G.hand || []).forEach(function (x) { h += ticks(x[0], x[1], x[2]); });
   return h + '<h3>Tips</h3><ul>' + G.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
 }
 
@@ -43,7 +46,7 @@ window.PACK = {
   name: 'Metroid',
   pages: [{ id: 'status', label: 'STATUS', short: 'ST' }, { id: 'boss', label: 'BOSSES', short: 'BOSS', icon: 'list' }],
   cover: {
-    norom: 'Choose your Metroid ROM to begin: Metroid (NES), Metroid II: Return of Samus (Game Boy) or Super Metroid (SNES). USA versions.',
+    norom: 'Choose your Metroid ROM to begin: Metroid (NES), Metroid II: Return of Samus (Game Boy), Super Metroid (SNES), Metroid Fusion or Zero Mission (GBA), or Metroid Prime Hunters (DS). USA versions.',
     badrom: 'That file is not one of the Metroid games this pack reads (USA versions).'
   },
   disclaimer: 'Fan-made and not affiliated with Nintendo. No game files are included: you use your own.',

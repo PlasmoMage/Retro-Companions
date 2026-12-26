@@ -80,7 +80,7 @@ Test build: checked on a computer, not yet on a handheld.
 | Digimon World | Digimon World 1, 2 and 3, Digimon Digital Card Battle (PS1, USA) | Live: [packs/digimon](../packs/digimon/README.md) |
 | Resident Evil | Resident Evil 2, Leon's disc (PS1, USA) | Live: [packs/re](../packs/re/README.md) |
 | Zelda | The Legend of Zelda, Zelda II (NES), A Link to the Past (SNES), Link's Awakening DX, Oracle of Ages, Oracle of Seasons (GBC); USA | Live: [packs/zelda](../packs/zelda/README.md) |
-| Metroid | Metroid (NES), Metroid II (GB), Super Metroid (SNES); USA | Live: [packs/metroid](../packs/metroid/README.md), built into Metroid Companion; the one app gets it once the pack is in the catalog |
+| Metroid | Metroid (NES), Metroid II (GB), Super Metroid (SNES), Metroid Fusion and Zero Mission (GBA), Metroid Prime Hunters (DS); USA | Live: [packs/metroid](../packs/metroid/README.md), built into Metroid Companion; the one app gets it once the pack is in the catalog |
 
 ## Versions
 

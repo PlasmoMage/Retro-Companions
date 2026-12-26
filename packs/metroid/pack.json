@@ -1,8 +1,8 @@
 {
   "id": "metroid",
   "name": "Metroid Companion",
-  "about": "Metroid (NES), Metroid II: Return of Samus (Game Boy) and Super Metroid (SNES), USA, read live: energy and energy tanks, missiles, Super Missiles and Power Bombs, Samus's equipment and beams, and the Metroids left; bosses ticked by hand.",
-  "version": "0.1",
+  "about": "Metroid (NES), Metroid II: Return of Samus (Game Boy), Super Metroid (SNES), Metroid Fusion and Zero Mission (GBA) and Metroid Prime Hunters (DS), USA, read live: energy and energy tanks, missiles, Super Missiles and Power Bombs, Samus's equipment and beams, and the Metroids left; bosses ticked by hand.",
+  "version": "0.2",
   "filePrefix": "t",
   "scripts": ["data.js", "game.js"],
   "tickHz": 4,
@@ -10,6 +10,9 @@
   "games": [
     { "id": 1, "system": "nes", "crc32": "70080810", "name": "Metroid (NES, USA)" },
     { "id": 2, "system": "gb", "header": "METROID2", "cgb": 0, "name": "Metroid II: Return of Samus (Game Boy, World)" },
-    { "id": 3, "header": "Super Metroid", "region": 0, "name": "Super Metroid (SNES, Japan/USA)" }
+    { "id": 3, "header": "Super Metroid", "region": 0, "name": "Super Metroid (SNES, Japan/USA)" },
+    { "id": 4, "system": "gba", "code": "AMTE", "header": "METROID4USA", "name": "Metroid Fusion (GBA, USA)" },
+    { "id": 5, "system": "gba", "code": "BMXE", "header": "ZEROMISSIONE", "name": "Metroid: Zero Mission (GBA, USA/Australia)" },
+    { "id": 6, "system": "nds", "code": "AMHE", "header": "MP HUNTERS", "name": "Metroid Prime Hunters (DS, USA)" }
   ]
 }

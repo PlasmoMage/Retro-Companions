@@ -23,7 +23,7 @@ function statusHtml(L) {
   h += '</div>';
   var groups = L.groups || [['Equipment', L.items], ['Beams', L.beams]];
   groups.forEach(function (g) { if (g[1]) h += '<h3>' + esc(g[0]) + '</h3><div class="tchips">' + g[1].map(pill).join('') + '</div>'; });
-  if (G.collect) h += '<div class="dim">Metroid II\u2019s items are ticked by hand on the BOSSES page for now.</div>';
+  if (L.beamNote) h += '<div class="dim">' + esc(L.beamNote) + '</div>';
   if (groups.some(function (g) { return (g[1] || []).some(function (x) { return x.off; }); }))
     h += '<div class="dim">' + esc(G.offNote || 'Dimmed: collected but switched off on the pause screen.') + '</div>';
   if (G.liveNote) h += '<div class="dim">' + esc(G.liveNote) + '</div>';
@@ -36,7 +36,6 @@ function ticks(title, key, list) {
 }
 function bossHtml() {
   var h = '<div class="dim">Tick these as you go: the game does not show them on its status bar.</div>' + (G.bosses.length ? ticks('Bosses', 'b', G.bosses) : '');
-  if (G.collect) h += ticks('Items', 'i', G.collect);
   if (G.places) h += ticks('Areas reached', 'p', G.places);
   (G.hand || []).forEach(function (x) { h += ticks(x[0], x[1], x[2]); });
   return h + '<h3>Tips</h3><ul>' + G.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';

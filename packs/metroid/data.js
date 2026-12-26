@@ -42,12 +42,11 @@
 
   // ------------------------------------------------------------------ Metroid II: Return of Samus (Game Boy)
   // D050 energy tanks, D051 energy (BCD), D052 full tanks, D053-D054 missiles (BCD, low byte first), D09A Metroids
-  // left (BCD). D045 holds the equipment bits and D04D the weapon in hand (8: missiles), not yet told apart (RAM.md).
+  // left (BCD). D045 equipment bits, D055 the beam carried (0 Power, 1 Ice, 2 Wave, 3 Spazer, 4 Plasma; D04D is the
+  // weapon in hand, 8 while missiles are selected).
   var M2 = {
     title: 'Metroid II: Return of Samus', short: 'Metroid II',
     bosses: ['Arachnus', 'Alpha Metroids', 'Gamma Metroids', 'Zeta Metroids', 'Omega Metroids', 'Queen Metroid'],
-    collect: ['Bombs', 'Spring Ball', 'Spider Ball', 'High Jump Boots', 'Space Jump', 'Screw Attack', 'Varia Suit',
-      'Ice Beam', 'Wave Beam', 'Spazer', 'Plasma Beam'],
     tips: [
       'The counter at the bottom right is the number of Metroids left on SR388; the earthquakes after clearing an area lower the acid.',
       'Only one beam is carried at a time: a new beam from a Chozo statue replaces the old one, and the statues can swap it back.',
@@ -56,14 +55,19 @@
       'Missiles refill at the missile stations and energy at the energy stations, both marked on the walls.'
     ],
     read: function () {
-      var a = rd(0xD050, 5), m = rd(0xD09A, 1);
-      if (!a || !m) return null;
-      var tanks = a[0], full = a[2];
-      if (tanks > 5 || full > tanks || !isBcd(a[1]) || !isBcd(a[3]) || !isBcd(a[4]) || !isBcd(m[0]) || bcd(m[0]) > 47 || (!a[1] && !full)) return { ok: false };
+      var a = rd(0xD050, 6), m = rd(0xD09A, 1), q = rd(0xD045, 1);
+      if (!a || !m || !q) return null;
+      var tanks = a[0], full = Math.min(a[2], tanks), beam = a[5];
+      if (tanks > 5 || a[2] > 9 || !isBcd(a[1]) || !isBcd(a[3]) || !isBcd(a[4]) || !isBcd(m[0]) || bcd(m[0]) > 47 || (!a[1] && !full) ||
+        beam > 4 || q[0] > 0x7F) return { ok: false };
       return {
         ok: true, energy: bcd(a[1]), tanks: tanks, full: full,
-        ammo: [{ n: 'Missiles', v: bcd(a[4]) * 100 + bcd(a[3]) }],
-        metroids: bcd(m[0])
+        ammo: [{ n: 'Missiles', v: Math.min(999, bcd(a[4]) * 100 + bcd(a[3])) }],
+        metroids: bcd(m[0]),
+        items: items([['Bombs', 0x01], ['High Jump Boots', 0x02], ['Varia Suit', 0x04], ['Space Jump', 0x08], ['Spring Ball', 0x10],
+          ['Spider Ball', 0x20], ['Screw Attack', 0x40]], q[0]),
+        beams: ['Power Beam', 'Ice Beam', 'Wave Beam', 'Spazer', 'Plasma Beam'].map(function (n, k) { return { n: n, on: k === beam }; }),
+        beamNote: 'One beam at a time: a new one replaces the one carried.'
       };
     }
   };
@@ -171,17 +175,21 @@
   };
   // ------------------------------------------------------------------ Metroid Prime Hunters (DS)
   // Main RAM 020DB06E (pack offset 0xDB06E): energy and capacity (16-bit); 020DB0E2 missiles and 020DB0E6 their
-  // capacity, in tenths of a missile (the status bar shows 30 as 03). Zero in the menus and on the ship.
+  // capacity, in tenths of a missile (the status bar shows 30 as 03); 020DB0E0 Universal Ammo and 020DB0E4 its capacity,
+  // the same way. 020DB466 the weapons held (bit = the game's weapon number: 0 Power Beam, 1 Volt Driver, 2 Missiles,
+  // 3 Battlehammer, 4 Imperialist, 5 Judicator, 6 Magmaul, 7 Shock Coil, 8 Omega Cannon). Zero in the menus and on the ship.
+  // E972C-E972E: the 24 artifacts, three bits for each boss portal in the game's area order (the pause screen's icons).
+  var PH_AREAS = ['Alinos (1)', 'Alinos (2)', 'Celestial Archives (1)', 'Celestial Archives (2)', 'Vesper Defense Outpost (1)',
+    'Vesper Defense Outpost (2)', 'Arcterra (1)', 'Arcterra (2)'];
   var PH = {
     title: 'Metroid Prime Hunters', short: 'Prime Hunters',
     bosses: [],
     hand: [
       ['Bosses', 'b2', ['Cretaphid', 'Slench', 'Gorea']],
       ['Hunters beaten', 'h', ['Kanden', 'Spire', 'Trace', 'Sylux', 'Noxus', 'Weavel']],
-      ['Weapons', 'w', ['Volt Driver', 'Battlehammer', 'Imperialist', 'Judicator', 'Magmaul', 'Shock Coil', 'Omega Cannon']],
       ['Octoliths', 'o', ['Alinos (1)', 'Alinos (2)', 'Celestial Archives (1)', 'Celestial Archives (2)', 'Arcterra (1)', 'Arcterra (2)', 'Vesper Defense Outpost (1)', 'Vesper Defense Outpost (2)']]
     ],
-    liveNote: 'Weapons and Octoliths are ticked by hand on the BOSSES page.',
+    liveNote: 'Artifacts: the three each boss portal needs, as the pause screen shows them. Octoliths are ticked by hand on the BOSSES page.',
     tips: [
       'Every weapon but the Power Beam and missiles draws on Universal Ammo; missiles have their own count.',
       'Switch weapons by touching their icons on the lower screen.',
@@ -190,13 +198,24 @@
       'Energy Tanks raise the energy by 100; Missile and Universal Ammo expansions raise each capacity.'
     ],
     read: function () {
-      var e = rd(0xDB06E, 4), m = rd(0xDB0E0, 8);
-      if (!e || !m) return null;
-      var energy = u16(e, 0), max = u16(e, 2), mis = u16(m, 2), mmax = u16(m, 6);
-      if (max < 99 || max > 1299 || (max - 99) % 100 || energy > max || mis > mmax || mmax > 9990) return { ok: false };
+      var e = rd(0xDB06E, 4), m = rd(0xDB0E0, 8), w = rd(0xDB466, 2), a = rd(0xE972C, 3);
+      if (!e || !m || !w || !a) return null;
+      var energy = u16(e, 0), max = u16(e, 2), ua = u16(m, 0), mis = u16(m, 2), umax = u16(m, 4), mmax = u16(m, 6), wb = u16(w, 0);
+      if (max < 99 || max > 1299 || (max - 99) % 100 || energy > max || mis > mmax || mmax > 9990 || ua > umax || umax > 9990 ||
+        (wb & 5) !== 5 || wb > 0x1FF) return { ok: false };
+      var art = a[0] | a[1] << 8 | a[2] << 16, ammo = [];
+      if (mmax) ammo.push({ n: 'Missiles', v: Math.floor(mis / 10), max: Math.floor(mmax / 10) });
+      if (umax) ammo.push({ n: 'Universal Ammo', v: Math.floor(ua / 10), max: Math.floor(umax / 10) });
       return {
-        ok: true, energy: energy % 100, max: max, tanks: (max - 99) / 100, full: Math.floor(energy / 100),
-        ammo: mmax ? [{ n: 'Missiles', v: Math.floor(mis / 10), max: Math.floor(mmax / 10) }] : []
+        ok: true, energy: energy % 100, max: max, tanks: (max - 99) / 100, full: Math.floor(energy / 100), ammo: ammo,
+        groups: [
+          ['Weapons', items([['Volt Driver', 0x02], ['Battlehammer', 0x08], ['Imperialist', 0x10], ['Judicator', 0x20], ['Magmaul', 0x40],
+            ['Shock Coil', 0x80], ['Omega Cannon', 0x100]], wb)],
+          ['Artifacts', PH_AREAS.map(function (n, k) {
+            var c = 0; for (var i = 0; i < 3; i++) if (art >> (k * 3 + i) & 1) c++;
+            return { n: n + ' ' + c + '/3', on: c === 3 };
+          })]
+        ]
       };
     }
   };

@@ -1,8 +1,8 @@
 {
   "id": "kirby",
   "name": "Kirby Companion",
-  "about": "Kirby's Dream Land 3 (SNES, USA) read live: the Heart Stars of every stage, the levels open and the game's own percentage. Kirby's Adventure (NES), Kirby's Dream Land and Kirby's Dream Land 2 (Game Boy) and Kirby Super Star (SNES): levels, bosses and collectibles ticked by hand.",
-  "version": "0.1",
+  "about": "Kirby's Dream Land 3 (SNES, USA) read live: the Heart Stars of every stage, the levels open and the game's own percentage. Kirby: Nightmare in Dream Land (GBA, USA) read live: the stages cleared in the Normal and Extra games and both percentages. Kirby's Adventure (NES), Kirby's Dream Land and Kirby's Dream Land 2 (Game Boy), Kirby Super Star (SNES) and Kirby & The Amazing Mirror (GBA): levels, bosses and collectibles ticked by hand.",
+  "version": "0.2",
   "filePrefix": "k",
   "scripts": ["data.js", "game.js"],
   "tickHz": 4,
@@ -12,6 +12,8 @@
     { "id": 2, "system": "gb", "header": "KIRBY DREAM LAND", "name": "Kirby's Dream Land (Game Boy, USA/Europe)" },
     { "id": 3, "system": "gb", "header": "KIRBY2", "cgb": 0, "name": "Kirby's Dream Land 2 (Game Boy, USA/Europe)" },
     { "id": 4, "system": "snes", "header": "KIRBY SUPER DELUXE", "region": 1, "name": "Kirby Super Star (SNES, USA)" },
-    { "id": 5, "system": "snes", "header": "KIRBY'S DREAM LAND 3", "region": 1, "name": "Kirby's Dream Land 3 (SNES, USA)" }
+    { "id": 5, "system": "snes", "header": "KIRBY'S DREAM LAND 3", "region": 1, "name": "Kirby's Dream Land 3 (SNES, USA)" },
+    { "id": 6, "system": "gba", "code": "A7KE", "header": "AGB KIRBY DX", "name": "Kirby: Nightmare in Dream Land (GBA, USA)" },
+    { "id": 7, "system": "gba", "code": "B8KE", "header": "AGB KIRBY AM", "name": "Kirby & The Amazing Mirror (GBA, USA)" }
   ]
 }

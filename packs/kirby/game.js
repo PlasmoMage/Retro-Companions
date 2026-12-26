@@ -13,9 +13,22 @@ function handOnly() {
 }
 function tipsHtml() { return '<h3>Tips</h3><ul>' + G.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; }
 
+function nidlHtml(L) {
+  var h = '<div class="card"><div class="klife"><span class="dim">FILE ' + L.file + '</span><span class="kbig">' + L.pct + ' %</span></div>' +
+    '<div class="kcount"><div class="t"><span>Stages cleared</span><b>' + L.cleared + ' / ' + L.all + '</b></div>' + meter(L.cleared, L.all) + '</div>' +
+    '<div class="kcount"><div class="t"><span>Extra game</span><b>' + L.xpct + ' %</b></div>' + (L.xcleared ? meter(L.xcleared, L.all) : '') + '</div></div>';
+  L.levels.forEach(function (v, i) {
+    var got = v.stages.filter(function (s) { return s.n; }).length, xg = v.stages.filter(function (s) { return s.x; }).length;
+    h += '<h3>' + (i + 1) + ' ' + esc(v.name) + ' <span class="kr">' + got + ' / ' + v.stages.length + '</span></h3>';
+    h += '<div class="kchips">' + v.stages.map(function (s, k) { return pill(s.n, 'Stage ' + (k + 1)); }).join('') + '</div>';
+    if (xg) h += '<div class="kchips">' + v.stages.map(function (s, k) { return pill(s.x, 'Extra ' + (k + 1)); }).join('') + '</div>';
+  });
+  return h + '<div class="dim">Read from the open file\'s save, which the game writes each time Kirby is back in a hub.</div>';
+}
 function statusHtml(L) {
   if (!G.live) return handOnly();
   if (!L || !L.ok) return waiting();
+  if (L.nidl) return nidlHtml(L);
   var h = '<div class="card"><div class="klife"><span class="dim">FILE</span><span class="kbig">' + L.pct + ' %</span></div>' +
     '<div class="kcount"><div class="t"><span>Heart Stars</span><b>' + L.hearts + ' / 30</b></div>' + meter(L.hearts, 30) + '</div>' +
     '<div class="kcount"><div class="t"><span>Levels open</span><b>' + L.open + ' / 6</b></div></div></div>';
@@ -42,7 +55,7 @@ window.PACK = {
   name: 'Kirby',
   pages: [{ id: 'status', label: 'STATUS', short: 'ST' }, { id: 'list', label: 'CHECKLIST', short: 'LIST', icon: 'list' }],
   cover: {
-    norom: "Choose your Kirby ROM to begin: Kirby's Adventure (NES), Kirby's Dream Land or Kirby's Dream Land 2 (Game Boy), Kirby Super Star or Kirby's Dream Land 3 (SNES). USA versions.",
+    norom: "Choose your Kirby ROM to begin: Kirby's Adventure (NES), Kirby's Dream Land or Kirby's Dream Land 2 (Game Boy), Kirby Super Star or Kirby's Dream Land 3 (SNES), Kirby: Nightmare in Dream Land or Kirby & The Amazing Mirror (GBA). USA versions.",
     badrom: 'That file is not one of the Kirby games this pack knows (USA versions).'
   },
   disclaimer: 'Fan-made and not affiliated with Nintendo or HAL Laboratory. No game files are included: you use your own.',

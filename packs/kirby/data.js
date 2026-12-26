@@ -47,6 +47,71 @@
     }
   };
 
+
+  // ------------------------------------------------------------------ Kirby: Nightmare in Dream Land (GBA), read live
+  // Offsets are the app's: IWRAM from 0 (03000000), EWRAM from 0x8000 (02000000). 0FBD: 1 on the title, the story and
+  // every menu, 0 in play. 23E8: the file being played (0 - 2). 16600 + 0x100 * file: that file's record, as the
+  // battery save keeps it (the game writes it when Kirby comes back to a hub): +12 the Normal game's percentage, +14
+  // the Extra game's, +28 + 7 * (level - 1) + (stage - 1): that stage, low four bits 2 = cleared in the Normal game,
+  // high four bits 2 = cleared in the Extra game. A file never started is filled with 99.
+  var NIDL_LEVELS = [
+    ['Vegetable Valley', 4], ['Ice Cream Island', 5], ['Butter Building', 6], ['Grape Garden', 6],
+    ['Yogurt Yard', 6], ['Orange Ocean', 6], ['Rainbow Resort', 6]
+  ];
+  var NIDL = {
+    title: 'Kirby: Nightmare in Dream Land', short: 'Nightmare in Dream Land', live: true,
+    lists: [
+      ['Bosses', 'b', ['Whispy Woods', 'Paint Roller', 'Mr. Shine & Mr. Bright', 'Kracko', 'Heavy Mole', 'Meta Knight',
+        'King Dedede', 'Nightmare']],
+      ['Extra game', 'x', ['Extra game cleared']],
+      ['Sub-games', 's', ['Quick Draw', 'Bomb Rally', "Kirby's Air Grind", 'Boss Endurance', 'Meta Knightmare']]
+    ],
+    tips: [
+      'Each level is a hub of doors: the numbered ones are its stages; others lead to the boss, arenas, museums and mini-games.',
+      'The game saves when Kirby comes back to a hub, and this page follows the save: a stage counts once Kirby is back.',
+      'Big switches hidden in some stages open new rooms in the hub, and count towards the percentage.',
+      'Finishing the game opens more: the Extra game (tougher stages, less health), then Boss Endurance and Meta Knightmare on the Sub-games menu.'
+    ],
+    read: function () {
+      var m = rd(0xFBD, 1), f = rd(0x23E8, 1);
+      if (!m || !f || m[0] !== 0 || f[0] > 2) return { ok: false };
+      var r = rd(0x16600 + 0x100 * f[0], 0x60);
+      if (!r) return null;
+      var n = u16(r, 0x12), x = u16(r, 0x14);
+      if (n > 100 || x > 100) return { ok: false };
+      var levels = [], cn = 0, cx = 0, all = 0;
+      for (var l = 0; l < 7; l++) {
+        var st = [];
+        for (var s = 0; s < NIDL_LEVELS[l][1]; s++) {
+          var v = r[0x28 + 7 * l + s];
+          if ((v & 15) > 2 || v >> 4 > 2) return { ok: false };
+          st.push({ n: (v & 15) === 2, x: v >> 4 === 2 });
+          cn += (v & 15) === 2; cx += v >> 4 === 2; all++;
+        }
+        levels.push({ name: NIDL_LEVELS[l][0], stages: st });
+      }
+      return { ok: true, nidl: true, file: f[0] + 1, pct: n, xpct: x, levels: levels, cleared: cn, xcleared: cx, all: all };
+    }
+  };
+
+  // ------------------------------------------------------------------ Kirby & The Amazing Mirror (GBA), by hand
+  var AM = {
+    title: 'Kirby & The Amazing Mirror', short: 'Amazing Mirror',
+    lists: [
+      ['Areas explored', 'l', ['Rainbow Route', 'Moonlight Mansion', 'Cabbage Cavern', 'Mustard Mountain',
+        'Carrot Castle', 'Olive Ocean', 'Peppermint Palace', 'Radish Ruins', 'Candy Constellation']],
+      ['Mirror shards', 'm', ['Shard 1', 'Shard 2', 'Shard 3', 'Shard 4', 'Shard 5', 'Shard 6', 'Shard 7', 'Shard 8']],
+      ['Final battles', 'f', ['Dark Meta Knight', 'Dark Mind']],
+      ['Sub-games played', 's', ['Crackity Hack', 'Kirby Wave Ride', 'Speed Eaters']]
+    ],
+    tips: [
+      'The world is one big maze: the mirrors of the central hub lead to the areas, and big switches open shortcuts back to it.',
+      'Eight shards of the Dimension Mirror are each held by an area\'s boss; with all eight the way to the end opens.',
+      'The cell phone calls the other three Kirbys for help; its battery runs down with each call.',
+      'Treasure chests hold spray paints, vitality (a longer health bar) and the areas\' maps; the Collection Room keeps what you found.'
+    ]
+  };
+
   // ------------------------------------------------------------------ ticked by hand
   var ADV = {
     title: "Kirby's Adventure", short: 'Adventure',
@@ -112,5 +177,5 @@
     ]
   };
 
-  window.KB = { GAMES: { 1: ADV, 2: DL1, 3: DL2, 4: KSS, 5: DL3 } };
+  window.KB = { GAMES: { 1: ADV, 2: DL1, 3: DL2, 4: KSS, 5: DL3, 6: NIDL, 7: AM } };
 })();

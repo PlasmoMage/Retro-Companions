@@ -2,7 +2,7 @@
   "name": "Kirby Companion",
   "tagline": "Fan-made and unofficial",
   "appId": "com.plasmomage.kirbycompanion",
-  "version": "0.1",
+  "version": "0.2",
   "keystore": "kirbycompanion",
   "agent": "KirbyCompanion",
   "icon": "kirby-icon",

@@ -1,6 +1,6 @@
 // Metroid Checklists: the Metroid games the app doesn't play, as lists to tick by hand. GPL-3.0-or-later.
-// Written by hand from general knowledge of the games (names as the English releases give them); nothing is copied
-// from the games or from wikis. Each section's key starts the tick keys (key + number), saved per game.
+// Written by hand (names as the English releases give them); nothing is copied from the games or from wikis. Prime 2,
+// Prime 3, Samus Returns, Dread and Prime 4 were checked against the GameFAQs guides named in README.md. Each section's key starts the tick keys (key + number), saved per game.
 (function () {
 'use strict';
 var PRIME = [
@@ -21,18 +21,34 @@ window.MTCL = {
     2: { title: 'Metroid Prime 2: Echoes', short: 'Prime 2', sections: [
       { name: 'Areas', key: 'a', items: ['Temple Grounds', 'Great Temple', 'Agon Wastes', 'Torvus Bog', 'Sanctuary Fortress', 'Sky Temple'] },
       { name: 'Energy restored', key: 'e', items: ['Agon Wastes', 'Torvus Bog', 'Sanctuary Fortress'] },
-      { name: 'Bosses', key: 'b', items: ['Amorbis', 'Chykka', 'Quadraxis', 'Emperor Ing'] },
-      { name: 'Sky Temple Keys', key: 'k', items: ['Key 1', 'Key 2', 'Key 3', 'Key 4', 'Key 5', 'Key 6', 'Key 7', 'Key 8', 'Key 9'] },
-      { name: 'Beams', key: 'w', items: ['Dark Beam', 'Light Beam', 'Annihilator Beam', 'Seeker Launcher', 'Super Missile', 'Darkburst',
-        'Sunburst', 'Sonic Boom'] },
+      { name: 'Bosses', key: 'b', items: ['Dark Alpha Splinter', 'Bomb Guardian', 'Jump Guardian', 'Dark Samus (1)', 'Amorbis',
+        'Dark Missile Trooper', 'Boost Guardian', 'Alpha Blogg', 'Grapple Guardian', 'Chykka', 'Spider Guardian', 'Power Bomb Guardian',
+        'Dark Samus (2)', 'Caretaker Class Drone', 'Quadraxis', 'Emperor Ing', 'Dark Samus (last)'] },
+      { name: 'Temple keys', key: 'k', items: ['Dark Agon Key 1', 'Dark Agon Key 2', 'Dark Agon Key 3', 'Dark Torvus Key 1', 'Dark Torvus Key 2',
+        'Dark Torvus Key 3', 'Ing Hive Key 1', 'Ing Hive Key 2', 'Ing Hive Key 3'] },
+      { name: 'Sky Temple Keys', key: 't', items: ['1', '2', '3', '4', '5', '6', '7', '8', '9'] },
+      { name: 'Beams and missiles', key: 'w', items: ['Dark Beam', 'Light Beam', 'Annihilator Beam', 'Super Missile', 'Seeker Missile Launcher',
+        'Darkburst', 'Sunburst', 'Sonic Boom'] },
       { name: 'Visors, suits and moves', key: 'v', items: ['Dark Visor', 'Echo Visor', 'Dark Suit', 'Light Suit', 'Boost Ball', 'Spider Ball',
-        'Power Bomb', 'Space Jump Boots', 'Gravity Boost', 'Grapple Beam', 'Screw Attack'] }],
-      note: 'The guardians and Dark Samus\u2019s appearances are not listed one by one.' },
+        'Power Bomb', 'Space Jump Boots', 'Gravity Boost', 'Grapple Beam', 'Screw Attack', 'Energy Transfer Module'] },
+      { name: 'Energy Tanks', key: 'x', items: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14'] },
+      { name: 'Beam Ammo Expansions', key: 'y', items: ['1', '2', '3', '4'] },
+      { name: 'Power Bomb Expansions', key: 'z', items: ['1', '2', '3', '4', '5', '6', '7', '8'] }],
+      note: 'The 49 Missile Expansions are not listed one by one.' },
     3: { title: 'Metroid Prime 3: Corruption', short: 'Prime 3', sections: [
-      { name: 'Places', key: 'a', items: ['G.F.S. Olympus', 'Norion', 'Bryyo', 'SkyTown, Elysia', 'G.F.S. Valhalla', 'Pirate Homeworld', 'Phaaze'] },
-      { name: 'Bosses', key: 'b', items: ['Meta Ridley', 'Rundas', 'Mogenar', 'Ghor', 'Helios', 'Gandrayda', 'Omega Ridley', 'Dark Samus'] },
-      { name: 'Leviathan Seeds destroyed', key: 's', items: ['Bryyo', 'Elysia', 'Pirate Homeworld'] }],
-      note: 'Items, Energy Cells and credits are not written yet.' },
+      { name: 'Places', key: 'a', items: ['G.F.S. Olympus', 'Norion', 'Bryyo', 'SkyTown, Elysia', 'Pirate Homeworld', 'G.F.S. Valhalla', 'Phaaze'] },
+      { name: 'Bosses', key: 'b', items: ['Meta Ridley', 'Rundas', 'Mogenar', 'Ghor', 'Helios', 'Gandrayda', 'Omega Ridley', 'Dark Samus',
+        'Aurora Unit 313'] },
+      { name: 'Mini-bosses', key: 'm', items: ['Berserker Lord', 'Korakk Beast and Pirate Hussar', 'Steamlord', 'Defense Drone',
+        'Metroid Hatcher', 'Pirate Commander'] },
+      { name: 'Leviathan Seeds destroyed', key: 's', items: ['Bryyo', 'Elysia', 'Pirate Homeworld'] },
+      { name: 'Suit and ship upgrades', key: 'u', items: ['PED Suit', 'Hazard Shield', 'Ice Missile', 'Seeker Missile', 'Plasma Beam', 'Nova Beam',
+        'Boost Ball', 'Spider Ball', 'Space Jump Boots', 'Screw Attack', 'Grapple Lasso', 'Grapple Swing', 'Grapple Voltage', 'Hyper Ball',
+        'Hyper Missile', 'Hyper Grapple', 'Command Visor', 'X-Ray Visor', 'Ship Missile Launcher', 'Ship Grapple'] },
+      { name: 'Energy Tanks', key: 'x', items: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14'] },
+      { name: 'Ship Missile Expansions', key: 'y', items: ['1', '2', '3', '4', '5', '6', '7', '8'] },
+      { name: 'Energy Cells', key: 'z', items: ['1', '2', '3', '4', '5', '6', '7', '8', '9'] }],
+      note: 'The 50 Missile Expansions are not listed one by one.' },
     4: { title: 'Metroid: Other M', short: 'Other M', sections: [
       { name: 'Sectors of the Bottle Ship', key: 'a', items: ['Main Sector', 'Sector 1 (Biosphere)', 'Sector 2 (Cryosphere)', 'Sector 3 (Pyrosphere)'] },
       { name: 'Authorized', key: 'w', items: ['Ice Beam', 'Wave Beam', 'Spazer', 'Plasma Beam', 'Diffusion Beam', 'Super Missiles', 'Seeker Missiles',
@@ -45,19 +61,48 @@ window.MTCL = {
       note: 'Missions and medals are not written yet.' },
     6: { title: 'Metroid: Samus Returns', short: 'Samus Returns', sections: [
       { name: 'Areas', key: 'a', items: ['Surface', 'Area 1', 'Area 2', 'Area 3', 'Area 4', 'Area 5', 'Area 6', 'Area 7', 'Area 8'] },
+      { name: 'Items', key: 'i', items: ['Morph Ball', 'Charge Beam', 'Morph Ball Bomb', 'Ice Beam', 'Spider Ball', 'Spring Ball', 'Varia Suit',
+        'Wave Beam', 'High Jump Boots', 'Grapple Beam', 'Spazer Beam', 'Space Jump', 'Super Missile', 'Plasma Beam', 'Gravity Suit',
+        'Screw Attack', 'Power Bomb'] },
       { name: 'Aeion abilities', key: 'x', items: ['Scan Pulse', 'Lightning Armor', 'Beam Burst', 'Phase Drift'] },
-      { name: 'Bosses', key: 'b', items: ['Arachnus', 'Diggernaut', 'Queen Metroid', 'Ridley'] }],
-      note: 'The Metroids of each area and the expansions are not listed one by one.' },
+      { name: 'Bosses', key: 'b', items: ['Arachnus', 'Diggernaut', 'Queen Metroid', 'Ridley'] },
+      { name: 'Energy Tanks', key: 'e', items: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'] },
+      { name: 'Aeion Tanks', key: 'n', items: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15'] },
+      { name: 'Power Bomb Tanks', key: 'p', items: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15'] }],
+      note: 'The Metroids of each area and the Missile and Super Missile Tanks are not listed one by one.' },
     7: { title: 'Metroid Dread', short: 'Dread', sections: [
       { name: 'Areas of ZDR', key: 'a', items: ['Artaria', 'Cataris', 'Dairon', 'Burenia', 'Ghavoran', 'Elun', 'Ferenia', 'Hanubia', 'Itorash'] },
       { name: 'Bosses', key: 'b', items: ['Corpius', 'Kraid', 'Drogyga', 'Experiment No. Z-57', 'Escue', 'Golzuna', 'Raven Beak'] },
-      { name: 'E.M.M.I. destroyed', key: 'm', items: ['1', '2', '3', '4', '5', '6', '7'] }],
-      note: 'Items and expansions are not written yet.' },
+      { name: 'E.M.M.I. destroyed', key: 'm', items: ['E.M.M.I.-02SM (Artaria)', 'E.M.M.I.-03MB (Cataris)', 'E.M.M.I.-04SB (Dairon)',
+        'E.M.M.I.-05IM (Ghavoran)', 'E.M.M.I.-06WB (Ferenia)', 'E.M.M.I.-07PB'] },
+      { name: 'Chozo soldiers and robots', key: 'c', items: ['Silver Chozo Robot', 'Gold Chozo Robot', 'Black Chozo Soldier',
+        'Twin Chozo Robot Soldiers', 'Twin Chozo Robots', 'Red Chozo Soldier', 'Elite Chozo Soldier'] },
+      { name: 'Items', key: 'i', items: ['Charge Beam', 'Wide Beam', 'Plasma Beam', 'Wave Beam', 'Diffusion Beam', 'Grapple Beam', 'Varia Suit',
+        'Gravity Suit', 'Super Missile', 'Ice Missile', 'Storm Missile', 'Bomb', 'Cross Bomb', 'Power Bomb', 'Phantom Cloak', 'Flash Shift',
+        'Pulse Radar', 'Spider Magnet', 'Speed Booster', 'Spin Boost', 'Space Jump', 'Screw Attack'] },
+      { name: 'Energy Tanks', key: 'x', items: ['1', '2', '3', '4', '5', '6', '7', '8'] },
+      { name: 'Energy Parts', key: 'y', items: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16'] },
+      { name: 'Missile+ Tanks', key: 'p', items: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'] },
+      { name: 'Power Bomb Tanks', key: 'z', items: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13'] }],
+      note: 'The 75 Missile Tanks are not listed one by one.' },
     8: { title: 'Metroid Prime Remastered', short: 'Prime Remastered', sections: PRIME,
       note: 'The same game as Metroid Prime; energy tanks, expansions and scans are not listed one by one.' },
     9: { title: 'Metroid Prime 4: Beyond', short: 'Prime 4', sections: [
-      { name: 'The end', key: 'e', items: ['Story finished'] }],
-      note: 'Only the ending for now: the rest is to be written.' }
+      { name: 'Regions of Viewros', key: 'a', items: ['Fury Green', 'Volt Forge', 'Sol Valley', 'Flare Pool', 'Ice Belt', 'Great Mines',
+        'Chrono Tower'] },
+      { name: 'Master Teleporter Keys', key: 'k', items: ['1', '2', '3', '4', '5'] },
+      { name: 'Bosses', key: 'b', items: ['Aberax', 'Carvex', 'Xelios', 'Keratos', 'Phenoros', 'Omega Griever', 'Sylux'] },
+      { name: 'Mini-bosses', key: 'm', items: ['Sylux (first meeting)', 'Hover Shuttle Transport', 'Sylux (second meeting)', 'Behemoth', 'Varmis'] },
+      { name: 'Psychic powers and suits', key: 'u', items: ['Psychic Crystal', 'Psychic Visor', 'Psychic Glove', 'Psychic Boots',
+        'Psychic Lasso', 'Psychic Grapple', 'Vi-O-La Suit', 'Vi-O-La IC Suit', 'Legacy Suit'] },
+      { name: 'Morph Ball', key: 'o', items: ['Psychic Bomb', 'Psychic Boost Ball', 'Psychic Spider Ball', 'Psychic Power Bomb'] },
+      { name: 'Weapons', key: 'w', items: ['Missile Launcher', 'Super Missile', 'Fire Shot', 'Charged Fire Shot', 'Super Fire Shot', 'Ice Shot',
+        'Charged Ice Shot', 'Super Ice Shot', 'Thunder Shot', 'Charged Thunder Shot', 'Super Thunder Shot'] },
+      { name: 'Other upgrades', key: 'g', items: ['Psychic Beam Boost', 'Control Beam Boost', 'Green Energy Crystal Finder', 'Vi-O-La',
+        'Vi-O-La Boost Tank 1', 'Vi-O-La Boost Tank 2', 'Vi-O-La Boost Tank 3'] },
+      { name: 'Energy Tanks', key: 'x', items: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14'] },
+      { name: 'The end', key: 'e', items: ['Memory Fruit forged', 'Story finished'] }],
+      note: 'The 48 Missile Expansions, the ammo expansions and the Green Energy Crystals are not listed one by one.' }
   }
 };
 })();

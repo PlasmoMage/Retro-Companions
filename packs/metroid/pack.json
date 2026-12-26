@@ -1,8 +1,8 @@
 {
   "id": "metroid",
   "name": "Metroid Companion",
-  "about": "Metroid (NES), Metroid II: Return of Samus (Game Boy), Super Metroid (SNES), Metroid Fusion and Zero Mission (GBA) and Metroid Prime Hunters (DS), USA, read live: energy and energy tanks, missiles, Super Missiles and Power Bombs, Samus's equipment and beams, and the Metroids left; bosses ticked by hand.",
-  "version": "0.2",
+  "about": "Metroid (NES), Metroid II: Return of Samus (Game Boy), Super Metroid (SNES), Metroid Fusion and Zero Mission (GBA) and Metroid Prime Hunters and Metroid Prime Pinball (DS), USA, read live: energy and energy tanks, missiles, Super Missiles and Power Bombs, Samus's equipment and beams, the Metroids left, and Pinball's score and balls; bosses ticked by hand.",
+  "version": "0.4",
   "filePrefix": "t",
   "scripts": ["data.js", "game.js"],
   "tickHz": 4,
@@ -13,6 +13,7 @@
     { "id": 3, "header": "Super Metroid", "region": 0, "name": "Super Metroid (SNES, Japan/USA)" },
     { "id": 4, "system": "gba", "code": "AMTE", "header": "METROID4USA", "name": "Metroid Fusion (GBA, USA)" },
     { "id": 5, "system": "gba", "code": "BMXE", "header": "ZEROMISSIONE", "name": "Metroid: Zero Mission (GBA, USA/Australia)" },
-    { "id": 6, "system": "nds", "code": "AMHE", "header": "MP HUNTERS", "name": "Metroid Prime Hunters (DS, USA)" }
+    { "id": 6, "system": "nds", "code": "AMHE", "header": "MP HUNTERS", "name": "Metroid Prime Hunters (DS, USA)" },
+    { "id": 7, "system": "nds", "code": "AP2E", "header": "MPPINBALL", "name": "Metroid Prime Pinball (DS, USA)" }
   ]
 }

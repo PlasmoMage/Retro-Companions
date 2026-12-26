@@ -4,6 +4,7 @@
  *   stick X Y          (N64, PSP) hold the left stick at X Y (-32767 to 32767) until changed; "stick 0 0" lets go
  *   drag X1 Y1 X2 Y2   (NDS) draw on the lower screen from one point to the other over 20 frames
  *   touch X Y          (NDS) touch the lower screen at X Y (0-255, 0-191) for 6 frames, then release for 12
+ *   hold X Y / lift    (NDS) put the stylus down at X Y and keep it there (moving it if already down); lift it
  *   shot FILE.ppm      screenshot
  *   ram FILE           dump the system's address space (l2_mem_space bytes: SNES work RAM, NES 64K, GBA IWRAM + EWRAM)
  *   peek ADDR LEN      print bytes of the address space (hex; SNES 7E0000 = 0, see l2core.h)
@@ -57,6 +58,11 @@ int main(int argc, char **argv) {
       l2_set_pointer((x * 2 + 1) * 0x10000 / 512 - 0x8000, (y * 2 + 1) * 0x10000 / 768 - 0x8000, 1);
       run(6, 0); l2_set_pointer(0, 0, 0); run(12, 0);
     }
+    else if (!strcmp(cmd, "hold")) {
+      int x = atoi(a), y = atoi(b) + 192;
+      l2_set_pointer((x * 2 + 1) * 0x10000 / 512 - 0x8000, (y * 2 + 1) * 0x10000 / 768 - 0x8000, 1);
+    }
+    else if (!strcmp(cmd, "lift")) l2_set_pointer(0, 0, 0);
     else if (!strcmp(cmd, "drag")) {
       int x1, y1, x2, y2;
       if (sscanf(line, "%*s %d %d %d %d", &x1, &y1, &x2, &y2) == 4) {

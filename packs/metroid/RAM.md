@@ -38,16 +38,18 @@ The page shows "Waiting for Samus" until the energy reads as a real value (on th
 | D053, D054 | missiles (BCD, low byte first) | fired a missile: 30 became 29; poked 45 01: the bar counts up to 145 |
 | D09A | Metroids left (BCD) | poked 25: the counter shows 25 |
 
-Not used yet: D045 is the equipment byte (the game's code tests each of its eight bits), and D04D the weapon in hand
-(8 = missiles; D055 keeps the beam while missiles are chosen). Bombs (01) and Spring Ball (10) showed on screen, but the
-other bits and the beam numbers could not be told apart in a new game, so Metroid II's items are ticked by hand for now.
-A save from later in the game would settle them.
+| D045 | equipment: 01 Bombs, 02 High Jump Boots, 04 Varia Suit, 08 Space Jump, 10 Spring Ball, 20 Spider Ball, 40 Screw Attack | a late-game save (all seven set): each bit cleared in turn. Without 01 no bomb is laid, without 02 the jump is lower, without 08 Samus can't jump again in mid-air, without 10 the ball can't jump, without 20 it doesn't cling to a wall, without 40 the spin jump loses its Screw Attack look. 04 is Varia by elimination: the suit's look did not change |
+| D055 | beam carried: 0 Power Beam, 1 Ice Beam, 2 Wave Beam, 3 Spazer, 4 Plasma Beam | each value fired: 2 waves up and down, 3 three bars, 4 one long bar; 0 and 1 fire the same shot (Ice only differs by freezing), so 1 is Ice by elimination. D04D is the weapon in hand (8 while missiles are chosen); D055 keeps the beam meanwhile |
+
+D084-D087 are the status bar's own copy of energy and missiles, which counts toward D051-D054 after a change. The save
+used holds 9 in D052 with 4 tanks and 999 missiles, more than the game gives, so it was probably edited: the page caps
+full tanks at the tank count and missiles at 999, as the status bar does.
 
 ## Super Metroid (SNES)
 
 | Address | What | How it was checked |
 |---|---|---|
-| 09A2 / 09A4 | equipment switched on / collected (16-bit): 0001 Varia Suit, 0002 Spring Ball, 0004 Morph Ball, 0008 Screw Attack, 0020 Gravity Suit, 0100 High Jump Boots, 0200 Space Jump, 1000 Bombs, 2000 Speed Booster, 4000 Grapple Beam, 8000 X-Ray Scope | each poked alone on Ceres: the suit turns orange (Varia) or purple (Gravity), the ball, a bomb, a jump in the ball, a higher jump, the green screw spin, the space-jump spin, SELECT picks the grapple (X fires it) or the X-Ray Scope (the run button shows its cone). Speed Booster could not be shown in Ceres's short rooms |
+| 09A2 / 09A4 | equipment switched on / collected (16-bit): 0001 Varia Suit, 0002 Spring Ball, 0004 Morph Ball, 0008 Screw Attack, 0020 Gravity Suit, 0100 High Jump Boots, 0200 Space Jump, 1000 Bombs, 2000 Speed Booster, 4000 Grapple Beam, 8000 X-Ray Scope | each poked alone on Ceres: the suit turns orange (Varia) or purple (Gravity), the ball, a bomb, a jump in the ball, a higher jump, the green screw spin, the space-jump spin, SELECT picks the grapple (X fires it) or the X-Ray Scope (the run button shows its cone). Speed Booster could not be shown in Ceres's short rooms; Speed Booster (2000) from a save that has it: cleared, SPEED BOOSTER goes grey on the equipment screen |
 | 09A6 / 09A8 | beams switched on / collected: 0001 Wave, 0002 Ice, 0004 Spazer, 0008 Plasma, 1000 Charge | each poked, then through a door: purple wave shots, blue ice shots, three Spazer shots, the long Plasma beam, a charged shot |
 | 09C2 / 09C4 | energy / capacity (16-bit) | poked 250 / 299: two full tanks and ENERGY 50 |
 | 09C6 / 09C8 | missiles / capacity | poked 20: the bar shows 020; with capacity 0 the counter is gone |
@@ -95,14 +97,32 @@ only once its ability is there, as the game does.
 | 020DB06E / 020DB070 | energy / capacity (16-bit) | poked 45: the energy reads 45 once the game redraws its bar (pause and back); 200 / 299: 00 and two full tanks |
 | 020DB0E2 / 020DB0E6 | missiles / capacity, in tenths (16-bit) | 30 / 100: the lower screen shows 03 over 10; 230 / 400: 23 over 40 |
 
+| 020DB0E0 / 020DB0E4 | Universal Ammo / capacity, in tenths (16-bit) | a 100% save: 4000 / 4000, and the upper screen shows 400 with an affinity weapon chosen; a new game holds 400 / 400 (40) |
+| 020DB466 | weapons held (16-bit), bit = the game's weapon number: 0 Power Beam, 1 Volt Driver, 2 Missiles, 3 Battlehammer, 4 Imperialist, 5 Judicator, 6 Magmaul, 7 Shock Coil, 8 Omega Cannon | 05 in a new game, FF in a 100% save. With 020DB0EE (the affinity weapon chosen) set to each weapon in turn, a tap on the weapon box shows that weapon's icon with its bit set and stays on the Power Beam with it cleared (1, 3-7). Bit 8 by numbering: the Omega Cannon is only held in the last fight |
+| 020E972C-020E972E | the 24 artifacts, three bits per boss portal in the game's area order: Alinos 1 and 2, Celestial Archives 1 and 2, Vesper Defense Outpost 1 and 2, Arcterra 1 and 2 | each of the 24 bits cleared in turn: one corner of one Octolith icon on the pause screen goes grey. The area order is the game's; 020E9722 (areas reached) holds bits 2 and 3 in a new game on Celestial Archives |
+
 The status bar redraws only when a value changes in play, so each poke was followed by START twice. Everything in
 020DB0D0-020DB140 was written with FF in turn (`tests/poke_scan.c`): only the missile bytes changed the lower screen.
-The block is zero on the ship and in the menus, which the page treats as "waiting". 020DB0E0 and 020DB0E4 hold 400
-and 400 in a new game and are probably Universal Ammo; the status bar shows that only with a weapon that uses it, so
-it is not read. Weapons and Octoliths were not found (the stored copy at 020E8640 is not the live one), so they are
-ticked by hand. Checked on Celestial Archives only.
+020DB06E-020DB0E7 and 020DB466 are zero on the ship and in the menus, which the page treats as "waiting"; 020E9710
+onward is the file's progress and stays set on the ship. The Octoliths themselves (020E9750 and 020E9758 hold FF in a
+100% save) did not change the pause screen when poked, so they are still ticked by hand. Checked on Rev 1 with a
+new game on Celestial Archives and a 100% save in the Oubliette.
+
+## Metroid Prime Pinball (DS)
+
+| Address | What | How it was checked |
+|---|---|---|
+| 023AFC50 | the score (32-bit) | the only place that held 1260 and then 2120 in two dumps taken as the counter showed those scores; later 2650, 3650, 53650 and 3020 (a second game) each matched the counter |
+| 023AFC54 | the score as the counter shows it | follows 023AFC50 up a few hundred points behind; not read |
+| 023C1380 | balls left after the one in play | the only byte that read 2, 2, 2, 1, 1, 1, 1, 0 in eight dumps taken as the counter under the score read 02, 02, 02, 01, 01, 01, 01, 00 while the ball was left to drain |
+| 023C1378 | a pointer (023C793C) while a table is played | FFFFFFFF on the title, in the menus and in the attract screens after a game over, where 023C1380 holds other values (10, 14, 30); the page waits unless it points into main RAM |
+
+023C1380 is in a block the game makes when a table starts, yet it was at the same place in Multi Mission and Single
+Mission, on Pirate Frigate and Tallon Overworld, and in a second game started after a game over in the same session.
+Nothing was poked: every value was read from a game left to play itself. The artifacts (00 on the Multi Mission
+screen) were not found: none was won in testing.
 
 ## Checked
 
 - `node` with the pack's `data.js` on each game's dump: the values poked above; each dump reads only as its own game, and every title screen (and Hunters' ship) as "waiting".
-- `tests/pack_preview.js packs/metroid N DUMP OUT 620 540` for the six games (403 x 540 for the DS game's drawer): no page errors, nothing cut off.
+- `tests/pack_preview.js packs/metroid N DUMP OUT 620 540` for the seven games (403 x 540 for the DS games' drawers): no page errors, nothing cut off.

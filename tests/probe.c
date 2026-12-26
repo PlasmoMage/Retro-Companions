@@ -9,6 +9,7 @@
  *   ram FILE           dump the system's address space (l2_mem_space bytes: SNES work RAM, NES 64K, GBA IWRAM + EWRAM)
  *   peek ADDR LEN      print bytes of the address space (hex; SNES 7E0000 = 0, see l2core.h)
  *   speek ADDR LEN     print bytes of the cartridge save RAM (hex)
+ *   sram FILE          dump the cartridge save RAM (all of it; on the SNES's SA-1 that is its BW-RAM)
  *   poke ADDR VALUE    write one byte (hex)
  *   save FILE / load FILE    save state
  *   cheat CODES        switch on cheat codes as the app does (Native.setCheats; codes joined with +), "cheat -" for none
@@ -75,6 +76,10 @@ int main(int argc, char **argv) {
     }
     else if (!strcmp(cmd, "shot")) shot(a);
     else if (!strcmp(cmd, "ram")) { uint32_t n = l2_mem_space(); uint8_t *r = malloc(n); l2_read(0, r, n); FILE *f = fopen(a, "wb"); if (f) { fwrite(r, 1, n, f); fclose(f); } free(r); }
+    else if (!strcmp(cmd, "sram")) {
+      uint8_t *r = malloc(1 << 20); uint32_t got = l2_read_sram(0, r, 1 << 20); FILE *f = fopen(a, "wb");
+      if (f) { fwrite(r, 1, got, f); fclose(f); } printf("sram: %u bytes\n", got); free(r);
+    }
     else if (!strcmp(cmd, "speek")) {
       uint32_t at = (uint32_t)strtoul(a, NULL, 16); int n = atoi(b); if (n <= 0 || n > 4096) n = 16;
       uint8_t r[4096]; uint32_t got = l2_read_sram(at, r, (uint32_t)n);

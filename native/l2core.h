@@ -9,7 +9,7 @@ void l2_log(const char *msg);                     /* provided by the frontend */
 int l2_use_system(const char *name);              /* "snes" (default), "nes", "gba", "nds"; before l2_init. Another system closes the open core */
 void l2_use_core(const char *lib);               /* a core file other than libcore_<system>.so; after l2_use_system */
 const char *l2_system(void);
-uint32_t l2_mem_space(void);                      /* size of the system's address space for l2_read (0x20000 for SNES) */
+uint32_t l2_mem_space(void);                      /* size of the system's address space for l2_read (0x60000 for SNES: work RAM, then cartridge RAM from 0x20000) */
 int l2_regions(uint32_t *out, int max);           /* the RAM in that space: (offset, size) pairs into out; returns the count */
 double l2_aspect(void);                           /* the picture's display aspect, from the core */
 int l2_init(const char *sysdir, const char *savedir);   /* sysdir: the PS1 core looks there for BIOS files */

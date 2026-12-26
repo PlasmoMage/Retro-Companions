@@ -219,5 +219,34 @@
       };
     }
   };
-  window.MT = { GAMES: { 1: M1, 2: M2, 3: SM, 4: MF, 5: ZM, 6: PH } };
+
+  // ------------------------------------------------------------------ Metroid Prime Pinball (DS)
+  // 3AFC50: the score (32 bits); 3AFC54 is the copy the counter shows, which counts up to it. 3C1380: the balls left
+  // after the one in play (the counter under the score), in a block the game makes when a table starts; 3C1378 holds a
+  // main RAM pointer while a table is played and FFFFFFFF in the menus, so the page waits there. The same addresses were
+  // found in Multi Mission and Single Mission, on Pirate Frigate and Tallon Overworld, and in a second game after a game
+  // over. The artifacts are ticked by hand: none was won in testing, so their count was not found.
+  var PP = {
+    title: 'Metroid Prime Pinball', short: 'Pinball',
+    bosses: ['Omega Pirate', 'Thardus', 'Meta Ridley'],
+    placesName: 'Tables reached',
+    places: ['Pirate Frigate', 'Tallon Overworld', 'Phazon Mines', 'Phendrana Drifts', 'Artifact Temple', 'Impact Crater'],
+    hand: [['Artifacts', 'a', ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']]],
+    liveNote: 'Artifacts and tables are ticked by hand on the BOSSES page.',
+    tips: [
+      'Multi Mission moves from table to table; twelve artifacts open the way to the last table.',
+      'Artifacts come from finishing missions, beating bosses and some prizes.',
+      'Missiles are won on Phazon Mines, Power Bombs on Phendrana Drifts.',
+      'On Artifact Temple the twelve towers must be lit to open the portal, while Ridley bombs the table.',
+      'Single Mission plays one table for score; beating a table\'s boss in Multi Mission opens it there.'
+    ],
+    read: function () {
+      var s = rd(0x3AFC50, 4), b = rd(0x3C1378, 12);
+      if (!s || !b) return null;
+      var score = (s[0] | s[1] << 8 | s[2] << 16 | s[3] << 24) >>> 0, ptr = (b[0] | b[1] << 8 | b[2] << 16 | b[3] << 24) >>> 0, balls = b[8];
+      if (ptr < 0x02000000 || ptr >= 0x02400000 || balls > 9 || b[9] || score > 999999999) return { ok: false };
+      return { ok: true, score: score, balls: balls };
+    }
+  };
+  window.MT = { GAMES: { 1: M1, 2: M2, 3: SM, 4: MF, 5: ZM, 6: PH, 7: PP } };
 })();

@@ -2,7 +2,7 @@
   "id": "mtcl",
   "name": "Metroid Checklists",
   "about": "Hand-ticked checklists for the Metroid games the app doesn't play: Metroid Prime, Prime 2: Echoes, Prime 3: Corruption, Other M, Federation Force, Samus Returns, Dread, Prime Remastered and Prime 4: Beyond. No ROM needed.",
-  "version": "0.1",
+  "version": "0.2",
   "scripts": ["data.js", "game.js"],
   "writesMemory": false,
   "checklist": true,

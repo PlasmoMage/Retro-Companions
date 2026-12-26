@@ -12,6 +12,7 @@ function tanks(L) { var h = ''; for (var i = 0; i < L.tanks; i++) h += '<i class
 
 function statusHtml(L) {
   if (!L || !L.ok) return waiting();
+  if (L.score != null) return pinHtml(L);
   var h = '<div class="card"><div class="tlife"><span class="dim">ENERGY</span><span class="tbig">' + L.energy + '</span>' +
     '<span class="ttanks">' + tanks(L) + '</span></div>' +
     '<div class="dim">' + L.tanks + ' energy tank' + (L.tanks === 1 ? '' : 's') + (L.max ? ' · ' + L.max + ' energy in all' : '') +
@@ -29,6 +30,12 @@ function statusHtml(L) {
   if (G.liveNote) h += '<div class="dim">' + esc(G.liveNote) + '</div>';
   return h;
 }
+function pinHtml(L) {
+  var h = '<div class="card"><div class="tlife"><span class="dim">SCORE</span><span class="tbig">' + L.score.toLocaleString('en-US') + '</span></div>' +
+    '<div class="tcount"><div class="t"><span>Balls left after this one</span><b>' + L.balls + '</b></div></div></div>';
+  if (G.liveNote) h += '<div class="dim">' + esc(G.liveNote) + '</div>';
+  return h;
+}
 function ticks(title, key, list) {
   var h = '<h3>' + esc(title) + ' <span class="tr">' + S.count(key, list.length) + ' / ' + list.length + '</span></h3><div class="ticks">';
   list.forEach(function (x, k) { h += S.tickBtn(key + (k + 1), x); });
@@ -36,7 +43,7 @@ function ticks(title, key, list) {
 }
 function bossHtml() {
   var h = '<div class="dim">Tick these as you go: the game does not show them on its status bar.</div>' + (G.bosses.length ? ticks('Bosses', 'b', G.bosses) : '');
-  if (G.places) h += ticks('Areas reached', 'p', G.places);
+  if (G.places) h += ticks(G.placesName || 'Areas reached', 'p', G.places);
   (G.hand || []).forEach(function (x) { h += ticks(x[0], x[1], x[2]); });
   return h + '<h3>Tips</h3><ul>' + G.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
 }
@@ -45,7 +52,7 @@ window.PACK = {
   name: 'Metroid',
   pages: [{ id: 'status', label: 'STATUS', short: 'ST' }, { id: 'boss', label: 'BOSSES', short: 'BOSS', icon: 'list' }],
   cover: {
-    norom: 'Choose your Metroid ROM to begin: Metroid (NES), Metroid II: Return of Samus (Game Boy), Super Metroid (SNES), Metroid Fusion or Zero Mission (GBA), or Metroid Prime Hunters (DS). USA versions.',
+    norom: 'Choose your Metroid ROM to begin: Metroid (NES), Metroid II: Return of Samus (Game Boy), Super Metroid (SNES), Metroid Fusion or Zero Mission (GBA), Metroid Prime Hunters or Metroid Prime Pinball (DS). USA versions.',
     badrom: 'That file is not one of the Metroid games this pack reads (USA versions).'
   },
   disclaimer: 'Fan-made and not affiliated with Nintendo. No game files are included: you use your own.',

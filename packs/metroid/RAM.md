@@ -108,7 +108,21 @@ onward is the file's progress and stays set on the ship. The Octoliths themselve
 100% save) did not change the pause screen when poked, so they are still ticked by hand. Checked on Rev 1 with a
 new game on Celestial Archives and a 100% save in the Oubliette.
 
+## Metroid Prime Pinball (DS)
+
+| Address | What | How it was checked |
+|---|---|---|
+| 023AFC50 | the score (32-bit) | the only place that held 1260 and then 2120 in two dumps taken as the counter showed those scores; later 2650, 3650, 53650 and 3020 (a second game) each matched the counter |
+| 023AFC54 | the score as the counter shows it | follows 023AFC50 up a few hundred points behind; not read |
+| 023C1380 | balls left after the one in play | the only byte that read 2, 2, 2, 1, 1, 1, 1, 0 in eight dumps taken as the counter under the score read 02, 02, 02, 01, 01, 01, 01, 00 while the ball was left to drain |
+| 023C1378 | a pointer (023C793C) while a table is played | FFFFFFFF on the title, in the menus and in the attract screens after a game over, where 023C1380 holds other values (10, 14, 30); the page waits unless it points into main RAM |
+
+023C1380 is in a block the game makes when a table starts, yet it was at the same place in Multi Mission and Single
+Mission, on Pirate Frigate and Tallon Overworld, and in a second game started after a game over in the same session.
+Nothing was poked: every value was read from a game left to play itself. The artifacts (00 on the Multi Mission
+screen) were not found: none was won in testing.
+
 ## Checked
 
 - `node` with the pack's `data.js` on each game's dump: the values poked above; each dump reads only as its own game, and every title screen (and Hunters' ship) as "waiting".
-- `tests/pack_preview.js packs/metroid N DUMP OUT 620 540` for the six games (403 x 540 for the DS game's drawer): no page errors, nothing cut off.
+- `tests/pack_preview.js packs/metroid N DUMP OUT 620 540` for the seven games (403 x 540 for the DS games' drawers): no page errors, nothing cut off.

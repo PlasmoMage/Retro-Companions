@@ -5,8 +5,8 @@
   "version": "0.1",
   "keystore": "metroidcompanion",
   "agent": "MetroidCompanion",
-  "icon": null,
+  "icon": "metroid-icon",
   "packs": ["metroid"],
-  "systems": ["nes", "snes", "gba", "nds", "gb"],
+  "systems": ["nes", "snes", "gb"],
   "theme": "neon"
 }

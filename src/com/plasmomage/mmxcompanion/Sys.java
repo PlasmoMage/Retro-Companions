@@ -21,7 +21,7 @@ final class Sys {
         this.name = name; this.ext = ext; this.label = label; this.space = space; this.maxRom = maxRom; this.maxFast = maxFast;
     }
 
-    static final Sys SNES = new Sys("snes", ".sfc", "SNES", 0x20000, (8 << 20) + 512, 8);   // + a copier header
+    static final Sys SNES = new Sys("snes", ".sfc", "SNES", 0x60000, (8 << 20) + 512, 8);   // + a copier header
     static final Sys NES = new Sys("nes", ".nes", "NES", 0x10000, (4 << 20) + 16, 8);       // + the iNES header
     static final Sys GBA = new Sys("gba", ".gba", "GBA", 0x48000, 32 << 20, 8);
     /** Both screens come as one 256x384 picture, top above bottom; the app splits it (GameView). Fast-forward is capped

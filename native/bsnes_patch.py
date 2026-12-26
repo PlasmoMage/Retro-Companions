@@ -37,6 +37,9 @@ void *l2_memory(unsigned id, size_t *size) {
   *size = 0;
   if(id == 2) { *size = sizeof(SuperFamicom::cpu.wram); return SuperFamicom::cpu.wram; }
   if(id == 0 && SuperFamicom::cartridge.ram.size()) { *size = SuperFamicom::cartridge.ram.size(); return SuperFamicom::cartridge.ram.data(); }
+  /* an SA-1 cartridge's battery RAM is the SA-1's BW-RAM (Kirby Super Star, Kirby's Dream Land 3), which the games also
+   * use as working memory: the bytes the .srm holds */
+  if(id == 0 && SuperFamicom::cartridge.has.SA1 && SuperFamicom::sa1.bwram.size()) { *size = SuperFamicom::sa1.bwram.size(); return SuperFamicom::sa1.bwram.data(); }
   /* the fast PPU, which the app turns on, keeps its own copies */
   if(id == 3) { *size = 64 * 1024; return SuperFamicom::ppufast.vram; }
   if(id == 100) { *size = 512; return SuperFamicom::ppufast.cgram; }

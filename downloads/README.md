@@ -11,11 +11,12 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
 | Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.9.apk](final-fantasy-companion/Final-Fantasy-Companion-0.9.apk) |
 | Metroid Companion (NES, SNES, GB, GBA, DS; seven games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.5.apk](metroid-companion/Metroid-Companion-0.5.apk) |
+| Kirby Companion (NES, SNES, GB, GBA; two games read live, five more ticked by hand) | `kirby-companion/` | [Kirby-Companion-0.2.apk](kirby-companion/Kirby-Companion-0.2.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | Retired, use Zelda Companion ([moving saves](#moving-from-zelda-gbc-companion-to-zelda-companion)); last: [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
 | 4. Mega Man Battle Network (GBA) | `battle-network/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMBN-Companion-0.3.apk](battle-network/MMBN-Companion-0.3.apk) |
-| 5. Kirby (NES/GB/GBC/GBA) | `kirby/` | Planned |
+| 5. Kirby (NES/GB/GBC/GBA) | none | Not made: use Kirby Companion |
 | 6. Final Fantasy (NES/SNES/GBA) | `final-fantasy/` | Retired, use Final Fantasy Companion ([moving saves](#moving-from-ff-companion-to-final-fantasy-companion)); last: [FF-Companion-0.3.apk](final-fantasy/FF-Companion-0.3.apk) |
 | 7. Castlevania (GBA/NDS) | `castlevania/` | Retired, use Castlevania Companion ([moving saves](#moving-from-cv-companion-to-castlevania-companion)); last: [CV-Companion-0.3.apk](castlevania/CV-Companion-0.3.apk) |
 | 8. Spyro the Dragon (PS1) | in the one app | Retro Companions 0.8 ([pack](../packs/spyro/README.md)) |
@@ -112,6 +113,36 @@ version (no EXPORT SAVES), and keeps working as it is. They install side by side
 - **With root:** copy `saves/la.sav` (or `ages.sav`, `seasons.sav`) into Zelda Companion's save folder as `NAME.srm`,
   NAME being the ROM's file name without its extension. The battery save is the cartridge's own memory, the same bytes
   in both apps. States don't carry over (the two apps build SameBoy differently); ticks and settings don't either.
+
+## Kirby Companion: version 0.2
+The GBA games. Android 7.0 or newer, arm64. Installs over 0.1.
+
+- **Kirby: Nightmare in Dream Land (GBA), read live:** the open file's percentage, the stages cleared level by level in
+  the Normal game and in the Extra game, and the Extra game's percentage. The game saves when Kirby is back in a hub,
+  and the page follows that. Bosses, the Extra game and the sub-games (with Boss Endurance and Meta Knightmare) are
+  ticked by hand.
+- **Kirby & The Amazing Mirror (GBA), ticked by hand:** the nine areas, the eight mirror shards, the final battles and
+  the sub-games, with tips. Not read live yet (no save was available).
+- Test build: checked on a computer with the games (`tests/probe.c`), not yet on a handheld.
+
+SHA-256 of Kirby-Companion-0.2.apk: `a82418b62762437cbf012d3d017f0cc0b604a246bba6f12e092c0e32811f35d6`
+Signing certificate SHA-256: `98ddb8bbddac6e56d26adf69f75fb3bda19a43c9fa7f38fad1d412f0aba235ab`
+
+## Kirby Companion: version 0.1
+The Kirby franchise app. Android 7.0 or newer, arm64. A new app: it installs next to the others.
+
+- **SNES:** Kirby's Dream Land 3, read live: the file's percentage, the 30 Heart Stars stage by stage, the levels open
+  and the bosses beaten. The page waits on the title, the demo and the file screens.
+- **Ticked by hand, with tips:** Kirby Super Star (SNES): the games and sub-games cleared, the Great Cave Offensive's
+  areas, the final bosses. Kirby's Adventure (NES): the levels and bosses. Kirby's Dream Land (Game Boy): the stages,
+  bosses and Extra Game. Kirby's Dream Land 2 (Game Boy): the levels, the seven Rainbow Drops, the animal friends.
+- The SNES emulator now lets packs read cartridge RAM (an SA-1 cartridge's BW-RAM, where Dream Land 3 and Super Star
+  keep their saves), and writes those games' battery saves as they change.
+- Not read yet: Super Star, Kirby's Adventure and Dream Land 2 (no save with progress was available to map them).
+- Test build: checked on a computer with the games (`tests/probe.c`), not yet on a handheld.
+
+SHA-256 of Kirby-Companion-0.1.apk: `419983f61747a3c1d5a19fb26db6b878e0dacda85e1467521b0db833c6587d56`
+Signing certificate SHA-256: `98ddb8bbddac6e56d26adf69f75fb3bda19a43c9fa7f38fad1d412f0aba235ab`
 
 ## Metroid Companion: version 0.5
 Metroid Prime Pinball, and fuller checklists. Android 7.0 or newer, arm64. Installs over 0.4.

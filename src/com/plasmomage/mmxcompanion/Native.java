@@ -14,7 +14,7 @@ public final class Native {
     }
     private static native int useSystemN(String system);
     public static native String system();
-    /** Size of the system's address space for read (0x20000 SNES, 0x10000 NES, 0x48000 GBA). */
+    /** Size of the system's address space for read (0x60000 SNES, 0x10000 NES, 0x48000 GBA). */
     public static native int memSize();
     /** The RAM within it, as (offset, size) pairs; the rest reads as zeros. */
     public static native int[] regions();

@@ -2,10 +2,10 @@
   "name": "Kirby Companion",
   "tagline": "Fan-made and unofficial",
   "appId": "com.plasmomage.kirbycompanion",
-  "version": "0.1",
+  "version": "0.2",
   "keystore": "kirbycompanion",
   "agent": "KirbyCompanion",
-  "icon": null,
+  "icon": "kirby-icon",
   "packs": ["kirby"],
   "systems": ["nes", "snes", "gba", "nds", "gb"],
   "theme": "pixel"

@@ -5,7 +5,7 @@
   "version": "0.1",
   "keystore": "kirbycompanion",
   "agent": "KirbyCompanion",
-  "icon": null,
+  "icon": "kirby-icon",
   "packs": ["kirby"],
   "systems": ["nes", "snes", "gba", "nds", "gb"],
   "theme": "pixel"

@@ -1,0 +1,17 @@
+{
+  "id": "kirby",
+  "name": "Kirby Companion",
+  "about": "Kirby's Dream Land 3 (SNES, USA) read live: the Heart Stars of every stage, the levels open and the game's own percentage. Kirby's Adventure (NES), Kirby's Dream Land and Kirby's Dream Land 2 (Game Boy) and Kirby Super Star (SNES): levels, bosses and collectibles ticked by hand.",
+  "version": "0.1",
+  "filePrefix": "k",
+  "scripts": ["data.js", "game.js"],
+  "tickHz": 4,
+  "writesMemory": false,
+  "games": [
+    { "id": 1, "system": "nes", "crc32": "5ED6F221", "name": "Kirby's Adventure (NES, USA, Rev 1)" },
+    { "id": 2, "system": "gb", "header": "KIRBY DREAM LAND", "name": "Kirby's Dream Land (Game Boy, USA/Europe)" },
+    { "id": 3, "system": "gb", "header": "KIRBY2", "cgb": 0, "name": "Kirby's Dream Land 2 (Game Boy, USA/Europe)" },
+    { "id": 4, "system": "snes", "header": "KIRBY SUPER DELUXE", "region": 1, "name": "Kirby Super Star (SNES, USA)" },
+    { "id": 5, "system": "snes", "header": "KIRBY'S DREAM LAND 3", "region": 1, "name": "Kirby's Dream Land 3 (SNES, USA)" }
+  ]
+}

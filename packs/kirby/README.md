@@ -3,19 +3,24 @@
 Part of [Retro Companions](../../README.md). Game pack: this folder. It is the pack of **Kirby Companion** (the
 franchise app, `franchises/kirby.json`, first in 0.1).
 
-**Kirby Companion 0.2**: [download Kirby-Companion-0.2.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/kirby-companion/Kirby-Companion-0.2.apk) (also in `downloads/kirby-companion/`). Android 7.0 or newer, arm64.
+**Kirby Companion 0.3**: [download Kirby-Companion-0.3.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/kirby-companion/Kirby-Companion-0.3.apk) (also in `downloads/kirby-companion/`). Android 7.0 or newer, arm64.
 
-A companion for seven Kirby games (USA):
+A companion for twelve Kirby games (USA):
 
 | Game | System | STATUS | CHECKLIST (ticked by hand) |
 |---|---|---|---|
 | Kirby's Dream Land 3 | SNES | read live: the file's percentage, the 30 Heart Stars stage by stage, the levels open and the bosses beaten | the bosses, the six animal friends |
 | Kirby: Nightmare in Dream Land | GBA | read live (from 0.2): the open file's percentage, the stages cleared level by level in the Normal game and in the Extra game, the Extra game's percentage | the bosses, the Extra game, the sub-games (with Boss Endurance and Meta Knightmare) |
+| Kirby 64: The Crystal Shards | N64 | read live (from 0.3): the open file's percentage, the Crystal Shards stage by stage in each level, the level reached | the bosses, the three sub-games |
 | Kirby & The Amazing Mirror | GBA | tips (from 0.2) | the nine areas, the eight mirror shards, the final battles, the sub-games |
 | Kirby Super Star | SNES | tips | the seven games and two sub-games cleared, the Great Cave Offensive's four areas, the final bosses |
 | Kirby's Adventure | NES | tips | the seven levels and the Fountain of Dreams, the eight bosses |
 | Kirby's Dream Land | Game Boy | tips | the five stages and bosses, the Extra Game |
 | Kirby's Dream Land 2 | Game Boy | tips | the seven levels, the seven Rainbow Drops, the three animal friends, the final battle |
+| Kirby: Canvas Curse | DS | tips (from 0.3) | the story, the two Rainbow Run modes |
+| Kirby: Squeak Squad | DS | tips (from 0.3) | the eight levels, the final battle |
+| Kirby Super Star Ultra | DS | tips (from 0.3) | the eleven games cleared, the three sub-games |
+| Kirby Mass Attack | DS | tips (from 0.3) | the five levels, the final battle |
 
 Each game has tips, written by hand.
 
@@ -36,11 +41,15 @@ Each game has tips, written by hand.
   <img src="docs/screenshots/dream-land.png" width="32%" alt="Kirby's Dream Land: Green Greens; the CHECKLIST of stages and bosses">
   <img src="docs/screenshots/dream-land-2.png" width="32%" alt="Kirby's Dream Land 2: the level map; the CHECKLIST of levels and Rainbow Drops">
 </p>
+<p align="center">
+  <img src="docs/screenshots/kirby-64.png" width="32%" alt="Kirby 64: The Crystal Shards: Pop Star's title card in a 100% file; STATUS with 100 %, 66 of 66 Crystal Shards and every stage at 3 of 3">
+</p>
 
 On a two-screen handheld (top 1920x1080, bottom 1240x1080, as on a Retroid Pocket Duo), Retro Pixel theme. The game
-frames are real frames from the app's emulators (bsnes, FCEUmm, SameBoy, mGBA) run by `tests/probe.c`, and the pages are this
-pack rendered by `tests/pack_preview.js`; Dream Land 3's and Nightmare in Dream Land's from the same moment's memory, of saves the user supplied (and, for stage 1-1, of a new file played with the probe).
-Composed by `tests/dual_screenshot.py`, not photographed on a device.
+frames are real frames from the app's emulators (bsnes, FCEUmm, SameBoy, mGBA, Mupen64Plus-Next) run by `tests/probe.c`, and the pages are this
+pack rendered by `tests/pack_preview.js`; Dream Land 3's, Nightmare in Dream Land's and Kirby 64's from the same moment's memory, of saves the user supplied (and, for stage 1-1, of a new file played with the probe).
+Composed by `tests/dual_screenshot.py`, not photographed on a device. On two screens a DS game takes both of them, so
+the DS games have no screenshot here: their page shows on a one-screen phone, under the game.
 
 ## Memory
 
@@ -54,6 +63,10 @@ cartridge RAM at 0x20000 in the SNES's address space, as RetroAchievements lays 
   found for them, and the probe can't play far enough to make one. RAM.md has what was found so far. Their progress is
   ticked by hand on the CHECKLIST page.
 - Kirby & The Amazing Mirror is not read live: no save was available.
+- The four DS games are not read live: no saves were available, and their files start locked, so the probe can't reach
+  far enough to map them. Their lists were written by hand from what the games show and are kept short.
+- Kirby 64: which bosses are beaten and the friends' and sub-games' records are not read (the save's other bytes are
+  not mapped yet), nor the Crystal Shards of Dark Star's stages.
 - Nightmare in Dream Land: the bosses, big switches and the modes opened are not read; which of each level's stage entries is the boss's door is not known, so the page just numbers them.
 - Kirby's Dream Land 3: which stages are cleared (as opposed to their Heart Stars) is not read.
 - Kirby's Dream Land keeps no save, so there is nothing to read between sessions; its run is ticked by hand.

@@ -112,6 +112,107 @@
     ]
   };
 
+  // ------------------------------------------------------------------ Kirby 64: The Crystal Shards (N64), read live
+  // RDRAM offsets (80000000 = 0). The game keeps its 512-byte EEPROM in RAM at 0EC9F8 (and a second copy at 0ECBB0).
+  // 492CF: 0 on the boot screens, the story, the title, the attract demo and the file screen; not 0 once a file is
+  // open. 0EC9FF (EEPROM + 7): the file open, 0 - 2. EEPROM + 10 + 0x58 * file: its record, ending in a check value
+  // (the sum of its first 21 big-endian words plus 0x97538642): + 3 the highest level reached, + 10 the percentage the
+  // file screen shows (the game works it out again as it loads), + 3C + 4 * (level - 1) + (stage - 1): that stage's
+  // Crystal Shards, one bit each (07 = all three). Levels 1 and 6 have three such stages, the others four.
+  var K64_LEVELS = [
+    ['Pop Star', 'Whispy Woods', 3], ['Rock Star', 'Pix', 4], ['Aqua Star', 'Acro', 4], ['Neo Star', 'Magman', 4],
+    ['Shiver Star', 'HR-H and HR-E', 4], ['Ripple Star', 'Miracle Matter', 3]
+  ];
+  var K64 = {
+    title: 'Kirby 64: The Crystal Shards', short: 'Kirby 64', live: true,
+    lists: [
+      ['Bosses', 'b', K64_LEVELS.map(function (l) { return l[1]; }).concat(['0² (Dark Star)'])],
+      ['Sub-games', 's', ['100-Yard Hop', 'Bumper Crop Bump', 'Checker Board Chase']]
+    ],
+    tips: [
+      'Each stage hides three Crystal Shards; a boss fight ends each level.',
+      'Many shards need two copy abilities mixed: throw one enemy into another, or swallow two at once.',
+      'Friends (King Dedede, Adeleine, Waddle Dee) appear in some stages and help with shards.',
+      'With every shard, the real ending and the last level open.',
+      'This page follows the cartridge save, so a stage counts once the game has saved it.'
+    ],
+    read: function () {
+      var m = rd(0x492CF, 1), f = rd(0xEC9FF, 1);
+      if (!m || !f || m[0] === 0 || f[0] > 2) return { ok: false };
+      var r = rd(0xECA08 + 0x58 * f[0], 0x58);
+      if (!r) return null;
+      var sum = 0x97538642;
+      for (var i = 0; i < 0x54; i += 4) sum = (sum + ((r[i] << 24) | (r[i + 1] << 16) | (r[i + 2] << 8) | r[i + 3])) >>> 0;
+      if (sum !== (((r[0x54] << 24) | (r[0x55] << 16) | (r[0x56] << 8) | r[0x57]) >>> 0)) return { ok: false };
+      var pct = r[0x10], lvl = r[3];
+      if (pct > 100 || lvl > 7) return { ok: false };
+      var levels = [], got = 0, all = 0;
+      for (var l = 0; l < 6; l++) {
+        var st = [];
+        for (var s = 0; s < K64_LEVELS[l][2]; s++) {
+          var v = r[0x3C + 4 * l + s], n = (v & 1) + (v >> 1 & 1) + (v >> 2 & 1);
+          st.push(n); got += n; all += 3;
+        }
+        levels.push({ name: K64_LEVELS[l][0], stages: st, open: l < lvl });
+      }
+      return { ok: true, k64: true, file: f[0] + 1, pct: pct, level: lvl, levels: levels, got: got, all: all };
+    }
+  };
+
+  // ------------------------------------------------------------------ DS games, ticked by hand (no saves to map yet)
+  var CC = {
+    title: 'Kirby: Canvas Curse', short: 'Canvas Curse',
+    lists: [
+      ['Story', 'l', ['Drawcia beaten']],
+      ['Rainbow Run', 'r', ['Time Trial', 'Line Trial']]
+    ],
+    tips: [
+      'Kirby rolls along the rainbow lines you draw with the stylus; touch Kirby to make him dash.',
+      'Touch an enemy to stun it, then roll Kirby into it to take its ability; touch Kirby to use it.',
+      'Medals hidden in the stages are spent on extras between levels.'
+    ]
+  };
+  var SQ = {
+    title: 'Kirby: Squeak Squad', short: 'Squeak Squad',
+    lists: [
+      ['Levels cleared', 'l', ['1 Prism Plains', '2 Nature Notch', '3 Cushy Cloud', '4 Jam Jungle', '5 Vocal Volcano',
+        '6 Ice Island', '7 Secret Sea', '8 Gamble Galaxy']],
+      ['Final battle', 'f', ['Dark Nebula']]
+    ],
+    tips: [
+      'The file screen counts treasure chests out of 120: some hold copy scrolls that power up abilities, others spray paints and more.',
+      'Kirby\'s stomach, on the touch screen, holds up to five items and abilities: drag two together to mix them.',
+      'The Squeaks chase big chests: if one grabs yours, catch it to get the chest back.'
+    ]
+  };
+  var SSU = {
+    title: 'Kirby Super Star Ultra', short: 'Super Star Ultra',
+    lists: [
+      ['Games cleared', 'g', ['Spring Breeze', 'Gourmet Race', 'Dyna Blade', 'The Great Cave Offensive',
+        'Revenge of Meta Knight', 'Milky Way Wishes', 'The Arena', 'Revenge of the King', 'Meta Knightmare Ultra',
+        'Helper to Hero', 'The True Arena']],
+      ['Sub-games played', 's', ['Kirby on the Draw', 'Snack Tracks', 'Kirby Card Swipe']]
+    ],
+    tips: [
+      'The Great Cave Offensive hides 60 treasures.',
+      'A copied ability can become a helper: a computer-controlled one in 1-P Adventure, or a second player by DS Wireless.',
+      'In Milky Way Wishes Kirby cannot copy by swallowing: each Copy Essence found gives its ability for good.'
+    ]
+  };
+  var MA = {
+    title: 'Kirby Mass Attack', short: 'Mass Attack',
+    lists: [
+      ['Levels cleared', 'l', ['1 Green Grounds', '2 Sandy Canyon', '3 Dedede Resort', '4 Volcano Valley', '5 Necro Nebula']],
+      ['Final battle', 'f', ['Necrodeus']]
+    ],
+    tips: [
+      'You lead up to ten Kirbys with the stylus: touch to move them, flick to throw them at enemies.',
+      'Every 100 fruit eaten adds a Kirby to the group.',
+      'Medals in each stage open the sub-games and more in the Collection.',
+      'A Kirby knocked out turns into an angel: catch it before it floats away.'
+    ]
+  };
+
   // ------------------------------------------------------------------ ticked by hand
   var ADV = {
     title: "Kirby's Adventure", short: 'Adventure',
@@ -177,5 +278,5 @@
     ]
   };
 
-  window.KB = { GAMES: { 1: ADV, 2: DL1, 3: DL2, 4: KSS, 5: DL3, 6: NIDL, 7: AM } };
+  window.KB = { GAMES: { 1: ADV, 2: DL1, 3: DL2, 4: KSS, 5: DL3, 6: NIDL, 7: AM, 8: K64, 9: CC, 10: SQ, 11: SSU, 12: MA } };
 })();

@@ -25,10 +25,22 @@ function nidlHtml(L) {
   });
   return h + '<div class="dim">Read from the open file\'s save, which the game writes each time Kirby is back in a hub.</div>';
 }
+function k64Html(L) {
+  var h = '<div class="card"><div class="klife"><span class="dim">FILE ' + L.file + '</span><span class="kbig">' + L.pct + ' %</span></div>' +
+    '<div class="kcount"><div class="t"><span>Crystal Shards in stages</span><b>' + L.got + ' / ' + L.all + '</b></div>' + meter(L.got, L.all) + '</div>' +
+    '<div class="kcount"><div class="t"><span>Level reached</span><b>' + L.level + '</b></div></div></div>';
+  L.levels.forEach(function (v, i) {
+    var n = v.stages.reduce(function (a, b) { return a + b; }, 0);
+    h += '<h3>' + (i + 1) + ' ' + esc(v.name) + ' <span class="kr">' + (v.open ? n + ' / ' + v.stages.length * 3 : 'not reached yet') + '</span></h3>';
+    if (v.open) h += '<div class="kchips">' + v.stages.map(function (c, k) { return pill(c === 3, 'Stage ' + (k + 1) + ': ' + c + ' / 3'); }).join('') + '</div>';
+  });
+  return h + '<div class="dim">Read from the open file\'s save, as the game last wrote it.</div>';
+}
 function statusHtml(L) {
   if (!G.live) return handOnly();
   if (!L || !L.ok) return waiting();
   if (L.nidl) return nidlHtml(L);
+  if (L.k64) return k64Html(L);
   var h = '<div class="card"><div class="klife"><span class="dim">FILE</span><span class="kbig">' + L.pct + ' %</span></div>' +
     '<div class="kcount"><div class="t"><span>Heart Stars</span><b>' + L.hearts + ' / 30</b></div>' + meter(L.hearts, 30) + '</div>' +
     '<div class="kcount"><div class="t"><span>Levels open</span><b>' + L.open + ' / 6</b></div></div></div>';
@@ -55,7 +67,7 @@ window.PACK = {
   name: 'Kirby',
   pages: [{ id: 'status', label: 'STATUS', short: 'ST' }, { id: 'list', label: 'CHECKLIST', short: 'LIST', icon: 'list' }],
   cover: {
-    norom: "Choose your Kirby ROM to begin: Kirby's Adventure (NES), Kirby's Dream Land or Kirby's Dream Land 2 (Game Boy), Kirby Super Star or Kirby's Dream Land 3 (SNES), Kirby: Nightmare in Dream Land or Kirby & The Amazing Mirror (GBA). USA versions.",
+    norom: "Choose your Kirby ROM to begin: Kirby's Adventure (NES), Kirby's Dream Land or Kirby's Dream Land 2 (Game Boy), Kirby Super Star or Kirby's Dream Land 3 (SNES), Kirby: Nightmare in Dream Land or Kirby & The Amazing Mirror (GBA), Kirby 64: The Crystal Shards (N64), Canvas Curse, Squeak Squad, Super Star Ultra or Mass Attack (DS). USA versions.",
     badrom: 'That file is not one of the Kirby games this pack knows (USA versions).'
   },
   disclaimer: 'Fan-made and not affiliated with Nintendo or HAL Laboratory. No game files are included: you use your own.',

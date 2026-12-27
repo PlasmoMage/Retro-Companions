@@ -43,6 +43,32 @@ writes the open file's record each time Kirby is back in a hub.
 Also changed by the stage 1-1 clear: record + 0C (1 to 2) and + 1C (0 to 1); not used. Big switches, sub-game
 records and the modes opened were not found.
 
+## Kirby 64: The Crystal Shards (N64, USA)
+
+Code NK4E, header "Kirby64". Offsets are in RDRAM (80000000 = 0). Mapped with the user's save (file 1 at 100%),
+test saves made from it, and new files 2 and 3 started with the probe: RAM dumps of the story, the title, the attract
+demo (three moments), the file screen (two saves), the level page, the tutorial at the start of a new file, and
+Whispy Woods' fight and its pause screen, with the probe's peek in between.
+
+The game reads its 512-byte EEPROM into RAM twice, at 0EC9F8 and 0ECBB0; both copies were identical in every dump.
+
+| Offset | Meaning | Checked |
+|---|---|---|
+| 492CF | 0 on the boot screens, the story, the title, the attract demo and the file screen; 1 or more once a file is open (3 on pause) | 0 in all nine story, title, demo and file-screen dumps; 1 on the level page, in the tutorial and through Whispy Woods' fight (six peeks), 3 on its pause screen |
+| 0EC9FF | the file open, 0 - 2 (EEPROM + 7) | 0 with file 1, 1 with file 2, 2 with file 3 open (one of ten bytes so in those dumps; this one sits in the EEPROM copy) |
+| 0ECA08 + 0x58 * file | the file's record (EEPROM + 10) | below |
+
+The record, 0x58 bytes (EEPROM 0x10, 0x68, 0xC0):
+
+| + | Meaning | Checked |
+|---|---|---|
+| 03 | highest level reached, 1 - 6 | 6 on file 1, matching "Level 6" on the file screen; 1 on a new file |
+| 10 | the percentage the file screen shows | 0x64 on file 1, 0 on a new file; the game works it out again from the shards as it loads (a test save with 7 shards fewer showed 97 % and wrote 0x61 into RAM, 0ECA18) |
+| 1E - 33 | 0xAA on file 1, not mapped (zeroing the first 11 left 100 %) | |
+| 34 - 3A | 01 on file 1, not mapped (zeroing them showed 99 %) | |
+| 3C + 4 * (level - 1) + (stage - 1) | that stage's Crystal Shards, one bit each; levels 1 and 6 use three bytes, the others four | file 1 all 07; a test save with Pop Star's three at 07 03 01 showed 97 %, all zero 34 % |
+| 54 | check value: the sum of the 21 big-endian words before it, plus 0x97538642 | true of all three records; the game took test saves made this way |
+
 ## Kirby & The Amazing Mirror (GBA, USA)
 
 `AGB KIRBY AM`, code `B8KE`, CRC32 `9F2A3048`. No save was available, and a new file opens only the first rooms and

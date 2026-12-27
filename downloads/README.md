@@ -11,12 +11,12 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
 | Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.9.apk](final-fantasy-companion/Final-Fantasy-Companion-0.9.apk) |
 | Metroid Companion (NES, SNES, GB, GBA, DS; seven games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.5.apk](metroid-companion/Metroid-Companion-0.5.apk) |
-| Kirby Companion (NES, SNES, GB, GBA; two games read live, five more ticked by hand) | `kirby-companion/` | [Kirby-Companion-0.2.apk](kirby-companion/Kirby-Companion-0.2.apk) |
+| Kirby Companion (NES, SNES, GB, GBA, N64, DS; three games read live, nine more ticked by hand) | `kirby-companion/` | [Kirby-Companion-0.3.apk](kirby-companion/Kirby-Companion-0.3.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | Retired, use Zelda Companion ([moving saves](#moving-from-zelda-gbc-companion-to-zelda-companion)); last: [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
 | 4. Mega Man Battle Network (GBA) | `battle-network/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMBN-Companion-0.3.apk](battle-network/MMBN-Companion-0.3.apk) |
-| 5. Kirby (NES/GB/GBC/GBA) | none | Not made: use Kirby Companion |
+| 5. Kirby (NES/GB/GBC/GBA/N64/DS) | none | Not made: use Kirby Companion |
 | 6. Final Fantasy (NES/SNES/GBA) | `final-fantasy/` | Retired, use Final Fantasy Companion ([moving saves](#moving-from-ff-companion-to-final-fantasy-companion)); last: [FF-Companion-0.3.apk](final-fantasy/FF-Companion-0.3.apk) |
 | 7. Castlevania (GBA/NDS) | `castlevania/` | Retired, use Castlevania Companion ([moving saves](#moving-from-cv-companion-to-castlevania-companion)); last: [CV-Companion-0.3.apk](castlevania/CV-Companion-0.3.apk) |
 | 8. Spyro the Dragon (PS1) | in the one app | Retro Companions 0.8 ([pack](../packs/spyro/README.md)) |
@@ -113,6 +113,19 @@ version (no EXPORT SAVES), and keeps working as it is. They install side by side
 - **With root:** copy `saves/la.sav` (or `ages.sav`, `seasons.sav`) into Zelda Companion's save folder as `NAME.srm`,
   NAME being the ROM's file name without its extension. The battery save is the cartridge's own memory, the same bytes
   in both apps. States don't carry over (the two apps build SameBoy differently); ticks and settings don't either.
+
+## Kirby Companion: version 0.3
+Kirby 64 and the DS games. Android 7.0 or newer, arm64. Installs over 0.2.
+
+- **Kirby 64: The Crystal Shards (N64), read live:** the open file's percentage, the Crystal Shards stage by stage in
+  each level, and the level reached. The page follows the cartridge save and waits on the title, the demo and the file
+  screen. Bosses and sub-games are ticked by hand. The app now carries the N64 emulator (Mupen64Plus-Next).
+- **DS, ticked by hand:** Kirby: Canvas Curse, Kirby: Squeak Squad, Kirby Super Star Ultra and Kirby Mass Attack, with
+  their levels or games, final battles and tips. Not read live (no saves were available).
+- Test build: checked on a computer with the games (`tests/probe.c`), not yet on a handheld.
+
+SHA-256 of Kirby-Companion-0.3.apk: `59fda5f5cb29af49f8189d1b38644ab39eafabc3d323256c7555a8ceb33ffea2`
+Signing certificate SHA-256: `98ddb8bbddac6e56d26adf69f75fb3bda19a43c9fa7f38fad1d412f0aba235ab`
 
 ## Kirby Companion: version 0.2
 The GBA games. Android 7.0 or newer, arm64. Installs over 0.1.

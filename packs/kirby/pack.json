@@ -1,0 +1,24 @@
+{
+  "id": "kirby",
+  "name": "Kirby Companion",
+  "about": "Kirby's Dream Land 3 (SNES, USA) read live: the Heart Stars of every stage, the levels open and the game's own percentage. Kirby: Nightmare in Dream Land (GBA, USA) read live: the stages cleared in the Normal and Extra games and both percentages. Kirby 64: The Crystal Shards (N64, USA) read live: the Crystal Shards stage by stage, the level reached and the game's percentage. Kirby's Adventure (NES), Kirby's Dream Land and Kirby's Dream Land 2 (Game Boy), Kirby Super Star (SNES), Kirby & The Amazing Mirror (GBA), Kirby: Canvas Curse, Kirby: Squeak Squad, Kirby Super Star Ultra and Kirby Mass Attack (DS): levels, bosses and collectibles ticked by hand.",
+  "version": "0.3",
+  "filePrefix": "k",
+  "scripts": ["data.js", "game.js"],
+  "tickHz": 4,
+  "writesMemory": false,
+  "games": [
+    { "id": 1, "system": "nes", "crc32": "5ED6F221", "name": "Kirby's Adventure (NES, USA, Rev 1)" },
+    { "id": 2, "system": "gb", "header": "KIRBY DREAM LAND", "name": "Kirby's Dream Land (Game Boy, USA/Europe)" },
+    { "id": 3, "system": "gb", "header": "KIRBY2", "cgb": 0, "name": "Kirby's Dream Land 2 (Game Boy, USA/Europe)" },
+    { "id": 4, "system": "snes", "header": "KIRBY SUPER DELUXE", "region": 1, "name": "Kirby Super Star (SNES, USA)" },
+    { "id": 5, "system": "snes", "header": "KIRBY'S DREAM LAND 3", "region": 1, "name": "Kirby's Dream Land 3 (SNES, USA)" },
+    { "id": 6, "system": "gba", "code": "A7KE", "header": "AGB KIRBY DX", "name": "Kirby: Nightmare in Dream Land (GBA, USA)" },
+    { "id": 7, "system": "gba", "code": "B8KE", "header": "AGB KIRBY AM", "name": "Kirby & The Amazing Mirror (GBA, USA)" },
+    { "id": 8, "system": "n64", "code": "NK4E", "header": "Kirby64", "name": "Kirby 64: The Crystal Shards (N64, USA)" },
+    { "id": 9, "system": "nds", "code": "ATKE", "header": "TOUCH!KIRBY", "name": "Kirby: Canvas Curse (DS, USA)" },
+    { "id": 10, "system": "nds", "code": "AKWE", "header": "KIRBY DRO", "name": "Kirby: Squeak Squad (DS, USA)" },
+    { "id": 11, "system": "nds", "code": "YKWE", "header": "KIRBY USDX E", "name": "Kirby Super Star Ultra (DS, USA)" },
+    { "id": 12, "system": "nds", "code": "TADE", "header": "ATUMETEKIRBY", "name": "Kirby Mass Attack (DS, USA)" }
+  ]
+}

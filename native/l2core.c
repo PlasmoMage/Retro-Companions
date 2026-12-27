@@ -120,7 +120,8 @@ struct region { uint32_t off, size; unsigned id; uint64_t addr; };
 #define NREGION 10
 struct sysdesc { const char *name; uint32_t space; struct region r[NREGION]; int swap16; };   /* swap16: the byte order mask (1, or 3 for N64) */
 static const struct sysdesc SYSTEMS[] = {
-  { "snes", 0x20000, { { 0x00000, 0x20000, RETRO_MEMORY_SYSTEM_RAM, 0 } } },           /* work RAM, 7E0000 - 7FFFFF */
+  { "snes", 0x60000, { { 0x00000, 0x20000, RETRO_MEMORY_SYSTEM_RAM, 0 },             /* work RAM, 7E0000 - 7FFFFF */
+                       { 0x20000, 0x40000, RETRO_MEMORY_SAVE_RAM, 0 } } },            /* cartridge RAM (an SA-1's BW-RAM), up to 256 KB */
   { "nes",  0x10000, { { 0x0000, 0x0800, RETRO_MEMORY_SYSTEM_RAM, 0 },                  /* the CPU's address space */
                        { 0x6000, 0x2000, RETRO_MEMORY_SAVE_RAM, 0 },                     /* cartridge RAM (battery carts) */
                        /* cartridge RAM without a battery (Metroid keeps Samus's items there): where the core's memory

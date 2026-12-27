@@ -1,0 +1,11 @@
+/* Kirby pack: Heart Star pills and meters. Class names start with k so they leave the shell's alone; colours come from
+   the page's theme (assets/themes.css). */
+.kg{--ac:var(--pink)}
+.kg h3{color:var(--ac)}.kg .kr{color:var(--dim);font-weight:400;float:right}
+.kbig{font-size:26px;font-weight:700}
+.klife{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kchips{display:flex;flex-wrap:wrap;gap:5px}
+.kpill{display:inline-block;padding:6px 9px;border-radius:6px;border:1px solid var(--line);color:var(--mute);font-weight:600;font-size:13px}
+.kpill.on{background:var(--ac);border-color:var(--ac);color:var(--on-hue)}
+.kmeter{display:block;height:8px;background:var(--track);border-radius:4px;overflow:hidden;margin-top:4px}.kmeter b{display:block;height:100%;background:var(--ac)}
+.kcount{margin-top:8px}.kcount .t{display:flex;justify-content:space-between;font-size:14px}.kcount .t b{white-space:nowrap}

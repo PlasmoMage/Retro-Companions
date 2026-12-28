@@ -1,14 +1,14 @@
 # Mega Man Zero (GBA)
 
-Part of [Retro Companions](../../README.md). Game pack: this folder. Built into Mega Man Companion 0.11 (first in 0.4)
-([downloads](../../downloads/README.md#mega-man-companion-version-011)), the Mega Man franchise app. It has no app of its own.
+Part of [Retro Companions](../../README.md). Game pack: this folder. Built into Mega Man Companion 0.12 (first in 0.4)
+([downloads](../../downloads/README.md#mega-man-companion-version-012)), the Mega Man franchise app. It has no app of its own.
 
 A companion for **Mega Man Zero, Zero 2, Zero 3 and Zero 4** (GBA, USA; Zero 1 is the USA/Europe cartridge). The game
 is recognised from the cartridge header. Everything is read live from the game's memory; the pack never writes to it.
 
 ## Screenshots
 <p align="center">
-  <img src="docs/screenshots/mega-man-zero.png" width="24%" alt="Mega Man Zero in a stage on the top screen, its STATUS page on the bottom">
+  <img src="docs/screenshots/mega-man-zero.png" width="24%" alt="Mega Man Zero in the forest on the top screen, its STATUS page (the Resistance docket) on the bottom">
   <img src="docs/screenshots/mega-man-zero-2.png" width="24%" alt="Mega Man Zero 2 in a stage on the top screen, its GEAR page on the bottom">
   <img src="docs/screenshots/mega-man-zero-3.png" width="24%" alt="Mega Man Zero 3 in a stage on the top screen, its GEAR page with EX skills on the bottom">
   <img src="docs/screenshots/mega-man-zero-4.png" width="24%" alt="Mega Man Zero 4 in a stage on the top screen, its GEAR page with EX skills and the Cyber-elf on the bottom">
@@ -17,14 +17,17 @@ is recognised from the cartridge header. Everything is read live from the game's
 Each game on a two-screen handheld (top 1920x1080, bottom 1240x1080, as on a Retroid Pocket Duo). Each is a real frame
 from the probe's GBA core (mGBA) and the companion page read from that same moment's memory, so both screens agree. Rank,
 E-Crystals, weapons and their levels, Sub Tanks, EX skills and Cyber-elves were set through memory for the
-pictures, at the addresses the page reads ([RAM.md](RAM.md)); life, lives and play time are the game's own. They are
+pictures, at the addresses the page reads ([RAM.md](RAM.md)); life, lives and play time are the game's own. Mega Man
+Zero (pack 0.2, Hunter Console theme, the Resistance docket) is from a finished save instead: every value on its page is
+the save's own; Zero 2 to 4 show the pages before 0.2. They are
 composed on a computer by `tests/dual_screenshot.py` (pages by `tests/pack_preview.js` with `PREVIEW_SCALE=2` at 620x540),
 not photographed on a device.
 
 ## What works now
-- **STATUS**: life (with max life in Zero 1 and 2), lives, level (the rank letter F to S), E-Crystals, play time and the
-  Sub Tanks with how full each is (Zero 1, 3 and 4).
-- **GEAR**: Zero 1 and 2: each weapon you have with its level in stars, as the pause screen draws them. Zero 3 and 4:
+- **STATUS**, the Resistance docket (pack 0.2): life (with max life in Zero 1 and 2) and the rank letter (F to S) in the
+  header; lives, E-Crystals and play time; the Sub Tanks with how full each is as segmented bars (Zero 1, 3 and 4). The
+  mission list and map come once each game's mission number is mapped.
+- **LOADOUT** (was GEAR): Zero 1 and 2: each weapon you have with its level in stars, as the pause screen draws them. Zero 3 and 4:
   which EX skills you have learned. Zero 1 and 3: every Cyber-elf by name and type, found or not, and the ones used
   up. Zero 4: the Cyber-elf's
   Nurse, Animal and Hacker levels against its maximum. Each game lists what it does not read yet.

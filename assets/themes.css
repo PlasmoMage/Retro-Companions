@@ -75,6 +75,17 @@
   --red:#b3261e;--orange:#8a4200;--yellow:#7a5a00;--green:#2e6b1f;--blue:#1f5aa8;--purple:#6b3fa0;--pink:#b0245a;--on-hue:#ffffff;
   --art:#fde7ee;--r:14px;--bar-title:#b0245a;
 }
+[data-theme=hunter]{
+  --bg:#08131f;
+  --bg-img:linear-gradient(rgba(40,170,230,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(40,170,230,.06) 1px,transparent 1px);
+  --panel:#0e2136;--line:#1f9ed1;--bar:#061019;--bar-fg:#eaf6ff;--bar-line:#2bc4f5;
+  --btn:#102a44;--btn-fg:#eaf6ff;--btn-line:#2a7fb0;--on:#ffc21a;--on-fg:#08131f;
+  --fg:#eaf6ff;--dim:#b4cfe4;--mute:#8fb0c9;--accent:#5fdcff;--head:#5fdcff;
+  --hfont:"Chakra Petch","Oxanium",system-ui,sans-serif;
+  --warn:#ffc21a;--bad:#ff8080;--good:#2bd0ff;--track:#0a1a2b;
+  --red:#ff8080;--orange:#ffab5c;--yellow:#ffd24d;--green:#5fe8a0;--blue:#7cc4ff;--purple:#c3a2ff;--pink:#ff94d6;--on-hue:#08131f;
+  --art:#061019;--r:2px;--bar-title:#eaf6ff;
+}
 
 /* the page itself */
 html,body{background-color:var(--bg);background-image:var(--bg-img);background-attachment:fixed;color:var(--fg)}
@@ -155,6 +166,27 @@ nav button .ic:only-child{width:1.45em;height:1.45em}
 [data-theme=sticker] h3{font-weight:600;letter-spacing:.02em}
 [data-theme=sticker] h3::before{content:"";display:inline-block;width:.85em;height:.85em;margin-right:.35em;vertical-align:-.08em;background:#f2b705;
   clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+
+/* Hunter Console (Mega Man Companion's default): a navy console on a faint grid, cyan frames with cut corners, slanted
+   tabs with the open one in gold, italic headings with a slash before them, segmented cyan meters. CSS only. */
+html[data-theme=hunter],[data-theme=hunter] body{background-size:24px 24px}
+[data-theme=hunter] #top{background:linear-gradient(100deg,#0f2a45 0 55%,var(--bar) 55%);border-bottom:2px solid var(--bar-line);
+  box-shadow:0 2px 10px rgba(43,196,245,.35)}
+[data-theme=hunter] #top b,[data-theme=hunter] #cover h1{font-style:italic;letter-spacing:.03em;text-transform:uppercase}
+[data-theme=hunter] nav{background:var(--bar);border-top:2px solid var(--bar-line);box-shadow:0 -2px 10px rgba(43,196,245,.35);gap:2px}
+[data-theme=hunter] nav button{font-style:italic;text-transform:uppercase;font-size:13px;border:2px solid #2a7fb0;background:#0d2238;
+  clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);padding-left:6px;padding-right:6px;white-space:nowrap}
+[data-theme=hunter] nav button.on{background:linear-gradient(#ffd24d,#f0a800);color:#08131f;border-color:#ffe48a}
+[data-theme=hunter] .card{border:2px solid var(--line);border-radius:0;box-shadow:inset 0 0 14px rgba(43,196,245,.12);
+  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+[data-theme=hunter] button:where(:not(.tile)){border-radius:0}
+[data-theme=hunter] button.on,[data-theme=hunter] .pill.on{box-shadow:0 0 8px rgba(255,194,26,.55)}
+[data-theme=hunter] .tile{border-radius:0;border:2px solid var(--line);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+[data-theme=hunter] .meter{border-radius:0;height:10px;border:1px solid #1d5f86}
+[data-theme=hunter] .meter b{border-radius:0;background-image:repeating-linear-gradient(90deg,#2bd0ff 0 8px,transparent 8px 10px)}
+[data-theme=hunter] h3{font-style:italic;text-transform:uppercase;letter-spacing:.06em}
+[data-theme=hunter] h3::before{content:"";display:inline-block;width:.5em;height:.85em;margin-right:.4em;vertical-align:-.08em;background:#ffc21a;
+  clip-path:polygon(40% 0,100% 0,60% 100%,0 100%)}
 
 /* icons: written by tools/theme_icons.py from its drawings; edit there, not here */
 .ic-status{--ic:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M12 2.5l2.9 6.2 6.6.7-5 4.6 1.4 6.6L12 17.3l-5.9 3.3 1.4-6.6-5-4.6 6.6-.7z%22/></svg>")}

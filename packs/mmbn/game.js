@@ -181,22 +181,42 @@ function canMake(rec, folder) {
   return rec.every(function (x) { return has(x[0], x[1]); });
 }
 function recipeText(rec) { return rec.map(function (x) { return esc(chipName(x[0])) + ' ' + code(x[1]); }).join(', '); }
+var ELIC = ['orb', 'bolt', 'flame', 'drop', 'leaf'];          // element -> icon (packs/mm/style.css, copied by tools/mm_icons.py)
+var selChip = null;                                            // [chip id, code] tapped in a folder
+function terminal(L) {
+  return '<div class="ntop"><b>NAVI TERMINAL</b><span>HP ' + L.hp + ' / ' + L.maxHp + '</span>' + nbar(L.hp, L.maxHp) + '</div>';
+}
+function nbar(cur, max) {
+  var n = 10, on = max ? Math.round(Math.max(0, Math.min(cur, max)) * n / max) : 0, h = '<i class="sbbar nhp">';
+  for (var i = 0; i < n; i++) h += '<b' + (i < on ? ' class="on"' : '') + '></b>';
+  return h + '</i>';
+}
+function chipCard(id, cd) {
+  var c = chips[id];
+  if (!c) return '';
+  return '<div class="nchip"><b>' + esc(c.name) + '</b><div class="nicon el' + (c.el || 0) + '"><i class="sbic sbi-' + ELIC[c.el || 0] + '"></i></div>' +
+    (c.dmg && c.dmg < 9999 ? '<div class="nfact"><b>' + c.dmg + '</b> DMG</div>' : '') + '<div class="nfact">Code <b class="ncode">' + code(cd) + '</b></div>' +
+    '<div class="nfact">' + esc(ELEMENTS[c.el] || 'None') + (c.mb ? ' · ' + c.mb + ' MB' : '') + '</div></div>';
+}
 function folderHtml() {
   if (!ensureRom() || !live || !live.valid) return notReady();
-  var L = live, h = '';
-  h += '<div class="card"><div class="top"><b>HP ' + L.hp + ' / ' + L.maxHp + '</b><span>' + L.zenny + ' z' + (L.frags !== undefined ? ' &middot; ' + L.frags + ' BugFrags' : '') + '</span></div>' + meter(L.hp, L.maxHp) + '</div>';
+  var L = live, h = terminal(L);
   var n = libCounts();
-  h += '<div class="dim">Library: ' + n.std[0] + ' / ' + n.std[1] + ' chips' + (n.mega[1] ? ' &middot; Mega ' + n.mega[0] + ' / ' + n.mega[1] : '') + (n.giga[1] ? ' &middot; Giga ' + n.giga[0] + ' / ' + n.giga[1] : '') + '</div>';
+  h += '<div class="nstat"><span>Zenny <b>' + L.zenny + '</b></span>' + (L.frags !== undefined ? '<span>BugFrags <b>' + L.frags + '</b></span>' : '') +
+    '<span>Library <b>' + n.std[0] + ' / ' + n.std[1] + '</b></span>' + (n.mega[1] ? '<span>Mega <b>' + n.mega[0] + ' / ' + n.mega[1] + '</b></span>' : '') +
+    (n.giga[1] ? '<span>Giga <b>' + n.giga[0] + ' / ' + n.giga[1] + '</b></span>' : '') + '</div>';
   L.folders.forEach(function (f, k) {
     if (!f) return;
-    h += '<h3>' + (L.folders.length > 1 ? 'Folder ' + (k + 1) : 'Folder') + '</h3><div class="fold">';
     var runs = [];                                            // the same chip and code in a row shows once, with a count
     f.forEach(function (x) { var r = runs[runs.length - 1]; if (r && r.id === x[0] && r.code === x[1]) r.n++; else runs.push({ id: x[0], code: x[1], n: 1 }); });
+    var sel = selChip && f.some(function (x) { return x[0] === selChip[0] && x[1] === selChip[1]; }) ? selChip : k === 0 ? [runs[0].id, runs[0].code] : null;
+    h += '<div class="nwrap"><div class="nlist"><div class="nhead">' + (L.folders.length > 1 ? 'Folder ' + (k + 1) : 'Folder') + ' <b>' + f.length + ' / 30</b></div>';
     runs.forEach(function (x) {
-      var c = chips[x.id];
-      h += '<div class="wrow' + (c && c.cls === 'mega' ? ' mega' : c && c.cls === 'giga' ? ' giga' : '') + '"><span>' + esc(c ? c.name : '#' + x.id) + ' <b>' + code(x.code) + '</b>' + (x.n > 1 ? ' \u00d7' + x.n : '') + '</span><em>' + (c ? stats(c) : '') + '</em></div>';
+      var c = chips[x.id], on = sel && sel[0] === x.id && sel[1] === x.code;
+      h += '<button class="nrow' + (on ? ' on' : '') + (c && c.cls !== 'std' ? ' ' + c.cls : '') + '" data-chip="' + x.id + ':' + x.code + '"><i class="sbic sbi-' + ELIC[(c && c.el) || 0] + ' el' + ((c && c.el) || 0) + '"></i><span>' +
+        esc(c ? c.name : '#' + x.id) + (x.n > 1 ? ' ×' + x.n : '') + '</span><b class="ncode">' + code(x.code) + '</b></button>';
     });
-    h += '</div>';
+    h += '</div>' + (sel ? '<div class="nside">' + chipCard(sel[0], sel[1]) + '</div>' : '') + '</div>';
     if (pas && pas.length) {
       var ok = pas.filter(function (p) { return p.recipes.some(function (r) { return canMake(r, f); }); });
       h += '<div class="dim">Program Advances in this folder: ' + (ok.length ? ok.map(function (p) { return '<b>' + esc(chipName(p.result)) + '</b>'; }).join(', ') : 'none') + '</div>';
@@ -300,7 +320,7 @@ function guideHtml() {
 
 window.PACK = {
   name: 'MMBN Companion',
-  pages: [{ id: 'fold', label: 'FOLDER', short: 'FLDR' }, { id: 'lib', label: 'LIBRARY', short: 'LIB' }, { id: 'navi', label: 'NAVIS' }, { id: 'guide', label: 'GUIDE' }],
+  pages: [{ id: 'fold', label: 'FOLDER', short: 'FLDR' }, { id: 'lib', label: 'LIBRARY', short: 'LIB' }, { id: 'navi', label: 'NAVIS' }, { id: 'guide', label: 'LOG' }],
   cover: {
     norom: 'Choose your Mega Man Battle Network ROM (BN1 to BN6, any version; GBA, USA) to begin.',
     badrom: 'That file is not a Mega Man Battle Network game for the GBA (USA).'
@@ -319,6 +339,11 @@ window.PACK = {
   html: function (p) { return !G ? '' : p === 'fold' ? folderHtml() : p === 'lib' ? libHtml() : p === 'navi' ? navisHtml() : p === 'guide' ? guideHtml() : ''; },
   click: function (p, e) {
     var t = e.target;
+    if (p === 'fold') {
+      var f = t.closest('[data-chip]');
+      if (f) { var v = f.getAttribute('data-chip').split(':'); selChip = [+v[0], +v[1]]; return true; }
+      return false;
+    }
     if (p === 'lib') {
       var b = t.closest('[data-cls]');
       if (b) { libClass = b.getAttribute('data-cls'); openChip = -1; return true; }

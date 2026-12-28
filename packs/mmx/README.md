@@ -1,6 +1,6 @@
 # Mega Man X Companion
 
-Part of [Retro Companions](../../README.md). Game pack: this folder; build with `PACK=mmx tools/build_apk.sh`. Also built into Mega Man Companion 0.11 ([downloads](../../downloads/README.md#mega-man-companion-version-011)), the Mega Man franchise app, with the same pages.
+Part of [Retro Companions](../../README.md). Game pack: this folder; build with `PACK=mmx tools/build_apk.sh`. Also built into Mega Man Companion 0.12 ([downloads](../../downloads/README.md#mega-man-companion-version-012)), the Mega Man franchise app, with the same pages.
 Its own app, MMX Companion, is retired in favour of Mega Man Companion: [moving saves](../../downloads/README.md#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion).
 
 A companion for **Mega Man X, X2 and X3** (SNES, USA), from pack 1.5 **Mega Man X4, X5 and X6** (PS1, USA) and, from
@@ -44,6 +44,12 @@ Maverick Hunter X from the probe's PSP core (PPSSPP, at the PSP's 480x272), on a
 beaten, one Sub Tank), in Armored Armadillo's stage after a few Shotgun Ice shots; everything on the page is the game's own.
 
 ## What works now
+- **The Hunter Console (pack 1.8, Mega Man Companion 0.12):** three pages in place of INVENTORY, MAP and HELP.
+  **STATUS** has life as a ring, lives, the X-Buster, each weapon with a segmented energy bar, the Sub Tanks with their
+  fill and the Heart Tanks out of 8. **ARMOR** draws the four armor parts as plates (head, arms, body, legs) lit as you
+  find them; tap one for the stage it is in. **ROUTE** lists the Mavericks with their weapon icons, ticks off the items
+  in the tapped stage and keeps each weakness hidden until you tap TAP TO REVEAL. The armor is drawn as plain shapes in
+  CSS, not traced from the game. The screenshots above were taken before 1.8 and show the earlier pages.
 - **Maverick Hunter X (pack 1.7, PSP):** life, max life, lives, the Mavericks beaten, each weapon with its energy, how
   many Heart Tanks, the Sub Tanks with their fill, the four armor parts and the Hadouken are read from the game (1.6
   read only life and lives). MAP has the remake's stage names and its item places (the armor capsules moved from the

@@ -8,7 +8,7 @@
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd); cd "$ROOT"
 OUT=${1:?usage: tests/theme_matrix.sh OUTDIR [theme ...]}; shift
-THEMES=${*:-gothic pixel neon grimoire slate sticker}
+THEMES=${*:-gothic pixel neon grimoire slate sticker hunter}
 F=$OUT/fixtures; mkdir -p "$F"
 for x in crash digimon re sf spyro; do python3 tests/${x}_fixture.py "$F" >/dev/null; done
 python3 packs/zelda/tests/fixture.py "$F" >/dev/null; python3 packs/castlevania/tests/fixture.py "$F" >/dev/null

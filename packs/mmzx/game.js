@@ -1,5 +1,5 @@
 (function () {
-// The Mega Man ZX pack (Mega Man ZX and ZX Advent, DS, USA): the STATUS page. GPL-3.0-or-later.
+// The Mega Man ZX pack (Mega Man ZX and ZX Advent, DS, USA): the Biometal pages: BIOMETAL and STATUS. GPL-3.0-or-later.
 // What each game keeps where is in data.js (MMZX); the shell (assets/shell.js) does everything else; see docs/TEMPLATE.md.
 'use strict';
 var S = window.SHELL, esc = S.esc, mem = S.mem;
@@ -31,39 +31,59 @@ function readLive() {
   return L;
 }
 
-function meter(cur, max) { var pct = max ? Math.max(0, Math.min(100, Math.round(cur * 100 / max))) : 0; return '<i class="meter"><b style="width:' + pct + '%"></b></i>'; }
 function clock(f) {
   var s = Math.floor(f / 60), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
   return h + ':' + (m < 10 ? '0' : '') + m + '\'' + (s % 60 < 10 ? '0' : '') + s % 60;
 }
 function model(v) { return v === G.human ? 'None' : G.models[v >> 1] || '?'; }
 
+function bar(cur, max, cls) {
+  var n = 16, on = max ? Math.round(Math.max(0, Math.min(cur, max)) * n / max) : 0, h = '<i class="sbbar' + (cls ? ' ' + cls : '') + '">';
+  for (var i = 0; i < n; i++) h += '<b' + (i < on ? ' class="on"' : '') + '></b>';
+  return h + '</i>';
+}
+function head(L) {
+  return '<div class="zdhead"><div class="zdtag zx"><b>' + esc(G.short) + '</b><span>NDS</span></div><div class="zdfig"><small>LIFE</small><b>' + L.life + ' / ' + (L.maxLife || 16) + '</b></div>' +
+    '<div class="zdfig"><small>LIVES</small><b>×' + L.lives + '</b></div></div>';
+}
+
+// ---------------------------------------------------------------- BIOMETAL
+function bioHtml() {
+  var L = live, h = '';
+  if (!L) return '<div class="dim">Waiting for the game...</div>';
+  var cur = L.model !== undefined && L.model !== G.human ? L.model >> 1 : -1;
+  h += head(L) + '<div class="zxwrap"><div class="zxemblem' + (cur >= 0 ? ' on' : '') + '"><i></i><i></i></div><div class="zxlist"><small class="zdlabel">BIOMETAL</small>';
+  (G.models || []).forEach(function (m, i) {
+    h += '<div class="zxmodel' + (i === cur ? ' on' : '') + '"><i></i><span>' + esc(m) + '</span>' + (i === cur ? '<em>in use</em>' : '') + '</div>';
+  });
+  h += '</div></div>';
+  if (L.model !== undefined && cur < 0) h += '<div class="dim">No biometal in use: you are playing as the hero alone.</div>';
+  var k = (G.kit || [])[cur >= 0 ? cur : 0];
+  if (k && (cur >= 0 || L.model === undefined)) h += '<div class="zdock zx"><small class="zdlabel">INSPECTOR · ' + esc(G.models[cur >= 0 ? cur : 0].toUpperCase()) + '</small><div class="ticks">' +
+    k.map(function (x) { return '<span class="pill on">' + esc(x) + '</span>'; }).join('') + '</div></div>';
+  if (L.model === undefined) h += '<div class="dim">The form in use is not read in this game yet.</div>';
+  return h;
+}
+
 // ---------------------------------------------------------------- STATUS
 function statusHtml() {
   var L = live, h = '';
   if (!L) return '<div class="dim">Waiting for the game...</div>';
-  var max = L.maxLife || 16;
-  h += '<div class="card"><div class="top"><b>Life ' + L.life + ' / ' + max + '</b><span>Lives \u00d7' + L.lives + '</span></div>' +
-    meter(L.life, max) + '</div>';
-  h += '<div class="zstats">' +
-    (L.model !== undefined ? '<div><em>Biometal</em><b class="model">' + esc(model(L.model)) + '</b></div>' : '') +
-    '<div><em>E-Crystals</em><b>' + L.crystals + '</b></div>' +
-    '<div><em>Play time</em><b>' + clock(L.time) + '</b></div></div>';
+  h += head(L) + '<div class="zdock zx"><small class="zdlabel">HUNTER LOG</small><div class="zdtitle">' + esc(G.title) + '</div>' + bar(L.life, L.maxLife || 16, 'life') +
+    '<div class="zdgrid"><div><small>E-CRYSTALS</small><b>' + L.crystals + '</b></div><div><small>PLAY TIME</small><b>' + clock(L.time) + '</b></div></div></div>';
   if (L.tanks) {
-    h += '<h3>Sub Tanks</h3>';
-    if (!L.tanks.some(function (t) { return t >= 0; })) h += '<div class="dim">None found yet.</div>';
-    else h += L.tanks.map(function (t, i) {
-      if (t < 0) return '<div class="wrow off"><span>Sub Tank ' + (i + 1) + '</span><em>not yet</em></div>';
-      return '<div class="wrow"><span>Sub Tank ' + (i + 1) + '</span>' + meter(t, 32) + '</div>';
-    }).join('');
+    var got = L.tanks.filter(function (t) { return t >= 0; }).length;
+    h += '<div class="zdock zx"><small class="zdlabel">SUB TANKS ' + got + ' / 4</small>' + (got ? L.tanks.map(function (t, i) {
+      return '<div class="zdtank' + (t < 0 ? ' off' : '') + '"><i>' + (i + 1) + '</i>' + (t < 0 ? '<em>not yet</em>' : bar(t, 32) + '<span>' + t + ' / 32</span>') + '</div>';
+    }).join('') : '<div class="dim">None found yet.</div>') + '</div>';
   }
-  if (G.notYet) h += '<h3>Not read yet</h3><div class="dim">' + esc(G.notYet) + '</div>';
+  if (G.notYet) h += '<h3>Not read yet</h3><div class="dim">' + esc(G.notYet) + ' The area map comes once the area number is mapped.</div>';
   return h;
 }
 
 window.PACK = {
   name: 'Mega Man ZX',
-  pages: [{ id: 'status', label: 'STATUS', short: 'ZX', icon: 'status' }],
+  pages: [{ id: 'bio', label: 'BIOMETAL', short: 'BIO', icon: 'status' }, { id: 'status', label: 'STATUS', short: 'LOG', icon: 'items' }],
   cover: {
     norom: 'Choose your Mega Man ZX ROM (DS, USA: ZX or ZX Advent) to begin.',
     badrom: 'That file is not one of the Mega Man ZX games this page knows (DS, USA: ZX, ZX Advent).'
@@ -71,7 +91,7 @@ window.PACK = {
   disclaimer: 'Fan-made and not affiliated with Capcom or Nintendo. No game files are included: you use your own.',
   setGame: function (g) { G = MMZX.GAMES[g] || null; live = null; return G ? { title: G.title, short: G.short } : null; },
   update: function () { live = readLive(); return live ? 'Life ' + live.life + ' / ' + (live.maxLife || 16) : ''; },
-  html: function (p) { return !G ? '' : p === 'status' ? statusHtml() : ''; },
+  html: function (p) { return !G ? '' : p === 'bio' ? bioHtml() : p === 'status' ? statusHtml() : ''; },
   click: function () { return false; }
 };
 })();

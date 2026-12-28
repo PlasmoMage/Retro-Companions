@@ -2,7 +2,7 @@
   "id": "mml",
   "name": "Mega Man Legends",
   "about": "Mega Man Legends and Mega Man Legends 2 (PS1, USA) and Mega Man 64 (N64, USA), read live from the game: life and max life, zenny and play time. The Misadventures of Tron Bonne (PS1, USA) is recognised but not read yet.",
-  "version": "0.2",
+  "version": "0.3",
   "scripts": ["data.js", "game.js"],
   "tickHz": 4,
   "writesMemory": false,

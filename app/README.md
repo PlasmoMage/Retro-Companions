@@ -36,11 +36,12 @@ Test build: checked on a computer, not yet on a handheld.
   the library's settings for the few games that need it (the app ships and downloads none).
 - **Themes:** five looks for the library and the companion page, picked in either one's settings (⚙ → THEME) and kept
   for both: Gothic Classic, Retro Pixel, Arcade Neon, Arcane Grimoire and Modern Slate (the default), and from the next
-  build Sticker Album (cream paper, pink and yellow tape, Fredoka headings; first in Kirby Companion 0.4). Text and numbers
+  build Sticker Album (cream paper, pink and yellow tape, Fredoka headings; first in Kirby Companion 0.4) and Hunter
+  Console (navy and cyan, gold open tab, slanted panels, Chakra Petch headings; first in Mega Man Companion 0.12). Text and numbers
   stay in a plain face in every theme; the theme's own face is for headings and tab labels only, and every text colour
   passes WCAG AA contrast. Packs follow the theme by themselves and can't change it; a pack may give its tabs small icons
-  drawn in the theme's style. Headings use Cinzel and Oxanium (SIL Open Font License), alongside the fonts already in the
-  app.
+  drawn in the theme's style. Headings use Cinzel, Oxanium, Fredoka and Chakra Petch (SIL Open Font License),
+  alongside the fonts already in the app.
 - **Saves in a folder you choose:** battery saves (`NAME.srm`, the file RetroArch uses too) and save states
   (`states/NAME/`) are copied there as they are made, and the newer copy is used when a game starts, so Syncthing or
   similar can sync them between devices. Without a save folder they stay inside the app.

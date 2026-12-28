@@ -1,6 +1,6 @@
 # Mega Man Companion (NES, Game Boy, SNES, GBA, PS1 and PSP)
 
-Part of [Retro Companions](../../README.md). Game pack: this folder. In the one app this pack is built in. Also built into Mega Man Companion 0.11 ([downloads](../../downloads/README.md#mega-man-companion-version-011)), the Mega Man franchise app, with the same pages.
+Part of [Retro Companions](../../README.md). Game pack: this folder. In the one app this pack is built in. Also built into Mega Man Companion 0.12 ([downloads](../../downloads/README.md#mega-man-companion-version-012)), the Mega Man franchise app, with the same pages.
 Its own app, MM Companion (NES), is retired in favour of Mega Man Companion: [moving saves](../../downloads/README.md#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion).
 
 A companion for **Mega Man 1, 2, 3, 4, 5 and 6** (NES, USA) and, from pack 0.4, **Mega Man I, II, III, IV and V**
@@ -61,6 +61,12 @@ Mega Man Powered Up from the probe's PSP core (PPSSPP, at the PSP's 480x272), in
 life and lives are the game's own.
 
 ## What works now
+- **The Stage Board (pack 0.8, Mega Man Companion 0.12):** three pages in place of INVENTORY, MAP and HELP. **STAGES** is
+  the stage select as a board of tiles, each with its weapon's icon, the ones beaten ticked and the one you are in marked;
+  tap one for what it gives and its weakness (hidden until you tap TAP TO REVEAL). **WEAPONS** has the buster and each
+  weapon with a segmented energy bar, the helpers, the tanks, life and the counts. **NOTES** has the tapped stage's
+  items to tick, 1-ups and tips. The icons are simple shapes drawn in CSS (fire, ice, leaf, gear ...), no game art. The
+  screenshots above were taken before 0.8 and show the earlier pages; the values are the same.
 - **Six games, one app.** The app recognises which one you picked by a checksum of the file (USA releases; Mega Man 4
   is the Rev 1 dump). Each game keeps its own save states.
 - Bottom bar, laid out like Mega Man X's: **INVENTORY**, **MAP** (stage select), **HELP** (boss weaknesses, hidden until

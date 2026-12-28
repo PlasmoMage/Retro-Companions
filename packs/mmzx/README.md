@@ -1,7 +1,7 @@
 # Mega Man ZX (DS)
 
-Part of [Retro Companions](../../README.md). Game pack: this folder. Built into Mega Man Companion 0.11 (first in 0.5)
-([downloads](../../downloads/README.md#mega-man-companion-version-011)), the Mega Man franchise app. It has no app of its own.
+Part of [Retro Companions](../../README.md). Game pack: this folder. Built into Mega Man Companion 0.12 (first in 0.5)
+([downloads](../../downloads/README.md#mega-man-companion-version-012)), the Mega Man franchise app. It has no app of its own.
 
 A companion for **Mega Man ZX** and **Mega Man ZX Advent** (DS, USA). The game is recognised from the cartridge header.
 Everything is read live from the game's memory; the pack never writes to it.
@@ -21,8 +21,11 @@ composed on a computer by `tests/dual_screenshot.py` (pages by `tests/pack_previ
 not photographed on a device.
 
 ## What works now
-- **STATUS**: life against max life, lives, E-Crystals and play time. Mega Man ZX also shows the biometal model in use
-  (Model X, ZX, HX, FX, LX, PX, OX, or none) and each Sub Tank you have with how full it is.
+- **BIOMETAL** (pack 0.2): life and lives in the header; Mega Man ZX lists the seven biometals with the one in use lit
+  (Model X, ZX, HX, FX, LX, PX, OX, or none), a two-part emblem drawn in CSS, and what that form fights with (written by
+  hand). ZX Advent shows Model A.
+- **STATUS**, the hunter log: life as a segmented bar, E-Crystals and play time; in Mega Man ZX each Sub Tank you have
+  with how full it is. The screenshots above were taken before 0.2 and show the earlier STATUS page.
 - Memory map: [RAM.md](RAM.md), my own mapping with `tests/probe.c`; how each address was checked is written there.
 
 ## Not read yet

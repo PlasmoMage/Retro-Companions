@@ -11,7 +11,7 @@ Each franchise app has its own application id, so it installs next to Retro Comp
 
 | File | App | App id | Packs | Systems | Theme |
 |---|---|---|---|---|---|
-| [megaman.json](megaman.json) | Mega Man Companion | `com.plasmomage.megamancompanion` | mm, mmx, mmz, mmzx, mmsf, mml, mmbn, mmcl | NES, SNES, GBA, DS, PS1, GB | Arcade Neon |
+| [megaman.json](megaman.json) | Mega Man Companion | `com.plasmomage.megamancompanion` | mm, mmx, mmz, mmzx, mmsf, mml, mmbn, mmcl | NES, SNES, GBA, DS, PS1, GB | Hunter Console |
 | [castlevania.json](castlevania.json) | Castlevania Companion | `com.plasmomage.castlevaniacompanion` | castlevania, cvcl | NES, SNES, Genesis, GBA, DS, PS1, GB | Gothic Classic |
 | [zelda.json](zelda.json) | Zelda Companion | `com.plasmomage.zeldacompanion` | zelda, zcl | NES, SNES, GBA, DS, GB | Arcane Grimoire |
 | [finalfantasy.json](finalfantasy.json) | Final Fantasy Companion | `com.plasmomage.finalfantasycompanion` | ff | NES, SNES, GBA, DS, PS1, GB | Arcane Grimoire |
@@ -32,7 +32,7 @@ Released: Mega Man Companion 0.11 ([downloads](../downloads/README.md#mega-man-c
   "icon": null,                                 // a folder next to this file with mipmap-*/ic_launcher.png; null: the one app's icon
   "packs": ["mm", "mmx", "mmbn"],               // the only packs it plays: built in if packs/ID exists, otherwise from the catalog later
   "systems": ["nes", "snes", "gba", "nds", "psx"],  // the only cores it carries and the only ROMs its library lists
-  "theme": "neon"                               // the theme it starts in: gothic, pixel, neon, grimoire, slate (default) or sticker
+  "theme": "neon"                               // the theme it starts in: gothic, pixel, neon, grimoire, slate (default), sticker or hunter
 }
 ```
 

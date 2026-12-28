@@ -230,7 +230,14 @@ Each line is one session; its prompt has the same label in `PROMPTS_FRANCHISES.m
     Symphony of the Night) · **Z-5** Ocarina of Time and Majora's Mask (N64) · **FF-8** the PSP games: I, II, IV
     Complete Collection, Tactics: War of the Lions, Crisis Core, Dissidia, Dissidia 012. Each needs the user's ROMs (and
     saves where they have them); each adds N64 or PSP to its franchise app's systems.
+    **MM-UI** (added 2026-12-28, from the user's Mega Man concept images; before CV-5): a Mega Man look. Done in Mega
+    Man Companion 0.12 (PR #32): the Hunter Console theme (the app's default, replacing Arcade Neon) and pages per
+    series: Classic's Stage Board, X's STATUS/ARMOR/ROUTE, Zero's Resistance docket, ZX's BIOMETAL, Battle Network's Navi
+    Terminal. Next, the new mapping one game at a time: Battle Network chip pictures decoded from the user's ROM at run
+    time (element icon until then), Zero's current mission (then a MISSION list and MAP), ZX's models owned and current
+    area (then MISSION and MAP). The user has sent the GBA and DS ROMs and saves for these. Classic and X screenshots
+    still show the old pages (their ROMs weren't in the session).
 11. **Then:** Retro Companions, the all-in-one app, comes off hold (see Decisions): its waiting packs, and the Sticker
-    Album theme from Kirby Companion 0.4.
+    Album and Hunter Console themes from Kirby Companion 0.4 and Mega Man Companion 0.12.
 
 The order within a franchise can change if a game's memory map is hard to find; the session says so and moves on.

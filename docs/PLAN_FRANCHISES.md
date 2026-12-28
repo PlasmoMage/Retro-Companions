@@ -236,7 +236,10 @@ Each line is one session; its prompt has the same label in `PROMPTS_FRANCHISES.m
     Terminal. Next, the new mapping one game at a time: Battle Network chip pictures decoded from the user's ROM at run
     time (element icon until then), Zero's current mission (then a MISSION list and MAP), ZX's models owned and current
     area (then MISSION and MAP). The user has sent the GBA and DS ROMs and saves for these. Classic and X screenshots
-    still show the old pages (their ROMs weren't in the session).
+    still show the old pages (their ROMs weren't in the session). Progress: chip pictures in 0.13 (PR #33); Zero 1's
+    current mission and Ciel's offered missions, ZX's biometals owned and ZX Advent's A-trans forms owned in 0.14
+    (PR #34). Still open: the current mission in Zero 2-4 (Zero 2 partly mapped; Zero 3's save is at the start, Zero
+    4's is Japanese) and the current area in ZX and ZX Advent (searched, not found); then the MISSION and MAP pages.
 11. **Then:** Retro Companions, the all-in-one app, comes off hold (see Decisions): its waiting packs, and the Sticker
     Album and Hunter Console themes from Kirby Companion 0.4 and Mega Man Companion 0.12.
 

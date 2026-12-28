@@ -6,7 +6,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Companion | Folder | Latest |
 |---|---|---|
 | Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
-| Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.13.apk](mega-man/Mega-Man-Companion-0.13.apk) |
+| Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.14.apk](mega-man/Mega-Man-Companion-0.14.apk) |
 | Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.1.apk](castlevania-companion/Castlevania-Companion-0.1.apk) |
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
 | Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.9.apk](final-fantasy-companion/Final-Fantasy-Companion-0.9.apk) |
@@ -485,6 +485,22 @@ emulator here plays. Android 7.0 or newer, arm64. Installs next to CV Companion,
 
 SHA-256 of Castlevania-Companion-0.1.apk: `2b46ca8ff73723e321a5b1bce1f7fc11c7c491db680e8a6a4c1c5b3e4a948977`
 (signing certificate SHA-256: `3193d34eb272581a04578364a591bb7c4cdbad9e600d5fd5f27f7967b19cb92a`)
+
+## Mega Man Companion: version 0.14
+**Zero's current mission and the ZX models you own.** In Mega Man Zero ([mmz pack](../packs/mmz/README.md) 0.3) the
+STATUS page now opens on the mission: the one Zero is on, or that he is back at the base, the missions Ciel offers right
+now, and the docket of all 16 missions with the current one marked. In Mega Man ZX ([mmzx pack](../packs/mmzx/README.md)
+0.3) the BIOMETAL page marks which of the seven biometals you own; in ZX Advent it lists the fifteen A-trans forms by the
+names the game gives them, owned or not yet. Installs over 0.1 to 0.13 (same signing key) and keeps your ROM folder,
+saves and save states.
+
+- Not yet: the current mission in Zero 2, 3 and 4, and the current area in ZX and ZX Advent (see the
+  [mmz](../packs/mmz/README.md#not-read-yet) and [mmzx](../packs/mmzx/README.md#not-read-yet) pages).
+- Everything from 0.13 unchanged.
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Mega-Man-Companion-0.14.apk: `394d8247fb216d6a0f553140b24675ab16d6c8a884d309bb5b7969a90ca506af`
+(signing certificate SHA-256: `406d75d08b36487903688ead62585f47daefaafb5987d7e44aeef833e1b04ad5`)
 
 ## Mega Man Companion: version 0.13
 **Battle chip pictures** in all ten Battle Network games ([mmbn pack](../packs/mmbn/README.md) 0.6). The chip card in

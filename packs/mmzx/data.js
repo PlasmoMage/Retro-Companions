@@ -15,11 +15,15 @@ window.MMZX = {
         model: 0x14FC75                                       // the form the pause screen draws: value >> 1 indexes MODELS
       },
       models: ['Model X', 'Model ZX', 'Model HX', 'Model FX', 'Model LX', 'Model PX', 'Model OX'],
+      // the biometals you own: 4 bytes from 0x1045CF, one bit per boss beaten; [byte, mask] pairs per model, any one set
+      // means owned. Model X's own bit clears once it joins Model Z, so ZX counts for X too.
+      owned: { at: 0x1045CF, len: 4, bits: [[[0, 0x80], [1, 0x01]], [[1, 0x01]], [[1, 0x02], [2, 0x02]], [[1, 0x20], [2, 0x20]],
+        [[1, 0x08], [2, 0x08]], [[1, 0x80], [2, 0x80]], [[3, 0x02]]] },
       // what each form fights with and can do, written by hand (BIOMETAL page)
       kit: [['Buster'], ['Buster', 'Saber'], ['Twin sabers', 'Air dash', 'Hover'], ['Twin knuckle busters', 'Ground fire'],
         ['Halberd', 'Swimming'], ['Shuriken', 'Hiding', 'Scanning'], ['Saber', 'Buster']],
       human: 0x10,                                            // no biometal: Vent or Aile
-      notYet: 'Which biometals you own, their levels, the chosen hero (Vent or Aile), missions and secret disks.'
+      notYet: 'Biometal levels, the chosen hero (Vent or Aile), missions and secret disks.'
     },
     2: {
       title: 'Mega Man ZX Advent', short: 'ZXA',
@@ -27,9 +31,13 @@ window.MMZX = {
         life: 0x169D1A, maxLife: 0x169DEE,
         lives: 0x169DE4, crystals: 0x169DE8, time: 0x178F00
       },
-      models: ['Model A'],
+      // the forms on the A-trans wheel, named as the Profile page names them; owned: 3 bytes from 0x12127E, a bit each
+      models: ['Model A', 'Atlas', 'Thetis', 'Siarnaq', 'Aeolus', 'Buckfire', 'Chronoforce', 'Rospark', 'Queenbee', 'Hedgeshock',
+        'Bifrost', 'Argoyle', 'Vulturon', 'Vent', 'Model a'],
+      owned: { at: 0x12127E, len: 3, bits: [[[1, 0x10]], [[1, 0x01]], [[1, 0x02]], [[1, 0x04]], [[0, 0x80]], [[1, 0x20]], [[1, 0x80]],
+        [[1, 0x40]], [[2, 0x01]], [[2, 0x08]], [[2, 0x10]], [[2, 0x04]], [[2, 0x02]], [[0, 0x40]], [[2, 0x20]]] },
       kit: [['Homing shot', 'A-trans into bosses you beat']],
-      notYet: 'Sub Tanks, the form in use and the forms you own (A-trans), the chosen hero (Grey or Ashe), missions and medals.'
+      notYet: 'Sub Tanks, the form in use, the chosen hero (Grey or Ashe), missions and medals.'
     }
   }
 };

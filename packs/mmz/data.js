@@ -16,8 +16,14 @@ window.MMZ = {
         lives: 0x325D0, rank: 0x33718, crystals: 0x3379E, time: 0x325D8,
         tankCount: 0x3371B, tanks: 0x3371C,                   // how many Sub Tanks (0-4), then a fill byte each (32 full)
         weapons: { own: 0x33728, lv: 0x33734 },               // own: one bit each; lv: one byte each, level - 1
-        elfBits: [0x33744, 20]                                // a bit per Cyber-elf from bit 1 of the first byte, in the order below:
-      },                                                      // 10 bytes "found", then 10 bytes "not yet used" (clear: resting in peace)
+        elfBits: [0x33744, 20],                               // a bit per Cyber-elf from bit 1 of the first byte, in the order below:
+                                                              // 10 bytes "found", then 10 bytes "not yet used" (clear: resting in peace)
+        mission: 0x32574,                                     // the mission Zero is on, numbered as below (0: at the base)
+        offered: { list: 0x326AC, count: 0x326C0 }            // the missions Ciel offers now: their numbers, and how many
+      },
+      missions: ['Resistance Base', 'Rescue Ciel', 'Retrieve Data', 'Rescue Reploid', 'Stop Mechaniloid', 'Destroy Train',
+        'Rescue Colbor', 'Occupy Factory', 'Protect Factory', 'Find Shuttle', 'Duel in Desert', 'Find Hidden Base',
+        'Stop the Hacking', 'Protect the Base', 'Enemy Base', 'Neo Arcadia', 'Neo Arcadia Core'],   // as Ciel's mission list writes them
       elves: [                                                // as the Elf List names them, in bit order
         ['Nurse', ['Winkie', 'Nuppie', 'Mippie', 'Reppie', 'Lippie', 'Hapitan', 'Nutan', 'Lubtan', 'Nebitan', 'Areff', 'Bireff',
           'Sireff', 'Dereff', 'Ereff', 'Fureff', 'Greff', 'Hareff', 'Ireff', 'Gireff', 'Morick', 'Keick', 'Coswick', 'Somack',

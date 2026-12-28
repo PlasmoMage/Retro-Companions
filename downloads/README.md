@@ -6,7 +6,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Companion | Folder | Latest |
 |---|---|---|
 | Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
-| Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.11.apk](mega-man/Mega-Man-Companion-0.11.apk) |
+| Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.12.apk](mega-man/Mega-Man-Companion-0.12.apk) |
 | Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.1.apk](castlevania-companion/Castlevania-Companion-0.1.apk) |
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
 | Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.9.apk](final-fantasy-companion/Final-Fantasy-Companion-0.9.apk) |
@@ -485,6 +485,34 @@ emulator here plays. Android 7.0 or newer, arm64. Installs next to CV Companion,
 
 SHA-256 of Castlevania-Companion-0.1.apk: `2b46ca8ff73723e321a5b1bce1f7fc11c7c491db680e8a6a4c1c5b3e4a948977`
 (signing certificate SHA-256: `3193d34eb272581a04578364a591bb7c4cdbad9e600d5fd5f27f7967b19cb92a`)
+
+## Mega Man Companion: version 0.12
+A new look for the whole app. **Hunter Console**, a new theme (navy and cyan, gold for the open tab, slanted panels,
+Chakra Petch headings), replaces Arcade Neon as the app's starting theme; the others stay in ⚙ → THEME. Each series'
+pages are redrawn to match:
+
+- **Mega Man 1-8, GB, & Bass, Powered Up** ([mm pack](../packs/mm/README.md) 0.8): the Stage Board. STAGES is the stage
+  select as tiles with weapon icons, beaten ones ticked; WEAPONS has segmented energy bars, tanks and life; NOTES the
+  items of the tapped stage, 1-ups and tips. Weaknesses stay hidden until you tap TAP TO REVEAL.
+- **Mega Man X1-X6, Maverick Hunter X** ([mmx pack](../packs/mmx/README.md) 1.8): STATUS (life ring, weapons, Sub and
+  Heart Tanks), ARMOR (the four parts as plates, lit as found; tap for the stage) and ROUTE (Mavericks, stage items,
+  hidden weaknesses).
+- **Mega Man Zero 1-4** ([mmz pack](../packs/mmz/README.md) 0.2): STATUS is the Resistance docket in red and black (rank,
+  life, lives, E-Crystals, play time, Sub Tanks); GEAR is now LOADOUT.
+- **Mega Man ZX, ZX Advent** ([mmzx pack](../packs/mmzx/README.md) 0.2): a new BIOMETAL page lists the forms with the one
+  in use lit and what it fights with; STATUS is the hunter log.
+- **Battle Network 1-6** ([mmbn pack](../packs/mmbn/README.md) 0.5): FOLDER is the Navi Terminal, chip rows with an
+  element icon and the code as a badge; tap a chip for its card. GUIDE is now LOG.
+- **Star Force, Legends** ([mmsf](../packs/mmsf/README.md), [mml](../packs/mml/README.md) 0.3): the terminal header and
+  the Stage Board strip, with segmented bars.
+
+All icons and armor plates are plain shapes drawn in CSS: no game art, no logos. What each game reads is unchanged from
+0.11. Installs over 0.1 to 0.11 (same signing key) and keeps your ROM folder, saves and save states.
+
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Mega-Man-Companion-0.12.apk: `f4c7e6dfb2072d19620bd9dbd8134bbc3cafddc069d2f60340eba5eb52bb891c`
+(signing certificate SHA-256: `406d75d08b36487903688ead62585f47daefaafb5987d7e44aeef833e1b04ad5`)
 
 ## Mega Man Companion: version 0.11
 **Mega Man Maverick Hunter X** ([mmx pack](../packs/mmx/README.md) 1.7) now reads its progress from the game: the

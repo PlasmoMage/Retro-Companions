@@ -1,7 +1,7 @@
 # Mega Man Legends (PS1) and Mega Man 64 (N64)
 
-Part of [Retro Companions](../../README.md). Game pack: this folder. Built into Mega Man Companion 0.11 (first in 0.7; Mega Man 64 from 0.9)
-([downloads](../../downloads/README.md#mega-man-companion-version-011)), the Mega Man franchise app. It has no app of its own.
+Part of [Retro Companions](../../README.md). Game pack: this folder. Built into Mega Man Companion 0.12 (first in 0.7; Mega Man 64 from 0.9)
+([downloads](../../downloads/README.md#mega-man-companion-version-012)), the Mega Man franchise app. It has no app of its own.
 
 A companion for **Mega Man Legends**, **Mega Man Legends 2** and **The Misadventures of Tron Bonne** (PS1, USA), and
 **Mega Man 64** (N64, USA), the N64 version of the first Legends. The game is recognised from the disc's serial, or the
@@ -24,6 +24,7 @@ game's own, and zenny (1,230) was set through memory. They are composed on a com
 `tests/dual_screenshot.py` (pages by `tests/pack_preview.js` with `PREVIEW_SCALE=2` at 620x540), not photographed on a device.
 
 ## What works now
+- Pack 0.3: STATUS opens with the Stage Board strip (as the Classic pack) and draws life as a segmented bar.
 - **STATUS**, Legends, Legends 2 and Mega Man 64: life against max life, zenny and play time (hours, minutes and seconds; the
   Legends menu shows hours and minutes).
 - **The Misadventures of Tron Bonne**: the disc is recognised and the page names the game, but nothing is read yet.

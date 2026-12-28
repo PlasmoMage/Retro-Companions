@@ -1,6 +1,6 @@
 # MMBN Companion (Mega Man Battle Network)
 
-Part of [Retro Companions](../../README.md). Game pack: this folder. Also built into Mega Man Companion 0.11 ([downloads](../../downloads/README.md#mega-man-companion-version-011)), the Mega Man franchise app, with the same pages.
+Part of [Retro Companions](../../README.md). Game pack: this folder. Also built into Mega Man Companion 0.12 ([downloads](../../downloads/README.md#mega-man-companion-version-012)), the Mega Man franchise app, with the same pages.
 Its own app, MMBN Companion, is retired in favour of Mega Man Companion: [moving saves](../../downloads/README.md#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion).
 
 A companion for **every Mega Man Battle Network game on the GBA** (USA): BN1, BN2, BN3 White and Blue, BN4 Red Sun and
@@ -19,24 +19,30 @@ find their save data the same way.
   <img src="docs/screenshots/battle-network-1.png" width="32%" alt="Mega Man Battle Network on the top screen, its FOLDER page on the bottom">
   <img src="docs/screenshots/battle-network-3-white.png" width="32%" alt="Mega Man Battle Network 3 White on the top screen, its GUIDE page (mystery data) on the bottom">
   <img src="docs/screenshots/battle-network-6-cybeast-gregar.png" width="32%" alt="Mega Man Battle Network 6 Cybeast Gregar on the top screen, its FOLDER page on the bottom">
+  <br>
+  <img src="docs/screenshots/battle-network-3-blue.png" width="32%" alt="Mega Man Battle Network 3 Blue in a story scene on the top screen, its FOLDER page as the Navi Terminal (pack 0.5) on the bottom">
 </p>
 
 Battle Network 1, 3 White and 6 Cybeast Gregar on a two-screen handheld (top 1920x1080, bottom 1240x1080, as on a
 Retroid Pocket Duo). Each is a real frame from the app's emulator core and the companion page read from that same
 moment's memory, so both screens agree. They are early in a new game; no progress was set through memory. They are
 composed on a computer by `tests/dual_screenshot.py` (pages by `tests/page_preview.js`), not photographed on a device.
+Battle Network 3 Blue (pack 0.5, Hunter Console theme) is the same kind of picture made from a finished save: every value
+on its page is the save's own, read by `tests/pack_preview.js` with `PREVIEW_SCALE=2` at 620x540.
 
 ## What works now
 - One app for all ten games, recognised from the game code; each keeps its own saves and save states.
 - **Chip data comes from your ROM**: names, codes, damage, element, MB and library numbers are read from the cartridge you
   load, so the lists match the game exactly and nothing of the game is copied into the app.
-- **FOLDER** (live): HP, Zenny (and BugFrags from BN3 on), library totals, every folder you have with each chip's code, damage,
-  element and MB, and which Program Advances that folder can make (BN1, BN2).
+- **FOLDER** (live), the Navi Terminal (pack 0.5): HP as a segmented bar, Zenny (and BugFrags from BN3 on), library
+  totals, every folder you have as chip rows with an element icon and the code as a badge; tap a chip for its card
+  (damage, code, element, MB). Which Program Advances that folder can make (BN1, BN2). The card's picture box shows the
+  element icon; the chip pictures themselves are to be read from your ROM in a later version.
 - **LIBRARY** (live): every library chip in the game's order, ticked from the game's own library, with the codes you own
   in bold and how many copies you have. BN3 to BN6 split Standard, Mega and Giga. MISSING ONLY shows what is left.
 - **NAVIS**: every Navi with its chips (V2, V3 ...; SP and DS in BN4/BN5, EX and SP in BN6), lit once in your library;
   element and weakness hidden until you ask.
-- **GUIDE**: every Program Advance recipe read from the ROM (BN1, BN2); BN3's mystery data (blue and purple), jobs and
+- **LOG** (was GUIDE): every Program Advance recipe read from the ROM (BN1, BN2); BN3's mystery data (blue and purple), jobs and
   other one-time rewards, ticked live from your save; tips.
 - From the base app: 8 save-state slots, fast-forward, screen filters, RetroAchievements (softcore), button mapping.
 - Where it all is in the ROM and in memory: [packs/mmbn/RAM.md](RAM.md).

@@ -166,14 +166,36 @@ function areaHtml(L) {
   if (cur && cur.task) h += '<span class="zdno">' + esc(cur.task) + (cur.boss ? ' · ' + esc(cur.boss) : '') + '</span>';
   else if (!atBase && m) h += '<span class="zdno">No. ' + (m < 10 ? '0' : '') + m + '</span>';
   h += '</div>';
-  if (!areas.length) return h + '<div class="dim">The area names are read from your ROM; they could not be read from this one.</div>';
-  h += '<div class="zdock"><small class="zdlabel">AREAS</small><ol class="zdlist">';
-  areas.forEach(function (x) {
-    var on = x.no === m;
-    h += '<li' + (on ? ' class="now"' : '') + '><i>' + (x.no < 10 ? '0' : '') + x.no + '</i><span>' + esc(x.name) +
-      (x.task ? '<small class="dim"> ' + esc(x.task) + '</small>' : '') + '</span>' + (on ? '<em>NOW</em>' : '') + '</li>';
-  });
-  return h + '</ol><div class="dim">Names as your ROM writes them, in the game\'s mission order. Which areas are cleared is not read yet.</div></div>';
+  return h;
+}
+
+// ---------------------------------------------------------------- MAP
+// A tile per stop: the base (or the Caravan) first, then each area or mission in the game's own order, with the one
+// Zero is in lit. Zero 1 uses its mission docket (written by hand); Zero 2-4 the area names read from the ROM.
+function ztile(no, title, sub, on) {
+  return '<div class="zmarea' + (on ? ' here' : '') + '"><div class="zmhead"><b>' + esc(title) + '</b><small>' + esc(no) + '</small></div>' +
+    (sub ? '<div class="zmsub">' + esc(sub) + '</div>' : '') + (on ? '<span class="zmroom on"><i>▶</i>ZERO IS HERE</span>' : '') + '</div>';
+}
+function two(n) { return (n < 10 ? '0' : '') + n; }
+function mapHtml() {
+  var L = live, m = L ? L.mission : -1, h, tiles = '', where = '';
+  if (G.missions) {
+    var M = G.missions;
+    tiles += ztile('BASE', M[0], '', L && m === 0);
+    for (var i = 1; i < M.length; i++) tiles += ztile('NO. ' + two(i), M[i], '', m === i);
+    where = !L ? 'Waiting for the game...' : m === 0 ? M[0] : M[m] || 'Mission ' + m;
+  } else {
+    if (!areas) areas = readAreas() || [];
+    var A = G.areas, cur = areas.filter(function (x) { return x.no === m; })[0];
+    tiles += ztile('BASE', A.baseName, 'Between missions', m === A.base);
+    areas.forEach(function (x) { tiles += ztile('NO. ' + two(x.no), x.name, [x.task, x.boss].filter(Boolean).join(' · '), x.no === m); });
+    where = !L ? 'Waiting for the game...' : m === A.base ? A.baseName : cur ? cur.name : m ? 'Area ' + m : 'On the move';
+    if (!areas.length) return '<div class="zmtop"><b>AREA MAP</b><span>' + esc(where) + '</span></div><div class="dim">The area names are read from your ROM; they could not be read from this one.</div>';
+  }
+  h = '<div class="zmtop"><b>' + (G.missions ? 'MISSION MAP' : 'AREA MAP') + '</b><span>' + esc(where) + '</span></div><div class="zmgrid">' + tiles + '</div>';
+  return h + '<div class="dim">' + (G.missions ? 'Every mission in the game\'s order, the one Zero is on lit. Names written by hand.' :
+    'Every area in the game\'s mission order, as your ROM names it, the one Zero is in lit.') +
+    ' Which are cleared, and the paths between them, are not read yet.</div>';
 }
 
 // ---------------------------------------------------------------- GEAR
@@ -220,7 +242,7 @@ function gearHtml() {
 
 window.PACK = {
   name: 'Mega Man Zero',
-  pages: [{ id: 'status', label: 'STATUS', short: 'ZERO', icon: 'status' }, { id: 'equip', label: 'LOADOUT', short: 'GEAR', icon: 'items' }],
+  pages: [{ id: 'status', label: 'STATUS', short: 'ZERO', icon: 'status' }, { id: 'equip', label: 'LOADOUT', short: 'GEAR', icon: 'items' }, { id: 'map', label: 'MAP', icon: 'map' }],
   cover: {
     norom: 'Choose your Mega Man Zero ROM (GBA, USA: Zero, Zero 2, Zero 3 or Zero 4) to begin.',
     badrom: 'That file is not one of the Mega Man Zero games this page knows (GBA, USA: Zero 1-4).'
@@ -228,7 +250,7 @@ window.PACK = {
   disclaimer: 'Fan-made and not affiliated with Capcom or Nintendo. No game files are included: you use your own.',
   setGame: function (g) { G = MMZ.GAMES[g] || null; live = null; areas = null; return G ? { title: G.title, short: G.short } : null; },
   update: function () { live = readLive(); return live ? 'Level ' + rank(live.rank) : ''; },
-  html: function (p) { return !G ? '' : p === 'status' ? statusHtml() : p === 'equip' ? gearHtml() : ''; },
+  html: function (p) { return !G ? '' : p === 'status' ? statusHtml() : p === 'equip' ? gearHtml() : p === 'map' ? mapHtml() : ''; },
   click: function () { return false; }
 };
 })();

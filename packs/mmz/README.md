@@ -12,6 +12,7 @@ is recognised from the cartridge header. Everything is read live from the game's
   <img src="docs/screenshots/mega-man-zero-2.png" width="24%" alt="Mega Man Zero 2 at the start of the Temple of Wind mission on the top screen, its STATUS page with Temple of Wind lit on the bottom">
   <img src="docs/screenshots/mega-man-zero-3.png" width="24%" alt="Mega Man Zero 3 in the Twilight Desert on the top screen, its STATUS page with Twilight Desert lit on the bottom">
   <img src="docs/screenshots/mega-man-zero-4.png" width="24%" alt="Mega Man Zero 4 in the Artificial Sun on the top screen, its STATUS page with Artificial Sun lit on the bottom">
+  <img src="docs/screenshots/mega-man-zero-4-map.png" width="24%" alt="Mega Man Zero 4 in the Artificial Sun on the top screen, its MAP page on the bottom: a tile per area with Artificial Sun lit">
 </p>
 
 Each game on a two-screen handheld (top 1920x1080, bottom 1240x1080, as on a Retroid Pocket Duo). Each is a real frame
@@ -28,8 +29,10 @@ Artificial Sun, with that area lit on the STATUS page. They are composed on a co
   Zero 1 (pack 0.3): the mission Zero is on (or that he is between missions, at the base), the missions Ciel offers
   right now, and the docket of all 16 missions with the current one marked. Zero 2 to 4 (pack 0.4): the area Zero is in
   (or that he is at the base or the caravan), with its mission and boss as the trans server's card writes them (Zero 3
-  and 4), and every area in the game's mission order with the current one lit. **The area names are read from your
-  ROM** (the game's own text), so nothing of the game is kept in the pack.
+  and 4). **The area names are read from your ROM** (the game's own text), so nothing of the game is kept in the pack.
+- **MAP** (pack 0.5): a tile for the base (or the caravan) and each area, in the game's mission order, with the area's
+  mission and boss in Zero 3 and 4 and the one Zero is in lit (the area list moved here from STATUS). Zero 1: a tile per
+  mission of its docket. It is a schematic: which areas are cleared, and the paths between them, are not drawn yet.
 - **LOADOUT** (was GEAR): Zero 1 and 2: each weapon you have with its level in stars, as the pause screen draws them. Zero 3 and 4:
   which EX skills you have learned. Zero 1 and 3: every Cyber-elf by name and type, found or not, and the ones used
   up. Zero 4: the Cyber-elf's
@@ -47,5 +50,7 @@ Artificial Sun, with that area lit on the STATUS page. They are composed on a co
   text cut off, in every theme (`PREVIEW_THEME`).
 - Each page was compared with the game's own pause screen at the same moment, for all four games. Zero 1's mission
   docket was compared with Ciel's menu and the stage loaded, at the base and in mission 3.
+- MAP (0.5) lights the same area or mission as STATUS, from the same byte; rendered for all four games in every theme at
+  620x540 and 403x540.
 
 Fan-made and unofficial; not affiliated with Capcom or Nintendo. No ROM, art or text from the games is included.

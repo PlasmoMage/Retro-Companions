@@ -139,3 +139,4 @@
 .zxmodel.off i{border-style:dashed;border-color:var(--line)}
 .zxmodel i{flex:none}
 .zxwrap.many{grid-template-columns:minmax(0,1fr)}
+.zdno{font-size:12px;color:var(--dim)}

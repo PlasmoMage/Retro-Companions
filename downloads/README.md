@@ -498,14 +498,20 @@ the area you are in: in Mega Man ZX as the game numbers it (Area E-7 ...) with i
 A to O and X, with the Transerver's stop in each) or per Rough Map area (ZX Advent: every place, grouped as Train 1 to
 4 ...), with yours lit. The names are read from the ROM you load.
 
-These are schematics for now: which areas are cleared, and the paths between them, are not drawn yet.
+**Battle Network: the paths.** The [mmbn pack](../packs/mmbn/README.md) 0.8 adds them to the MAP page of BN2 to BN6:
+the room you are in shows where its exits lead, and each area which areas it joins, read from the game's own exit
+tables in the ROM you load. Zero's MAP page says why it has none: each area is a mission of its own, sent to from the
+base by the Trans Server.
+
+These are schematics for now, not drawn maps; which areas are cleared, and the paths in ZX and ZX Advent, are not read
+yet.
 
 Installs over 0.1 to 0.15 (same signing key) and keeps your ROM folder, saves and save states.
 
 - Everything from 0.15 unchanged (the Battle Network MAP, with BN1's Net after Mega Boy's maps).
 - Test build: checked on a computer, not yet on a handheld.
 
-SHA-256 of Mega-Man-Companion-0.16.apk: `27865894d2f4c9a02fc4c644f682727e01425acec8611900bdba9cfa3eda1063`
+SHA-256 of Mega-Man-Companion-0.16.apk: `612b55f36d83fc7390d1e28fa1c67d5657bb79b3606a953c58ccfee53f911183`
 (signing certificate SHA-256: `406d75d08b36487903688ead62585f47daefaafb5987d7e44aeef833e1b04ad5`)
 
 ## Mega Man Companion: version 0.15

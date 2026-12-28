@@ -195,7 +195,8 @@ function mapHtml() {
   h = '<div class="zmtop"><b>' + (G.missions ? 'MISSION MAP' : 'AREA MAP') + '</b><span>' + esc(where) + '</span></div><div class="zmgrid">' + tiles + '</div>';
   return h + '<div class="dim">' + (G.missions ? 'Every mission in the game\'s order, the one Zero is on lit. Names written by hand.' :
     'Every area in the game\'s mission order, as your ROM names it, the one Zero is in lit.') +
-    ' Which are cleared, and the paths between them, are not read yet.</div>';
+    ' Each is a mission of its own, sent to from ' + (G.areas && G.areas.baseName === 'Caravan' ? 'the caravan' : 'the base') +
+    ' by the Trans Server, so there are no paths between them to draw. Which are cleared is not read yet.</div>';
 }
 
 // ---------------------------------------------------------------- GEAR

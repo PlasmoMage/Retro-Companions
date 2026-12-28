@@ -209,6 +209,80 @@ function readMap() {                                          // [{ id: area byt
   }
   return areas.length ? areas : null;
 }
+// The exits of every room (BN2-BN6), from the game's own exit tables (see data.js): { area id: [room: [[area, room]]] }
+function exitOk(b, o) {
+  if (o + 16 > b.length || b[o + 1] > 0x30 || b[o + 2] > 0x3F || b[o + 3] > 0x10) return false;
+  for (var k = 4; k < 16; k += 4) {
+    var v = u32(b, k + o); if (v >= 0x80000000) v -= 0x100000000;
+    if (b[o + k] || b[o + k + 1] || v <= -0x4000000 || v >= 0x4000000) return false;
+  }
+  return true;
+}
+function exitTable(T) {
+  var w = romBytes(T, 4 * 48), ps = [], o, p;
+  if (!w) return null;
+  for (o = 0; o < w.length; o += 4) {
+    p = u32(w, o);
+    var rom = p >= 0x08000000 && p < 0x0A000000;
+    if (!(p === 0 || rom || (p >= 0x02000000 && p < 0x02040000))) break;
+    if (rom && ps.length && p - 0x08000000 === T + o) break;
+    ps.push(p);
+    if (rom && p - 0x08000000 === T + o + 4) break;
+  }
+  var starts = [T];
+  ps.forEach(function (q) { if (q >= 0x08000000) starts.push(q - 0x08000000); });
+  return ps.map(function (q, room) {
+    if (q < 0x08000000) return [];
+    var a = q - 0x08000000, e = null, L = [], b = romBytes(a, 16 * 32);
+    starts.forEach(function (x) { if (x > a && (e === null || x < e)) e = x; });
+    for (var k = 0; b && k < 32 && (e === null || a + 16 * k < e) && exitOk(b, 16 * k); k++) {
+      var d = [b[16 * k], b[16 * k + 1]], zero = true;
+      for (var j = 0; j < 16; j++) if (b[16 * k + j]) zero = false;
+      if (!zero && L.every(function (x) { return x[0] !== d[0] || x[1] !== d[1]; })) L.push(d);
+    }
+    return L;
+  });
+}
+function readExits() {
+  var M = G.rom.map, E = M && M.exits, out = {};
+  if (!E) return null;
+  [[E[0], M.nreal, 0], [E[1], M.nnet, 0x80]].forEach(function (t) {
+    var fb = romBytes(t[0], 4 * t[1]);
+    for (var i = 0; fb && i < t[1]; i++) {
+      var F = (u32(fb, 4 * i) & ~1) - 0x08000000, code = F > 0 && F < 0x2000000 ? romBytes(F, 0x80) : null;
+      for (var o = 0; code && o < 0x80; o += 2) {
+        if ((code[o + 1] & 0xF8) !== 0x48) continue;                   // ldr rX, [pc, #imm]: the first is the exit table
+        var lb = romBytes(((F + o + 4) & ~3) + code[o] * 4, 4), T = lb ? u32(lb, 0) - 0x08000000 : -1;
+        var rooms = T > 0 && T < 0x2000000 ? exitTable(T) : null;
+        if (rooms && rooms.some(function (L) { return L.length; })) out[t[2] + i] = rooms;
+        break;
+      }
+    }
+  });
+  return out;
+}
+function linkMap(areas, ex) {                                 // each stop: the stops it leads to; each area: the areas it joins
+  var at = {};
+  areas.forEach(function (A) { A.stops.forEach(function (s) { s.rooms.forEach(function (r) { at[A.id + ':' + r] = { area: A, stop: s }; }); }); });
+  areas.forEach(function (A) {
+    var rooms = ex[A.id] || [], joins = [];
+    A.stops.forEach(function (s) {
+      var to = [];
+      s.rooms.forEach(function (r) {
+        (rooms[r] || []).forEach(function (d) {
+          var w = at[d[0] + ':' + d[1]];
+          if (!w || w.stop === s) return;
+          var n = w.stop.name;
+          if (to.indexOf(n) < 0) to.push(n);
+          if (w.area !== A && joins.indexOf(w.area) < 0) joins.push(w.area);
+        });
+      });
+      if (to.length) s.to = to;
+    });
+    A.joins = joins;
+  });
+  return areas;
+}
 function handMap() {                                          // BN1: the Net areas written in data.js
   return G.net.map(function (A) {
     var stops = [];
@@ -223,7 +297,10 @@ function handMap() {                                          // BN1: the Net ar
 }
 function ensureMap() {
   if (!map && G.net) map = handMap();
-  if (!map && G.rom.map && ensureRom()) { try { map = readMap(); } catch (e) { map = null; } }
+  if (!map && G.rom.map && ensureRom()) {
+    try { map = readMap(); } catch (e) { map = null; }
+    if (map) try { var ex = readExits(); if (ex) linkMap(map, ex); } catch (e) { /* the map without paths */ }
+  }
   return map;
 }
 function hereOf(L) {                                          // { area, stop } where MegaMan (or Lan) is now, or null
@@ -242,7 +319,8 @@ function areaCard(A, here, big) {
     h += '<span class="nroom' + (on ? ' on' : '') + '">' + (on ? '<i>▶</i>' : '') + esc(s.name) + (s.rooms.length > 1 ? ' <small>×' + s.rooms.length + '</small>' : '') + '</span>';
   });
   h += '</div>';
-  if (big && here && here.stop.to && here.stop.to.length) h += '<div class="dim">Leads to ' + here.stop.to.map(esc).join(', ') + '</div>';
+  if (big && here && here.stop.to && here.stop.to.length) h += '<div class="nlead"><small>LEADS TO</small>' + here.stop.to.map(function (n) { return '<span class="nroom">' + esc(n) + '</span>'; }).join('') + '</div>';
+  if (A.joins && A.joins.length) h += '<div class="njoin">↔ ' + A.joins.map(function (B) { return esc(B.title || B.stops[0].name); }).join(' · ') + '</div>';
   return h + '</div>';
 }
 function mapHtml() {
@@ -258,7 +336,7 @@ function mapHtml() {
   if (G.net) return h + '</div>' + (net ? '' : '<div class="dim">' + esc(G.short) + '\'s towns and buildings have no names on its screens, and are not named here yet.</div>') +
     '<div class="dim">The Net areas by the names and numbers of the maps by Mega Boy (Dr. Cossack\'s Lab), matched to the game\'s own area numbers. The marker follows you as you play.</div>';
   h += '</div><div class="dim">Areas and rooms as the game numbers them, with the names read from your ROM. Rooms of one name in a row are one stop (×2 …). ' +
-    'The marker follows you as you play. Which area leads to which is not drawn yet.</div>';
+    'The marker follows you as you play. ' + (map.some(function (A) { return A.joins; }) ? 'Where each room leads (LEADS TO) and which areas join (↔) are read from the game\'s own exits in your ROM; jacking in and out is not shown.' : 'Which area leads to which is not drawn yet.') + '</div>';
   return h;
 }
 

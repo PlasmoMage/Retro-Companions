@@ -32,7 +32,8 @@ Artificial Sun, with that area lit on the STATUS page. They are composed on a co
   and 4). **The area names are read from your ROM** (the game's own text), so nothing of the game is kept in the pack.
 - **MAP** (pack 0.5): a tile for the base (or the caravan) and each area, in the game's mission order, with the area's
   mission and boss in Zero 3 and 4 and the one Zero is in lit (the area list moved here from STATUS). Zero 1: a tile per
-  mission of its docket. It is a schematic: which areas are cleared, and the paths between them, are not drawn yet.
+  mission of its docket. There are no paths between areas to draw: each is a mission of its own, sent to from the base (the caravan) by
+  the Trans Server, and the page says so. Which areas are cleared is not read yet.
 - **LOADOUT** (was GEAR): Zero 1 and 2: each weapon you have with its level in stars, as the pause screen draws them. Zero 3 and 4:
   which EX skills you have learned. Zero 1 and 3: every Cyber-elf by name and type, found or not, and the ones used
   up. Zero 4: the Cyber-elf's

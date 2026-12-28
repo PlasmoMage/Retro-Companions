@@ -32,7 +32,7 @@ Released: Mega Man Companion 0.11 ([downloads](../downloads/README.md#mega-man-c
   "icon": null,                                 // a folder next to this file with mipmap-*/ic_launcher.png; null: the one app's icon
   "packs": ["mm", "mmx", "mmbn"],               // the only packs it plays: built in if packs/ID exists, otherwise from the catalog later
   "systems": ["nes", "snes", "gba", "nds", "psx"],  // the only cores it carries and the only ROMs its library lists
-  "theme": "neon"                               // the theme it starts in: gothic, pixel, neon, grimoire, slate (default), sticker or hunter
+  "theme": "neon"                               // the theme it starts in: gothic, pixel, neon, grimoire, slate (default), sticker, hunter or crystal
 }
 ```
 

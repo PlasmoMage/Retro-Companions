@@ -205,7 +205,7 @@ applyFont();
 var THEMES = [['gothic', 'GOTHIC CLASSIC', '#5a0a0e,#151417,#f0d58a,#4b2a6b'], ['pixel', 'RETRO PIXEL', '#1f4fe0,#0b1640,#f7df7a,#1aa34a'],
   ['neon', 'ARCADE NEON', '#00e5ff,#1a0a2e,#ff2bd6,#ffe14d'], ['grimoire', 'ARCANE GRIMOIRE', '#5a1020,#f3e2bf,#d9a441,#0e3b2a'],
   ['slate', 'MODERN SLATE', '#0f9e9e,#1b232b,#aebfd0,#19d3c5'], ['sticker', 'STICKER ALBUM', '#f6dbe3,#fffaf0,#ffe48a,#c2255c'],
-  ['hunter', 'HUNTER CONSOLE', '#08131f,#0e2136,#2bc4f5,#ffc21a']];
+  ['hunter', 'HUNTER CONSOLE', '#08131f,#0e2136,#2bc4f5,#ffc21a'], ['crystal', 'CRYSTAL MENU', '#13153a,#1b1e4b,#b8bde0,#cdc6f8']];
 function theme() {
   var t = N.theme ? N.theme() : store('theme');
   return THEMES.some(function (x) { return x[0] === t; }) ? t : 'slate';
@@ -359,7 +359,7 @@ function tick() {
     return;
   }
   var g = N.game();
-  if (g !== gameId) { gameId = g; title = P.setGame(g); hasGame = !!title; loadTicks(); lastTitle = null; render(true); }
+  if (g !== gameId) { gameId = g; title = P.setGame(g); hasGame = !!title; loadTicks(); lastTitle = null; applyTabs(title); render(true); }
   setTitle(hasGame ? P.update() || '' : '');
   if (!CHECK) raEvents();
   $('ff').classList.toggle('on', N.fastForward());
@@ -368,6 +368,29 @@ function tick() {
     if (page === 'gear' && sub === 'ra' && !CHECK) { raPull(false); setHtml($('ra'), raHtml()); }
     if (page === 'gear' && sub === 'debug') debug();
   }
+}
+/** What setGame may add for its game (docs/TEMPLATE.md): tabs, { page id: a label, { label, short, icon }, or '' to
+ *  hide that tab }; rail: true for the tabs as a menu down the left of the page where the screen is wide enough; and
+ *  mood: a word a theme may use for a variant of itself (themes.css: Crystal Menu's journal and workbench). */
+function tabHtml(pg) {
+  var ic = ICONS.indexOf(pg.icon) >= 0 ? '<i class="ic ic-' + pg.icon + '"></i>' : '';  // optional, from the built-in set
+  return ic + (pg.short ? '<span class="full">' + esc(pg.label) + '</span><span class="short">' + esc(pg.short) + '</span>' : '<span>' + esc(pg.label) + '</span>');
+}
+function applyTabs(t) {
+  var tabs = t && t.tabs || {}, first = null, gone = false;
+  P.pages.forEach(function (pg) {
+    var b = document.querySelector('nav [data-p="' + pg.id + '"]'), v = tabs[pg.id];
+    if (!b) return;
+    var o = v == null ? pg : typeof v === 'string' ? (v ? { label: v, icon: pg.icon } : null) : { label: v.label, short: v.short, icon: v.icon || pg.icon };
+    b.hidden = !o;
+    if (!o) { if (page === pg.id) gone = true; return; }
+    if (first === null) first = pg.id;
+    var h = tabHtml(o);
+    if (b._t !== h) { b.innerHTML = h; b._t = h; }
+  });
+  document.body.classList.toggle('rail', !!(t && t.rail));
+  if (t && t.mood) document.documentElement.setAttribute('data-mood', t.mood); else document.documentElement.removeAttribute('data-mood');
+  if (gone && first) show(first);
 }
 /** Called by index.html once the pack's scripts have run: builds the pack's tabs, then starts the loop. */
 /** The tab icons a pack may name per page ({"icon": "status"}); drawn by the theme (themes.css, tools/theme_icons.py). */
@@ -384,8 +407,7 @@ function start() {
     sec.onclick = function (e) { if (P.click && P.click(pg.id, e)) render(true); };
     gearSec.parentNode.insertBefore(sec, gearSec);
     var b = document.createElement('button'); b.setAttribute('data-p', pg.id);
-    var ic = ICONS.indexOf(pg.icon) >= 0 ? '<i class="ic ic-' + pg.icon + '"></i>' : '';  // optional, from the built-in set
-    b.innerHTML = ic + (pg.short ? '<span class="full">' + esc(pg.label) + '</span><span class="short">' + esc(pg.short) + '</span>' : '<span>' + esc(pg.label) + '</span>');
+    b.innerHTML = tabHtml(pg);
     gearBtn.parentNode.insertBefore(b, gearBtn);
   });
   each('nav [data-p]', function (b) { b.onclick = function () { show(b.getAttribute('data-p')); }; });

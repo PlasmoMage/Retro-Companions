@@ -1,0 +1,102 @@
+/* The Final Fantasy pack's pages (game.js): framed panels, a list beside the chosen item, HP and MP bars, the route
+   strip, job tiles. Colours are the theme's (Crystal Menu's three moods by default), so any theme can show them.
+   GPL-3.0-or-later. */
+.ffi{display:inline-block;width:1.3em;height:1.3em;flex:none;vertical-align:-.3em;background:currentColor;
+  -webkit-mask:var(--ffi) center/contain no-repeat;mask:var(--ffi) center/contain no-repeat}
+.ffpanel{padding-top:8px}
+.ffhead{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.ffhead .ffi{color:var(--accent)}
+.ffhead b{font-family:var(--hfont);font-size:19px;color:var(--head);font-weight:700}
+.ffhead span{margin-left:auto;color:var(--dim);font-size:13px;text-align:right}
+.ffpills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.ffpills button{border-radius:999px;font-family:var(--hfont);padding:5px 12px}
+.ffpills small{opacity:.8;font-family:Roboto,"Noto Sans",system-ui,sans-serif}
+.ffsplit{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:start}
+.fflist{max-height:340px;overflow:auto;padding-right:2px}
+.ffli{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);
+  border-radius:0;color:var(--fg);font:500 15px var(--hfont);padding:8px 6px;min-height:38px}
+.ffli span{flex:1;min-width:0}
+.ffli small{display:block;font:400 12px Roboto,"Noto Sans",system-ui,sans-serif;color:var(--dim)}
+.ffli.wrap span{white-space:normal;font:400 14px Roboto,"Noto Sans",system-ui,sans-serif}
+.ffli.sel{background:var(--on);color:var(--on-fg);border-radius:var(--r);border-bottom-color:transparent;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%);padding-right:16px}
+.ffli.sel small{color:inherit;opacity:.85}
+.ffck{flex:none;width:18px;height:18px;border:2px solid currentColor;border-radius:4px;opacity:.75;position:relative}
+.got>.ffck{opacity:1;background:currentColor}
+.got>.ffck::after{content:"";position:absolute;inset:1px;background:var(--panel);-webkit-mask:var(--ffi-tick) center/contain no-repeat;mask:var(--ffi-tick) center/contain no-repeat}
+.ffli.sel.got>.ffck::after{background:var(--on)}
+.ffli:not(.got):not(.sel){color:var(--dim)}
+.ffchecks{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));column-gap:12px}.ffchecks.one{grid-template-columns:1fr}
+.ffdetail{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;min-width:0}
+.ffbig{display:flex;align-items:center;gap:10px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.ffbig .ffi{width:1.9em;height:1.9em;color:var(--accent)}
+.ffbig b{font-family:var(--hfont);font-size:22px;color:var(--accent);line-height:1.15}
+.ffline{display:flex;align-items:center;gap:8px;font-family:var(--hfont);font-size:16px;margin:6px 0}
+.ffline .ffi{color:var(--accent)}
+.ffstate{font-family:var(--hfont);font-size:18px;font-weight:700;color:var(--mute);margin:8px 0}.ffstate.got{color:var(--accent)}
+.ffmember{display:grid;grid-template-columns:auto minmax(80px,1fr) auto;grid-template-areas:"ic nm lv" "bars bars bars";align-items:center;
+  column-gap:10px;padding:7px 2px;border-bottom:1px solid var(--line)}
+.ffmember:last-child{border-bottom:0}
+.ffmember>.ffi{grid-area:ic;width:1.7em;height:1.7em;color:var(--accent)}
+.ffname{grid-area:nm;min-width:0}.ffname b{font-family:var(--hfont);font-size:19px;color:var(--fg)}
+.ffname small{display:block;color:var(--dim);font-size:12px}
+.fflv{grid-area:lv;font-family:var(--hfont);color:var(--dim)}
+.ffbars{grid-area:bars;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px 14px}
+@media (min-width:500px){.ffmember{grid-template-columns:auto minmax(90px,.8fr) auto 2fr;grid-template-areas:"ic nm lv bars"}}
+.ffbar{display:grid;grid-template-columns:auto 1fr;column-gap:8px;font-size:13px;align-items:baseline}
+.ffbar em{font-style:normal;font-family:var(--hfont);font-weight:700;color:var(--fg)}
+.ffbar span{text-align:right;font-variant-numeric:tabular-nums}
+.ffbar .meter{grid-column:1/3;margin-top:2px}
+.ffbar-hp .meter b{background-color:var(--hp,var(--green))}.ffbar-mp .meter b{background-color:var(--mp,var(--blue))}
+.ffmoney{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.ffmoney b{font-family:var(--hfont);font-size:20px}
+.ffmoney .ffi{color:var(--accent)}
+.ffnext{margin:2px 0 4px}.ffnext small{display:block;color:var(--dim);font-family:var(--hfont);font-size:14px}
+.ffnext b{font-family:var(--hfont);font-size:24px;color:var(--accent)}
+.ffroute{display:flex;margin:12px 0 10px;position:relative}
+.ffroute::before{content:"";position:absolute;left:16%;right:16%;top:8px;height:3px;background:var(--line)}
+.ffroute span{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;position:relative;min-width:0}
+.ffroute i{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);background:var(--panel)}
+.ffroute .done i{background:var(--line)}
+.ffroute .now i{width:24px;height:24px;margin-top:-3px;border-color:var(--on);background:var(--accent);box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--on)}
+.ffroute b{font:500 13px var(--hfont);color:var(--dim);padding:2px 8px;border-radius:999px;overflow-wrap:anywhere}
+.ffroute .now b{background:var(--on);color:var(--on-fg);font-weight:700}
+.ffcheckbtn{display:flex;align-items:center;gap:8px}
+.ffpath .ffli.sel{clip-path:none}
+.ffnotes{margin:0;padding-left:0;list-style:none}
+.ffnotes li{position:relative;padding:7px 0 7px 22px;border-bottom:1px solid var(--line);font-size:15px}
+.ffnotes li:last-child{border-bottom:0}
+.ffnotes li::before{content:"";position:absolute;left:4px;top:14px;width:9px;height:9px;background:var(--on);border-radius:2px}
+.ffjobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.fftile{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--btn);color:var(--dim);font:500 15px var(--hfont);text-align:left}
+.fftile span{min-width:0;overflow-wrap:anywhere}
+.fftile.got{color:var(--fg);border-color:var(--frame,var(--line))}
+.fftile.got .ffi{color:var(--accent)}
+.fftile.use{background:linear-gradient(var(--on-hi,var(--on)),var(--on));color:var(--on-fg);border-color:var(--on)}
+.fftile.use .ffi{color:var(--on-fg)}
+:root{--ffi-tick:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M4.5 12.5l5 5 10-11%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%223.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")}
+/* icons: drawn by hand for this pack (no character art or logos), used as masks so they take the text colour */
+.ffi-party{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Ccircle cx=%2212%22 cy=%228%22 r=%223.2%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M6 20c0-3.6 2.7-6 6-6s6 2.4 6 6%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%225%22 cy=%229.5%22 r=%222.3%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%2219%22 cy=%229.5%22 r=%222.3%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M1.5 18.5c.3-2.4 1.6-3.8 3.6-4.2M22.5 18.5c-.3-2.4-1.6-3.8-3.6-4.2%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")}
+.ffi-esper{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 1.5l2.2 8.3 8.3 2.2-8.3 2.2L12 22.5l-2.2-8.3L1.5 12l8.3-2.2z%22/%3E%3C/svg%3E")}
+.ffi-sparkle{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M10 3l1.7 6.3L18 11l-6.3 1.7L10 19l-1.7-6.3L2 11l6.3-1.7z%22/%3E%3Cpath d=%22M19 2l.8 2.2L22 5l-2.2.8L19 8l-.8-2.2L16 5l2.2-.8z%22/%3E%3C/svg%3E")}
+.ffi-flask{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M9 2.5h6M10 2.5v6.5L4.8 18.6A2 2 0 0 0 6.6 21.5h10.8a2 2 0 0 0 1.8-2.9L14 9V2.5M7.5 15h9%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")}
+.ffi-book{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M2 5.5c3.2-1.3 6.2-1 9 1.2v13.6c-2.8-2-5.8-2.4-9-1.2zM22 5.5c-3.2-1.3-6.2-1-9 1.2v13.6c2.8-2 5.8-2.4 9-1.2z%22/%3E%3C/svg%3E")}
+.ffi-route{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Ccircle cx=%224.5%22 cy=%2217%22 r=%222.5%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%2212%22 cy=%2210%22 r=%222.5%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%2219.5%22 cy=%226%22 r=%222.5%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M6.4 15.3l3.8-3.6M14.2 8.8l3.1-1.6%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")}
+.ffi-key{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%225%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M11.5 11.5L21 21M17 17l2.5-2.5M19.5 19.5l2-2%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")}
+.ffi-notes{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M6 2.5h9l4 4v15H6z%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M9 10h7M9 14h7M9 18h5%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")}
+.ffi-anvil{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M3 6h14c0 3-2 5-5 5h-1v3h3l2 4H6l2-4h3v-3H9C5.5 11 3 9 3 6zM18 6h3v2.5h-3z%22/%3E%3C/svg%3E")}
+.ffi-shield{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M12 6v12%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")}
+.ffi-hat{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M13 1.5c-2 2.5-3.6 6.2-4.6 11h7.8l-1-3.4 2.4-1.5-3.4-.4zM2 16.5c2.4-1.8 6-2.6 10-2.6s7.6.8 10 2.6c-2.4 1.6-6 2.5-10 2.5s-7.6-.9-10-2.5z%22/%3E%3C/svg%3E")}
+.ffi-wand{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Ccircle cx=%2216.5%22 cy=%227.5%22 r=%224%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M13.6 10.4L3 21%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")}
+.ffi-fist{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M6 9.5a2 2 0 0 1 2-2h1V6a2 2 0 0 1 4 0v1.5h.5V6a2 2 0 0 1 4 0v2a2 2 0 0 1 2.5 1.9V14c0 4-3 7-7 7H11c-3 0-5-2-5-5z%22/%3E%3C/svg%3E")}
+.ffi-dagger{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M19.5 4.5l-9 9M21 3l-2.5 5-3.5-3.5zM8 11l5 5M9 15l-5 5%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")}
+.ffi-spear{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M3 21L17 7M15 3h6v6l-3 1-4-4z%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")}
+.ffi-bow{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M5 3c8 2 14 8 16 16M5 3l16 16M3 9l4-4M15 21l4-4%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")}
+.ffi-gear{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg transform=%22translate(12 12)%22%3E%3Crect x=%22-1.8%22 y=%22-10.5%22 width=%223.6%22 height=%224.6%22 rx=%22.6%22 transform=%22rotate(0)%22/%3E%3Crect x=%22-1.8%22 y=%22-10.5%22 width=%223.6%22 height=%224.6%22 rx=%22.6%22 transform=%22rotate(45)%22/%3E%3Crect x=%22-1.8%22 y=%22-10.5%22 width=%223.6%22 height=%224.6%22 rx=%22.6%22 transform=%22rotate(90)%22/%3E%3Crect x=%22-1.8%22 y=%22-10.5%22 width=%223.6%22 height=%224.6%22 rx=%22.6%22 transform=%22rotate(135)%22/%3E%3Crect x=%22-1.8%22 y=%22-10.5%22 width=%223.6%22 height=%224.6%22 rx=%22.6%22 transform=%22rotate(180)%22/%3E%3Crect x=%22-1.8%22 y=%22-10.5%22 width=%223.6%22 height=%224.6%22 rx=%22.6%22 transform=%22rotate(225)%22/%3E%3Crect x=%22-1.8%22 y=%22-10.5%22 width=%223.6%22 height=%224.6%22 rx=%22.6%22 transform=%22rotate(270)%22/%3E%3Crect x=%22-1.8%22 y=%22-10.5%22 width=%223.6%22 height=%224.6%22 rx=%22.6%22 transform=%22rotate(315)%22/%3E%3Ccircle r=%226.2%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Ccircle r=%222%22/%3E%3C/g%3E%3C/svg%3E")}
+.ffi-note{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M9 18.5V5l11-2.5v13%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.2%22/%3E%3Ccircle cx=%226.5%22 cy=%2218.5%22 r=%223%22/%3E%3Ccircle cx=%2217.5%22 cy=%2215.5%22 r=%223%22/%3E%3C/svg%3E")}
+.ffi-crystal{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 1.5l6 7-6 14-6-14z%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M6 8.5h12M12 1.5v21%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")}
+.ffi-star{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 2.5l2.9 6.2 6.6.7-5 4.6 1.4 6.6L12 17.3l-5.9 3.3 1.4-6.6-5-4.6 6.6-.7z%22/%3E%3C/svg%3E")}
+.ffi-pin{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill-rule=%22evenodd%22 d=%22M12 1.5a7 7 0 0 1 7 7c0 5-7 13.5-7 13.5S5 13.5 5 8.5a7 7 0 0 1 7-7zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z%22/%3E%3C/svg%3E")}
+.ffi-coin{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M12 7v10M9 9.5h4.5a1.8 1.8 0 0 1 0 3.5h-3a1.8 1.8 0 0 0 0 3.5H15%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")}
+.ffi-check{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect x=%223%22 y=%223%22 width=%2218%22 height=%2218%22 rx=%223%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M7.5 12.5l3 3 6-7%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")}
+.ffi-tick{--ffi:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M4.5 12.5l5 5 10-11%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%223.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")}

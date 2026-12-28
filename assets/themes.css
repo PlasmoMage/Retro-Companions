@@ -1,4 +1,4 @@
-/* The six themes of the companion page and the library (docs/PLAN_THEMES.md on the plans branch). GPL-3.0-or-later.
+/* The eight themes of the companion page and the library (docs/PLAN_THEMES.md on the plans branch). GPL-3.0-or-later.
    A theme is a set of variables on <html data-theme="..."> plus a few frame details below; the page's kit (card, pill,
    meter, wrow, h3, the tab bar) uses only the variables, so a pack that uses the kit, or these variables in its
    style.css, is themed with no change. Packs can't choose the theme. Every text colour passes WCAG AA on the
@@ -85,6 +85,40 @@
   --warn:#ffc21a;--bad:#ff8080;--good:#2bd0ff;--track:#0a1a2b;
   --red:#ff8080;--orange:#ffab5c;--yellow:#ffd24d;--green:#5fe8a0;--blue:#7cc4ff;--purple:#c3a2ff;--pink:#ff94d6;--on-hue:#08131f;
   --art:#061019;--r:2px;--bar-title:#eaf6ff;
+}
+[data-theme=crystal]{
+  --bg:#13153a;
+  --bg-img:radial-gradient(ellipse at 50% 0%,rgba(120,110,220,.18),transparent 60%),linear-gradient(#171a45,#101233);
+  --panel:#1b1e4b;--line:#8e95c8;--bar:#0e1030;--bar-fg:#eeecff;--bar-line:#9aa1d4;
+  --btn:#23275b;--btn-fg:#eeecff;--btn-line:#5d64a3;--on:#cdc6f8;--on-fg:#1b1846;
+  --fg:#eeecff;--dim:#c3c5e8;--mute:#a6aad6;--accent:#e6e2ff;--head:#dcd7ff;
+  --hfont:"Lora",Georgia,serif;
+  --warn:#ffd27a;--bad:#ff9d9d;--good:#8fe39a;--track:#2b2f68;
+  --red:#ff9d9d;--orange:#ffb37a;--yellow:#ffe08a;--green:#8fe39a;--blue:#8cc2ff;--purple:#cdb6ff;--pink:#ffa6dc;--on-hue:#13153a;
+  --art:#0e1030;--r:6px;--bar-title:#eeecff;
+  --frame:#b8bde0;--frame-dk:#4b5190;--hp:#8fe39a;--mp:#7cb7ff;--on-hi:#ece8ff;--rule:rgba(142,149,200,.4);
+}
+[data-theme=crystal][data-mood=journal]{
+  --bg:#f3e8cf;
+  --bg-img:radial-gradient(ellipse at 20% 10%,rgba(255,252,240,.6),transparent 55%),radial-gradient(ellipse at 85% 90%,rgba(176,136,64,.18),transparent 60%);
+  --panel:#faf3e1;--line:#b48d3e;--bar:#1c3a8c;--bar-fg:#ffffff;--bar-line:#c9a24a;
+  --btn:#f2e6c6;--btn-fg:#1b2150;--btn-line:#b48d3e;--on:#1f46b4;--on-fg:#ffffff;
+  --fg:#1b2048;--dim:#3d4062;--mute:#4f5373;--accent:#1a3a9a;--head:#18286a;
+  --warn:#6a3d00;--bad:#8b1a1a;--good:#1f46b4;--track:#e6d8b3;
+  --red:#8f1d1d;--orange:#713a00;--yellow:#574600;--green:#1a5026;--blue:#1d4a8a;--purple:#5b2a86;--pink:#8a1f5e;--on-hue:#faf3e1;
+  --art:#eadcb6;--r:8px;--bar-title:#ffe7a3;
+  --frame:#c9a24a;--frame-dk:#8a6a28;--hp:#2f8a3e;--mp:#1f5fc8;--on-hi:#3d66d6;--rule:rgba(180,141,62,.45);
+}
+[data-theme=crystal][data-mood=workbench]{
+  --bg:#0b2a30;
+  --bg-img:radial-gradient(ellipse at 50% 0%,rgba(80,170,170,.16),transparent 60%),linear-gradient(#0e3138,#09232a);
+  --panel:#10363e;--line:#c9a54e;--bar:#082025;--bar-fg:#f4ecd4;--bar-line:#c9a54e;
+  --btn:#134149;--btn-fg:#f4ecd4;--btn-line:#3f7f86;--on:#e9cb6c;--on-fg:#1f1a08;
+  --fg:#f4ecd4;--dim:#c8dad6;--mute:#a3c1bd;--accent:#f2d98c;--head:#f2d98c;
+  --warn:#ffd27a;--bad:#ffa0a0;--good:#8fe39a;--track:#0a252b;
+  --red:#ffa0a0;--orange:#ffb67a;--yellow:#f2d98c;--green:#8fe39a;--blue:#8cc8ff;--purple:#d0b8ff;--pink:#ffa6dc;--on-hue:#0b2a30;
+  --art:#082025;--r:6px;--bar-title:#f2d98c;
+  --frame:#d8b45a;--frame-dk:#7a6328;--hp:#8fe39a;--mp:#7cc0ff;--on-hi:#fbe7a6;--rule:rgba(201,165,78,.4);
 }
 
 /* the page itself */
@@ -187,6 +221,30 @@ html[data-theme=hunter],[data-theme=hunter] body{background-size:24px 24px}
 [data-theme=hunter] h3{font-style:italic;text-transform:uppercase;letter-spacing:.06em}
 [data-theme=hunter] h3::before{content:"";display:inline-block;width:.5em;height:.85em;margin-right:.4em;vertical-align:-.08em;background:#ffc21a;
   clip-path:polygon(40% 0,100% 0,60% 100%,0 100%)}
+
+/* Crystal Menu (Final Fantasy Companion's default): framed menu windows in the style of a classic RPG menu. A metal
+   frame with a fine inner rule and corner studs, a serif face, the open tab as a pointed tag. Three moods, which a pack
+   picks per game (setGame's mood): the default navy and silver, journal (parchment, gold and royal blue) and workbench
+   (teal and gold). Its own variables: --frame and --frame-dk the frame's metal, --hp and --mp the HP and MP bars,
+   --on-hi the light end of an open tab, --rule the fine inner lines. CSS only. */
+[data-theme=crystal] #top{background:var(--bar);border-bottom:3px double var(--frame)}
+[data-theme=crystal] #top b,[data-theme=crystal] #cover h1{letter-spacing:.02em}
+[data-theme=crystal] nav{border-top:3px double var(--frame);gap:5px}
+[data-theme=crystal] nav button{background:transparent;border:1px solid var(--btn-line);color:var(--bar-fg);font-size:15px;font-weight:600}
+[data-theme=crystal] nav button.on{background:linear-gradient(var(--on-hi),var(--on));color:var(--on-fg);border-color:var(--frame)}
+@media (min-width:560px) and (min-height:360px){                 /* the tabs down the left (assets/index.html, body.rail) */
+[data-theme=crystal] body.rail nav button:not([data-p=gear]){border-color:transparent;border-bottom:1px solid var(--rule);border-radius:0}
+[data-theme=crystal] body.rail nav button.on{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);border-radius:4px 0 0 4px;padding-right:16px}
+}
+[data-theme=crystal] .card{position:relative;border:2px solid var(--frame-dk);border-radius:var(--r);
+  box-shadow:inset 0 0 0 1px var(--frame),inset 0 0 0 3px var(--panel),inset 0 0 0 4px var(--rule),0 2px 6px rgba(0,0,0,.3);padding:10px 12px}
+[data-theme=crystal] .card::before,[data-theme=crystal] .card::after{content:"";position:absolute;top:-4px;width:7px;height:7px;background:var(--frame);transform:rotate(45deg);pointer-events:none}
+[data-theme=crystal] .card::before{left:3px}[data-theme=crystal] .card::after{right:3px}
+[data-theme=crystal] h3{text-transform:none;font-size:16px;letter-spacing:.02em;font-weight:700;display:flex;align-items:center;gap:8px}
+[data-theme=crystal] h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--frame),transparent)}
+[data-theme=crystal] button.on,[data-theme=crystal] .pill.on{border-color:var(--frame)}
+[data-theme=crystal] .meter{border-radius:999px;height:8px;border:1px solid var(--rule)}
+[data-theme=crystal] .meter b{border-radius:999px;background-image:linear-gradient(rgba(255,255,255,.35),transparent)}
 
 /* icons: written by tools/theme_icons.py from its drawings; edit there, not here */
 .ic-status{--ic:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M12 2.5l2.9 6.2 6.6.7-5 4.6 1.4 6.6L12 17.3l-5.9 3.3 1.4-6.6-5-4.6 6.6-.7z%22/></svg>")}

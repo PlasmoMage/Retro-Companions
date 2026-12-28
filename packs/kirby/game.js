@@ -1,5 +1,5 @@
 (function () {
-// Kirby pack (Kirby Companion): the pages, as a sticker album (album.js: COLLECTION, WORLDS, MISSING, COMPLETION).
+// Kirby pack (Kirby Companion): the pages, as a sticker album (album.js: ALBUM, WORLDS, MISSING, PROGRESS).
 // GPL-3.0-or-later. Dream Land 3, Nightmare in Dream Land and Kirby 64 are read live (data.js, KB); their stickers from
 // the save fill in by themselves. Everything else is ticked by hand, and the ticks are kept per game.
 'use strict';

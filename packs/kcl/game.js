@@ -1,5 +1,5 @@
 (function () {
-// The Kirby Checklists pack: the Kirby album (album.js: COLLECTION, WORLDS, MISSING, COMPLETION) for the Kirby games
+// The Kirby Checklists pack: the Kirby album (album.js: ALBUM, WORLDS, MISSING, PROGRESS) for the Kirby games
 // the app doesn't play. Every game here is a checklist game ("system": "checklist"): no ROM, nothing read live, all
 // ticked by hand. GPL-3.0-or-later. The lists are in data.js (KCL).
 'use strict';

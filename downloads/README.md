@@ -128,7 +128,7 @@ The sticker album. Android 7.0 or newer, arm64. Installs over 0.3; ticks and sav
   by hand. Epic Yarn's and Rainbow Curse's are short for now.
 - Test build: checked on a computer, not yet on a handheld.
 
-SHA-256 of Kirby-Companion-0.4.apk: `a5958d22506ad963b961a79fc267d5ffdd4f7dc192f23e275324290f053dbb32`
+SHA-256 of Kirby-Companion-0.4.apk: `2a80c0fb3dad3dbd11dfae1334781ed53f8630f1d7ec5812beafcb280da56bf1`
 Signing certificate SHA-256: `98ddb8bbddac6e56d26adf69f75fb3bda19a43c9fa7f38fad1d412f0aba235ab`
 
 ## Kirby Companion: version 0.3

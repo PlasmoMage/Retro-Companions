@@ -28,7 +28,7 @@
   function tickButton(key, on, a, b) { return '<button class="kastick' + (on ? ' on' : '') + '" data-t="' + esc(key) + '">' + (on ? b : a) + '</button>'; }
   function waitNote(M) { return M.waiting ? '<div class="kanote">Waiting for Kirby: open a file and start playing, and the stickers read from your save fill in.</div>' : ''; }
 
-  // ---------------------------------------------------------------- COLLECTION
+  // ---------------------------------------------------------------- ALBUM
   function album(M) {
     if (!M.sets.length) return '<div class="kanote">No stickers for this game.</div>';
     st.set = clamp(st.set, M.sets.length);
@@ -59,7 +59,7 @@
   }
   function worlds(M) {
     var W = M.worlds || [];
-    if (!W.length) return '<div class="kanote">This game has no world map in the album: its sets are on COLLECTION.</div>';
+    if (!W.length) return '<div class="kanote">This game has no world map in the album: its sets are on ALBUM.</div>';
     st.world = clamp(st.world, W.length);
     var w = W[st.world];
     st.stage = clamp(st.stage, w.stages.length);
@@ -118,7 +118,7 @@
     return waitNote(M) + '<div class="kabook"><div class="kaleaf">' + left + '</div><div class="kaleaf kar">' + opts + '<hr class="karule">' + info + '</div></div>';
   }
 
-  // ---------------------------------------------------------------- COMPLETION
+  // ---------------------------------------------------------------- PROGRESS
   function done(M) {
     var got = 0, all = 0;
     M.sets.forEach(function (s) { got += tally(s); all += s.items.length; });

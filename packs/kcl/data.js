@@ -1,6 +1,7 @@
 // Kirby Checklists: the Kirby games the app doesn't play, as sticker albums ticked by hand. GPL-3.0-or-later.
 // Written by hand (names as the English releases give them); nothing is copied from the games, guides or wikis. Kept
-// short: only what I am sure of. Each list is [title, key, names, sticker shape, hints]; the tick keys are key + number,
+// short: only what I am sure of. Air Ride's courses, Return to Dream Land's first level and Energy Sphere count and
+// Epic Yarn's opening were checked on the games' own screens (Dolphin), from the user's discs. Each list is [title, key, names, sticker shape, hints]; the tick keys are key + number,
 // saved per game, and a list with key 'l' is also the WORLDS page (album.js).
 (function () {
 'use strict';
@@ -18,12 +19,14 @@ window.KCL = {
       lists: [
         ['Air Ride courses', 'l', ['Fantasy Meadows', 'Celestial Valley', 'Sky Sands', 'Frozen Hillside', 'Magma Flows', 'Beanstalk Park',
           'Machine Passage', 'Checker Knights', 'Nebula Belt'], 'flag'],
+        ['Top Ride courses', 't', ['Grass', 'Sand', 'Sky', 'Fire', 'Light', 'Water', 'Metal'], 'flag'],
         ['Modes played', 'm', ['Air Ride', 'Top Ride', 'City Trial'], 'pad'],
         ['Legendary machines', 'x', ['Dragoon', 'Hydra'], 'wing', ['Build it in City Trial from its three parts.', 'Build it in City Trial from its three parts.']]
       ],
       tips: [
         'Machines move by themselves: hold the button to brake and charge a boost, let go to dash.',
-        'Each mode has its own checklist of 120 squares; clearing one shows part of a picture.',
+        'Each mode has its own Checklist of 120 squares (Records, then Checklist), filled in by doing hidden tasks.',
+        'On a new save one Air Ride course is still locked.',
         'City Trial: gather power-ups around the city before the timer runs out, then race or fight in the Stadium.'
       ] },
     2: { title: "Kirby's Epic Yarn", short: 'Epic Yarn',
@@ -31,6 +34,7 @@ window.KCL = {
         ['Final battle', 'f', ['Yin-Yarn'], 'crown']
       ],
       tips: [
+        'The story starts in Patch Land, at Patch Castle.',
         'Kirby is made of yarn here and can\'t be hurt for good: getting hit spills beads, which you can pick up again.',
         'Hidden treasures in each stage furnish Kirby\'s apartment.',
         'Prince Fluff can join as a second player.'
@@ -41,7 +45,7 @@ window.KCL = {
         ['Super Abilities used', 'u', SUPER, 'star'],
         ['Final battle', 'f', ['Magolor'], 'crown'],
         ['After the story', 'x', ['Extra Mode', 'The Arena', 'The True Arena'], 'medal']
-      ], tips: RTDL_TIPS },
+      ], tips: ['There are 120 Energy Spheres in all: the counter in each level\'s hub shows how many you have.'].concat(RTDL_TIPS) },
     4: { title: 'Kirby: Triple Deluxe', short: 'Triple Deluxe',
       lists: [
         ['Levels cleared', 'l', ['Fine Fields', 'Lollipop Land', 'Old Odyssey', 'Wild World', 'Endless Explosions', 'Royal Road'], 'flag'],

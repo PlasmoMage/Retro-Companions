@@ -52,7 +52,7 @@
 .kastage::after,.karing::after{right:8%;top:30%;transform:rotate(70deg)}
 .kaslot.sel::after{right:2px;top:2px;width:16px;height:12px;transform:rotate(20deg)}
 
-/* COLLECTION: the sets as tabs, the sleeves, and the picked sticker */
+/* ALBUM: the sets as tabs, the sleeves, and the picked sticker */
 .kasets{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
 .kaset{font-family:var(--hfont);font-size:13px;padding:4px 10px;border-radius:999px}
 .kaset small{opacity:.8;font-family:Roboto,system-ui,sans-serif}
@@ -139,7 +139,7 @@
 .kayay{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 4px;text-align:center}
 .kayay .kst{width:72px;height:72px}.kayay b{font:600 20px var(--hfont)}.kayay span{color:var(--dim)}
 
-/* COMPLETION: the ring and the bars */
+/* PROGRESS: the ring and the bars */
 .karing{width:178px;max-width:100%;aspect-ratio:1;border-radius:50%;margin:6px auto 8px;display:grid;place-items:center;
   background:conic-gradient(var(--kpk) calc(var(--p) * 1%),var(--klav) 0);box-shadow:0 2px 0 rgba(0,0,0,.15)}
 .karing>div{width:74%;aspect-ratio:1;border-radius:50%;background:#fffaf2;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 2px 4px rgba(0,0,0,.15)}

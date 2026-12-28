@@ -42,8 +42,16 @@ full).
 | `0202B744`-`4D` | Cyber-elves found, a bit each from bit 1 of the first byte (77 elves, list below) | Elf List: each bit, one at a time, on each of its three tabs |
 | `0202B74E`-`57` | Cyber-elves not yet used, the same bits; clear for a found elf, the game says "This one is resting in peace." | Elf List |
 | `0202B79E` | E-Crystals, 16 bits | real pickups and a RAM diff; pause screen |
+| `0202A574` | The mission Zero is on: 0 at the Resistance Base, 1-16 the missions in the order of Ciel's list below | started each mission 1-16 from Ciel's menu and read it in the stage; 0 back at the base |
+| `0202A6AC`-`BF` | The missions Ciel offers now, by the same numbers | writing the list changed the names on her "Which mission?" menu |
+| `0202A6C0` | How many of those she offers | the menu grew and shrank with it |
 
-`02022884` changes with crystal pickups too but is a countdown timer.
+`02022884` changes with crystal pickups too but is a countdown timer. `0202A59C` is the checkpoint within the stage.
+
+Missions 1-16, as Ciel's menu names them (written into the offered list one at a time and read off the screen): Rescue
+Ciel, Retrieve Data, Rescue Reploid, Stop Mechaniloid, Destroy Train, Rescue Colbor, Occupy Factory, Protect Factory,
+Find Shuttle, Duel in Desert, Find Hidden Base, Stop the Hacking, Protect the Base, Enemy Base, Neo Arcadia, Neo Arcadia
+Core. Numbers past 16 load no stage.
 
 Cyber-elf bits, from bit 1 of `0202B744`, as the Elf List names them. Nurse: Winkie, Nuppie, Mippie, Reppie, Lippie,
 Hapitan, Nutan, Lubtan, Nebitan, Areff, Bireff, Sireff, Dereff, Ereff, Fureff, Greff, Hareff, Ireff, Gireff, Morick,
@@ -126,3 +134,9 @@ Max life is left out as in Zero 3.
 
 Mission ranks and scores, the list of code names, Zero 3 and 4's chips, and Zero 2's Sub Tanks, EX skills and
 Cyber-elves.
+
+The current mission in Zero 2, 3 and 4. Zero 2 (the save is at the last area): `02036B34` is `0x11` at the base and
+`0x0F` in the Temple of Wind mission, but writing it does not change the stage a retry loads, and the mission names were
+not read, so it is not used; `02036BC8` (copied at `02036BCC`) looks like a bitfield of cleared missions, its high byte
+changing what Ciel says. Zero 3's save is at the very start and Zero 4's is from the Japanese game, so neither was
+searched.

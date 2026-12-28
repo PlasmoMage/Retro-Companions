@@ -132,3 +132,10 @@
 .zxmodel span{font-family:var(--hfont);font-style:italic}
 .zdock.zx .zdtitle::before{background:var(--purple)}
 .zdock.zx .zdtank>i:first-child{border-color:var(--purple);color:var(--purple)}
+.zxcount{font-family:var(--hfont);font-style:italic;font-size:11px;letter-spacing:.12em;color:var(--dim)}
+.zxlist.many{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.zxlist.many .zdlabel,.zxlist.many .zxcount{grid-column:1/-1}
+.zxmodel.off{background:transparent;border-style:dashed;color:var(--dim)}
+.zxmodel.off i{border-style:dashed;border-color:var(--line)}
+.zxmodel i{flex:none}
+.zxwrap.many{grid-template-columns:minmax(0,1fr)}

@@ -9,7 +9,7 @@ var G = null, live = null;
 // Each game's addresses but play time lie within 0x100 bytes: read that span and the play time once per update.
 function span(R) {
   var a = [];
-  Object.keys(R).forEach(function (k) { if (k !== 'time') a.push(R[k], R[k] + 4); });
+  Object.keys(R).forEach(function (k) { if (k !== 'time') a.push(R[k], R[k] + 4); });   // owned lies apart: read on its own
   var lo = Math.min.apply(null, a), hi = Math.max.apply(null, a);
   return [lo, hi - lo];
 }
@@ -28,6 +28,11 @@ function readLive() {
     L.tanks = [0, 1, 2, 3].map(function (k) { return bits & 1 << k ? Math.min(32, u8(R.tanks + k)) : -1; });
   }
   if (R.model !== undefined) L.model = u8(R.model);
+  var O = G.owned;
+  if (O) {
+    var o = mem(O.at, O.len);
+    if (o.length === O.len) L.owned = O.bits.map(function (any) { return any.some(function (p) { return o[p[0]] & p[1]; }); });
+  }
   return L;
 }
 
@@ -52,9 +57,14 @@ function bioHtml() {
   var L = live, h = '';
   if (!L) return '<div class="dim">Waiting for the game...</div>';
   var cur = L.model !== undefined && L.model !== G.human ? L.model >> 1 : -1;
-  h += head(L) + '<div class="zxwrap"><div class="zxemblem' + (cur >= 0 ? ' on' : '') + '"><i></i><i></i></div><div class="zxlist"><small class="zdlabel">BIOMETAL</small>';
+  var many = (G.models || []).length > 8;   // ZX Advent's fifteen forms: two columns, no emblem
+  h += head(L) + '<div class="zxwrap' + (many ? ' many' : '') + '">' + (many ? '' : '<div class="zxemblem' + (cur >= 0 ? ' on' : '') + '"><i></i><i></i></div>') + '<div class="zxlist' + (many ? ' many' : '') + '"><small class="zdlabel">' + (G.owned && G.models.length > 8 ? 'A-TRANS FORMS' : 'BIOMETAL') + '</small>';
+  var own = L.owned, n = own ? own.filter(Boolean).length : 0;
+  if (own) h += '<small class="zxcount">' + n + ' / ' + own.length + ' OWNED</small>';
   (G.models || []).forEach(function (m, i) {
-    h += '<div class="zxmodel' + (i === cur ? ' on' : '') + '"><i></i><span>' + esc(m) + '</span>' + (i === cur ? '<em>in use</em>' : '') + '</div>';
+    var no = own && !own[i] && i !== cur;
+    h += '<div class="zxmodel' + (i === cur ? ' on' : '') + (no ? ' off' : '') + '"><i></i><span>' + esc(m) + '</span>' +
+      (i === cur ? '<em>in use</em>' : no ? '<em>not yet</em>' : '') + '</div>';
   });
   h += '</div></div>';
   if (L.model !== undefined && cur < 0) h += '<div class="dim">No biometal in use: you are playing as the hero alone.</div>';

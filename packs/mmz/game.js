@@ -54,6 +54,12 @@ function readLive() {
   }
   if (R.elfList) { L.elfList = []; for (var q = 0; q < R.elfList[1]; q++) L.elfList.push(u8(R.elfList[0] + q)); }
   if (R.elf) L.elf = { carried: u8(R.elf.carried) !== 0xFF, lv: [0, 1, 2].map(function (i) { return u8(R.elf.lv + i); }), max: u8(R.elf.max) };
+  if (R.mission !== undefined) L.mission = u8(R.mission);
+  if (R.offered) {
+    var n = Math.min(u8(R.offered.count), R.offered.count - R.offered.list);
+    L.offered = [];
+    for (var o = 0; o < n; o++) L.offered.push(u8(R.offered.list + o));
+  }
   return L;
 }
 
@@ -80,7 +86,7 @@ function statusHtml() {
   var L = live, h = '';
   if (!L) return '<div class="dim">Waiting for the game...</div>';
   var max = L.maxLife || 32;
-  h += head(L) + '<div class="zdock"><small class="zdlabel">RESISTANCE DOCKET</small><div class="zdtitle">' + esc(G.title) + '</div>' + bar(L.life, max, 'life') +
+  h += head(L) + (G.missions ? missionHtml(L) : '') + '<div class="zdock"><small class="zdlabel">RESISTANCE DOCKET</small><div class="zdtitle">' + esc(G.title) + '</div>' + bar(L.life, max, 'life') +
     '<div class="zdgrid"><div><small>LIVES</small><b>×' + L.lives + '</b></div><div><small>E-CRYSTALS</small><b>' + L.crystals + '</b></div>' +
     '<div><small>PLAY TIME</small><b>' + clock(L.time) + '</b></div></div></div>';
   var got = L.tanks.filter(function (t) { return t !== -2; }).length;
@@ -91,7 +97,20 @@ function statusHtml() {
     }).join('') : '<div class="dim">None found yet.</div>';
     h += '</div>';
   }
-  return h + '<div class="dim">The mission list and map come once this game\'s mission number is mapped.</div>';
+  return h + (G.missions ? '' : '<div class="dim">The mission list comes once this game\'s mission number is mapped.</div>');
+}
+
+// The mission Zero is on, the ones Ciel offers at the base, and the whole docket with the current one lit.
+function missionHtml(L) {
+  var M = G.missions, m = L.mission, name = function (i) { return M[i] || 'Mission ' + i; };
+  var h = '<div class="zdock"><small class="zdlabel">' + (m ? 'CURRENT MISSION' : 'BETWEEN MISSIONS') + '</small>' +
+    '<div class="zdtitle">' + esc(name(m)) + '</div>' + (m ? '<span class="zdno">No. ' + (m < 10 ? '0' : '') + m + ' of ' + (M.length - 1) + '</span>' : '');
+  var off = (L.offered || []).filter(function (i) { return i > 0 && i < M.length; });
+  if (off.length) h += '<small class="zdlabel">CIEL OFFERS</small><div class="zdoffer">' +
+    off.map(function (i) { return '<span class="pill' + (i === m ? ' on' : '') + '">' + esc(name(i)) + '</span>'; }).join('') + '</div>';
+  h += '</div><div class="zdock"><small class="zdlabel">MISSION DOCKET</small><ol class="zdlist">';
+  for (var i = 1; i < M.length; i++) h += '<li' + (i === m ? ' class="now"' : '') + '><i>' + (i < 10 ? '0' : '') + i + '</i><span>' + esc(M[i]) + '</span>' + (i === m ? '<em>NOW</em>' : '') + '</li>';
+  return h + '</ol></div>';
 }
 
 // ---------------------------------------------------------------- GEAR

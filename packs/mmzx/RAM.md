@@ -35,8 +35,25 @@ Play time is a 32-bit frame count (60 a second). Life is 16 at the start, the sa
 
 `0214F3EC`, `0214F5F0` and `0214F6C4` also count frames but are not the play time the pause screen shows.
 
-Searched without finding the biometals owned: `0214F000`-`02150800` and `0215F000`-`02162000`, writing `05` and `FF` to each
-byte and watching the BIOMETAL row of the pause screen.
+Biometals owned: `021045CF`-`D2`, found by comparing RAM early in the game with a save near the end and writing `FF` to
+each of the 2,935 bytes that had gained bits (watching the BIOMETAL row of the pause screen), then each bit alone:
+
+| Bit | Draws on the BIOMETAL row |
+|---|---|
+| `021045CF` bit 7 | Model X (set at the start; clear once X has joined Model Z) |
+| `021045D0` bit 0 | Model ZX |
+| `021045D0` and `021045D1` bit 1 | Model HX (either bit) |
+| `021045D0` and `021045D1` bit 3 | Model LX |
+| `021045D0` and `021045D1` bit 5 | Model FX |
+| `021045D0` and `021045D1` bit 7 | Model PX |
+| `021045D2` bit 1 | Model OX |
+
+Each of the four bosses' biometals has two bits, one in each byte; the pairs fit the two Pseudoroids of each biometal,
+but which bit is which boss was not checked, so the page reads a model as owned when either is set. The end-game save
+has all of these. `021045D3`, `021045D7` and `021045DA` uncover parts of the area map on the Mission page (areas
+visited); not read.
+
+Earlier searches that found nothing: `0214F000`-`02150800` and `0215F000`-`02162000` (writing `05` and `FF`).
 
 ## Mega Man ZX Advent
 
@@ -53,5 +70,27 @@ Lives, E-Crystals and max life sit where Mega Man ZX keeps them, moved by `0x1A1
 
 Sub Tanks, not read: `02169DF0` looks like Mega Man ZX's bit per tank (0x0F with `02169DF1`-`F4` set draws four, 5 two,
 8 one), but the number drawn also changes with `02169DF4` (0x0F draws three when it is 8 or `0x20`, none when `02169DF4`-`F7` are all
-`0x20`), and no byte was seen to change how full a tank is drawn. Searched without finding the forms owned:
-`02169C00`-`0216A400`, writing `FF` to each byte and watching the Profile list.
+`0x20`), and no byte was seen to change how full a tank is drawn.
+
+Forms owned, the A-trans wheel: `0212127E`-`80`, a bit each. Found by writing `00` to each byte of `02121254`-`02121360`
+on a finished save (the wheel emptied), then setting one bit at a time with Model ZX's bit, turning into that form and
+reading its name off the Profile page (L on the pause screen):
+
+| Byte | Bits |
+|---|---|
+| `0212127E` | 6 Vent (Model ZX), 7 Aeolus |
+| `0212127F` | 0 Atlas, 1 Thetis, 2 Siarnaq, 4 Model A, 5 Buckfire, 6 Rospark, 7 Chronoforce |
+| `02121280` | 0 Queenbee, 1 Vulturon, 2 Argoyle, 3 Hedgeshock, 4 Bifrost, 5 Model a |
+
+The finished save has all fifteen (`DF F7 3F`). `0212127E` bit 5 and `0212127F` bit 3 add a second Hu (human) slot that
+whites out the screen when chosen; bits 0-4 of `0212127E` draw nothing. These bytes are the save file's own (the save
+holds them at file offset `+0x2A`). Earlier search that found nothing: `02169C00`-`0216A400`.
+
+## Current area: not found yet
+
+Mega Man ZX's Mission page (L on the pause screen) marks the area you are in on its map (A-1 early in the game).
+Searched by adding 1 to each byte and watching that map: `0214F000`-`02150400`, `0215FC00`-`02160400` and
+`02104580`-`02104680`; nothing moved the marker (the only changes were values that stop the pause screen from opening,
+and the areas-visited bits above). ZX Advent's Rough Map names the area (Hunter's Camp1); writing `00` to each byte of
+`02169D00`-`0216A600` and `02178C00`-`02179400` did not change the name, nor did the save file (its checksums reject an
+edited file, so it could not be used to find the byte).

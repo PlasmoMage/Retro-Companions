@@ -86,11 +86,28 @@ The finished save has all fifteen (`DF F7 3F`). `0212127E` bit 5 and `0212127F` 
 whites out the screen when chosen; bits 0-4 of `0212127E` draw nothing. These bytes are the save file's own (the save
 holds them at file offset `+0x2A`). Earlier search that found nothing: `02169C00`-`0216A400`.
 
-## Current area: not found yet
+## Where you are (pack 0.4)
 
-Mega Man ZX's Mission page (L on the pause screen) marks the area you are in on its map (A-1 early in the game).
-Searched by adding 1 to each byte and watching that map: `0214F000`-`02150400`, `0215FC00`-`02160400` and
-`02104580`-`02104680`; nothing moved the marker (the only changes were values that stop the pause screen from opening,
-and the areas-visited bits above). ZX Advent's Rough Map names the area (Hunter's Camp1); writing `00` to each byte of
-`02169D00`-`0216A600` and `02178C00`-`02179400` did not change the name, nor did the save file (its checksums reject an
-edited file, so it could not be used to find the byte).
+| Game | Address | What |
+|---|---|---|
+| ZX | `0214FC6B` | Area letter, in ASCII lower case (`61` a = Area A ... `78` x = Area X) |
+| ZX | `0214FC69` | Top 4 bits: the sub-area number (`20` = A-2, `70` = E-7, `10` = X-1) |
+| ZX | `0214FC6A` | The area as a number (A 1 ... G 7, I 9, X 16), not read |
+| ZX Advent | `02169DDC` | 1 + the place's index in the Rough Map's name list below (10 Hunter's Camp1, 0 not set); `02169DE0` holds the same |
+
+Found in ZX by taking the Transerver from Area X-1 (where the user's save files are) to its first eight stops and dumping
+RAM on arrival: only these bytes followed the area sign the game draws (A-2, B-2, C-2, D-2, E-7, F-5, G-5, I-3, X-1). In
+ZX Advent by dumping RAM in Hunter's Camp1, after walking to Hunter's Camp2, and in Mysterious Lab1 (a new game, another
+session): the byte read 10, 11 and 1, the place's index in the list plus 1. Writing the bytes does not redraw the game's
+own sign or map name (the game sets them as you enter an area), so they were checked by reading only.
+
+Earlier searches for these, by adding 1 to bytes and watching the Mission page marker, found nothing: that marker reads
+its area from somewhere else.
+
+Names, read from the ROM by the page (both games write menu text a byte per letter, the letter's code minus `0x20`,
+`0xFE` between strings and `0xFD` or `0xFF` after the last):
+
+| Game | Offset | What |
+|---|---|---|
+| ZX | `0xE02B2E` | 13 Transerver stops, "Area A-2 Forest" ... "Area X-1 Guardian HQ": the page shows the name when the area matches |
+| ZX Advent | `0xB897CD` | 65 Rough Map names, "Mysterious Lab1" ... "Ouroboros4" |

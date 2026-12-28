@@ -3,7 +3,36 @@
 // What each game keeps where is in data.js (MMZX); the shell (assets/shell.js) does everything else; see docs/TEMPLATE.md.
 'use strict';
 var S = window.SHELL, esc = S.esc, mem = S.mem;
-var G = null, live = null;
+var G = null, live = null, places = null;
+
+// ---------------------------------------------------------------- place names, from your ROM
+// Both games write menu text a byte per letter, the letter's code - 0x20; 0xFE ends a string, 0xFD or 0xFF the list.
+function readPlaces() {
+  var P = G.places, b = S.rom ? S.rom(P.at, 0x800) : null, out = [], cur = '';
+  if (!b || b.length < 0x100) return null;
+  for (var i = 0; i < b.length && out.length < P.count; i++) {
+    var c = b[i];
+    if (c === 0xFE || c === 0xFD || c === 0xFF) { out.push(cur); cur = ''; if (c !== 0xFE) break; }
+    else if (c > 0 && c < 0x5F) cur += String.fromCharCode(c + 0x20);
+    else if (c === 0) cur += ' ';
+    else return null;
+  }
+  return out.length === P.count && out.every(function (n) { return /[A-Za-z]/.test(n); }) ? out : null;
+}
+function here(L) {                                           // { label, name } for where you are, or null
+  if (!places) places = readPlaces() || [];
+  if (L.letter !== undefined) {
+    if (L.letter < 0x61 || L.letter > 0x7A || !L.sub) return null;
+    var label = String.fromCharCode(L.letter - 32) + '-' + L.sub, name = '';
+    places.forEach(function (p) { var m = /^Area (\S+) (.+)$/.exec(p); if (m && m[1] === label) name = m[2]; });
+    return { label: 'Area ' + label, name: name };
+  }
+  if (L.place !== undefined) {
+    if (!L.place || L.place > G.places.count) return null;
+    return { label: places[L.place - 1] || 'Place ' + L.place, name: '' };
+  }
+  return null;
+}
 
 // ---------------------------------------------------------------- live reading
 // Each game's addresses but play time lie within 0x100 bytes: read that span and the play time once per update.
@@ -28,6 +57,8 @@ function readLive() {
     L.tanks = [0, 1, 2, 3].map(function (k) { return bits & 1 << k ? Math.min(32, u8(R.tanks + k)) : -1; });
   }
   if (R.model !== undefined) L.model = u8(R.model);
+  if (R.areaLetter !== undefined) { L.letter = u8(R.areaLetter); L.sub = u8(R.areaSub) >> 4; }
+  if (R.place !== undefined) L.place = u8(R.place);
   var O = G.owned;
   if (O) {
     var o = mem(O.at, O.len);
@@ -79,7 +110,11 @@ function bioHtml() {
 function statusHtml() {
   var L = live, h = '';
   if (!L) return '<div class="dim">Waiting for the game...</div>';
-  h += head(L) + '<div class="zdock zx"><small class="zdlabel">HUNTER LOG</small><div class="zdtitle">' + esc(G.title) + '</div>' + bar(L.life, L.maxLife || 16, 'life') +
+  var w = here(L);
+  h += head(L);
+  if (w) h += '<div class="zdock zx"><small class="zdlabel">WHERE YOU ARE</small><div class="zdtitle">' + esc(w.label) + '</div>' +
+    (w.name ? '<span class="zdno">' + esc(w.name) + '</span>' : '') + '</div>';
+  h += '<div class="zdock zx"><small class="zdlabel">HUNTER LOG</small><div class="zdtitle">' + esc(G.title) + '</div>' + bar(L.life, L.maxLife || 16, 'life') +
     '<div class="zdgrid"><div><small>E-CRYSTALS</small><b>' + L.crystals + '</b></div><div><small>PLAY TIME</small><b>' + clock(L.time) + '</b></div></div></div>';
   if (L.tanks) {
     var got = L.tanks.filter(function (t) { return t >= 0; }).length;
@@ -87,7 +122,7 @@ function statusHtml() {
       return '<div class="zdtank' + (t < 0 ? ' off' : '') + '"><i>' + (i + 1) + '</i>' + (t < 0 ? '<em>not yet</em>' : bar(t, 32) + '<span>' + t + ' / 32</span>') + '</div>';
     }).join('') : '<div class="dim">None found yet.</div>') + '</div>';
   }
-  if (G.notYet) h += '<h3>Not read yet</h3><div class="dim">' + esc(G.notYet) + ' The area map comes once the area number is mapped.</div>';
+  if (G.notYet) h += '<h3>Not read yet</h3><div class="dim">' + esc(G.notYet) + ' A map of the areas is planned.</div>';
   return h;
 }
 
@@ -99,7 +134,7 @@ window.PACK = {
     badrom: 'That file is not one of the Mega Man ZX games this page knows (DS, USA: ZX, ZX Advent).'
   },
   disclaimer: 'Fan-made and not affiliated with Capcom or Nintendo. No game files are included: you use your own.',
-  setGame: function (g) { G = MMZX.GAMES[g] || null; live = null; return G ? { title: G.title, short: G.short } : null; },
+  setGame: function (g) { G = MMZX.GAMES[g] || null; live = null; places = null; return G ? { title: G.title, short: G.short } : null; },
   update: function () { live = readLive(); return live ? 'Life ' + live.life + ' / ' + (live.maxLife || 16) : ''; },
   html: function (p) { return !G ? '' : p === 'bio' ? bioHtml() : p === 'status' ? statusHtml() : ''; },
   click: function () { return false; }

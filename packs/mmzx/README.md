@@ -10,6 +10,8 @@ Everything is read live from the game's memory; the pack never writes to it.
 <p align="center">
   <img src="docs/screenshots/mega-man-zx.png" width="40%" alt="Mega Man ZX's pause screen on the top screen with the BIOMETAL page open over it, five of seven biometals owned; the game's lower screen below">
   <img src="docs/screenshots/mega-man-zx-advent.png" width="40%" alt="Mega Man ZX Advent's A-trans wheel on the top screen with the BIOMETAL page open over it, all fifteen forms owned; the game's map below">
+  <img src="docs/screenshots/mega-man-zx-area.png" width="40%" alt="Mega Man ZX in Area E-7's Transerver room with the STATUS page open over it: Area E-7, Power Plant">
+  <img src="docs/screenshots/mega-man-zx-advent-area.png" width="40%" alt="Mega Man ZX Advent in Hunter's Camp1 with the STATUS page open over it; the game's Rough Map below says Hunter's Camp1 too">
 </p>
 
 Each game on a two-screen handheld (top 1920x1080, bottom 1240x1080, as on a Retroid Pocket Duo). On two screens the app
@@ -17,7 +19,9 @@ keeps both DS screens for the game, the upper one on top and the lower one below
 over the top screen. Each picture is a real frame from the probe's DS core (melonDS) and the page read from that same
 moment's memory, so the page and the pause screen agree. Pack 0.3: in Mega Man ZX the biometals owned (ZX, HX, LX, FX)
 and the one in use were set through memory at the addresses the page reads ([RAM.md](RAM.md)), the rest is the game's
-own; Mega Man ZX Advent is a finished save, every value its own. They are
+own; Mega Man ZX Advent is a finished save, every value its own. Pack 0.4 (STATUS, Hunter Console theme, 620x540): the
+user's saves, ZX after taking the Transerver to Area E-7 and ZX Advent where the save starts (Hunter's Camp1, as the
+game's Rough Map says below). They are
 composed on a computer by `tests/dual_screenshot.py` (pages by `tests/pack_preview.js` with `PREVIEW_SCALE=2` at 403x540),
 not photographed on a device.
 
@@ -27,11 +31,13 @@ not photographed on a device.
   hand). Pack 0.3: the biometals you own, with the rest marked not yet. ZX Advent lists the fifteen A-trans forms
   (Model A, the Mega Men and Pseudoroids, Vent and Model a) as the game names them, owned or not yet.
 - **STATUS**, the hunter log: life as a segmented bar, E-Crystals and play time; in Mega Man ZX each Sub Tank you have
-  with how full it is.
+  with how full it is. Pack 0.4: where you are. Mega Man ZX gives the area as the game numbers it (Area A-2, Area X-1 ...),
+  with its name where the Transerver names it (Forest, Guardian HQ ...); ZX Advent gives the place as its Rough Map names
+  it (Hunter's Camp1, Oil Field3 ...). **The names are read from your ROM**, so no game text is kept in the pack.
 - Memory map: [RAM.md](RAM.md), my own mapping with `tests/probe.c`; how each address was checked is written there.
 
 ## Not read yet
-- The current area, in both games (searched, not found yet; see [RAM.md](RAM.md)).
+- A map of the areas and which areas are cleared, in both games.
 - Mega Man ZX: biometal levels, the chosen hero (Vent or Aile), missions and secret disks.
 - Mega Man ZX Advent: Sub Tanks (the bytes found do not follow one clear rule, see [RAM.md](RAM.md)), the form in use, the chosen hero (Grey or Ashe), missions and medals.
 
@@ -44,5 +50,9 @@ not photographed on a device.
   showed the same.
 - Owned models (0.3): ZX early in the game (Model X only) and a save near the end (all seven); ZX Advent on a finished
   file (all fifteen) and with bits cleared, against the A-trans wheel.
+- Where you are (0.4): ZX at Area X-1 (where all three of the user's save files are, as the game's load screen says) and
+  after taking the Transerver to each of its first eight stops (A-2, B-2, C-2, D-2, E-7, F-5, G-5, I-3), each matching the
+  area sign in the game; ZX Advent at Hunter's Camp1, after walking to Hunter's Camp2, and in Mysterious Lab1 at the start
+  of a new game, each matching the Rough Map.
 
 Fan-made and unofficial; not affiliated with Capcom or Nintendo. No ROM, art or text from the games is included.

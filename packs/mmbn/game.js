@@ -18,6 +18,59 @@ function romBytes(off, len) {
   return u;
 }
 function u16(b, o) { return b[o] | b[o + 1] << 8; }
+function u32(b, o) { return (b[o] | b[o + 1] << 8 | b[o + 2] << 16) + b[o + 3] * 16777216; }
+
+// ---------------------------------------------------------------- chip pictures, decoded from your ROM into a small PNG
+// The game keeps each picture as 4-bit 8x8 tiles with a 16-colour palette (see data.js). The page has no canvas, so it
+// writes a palette PNG itself: 4 bits a pixel, the image data in stored (uncompressed) deflate blocks.
+var CRC = (function () { var t = [], c, n, k; for (n = 0; n < 256; n++) { c = n; for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function pngChunk(out, type, data) {
+  var n = data.length, i, c = 0xFFFFFFFF, td = [];
+  out.push(n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255);
+  for (i = 0; i < 4; i++) td.push(type.charCodeAt(i));
+  for (i = 0; i < n; i++) td.push(data[i]);
+  for (i = 0; i < td.length; i++) { out.push(td[i]); c = CRC[(c ^ td[i]) & 255] ^ (c >>> 8); }
+  c = (c ^ 0xFFFFFFFF) >>> 0;
+  out.push(c >>> 24 & 255, c >>> 16 & 255, c >>> 8 & 255, c & 255);
+}
+function png4(w, h, px, rgb) {                                // px: palette index per pixel, rows top to bottom
+  var raw = [], x, y, i, out = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+  for (y = 0; y < h; y++) { raw.push(0); for (x = 0; x < w; x += 2) raw.push(px[y * w + x] << 4 | (x + 1 < w ? px[y * w + x + 1] : 0)); }
+  var z = [0x78, 0x01], a = 1, b2 = 0, p = 0;
+  while (p < raw.length) {                                    // stored blocks of at most 65535 bytes
+    var len = Math.min(65535, raw.length - p), last = p + len >= raw.length ? 1 : 0;
+    z.push(last, len & 255, len >> 8, ~len & 255, ~len >> 8 & 255);
+    for (i = 0; i < len; i++) { z.push(raw[p + i]); a = (a + raw[p + i]) % 65521; b2 = (b2 + a) % 65521; }
+    p += len;
+  }
+  z.push(b2 >> 8, b2 & 255, a >> 8, a & 255);
+  pngChunk(out, 'IHDR', [0, 0, w >> 8, w & 255, 0, 0, h >> 8, h & 255, 4, 3, 0, 0, 0]);
+  pngChunk(out, 'PLTE', rgb);
+  pngChunk(out, 'IDAT', z);
+  pngChunk(out, 'IEND', []);
+  var s = ''; for (i = 0; i < out.length; i++) s += String.fromCharCode(out[i]);
+  return 'data:image/png;base64,' + btoa(s);
+}
+var pics = {};                                                // chip id -> data URL, or '' when it can't be read
+function chipPic(id) {
+  if (pics[id] !== undefined) return pics[id];
+  var c = chips && chips[id], P = G.rom.pic;
+  pics[id] = '';
+  if (!c || c.pic === undefined || !P) return '';
+  var tw = P.w, th = P.h, g = romBytes(c.pic, tw * th * 32), pl = romBytes(c.pal, 32);
+  if (!g || !pl || g.length < tw * th * 32 || pl.length < 32) return '';
+  var rgb = [], px = new Array(tw * th * 64), i, t, x, y;
+  for (i = 0; i < 16; i++) { var v = u16(pl, 2 * i); rgb.push((v & 31) * 255 / 31 | 0, (v >> 5 & 31) * 255 / 31 | 0, (v >> 10 & 31) * 255 / 31 | 0); }
+  for (t = 0; t < tw * th; t++) for (y = 0; y < 8; y++) for (x = 0; x < 8; x++) {
+    var by = g[t * 32 + y * 4 + (x >> 1)];
+    px[((t / tw | 0) * 8 + y) * tw * 8 + (t % tw) * 8 + x] = x & 1 ? by >> 4 : by & 15;   // the left pixel is the low nibble
+  }
+  return (pics[id] = png4(tw * 8, th * 8, px, rgb));
+}
+function picBox(id, el) {
+  var u = chipPic(id);
+  return u ? '<div class="nicon pic"><img class="npic" alt="" src="' + u + '"></div>' : '<div class="nicon el' + (el || 0) + '"><i class="sbic sbi-' + ELIC[el || 0] + '"></i></div>';
+}
 function decode(b, p) {                                       // one string in the game's own character set
   var T = G.text, s = '', end = T.term || 0xE7;
   for (var n = 0; n < 40 && p < b.length && b[p] !== end; n++, p++) {
@@ -65,6 +118,10 @@ function readChips() {
       c.navi = (b[o + 11] & 0x44) === 0x44;
       var k = b[o + 19];
       c.cls = G.gen === 2 ? 'std' : !(k & 0x80) ? 'std' : (k & 0xC3) === 0x81 ? 'mega' : (k & 0xC3) === 0x82 ? 'giga' : (k & 0xC0) === 0x80 && !(k & 3) ? 'pa' : null;
+    }
+    if (R.pic) {                                              // ROM pointers (0x08xxxxxx) to the picture and its palette
+      var pg = u32(b, o + R.pic.gfx), pp = u32(b, o + R.pic.pal);
+      if (pg >= 0x08000000 && pg < 0x0A000000 && pp >= 0x08000000 && pp < 0x0A000000) { c.pic = pg - 0x08000000; c.pal = pp - 0x08000000; }
     }
     c.codes = c.codes.filter(function (x) { return x < 27; });
     c.inLib = c.cls && c.cls !== 'pa' && c.lib >= 1 && c.lib <= R.maxLib;
@@ -194,7 +251,7 @@ function nbar(cur, max) {
 function chipCard(id, cd) {
   var c = chips[id];
   if (!c) return '';
-  return '<div class="nchip"><b>' + esc(c.name) + '</b><div class="nicon el' + (c.el || 0) + '"><i class="sbic sbi-' + ELIC[c.el || 0] + '"></i></div>' +
+  return '<div class="nchip"><b>' + esc(c.name) + '</b>' + picBox(id, c.el) +
     (c.dmg && c.dmg < 9999 ? '<div class="nfact"><b>' + c.dmg + '</b> DMG</div>' : '') + '<div class="nfact">Code <b class="ncode">' + code(cd) + '</b></div>' +
     '<div class="nfact">' + esc(ELEMENTS[c.el] || 'None') + (c.mb ? ' · ' + c.mb + ' MB' : '') + '</div></div>';
 }
@@ -252,7 +309,7 @@ function libHtml() {
       ' <span class="codes">' + c.codes.map(function (cd, j) { return pack[j] > 0 && pack[j] < 100 ? '<b>' + code(cd) + '</b>' : code(cd); }).join(' ') + '</span>' +
       '<small>' + stats(c) + (own ? ' &middot; you own ' + own : '') + (g.length > 1 && !got.length ? ' &middot; one per version' : '') + '</small></button>';
     if (openChip === c.id) {
-      body += '<div class="card">' + (pack.length ? c.codes.map(function (cd, j) { return code(cd) + ' ×' + (pack[j] < 100 ? pack[j] : 0); }).join(' &middot; ') : '<span class="dim">Counts show once your save is loaded.</span>') +
+      body += '<div class="card">' + (chipPic(c.id) ? '<div class="nlibpic">' + picBox(c.id, c.el) + '</div>' : '') + (pack.length ? c.codes.map(function (cd, j) { return code(cd) + ' ×' + (pack[j] < 100 ? pack[j] : 0); }).join(' &middot; ') : '<span class="dim">Counts show once your save is loaded.</span>') +
         '<div class="dim">Codes in bold are ones you own.' + (c.navi ? ' A Navi chip.' : '') + '</div></div>';
     }
   });
@@ -327,7 +384,7 @@ window.PACK = {
   },
   disclaimer: 'Fan-made and not affiliated with Capcom or Nintendo. No game files are included: you use your own.',
   setGame: function (g) {
-    G = MMBN.GAMES[g] || null; gid = g; chips = null; pas = null; live = null; romTried = 0; packAll = null; openChip = -1; libClass = 'std';
+    G = MMBN.GAMES[g] || null; gid = g; chips = null; pics = {}; pas = null; live = null; romTried = 0; packAll = null; openChip = -1; libClass = 'std';
     return G ? { title: G.title, short: G.short } : null;
   },
   update: function () {

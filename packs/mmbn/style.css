@@ -116,7 +116,12 @@
 .sbic.el1,.nicon.el1{color:var(--yellow)}.sbic.el2,.nicon.el2{color:var(--orange)}.sbic.el3,.nicon.el3{color:var(--blue)}.sbic.el4,.nicon.el4{color:var(--green)}.sbic.el0,.nicon.el0{color:var(--dim)}
 .nchip{display:flex;flex-direction:column;gap:6px;padding:8px;border:2px solid var(--line);background:var(--panel)}
 .nchip>b{font-family:var(--hfont);font-size:19px}
-.nicon{display:grid;place-items:center;height:96px;border:2px dashed var(--line);background:var(--art)}
+.nicon{display:grid;place-items:center;min-height:96px;border:2px dashed var(--line);background:var(--art)}
 .nicon .sbic{width:60px;height:60px}
 .nfact{padding:4px 8px;border:2px solid var(--line);text-align:center;font-family:var(--hfont)}
 .nfact b{font-size:20px}
+/* the chip's picture, decoded from your ROM by the page (game.js chipPic): drawn with square pixels */
+.nicon.pic{border-style:solid;background:var(--art);padding:4px}
+.npic{display:block;width:100%;max-width:168px;height:auto;margin:0 auto;image-rendering:pixelated;image-rendering:crisp-edges}
+.nlibpic{max-width:240px;margin-bottom:6px}
+.nlibpic .nicon{height:auto}

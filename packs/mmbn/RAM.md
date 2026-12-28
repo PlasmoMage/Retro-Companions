@@ -88,3 +88,18 @@ were checked on both).
 - Program Advance recipes for BN3 to BN6.
 - BN4 to BN6 after real play: Zenny, BugFrags, chip counts and folders 2 and 3 were only seen at their new-game values.
   BN4's HP on the PET was not seen (the PET comes later in the story); its address is the player record's.
+
+## Chip pictures (ROM, pack 0.6)
+Each chip record holds three ROM pointers (0x08xxxxxx): the small 16x16 icon, the picture and the picture's palette.
+Found by decoding each pointer as 4-bit GBA tiles and looking at the result, on the USA ROMs of all ten games:
+
+| Games | Icon | Picture | Palette | Picture size |
+|-------|------|---------|---------|--------------|
+| BN1 | +0x10 | +0x14 | +0x18 | 8x7 tiles (64x56) |
+| BN2, BN3 | +0x14 | +0x18 | +0x1C | 8x7 tiles (64x56) |
+| BN4, BN5, BN6 | +0x20 | +0x24 | +0x28 | 7x6 tiles (56x48) |
+
+The picture is uncompressed: 32 bytes a tile, tiles left to right and then top to bottom, the left pixel of each pair in
+the low nibble. The palette is 16 colours of 15 bits (BGR555). Variants of one chip (Cannon, HiCannon, M-Cannon in BN3
+to BN6) point at the same picture with their own palettes. The page reads the tiles and palette from your ROM and writes
+them as a small palette PNG (game.js `chipPic`); nothing is stored in the pack.

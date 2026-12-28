@@ -91,3 +91,32 @@
 .wrow.mega span{color:var(--pink)}.wrow.giga span{color:var(--yellow)}
 .fold .wrow span,.pa .wrow span{width:9.5em}
 .lib button{padding-top:5px;padding-bottom:5px}
+/* The Navi Terminal: a terminal header with the HP bar, chip rows with an element icon and a code badge, the picked
+   chip's card. Element hues are the theme's (yellow Elec, orange Fire, blue Aqua, green Wood). */
+.ntop{display:flex;align-items:center;gap:10px;padding:6px 10px;margin-bottom:6px;border:2px solid var(--line);background:var(--panel);
+  clip-path:polygon(12px 0,100% 0,100% 100%,0 100%,0 12px)}
+.ntop>b{font-family:var(--hfont);font-style:italic;font-size:18px;letter-spacing:.04em;white-space:nowrap}
+.ntop>span{font-family:var(--hfont);font-style:italic;white-space:nowrap;margin-left:auto}
+.ntop .nhp{max-width:150px;min-width:70px}
+.nstat{display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:6px;font-size:13px;color:var(--dim)}
+.nstat b{color:var(--green);font-family:var(--hfont)}
+.nwrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px;align-items:start;margin-bottom:6px}
+@media (max-width:480px){.nwrap{grid-template-columns:minmax(0,1fr)}.nside{order:-1}}
+.nlist{display:flex;flex-direction:column;gap:4px;min-width:0}
+.nhead{font-family:var(--hfont);font-size:15px}
+.nhead b{color:var(--green)}
+.nrow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:5px 8px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.nrow span{flex:1;min-width:0;overflow-wrap:anywhere}
+.nrow .sbic{width:20px;height:20px}
+.nrow.on{background:var(--green);color:var(--on-hue);border-color:var(--green)}
+.nrow.on .sbic{color:var(--on-hue)}
+.nrow.mega:not(.on) span{color:var(--pink)}.nrow.giga:not(.on) span{color:var(--yellow)}
+.ncode{font-family:var(--hfont);font-style:italic;font-size:17px;color:var(--yellow);min-width:1.2em;text-align:center}
+.nrow.on .ncode{color:var(--on-hue)}
+.sbic.el1,.nicon.el1{color:var(--yellow)}.sbic.el2,.nicon.el2{color:var(--orange)}.sbic.el3,.nicon.el3{color:var(--blue)}.sbic.el4,.nicon.el4{color:var(--green)}.sbic.el0,.nicon.el0{color:var(--dim)}
+.nchip{display:flex;flex-direction:column;gap:6px;padding:8px;border:2px solid var(--line);background:var(--panel)}
+.nchip>b{font-family:var(--hfont);font-size:19px}
+.nicon{display:grid;place-items:center;height:96px;border:2px dashed var(--line);background:var(--art)}
+.nicon .sbic{width:60px;height:60px}
+.nfact{padding:4px 8px;border:2px solid var(--line);text-align:center;font-family:var(--hfont)}
+.nfact b{font-size:20px}

@@ -247,8 +247,9 @@ Each line is one session; its prompt has the same label in `PROMPTS_FRANCHISES.m
     and the Steam guide reposting them): BN1's Net areas are named from them, matched to the area/room bytes with the
     probe (real world still unnamed). Zero 2-4's current area is on the STATUS page with names from the ROM (mmz 0.4),
     also in 0.15. Not found: which Zero 2-4 missions are cleared. ZX/ZXA current area (mmzx 0.4, PR #36, both merged), then
-    MAP pages for Zero 1-4 (mmz 0.5) and ZX/ZXA (mmzx 0.4) in 0.16 (PR #37), schematic tiles in the game's order. Next:
-    which areas are cleared, ZX's sub-areas, the paths between areas and ROM-drawn maps.
+    MAP pages for Zero 1-4 (mmz 0.5) and ZX/ZXA (mmzx 0.4) in 0.16 (PR #37), schematic tiles in the game's order. Then the
+    paths: BN2-BN6 read every room's exits from the game's own exit tables (mmbn 0.8, same PR); Zero has none (each area
+    is a mission from the base). Next: ZX/ZXA paths (Rough Map link data not found yet), cleared areas, ROM-drawn maps.
 11. **Then:** Retro Companions, the all-in-one app, comes off hold (see Decisions): its waiting packs, and the Sticker
     Album and Hunter Console themes from Kirby Companion 0.4 and Mega Man Companion 0.12.
 

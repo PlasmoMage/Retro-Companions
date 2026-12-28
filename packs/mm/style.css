@@ -77,3 +77,9 @@
 .sbi-gem{--sbi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M7 3h10l5 6-10 12L2 9zm-1 6h12l-6 9z'/%3E%3C/svg%3E")}
 .sbi-orb{--sbi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 3a9 9 0 1 0 .01 0zm-3 4a2 2 0 1 0 .01 0z'/%3E%3C/svg%3E")}
 .sbi-plus{--sbi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 2a10 10 0 1 0 .01 0zm0 2.5a7.5 7.5 0 1 1-.01 0zM10.6 7h2.8v3.6H17v2.8h-3.6V17h-2.8v-3.6H7v-2.8h3.6z'/%3E%3C/svg%3E")}
+
+.sbi-heart{--sbi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 21C5 16 2 12.5 2 8.5 2 5.4 4.4 3 7.4 3c1.9 0 3.6 1 4.6 2.6C13 4 14.7 3 16.6 3 19.6 3 22 5.4 22 8.5c0 4-3 7.5-10 12.5z'/%3E%3C/svg%3E")}
+.sbi-tank{--sbi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M7 2h10v3h2v17H5V5h2zm1 6v11h8V8zm1 2h6v2H9zm0 4h6v2H9z'/%3E%3C/svg%3E")}
+.sbi-capsule{--sbi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M8 2h8l3 4v12l-3 4H8l-3-4V6zm1 3L7 7v10l2 2h6l2-2V7l-2-2zm1 3h4v8h-4z'/%3E%3C/svg%3E")}
+
+/* ---- this pack ---- */

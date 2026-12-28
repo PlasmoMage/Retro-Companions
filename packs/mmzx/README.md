@@ -11,6 +11,7 @@ Everything is read live from the game's memory; the pack never writes to it.
   <img src="docs/screenshots/mega-man-zx.png" width="40%" alt="Mega Man ZX's pause screen on the top screen with the BIOMETAL page open over it, five of seven biometals owned; the game's lower screen below">
   <img src="docs/screenshots/mega-man-zx-advent.png" width="40%" alt="Mega Man ZX Advent's A-trans wheel on the top screen with the BIOMETAL page open over it, all fifteen forms owned; the game's map below">
   <img src="docs/screenshots/mega-man-zx-area.png" width="40%" alt="Mega Man ZX in Area E-7's Transerver room with the STATUS page open over it: Area E-7, Power Plant">
+  <img src="docs/screenshots/mega-man-zx-advent-map.png" width="40%" alt="Mega Man ZX Advent in Hunter's Camp1 with the MAP page open over it, Hunter's Camp lit with Camp 1 marked; the game's Rough Map below">
   <img src="docs/screenshots/mega-man-zx-advent-area.png" width="40%" alt="Mega Man ZX Advent in Hunter's Camp1 with the STATUS page open over it; the game's Rough Map below says Hunter's Camp1 too">
 </p>
 
@@ -34,10 +35,15 @@ not photographed on a device.
   with how full it is. Pack 0.4: where you are. Mega Man ZX gives the area as the game numbers it (Area A-2, Area X-1 ...),
   with its name where the Transerver names it (Forest, Guardian HQ ...); ZX Advent gives the place as its Rough Map names
   it (Hunter's Camp1, Oil Field3 ...). **The names are read from your ROM**, so no game text is kept in the pack.
+- **MAP** (pack 0.4): Mega Man ZX has a tile for each area, A to O and X, named as the Transerver names it (Forest, Power
+  Plant, Guardian HQ ...; areas it does not stop in show their letter), with the Transerver's stop in each; your area is
+  lit with the sub-area you are in. ZX Advent lists every place on its Rough Map, grouped into its areas (Train 1 to 4,
+  Hunter's Camp 1 to 4 ...), with your room lit. It is a schematic: which sub-areas each ZX area has, and the paths
+  between places, are not drawn yet.
 - Memory map: [RAM.md](RAM.md), my own mapping with `tests/probe.c`; how each address was checked is written there.
 
 ## Not read yet
-- A map of the areas and which areas are cleared, in both games.
+- The paths between areas, ZX's sub-areas, and which areas are cleared, in both games.
 - Mega Man ZX: biometal levels, the chosen hero (Vent or Aile), missions and secret disks.
 - Mega Man ZX Advent: Sub Tanks (the bytes found do not follow one clear rule, see [RAM.md](RAM.md)), the form in use, the chosen hero (Grey or Ashe), missions and medals.
 

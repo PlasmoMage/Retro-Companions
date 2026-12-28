@@ -240,6 +240,11 @@ Each line is one session; its prompt has the same label in `PROMPTS_FRANCHISES.m
     current mission and Ciel's offered missions, ZX's biometals owned and ZX Advent's A-trans forms owned in 0.14
     (PR #34). Still open: the current mission in Zero 2-4 (Zero 2 partly mapped; Zero 3's save is at the start, Zero
     4's is Japanese) and the current area in ZX and ZX Advent (searched, not found); then the MISSION and MAP pages.
+    The user then sent new saves for Zero 3, Zero 4, ZX and ZX Advent and asked for a map, above all for Battle Network.
+    Their choice: a schematic map now and a map drawn from the ROM's own map data later; Battle Network first, then Zero
+    and ZX. Done in 0.15 (PR #35): a MAP page for BN2-BN6 with the game's own areas and rooms, place names read from the
+    ROM, the current room lit (mmbn pack 0.7). BN1 names no places (no map). Next: Zero 2-4 current mission and ZX/ZXA
+    current area with the new saves, then MAP pages for Zero and ZX; later, the paths between areas and ROM-drawn maps.
 11. **Then:** Retro Companions, the all-in-one app, comes off hold (see Decisions): its waiting packs, and the Sticker
     Album and Hunter Console themes from Kirby Companion 0.4 and Mega Man Companion 0.12.
 

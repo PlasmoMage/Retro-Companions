@@ -103,3 +103,38 @@ The picture is uncompressed: 32 bytes a tile, tiles left to right and then top t
 the low nibble. The palette is 16 colours of 15 bits (BGR555). Variants of one chip (Cannon, HiCannon, M-Cannon in BN3
 to BN6) point at the same picture with their own palettes. The page reads the tiles and palette from your ROM and writes
 them as a small palette PNG (game.js `chipPic`); nothing is stored in the pack.
+
+## Where you are (MAP, pack 0.7)
+The player record (BN1-BN3: entry 2 of the r10 pointer table in the ROM; BN4-BN6: the save block, entry 16 or 15 of the
+table in work RAM, as above) holds the area at +4 and the room at +5. Areas 0x00-0x7F are the real world, 0x80 and up the
+Net. Found on BN1 by jacking out and diffing work RAM, and checked by writing other values there, saving in the game and
+loading the save (Continue put Lan in the place written).
+
+| | BN1 | BN2 | BN3 | BN4 | BN5 | BN6 |
+|---|---|---|---|---|---|---|
+| Area, room | `0x02000214`, `0x02000215` | `0x02000DC4`, `0x02000DC5` | `0x02001884`, `0x02001885` | save block + 4, + 5 (`0x0200A328` at rest) | save block + 4, + 5 (`0x02002944`) | save block + 4, + 5 (`0x02001B84`) |
+
+The names come from the code that writes the place on the PET (BN2: the pause menu): it reads the two bytes, picks a
+name index from a ROM table and draws that string from the place-name text table.
+
+| | Kind | Real world | Net | Names | Areas |
+|---|---|---|---|---|---|
+| BN2 | grid: index = byte at table + 16 x area + room (0 none) | `0x24B9C` | `0x24C2C` | `0x7D0058` | 9 + 21 |
+| BN3 White / Blue | grid | `0x2B4BC` / `0x2B4A4` | `0x2B53C` / `0x2B524` | `0x7CB804` / `0x7CB3F0` | 8 + 22 |
+| BN4 Red Sun / Blue Moon | base: index = byte at table + area, plus the room | `0x2DEF4` / `0x2DEF8` | `0x2DF00` / `0x2DF04` | `0x6E8770` / `0x6E8264` | 6 + 21 |
+| BN5 ProtoMan / Colonel | ptr: a pointer per area (real world first), then a byte per room (0xFF none) | `0x128B70` / `0x128C58` | (same table) | `0x6E2B6C` / `0x6E3E34` | 6 + 21 |
+| BN6 Gregar / Falzar | ptr | `0x12108C` / `0x11F2B0` | (same table) | `0x6C92AC` / `0x6CB360` | 7 + 23 |
+
+The place names pad on the left (BN3 `0x61`, BN4 `0x5D`, BN5/BN6 `0xB2`) and BN3/BN4 end with an extra byte (`0x60`,
+`0x63`); the page leaves those out. Other bytes: BN2 `0x50` `.` and `0x53` `'`; BN3 `0x50` `'`, `0x3F` `-`, `0x4D` `.`,
+`0x48` `?`; BN4 `0x51` `'`; BN5 `0xA6` `'`; BN6 `0xA9` `'` and `0x98` `-`. A string with any other byte (test strings such
+as BN4's) is not a place and is skipped; in BN4 that also ends the last Net area.
+
+Checked with `tests/probe.c` on the user's saves (BN2, BN3 Blue, BN4 Red Sun, BN6 Gregar) and a new game (BN5 Team
+ProtoMan): with the PET open, the name the page decodes from the RAM dump and the ROM is the one the game shows
+(KotoSquare1, Lab Hall, Lan's Room, Underground2, Lan's Room). Then other areas and rooms were written into the two
+bytes and the PET opened again: the game showed the decoded name each time it drew the PET (Dad's Lab, Net Castle, Piano,
+UnderBoard, Outdoor Bath, Hosp Room, Alpha, NetBattl Cmp, Secret 3, ToyRoboComp3, HeroComp, WtrGodComp6, Undernet1,
+Higsby's, Engine Room, Castle Keep, DrkChpFactry, Stg6Dungeon3, HeliportComp, PrcplOfcComp, UndernetZero). A real-world
+area written while MegaMan was on the Net reset the game instead; that says nothing about the names. BN1 has no place
+names on any screen, so its MAP page says so.

@@ -186,6 +186,8 @@ back to room 3. That run is one of six behind a pointer list, which the Net `0x9
 of the other areas and games were found the same way (each pointed at by the same slot of its area's setup function),
 and checked on every save: while you stand in a room, the RAM dump holds the pointer to that room's run (at dump offset BN2 `0xE894`, BN3 Blue
 `0x113C4`, BN4 Red Sun `0x12444`, BN5 Team ProtoMan `0x1B624`, BN6 Gregar `0x19BC4`), and it is the run the table gives
-for the room the player record names (KotoSquare1, SciLab's Lab Hall, Lan's Room, a BN5 Net room, Underground2). As a
+for the room the player record names (KotoSquare1, SciLab's Lab Hall, Lan's Room, a BN5 Net room, Underground2).
+Two more saves from the user agree too: BN3 White in Hosp Lobby (area `0x06` room 1, pointer at `0x113C4`) and another
+BN4 Red Sun save in DomeRoom (area `0x02` room 2, pointer at `0x12444`), with the page lighting the same room. As a
 further check, the links nearly all run both ways (a room that leads to another is led to from it): BN2 232 of 239,
 BN3 204 of 220, BN4 188 of 188, BN5 220 of 226, BN6 174 of 175; the rest are one-way, not checked one by one.

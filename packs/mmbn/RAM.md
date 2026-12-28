@@ -188,6 +188,13 @@ and checked on every save: while you stand in a room, the RAM dump holds the poi
 `0x113C4`, BN4 Red Sun `0x12444`, BN5 Team ProtoMan `0x1B624`, BN6 Gregar `0x19BC4`), and it is the run the table gives
 for the room the player record names (KotoSquare1, SciLab's Lab Hall, Lan's Room, a BN5 Net room, Underground2).
 Two more saves from the user agree too: BN3 White in Hosp Lobby (area `0x06` room 1, pointer at `0x113C4`) and another
-BN4 Red Sun save in DomeRoom (area `0x02` room 2, pointer at `0x12444`), with the page lighting the same room. As a
+BN4 Red Sun save in DomeRoom (area `0x02` room 2, pointer at `0x12444`), with the page lighting the same room.
+Then one save for each version not yet seen, all from the user: BN4 Blue Moon on Net `0x82` room 3, BN5 Team ProtoMan in
+ACDC Town, BN5 Team Colonel in Nebula Ctrl (area `0x05` room 0) and BN6 Falzar in ResearchLab1 (area `0x02` room 9). In
+each the pointer is at the same offset as in the other version, and it is the run the table gives for that room.
+
+The Blue Moon save showed one fix for the names: in BN4 the Net areas `0x82` to `0x87` all start at the same name
+index (the game's PET said MeteorComp4 there, index base + room 3). A run of names now ends at the next *larger* base,
+and an area that shares its run with the one before it gets a card only while you are in it. As a
 further check, the links nearly all run both ways (a room that leads to another is led to from it): BN2 232 of 239,
 BN3 204 of 220, BN4 188 of 188, BN5 220 of 226, BN6 174 of 175; the rest are one-way, not checked one by one.

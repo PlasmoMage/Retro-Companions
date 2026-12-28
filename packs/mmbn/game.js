@@ -192,7 +192,12 @@ function readMap() {                                          // [{ id: area byt
     } else if (M.kind === 'base') {
       var t = tab[net ? 1 : 0], j = net ? a - M.nreal : a;
       if (!t) return null;
-      var b0 = t[j], b1 = j + 1 < t.length ? t[j + 1] : !net && tab[1] ? tab[1][0] : b0 + 32;
+      // Several areas can share one run of names (BN4's MeteorComp is Net 0x82-0x87): the run ends at the next
+      // larger base, and the later sharers are marked so the page shows them only when you are in one.
+      var b0 = t[j], b1 = b0 + 32, n2;
+      for (n2 = j + 1; n2 < t.length; n2++) if (t[n2] > b0) { b1 = t[n2]; break; }
+      if (n2 >= t.length && !net && tab[1]) b1 = tab[1][0];
+      var dup = j > 0 && t[j - 1] === b0;
       for (k = 0; k < Math.min(32, b1 - b0); k++) { if (!nm(b0 + k)) break; rooms.push([k, b0 + k]); }
     } else {
       if (!tab) return null;
@@ -205,7 +210,7 @@ function readMap() {                                          // [{ id: area byt
       if (!n) return;
       if (last && last.name === n) last.rooms.push(r[0]); else stops.push({ name: n, rooms: [r[0]] });
     });
-    if (stops.length) areas.push({ id: id, net: net, stops: stops });
+    if (stops.length) areas.push({ id: id, net: net, stops: stops, dup: M.kind === 'base' && dup });
   }
   return areas.length ? areas : null;
 }
@@ -332,7 +337,7 @@ function mapHtml() {
   h += '<div class="row"><button data-side="0"' + (!net ? ' class="on"' : '') + '>REAL WORLD</button><button data-side="1"' + (net ? ' class="on"' : '') + '>THE NET</button></div>';
   if (!here && live && live.valid && live.place) h += '<div class="dim">' + (live.place[0] & 0x80 ? 'The Net' : 'The real world') + ', area ' + hex2(live.place[0]) + ' room ' + hex2(live.place[1]) + '</div>';
   h += '<div class="nmap">';
-  map.forEach(function (A) { if (A.net === net) h += areaCard(A, here); });
+  map.forEach(function (A) { if (A.net === net && (!A.dup || here && here.area === A)) h += areaCard(A, here); });
   if (G.net) return h + '</div>' + (net ? '' : '<div class="dim">' + esc(G.short) + '\'s towns and buildings have no names on its screens, and are not named here yet.</div>') +
     '<div class="dim">The Net areas by the names and numbers of the maps by Mega Boy (Dr. Cossack\'s Lab), matched to the game\'s own area numbers. The marker follows you as you play.</div>';
   h += '</div><div class="dim">Areas and rooms as the game numbers them, with the names read from your ROM. Rooms of one name in a row are one stop (×2 …). ' +

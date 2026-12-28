@@ -511,7 +511,7 @@ Installs over 0.1 to 0.15 (same signing key) and keeps your ROM folder, saves an
 - Everything from 0.15 unchanged (the Battle Network MAP, with BN1's Net after Mega Boy's maps).
 - Test build: checked on a computer, not yet on a handheld.
 
-SHA-256 of Mega-Man-Companion-0.16.apk: `612b55f36d83fc7390d1e28fa1c67d5657bb79b3606a953c58ccfee53f911183`
+SHA-256 of Mega-Man-Companion-0.16.apk: `5c7b8eddcb98d69dc5096094be8759e4a1b860f2f2f43c20f7ee5ef72eb0fd27`
 (signing certificate SHA-256: `406d75d08b36487903688ead62585f47daefaafb5987d7e44aeef833e1b04ad5`)
 
 ## Mega Man Companion: version 0.15

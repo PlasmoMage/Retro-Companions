@@ -92,7 +92,7 @@ holds them at file offset `+0x2A`). Earlier search that found nothing: `02169C00
 |---|---|---|
 | ZX | `0214FC6B` | Area letter, in ASCII lower case (`61` a = Area A ... `78` x = Area X) |
 | ZX | `0214FC69` | Top 4 bits: the sub-area number (`20` = A-2, `70` = E-7, `10` = X-1) |
-| ZX | `0214FC6A` | The area as a number (A 1 ... G 7, I 9, X 16), not read |
+| ZX | `0214FC6A` | The area as a number (A 1 ... G 7, I 9, X 16), not read; with X at 16 the letters before it run A to O, the areas the MAP page draws |
 | ZX Advent | `02169DDC` | 1 + the place's index in the Rough Map's name list below (10 Hunter's Camp1, 0 not set); `02169DE0` holds the same |
 
 Found in ZX by taking the Transerver from Area X-1 (where the user's save files are) to its first eight stops and dumping

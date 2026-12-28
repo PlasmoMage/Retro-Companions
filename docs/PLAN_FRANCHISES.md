@@ -250,7 +250,15 @@ Each line is one session; its prompt has the same label in `PROMPTS_FRANCHISES.m
     MAP pages for Zero 1-4 (mmz 0.5) and ZX/ZXA (mmzx 0.4) in 0.16 (PR #37), schematic tiles in the game's order. Then the
     paths: BN2-BN6 read every room's exits from the game's own exit tables (mmbn 0.8, same PR); Zero has none (each area
     is a mission from the base). Next: ZX/ZXA paths (Rough Map link data not found yet), cleared areas, ROM-drawn maps.
+    **FF-UI** (added 2026-12-28, from the user's three Final Fantasy concept images: a VI-style Party Menu, a I-style
+    Explorer's Journal, a V-style Job Workbench). The user's choices: all three as per-game palettes; the tabs as a menu
+    down the left on wide screens (a shell change any pack can ask for: setGame's tabs, rail and mood, docs/TEMPLATE.md);
+    NOTES shows tips rather than a notes box. Done in Final Fantasy Companion 0.10 (ff pack 1.2, PR #38): the Crystal Menu theme
+    (the app's default, with journal and workbench moods) and the three layouts from the data already read. Phase 2,
+    new mapping, not started: VI's esper equipped by whom and spell learning %, the item bag with names and counts,
+    V's job levels, ABP and abilities (equipped and learned).
 11. **Then:** Retro Companions, the all-in-one app, comes off hold (see Decisions): its waiting packs, and the Sticker
-    Album and Hunter Console themes from Kirby Companion 0.4 and Mega Man Companion 0.12.
+    Album, Hunter Console and Crystal Menu themes from Kirby Companion 0.4, Mega Man Companion 0.12 and Final Fantasy
+    Companion 0.10.
 
 The order within a franchise can change if a game's memory map is hard to find; the session says so and moves on.

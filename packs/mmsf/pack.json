@@ -2,7 +2,7 @@
   "id": "mmsf",
   "name": "Mega Man Star Force",
   "about": "Mega Man Star Force 1-3 (DS, USA, every version), read live from the game: HP and max HP and level (Star Force), HP (Star Force 2) and play time (all).",
-  "version": "0.2",
+  "version": "0.3",
   "scripts": ["data.js", "game.js"],
   "tickHz": 4,
   "writesMemory": false,

@@ -89,3 +89,9 @@
 .sfstats em { display: block; font-style: normal; color: var(--dim); font-size: 0.8em; }
 .sfstats b { color: var(--accent); font-size: 1.15em; }
 .sfstats b.lv { color: var(--yellow); }
+/* the Navi Terminal header, as packs/mmbn */
+.ntop{display:flex;align-items:center;gap:10px;padding:6px 10px;margin-bottom:6px;border:2px solid var(--line);background:var(--panel);
+  clip-path:polygon(12px 0,100% 0,100% 100%,0 100%,0 12px)}
+.ntop>b{font-family:var(--hfont);font-style:italic;font-size:18px;letter-spacing:.04em;white-space:nowrap}
+.ntop>span{font-family:var(--hfont);font-style:italic;white-space:nowrap;margin-left:auto}
+.ntop .nhp{max-width:150px;min-width:70px}

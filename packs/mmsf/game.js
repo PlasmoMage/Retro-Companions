@@ -19,7 +19,11 @@ function readLive() {
   return L;
 }
 
-function meter(cur, max) { var pct = max ? Math.max(0, Math.min(100, Math.round(cur * 100 / max))) : 0; return '<i class="meter"><b style="width:' + pct + '%"></b></i>'; }
+function meter(cur, max) {                                   // segmented, as packs/mm draws it (the shared part of style.css)
+  var n = 16, on = max ? Math.round(Math.max(0, Math.min(cur, max)) * n / max) : 0, h = '<i class="sbbar life">';
+  for (var i = 0; i < n; i++) h += '<b' + (i < on ? ' class="on"' : '') + '></b>';
+  return h + '</i>';
+}
 function clock(f) {
   // the SAVE screen shows hours and minutes; seconds are added here
   var s = Math.floor(f / 60), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
@@ -29,9 +33,8 @@ function clock(f) {
 function statusHtml() {
   var L = live, h = '';
   if (!L) return '<div class="dim">Waiting for the game...</div>';
-  if (L.hp !== undefined) h += '<div class="card"><div class="top"><b>HP ' + L.hp + (L.maxHp !== undefined ? ' / ' + L.maxHp : '') +
-    '</b><span>' + esc(G.short) + '</span></div>' + (L.maxHp !== undefined ? meter(L.hp, L.maxHp) : '') + '</div>';
-  else h += '<div class="card"><div class="top"><b>' + esc(G.title) + '</b></div></div>';
+  h += '<div class="ntop"><b>' + esc(G.short) + ' TERMINAL</b>' + (L.hp !== undefined ? '<span>HP ' + L.hp + (L.maxHp !== undefined ? ' / ' + L.maxHp : '') + '</span>' : '') + '</div>';
+  if (L.hp !== undefined && L.maxHp !== undefined) h += meter(L.hp, L.maxHp);
   h += '<div class="sfstats">' +
     (L.level !== undefined ? '<div><em>Level</em><b class="lv">' + L.level + '</b></div>' : '') +
     '<div><em>Play time</em><b>' + clock(L.time) + '</b></div></div>';

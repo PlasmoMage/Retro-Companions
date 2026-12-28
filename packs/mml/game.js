@@ -27,7 +27,11 @@ function readLive() {
   return L;
 }
 
-function meter(cur, max) { var pct = max ? Math.max(0, Math.min(100, Math.round(cur * 100 / max))) : 0; return '<i class="meter"><b style="width:' + pct + '%"></b></i>'; }
+function meter(cur, max) {                                   // segmented, as packs/mm draws it (the shared part of style.css)
+  var n = 16, on = max ? Math.round(Math.max(0, Math.min(cur, max)) * n / max) : 0, h = '<i class="sbbar life">';
+  for (var i = 0; i < n; i++) h += '<b' + (i < on ? ' class="on"' : '') + '></b>';
+  return h + '</i>';
+}
 function clock(n) {
   var s = Math.floor(n / G.ram.fps), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
   return h + ':' + (m < 10 ? '0' : '') + m + ':' + (s % 60 < 10 ? '0' : '') + s % 60;
@@ -39,8 +43,8 @@ function statusHtml() {
   if (!G.ram) return '<div class="card"><div class="top"><b>' + esc(G.title) + '</b></div></div>' +
     '<h3>Not read yet</h3><div class="dim">' + esc(G.notYet) + '</div>';
   if (!L) return '<div class="dim">Waiting for the game...</div>';
-  if (L.life !== undefined) h += '<div class="card"><div class="top"><b>Life ' + L.life + (L.maxLife !== undefined ? ' / ' + L.maxLife : '') +
-    '</b><span>' + esc(G.short) + '</span></div>' + (L.maxLife !== undefined ? meter(L.life, L.maxLife) : '') + '</div>';
+  h += '<div class="sbstrip">' + esc(G.title) + '</div>';
+  if (L.life !== undefined) h += '<div class="sblife"><b>LIFE ' + L.life + (L.maxLife !== undefined ? ' / ' + L.maxLife : '') + '</b>' + (L.maxLife !== undefined ? meter(L.life, L.maxLife) : '') + '</div>';
   h += '<div class="mlstats">' +
     (L.zenny !== undefined ? '<div><em>Zenny</em><b class="z">' + money(L.zenny) + '</b></div>' : '') +
     '<div><em>Play time</em><b>' + clock(L.time) + '</b></div></div>';

@@ -2,7 +2,7 @@
   "id": "mmcl",
   "name": "Mega Man Checklists",
   "about": "Hand-ticked checklists for the Mega Man games the app doesn't play: Mega Man 9, 10 and 11, Mega Man X7 and X8, Mega Man X: Command Mission and Battle Network: Network Transmission. No ROM needed.",
-  "version": "0.1",
+  "version": "0.2",
   "scripts": ["data.js", "game.js"],
   "writesMemory": false,
   "checklist": true,

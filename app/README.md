@@ -35,7 +35,8 @@ Test build: checked on a computer, not yet on a handheld.
   need no BIOS or firmware files. PS1 games need none either; a BIOS dumped from your own PlayStation can be added in
   the library's settings for the few games that need it (the app ships and downloads none).
 - **Themes:** five looks for the library and the companion page, picked in either one's settings (⚙ → THEME) and kept
-  for both: Gothic Classic, Retro Pixel, Arcade Neon, Arcane Grimoire and Modern Slate (the default). Text and numbers
+  for both: Gothic Classic, Retro Pixel, Arcade Neon, Arcane Grimoire and Modern Slate (the default), and from the next
+  build Sticker Album (cream paper, pink and yellow tape, Fredoka headings; first in Kirby Companion 0.4). Text and numbers
   stay in a plain face in every theme; the theme's own face is for headings and tab labels only, and every text colour
   passes WCAG AA contrast. Packs follow the theme by themselves and can't change it; a pack may give its tabs small icons
   drawn in the theme's style. Headings use Cinzel and Oxanium (SIL Open Font License), alongside the fonts already in the

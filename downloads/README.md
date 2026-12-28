@@ -11,7 +11,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
 | Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.9.apk](final-fantasy-companion/Final-Fantasy-Companion-0.9.apk) |
 | Metroid Companion (NES, SNES, GB, GBA, DS; seven games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.5.apk](metroid-companion/Metroid-Companion-0.5.apk) |
-| Kirby Companion (NES, SNES, GB, GBA, N64, DS; three games read live, nine more ticked by hand) | `kirby-companion/` | [Kirby-Companion-0.3.apk](kirby-companion/Kirby-Companion-0.3.apk) |
+| Kirby Companion (NES, SNES, GB, GBA, N64, DS; three games read live, nine more ticked by hand, nine checklists) | `kirby-companion/` | [Kirby-Companion-0.4.apk](kirby-companion/Kirby-Companion-0.4.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | Retired, use Zelda Companion ([moving saves](#moving-from-zelda-gbc-companion-to-zelda-companion)); last: [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
@@ -113,6 +113,23 @@ version (no EXPORT SAVES), and keeps working as it is. They install side by side
 - **With root:** copy `saves/la.sav` (or `ages.sav`, `seasons.sav`) into Zelda Companion's save folder as `NAME.srm`,
   NAME being the ROM's file name without its extension. The battery save is the cartridge's own memory, the same bytes
   in both apps. States don't carry over (the two apps build SameBoy differently); ticks and settings don't either.
+
+## Kirby Companion: version 0.4
+The sticker album. Android 7.0 or newer, arm64. Installs over 0.3; ticks and saves are kept.
+
+- **A sticker album for every game:** four tabs, ALBUM (each set's stickers, read from the save or stuck in by hand),
+  WORLDS (the levels as postcards on a route, each stage's notebook), MISSING (silhouettes, with hints) and PROGRESS
+  (the game's own percentage in a ring, each set's meter, tips). The stickers are drawn from plain shapes.
+- **A new theme, Sticker Album,** the app's default from this version: cream paper, pink and yellow tape, rounded
+  Fredoka headings (SIL OFL). The other five themes stay in ⚙ → THEME.
+- **Nine checklists, no ROM needed:** Kirby Air Ride (GameCube), Kirby's Epic Yarn and Kirby's Return to Dream Land
+  (Wii), Kirby: Triple Deluxe and Kirby: Planet Robobot (3DS), Kirby and the Rainbow Curse (Wii U), Kirby Star Allies,
+  Kirby and the Forgotten Land and Kirby's Return to Dream Land Deluxe (Switch): levels, final battles and modes, ticked
+  by hand. Epic Yarn's and Rainbow Curse's are short for now.
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Kirby-Companion-0.4.apk: `2a80c0fb3dad3dbd11dfae1334781ed53f8630f1d7ec5812beafcb280da56bf1`
+Signing certificate SHA-256: `98ddb8bbddac6e56d26adf69f75fb3bda19a43c9fa7f38fad1d412f0aba235ab`
 
 ## Kirby Companion: version 0.3
 Kirby 64 and the DS games. Android 7.0 or newer, arm64. Installs over 0.2.

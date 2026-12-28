@@ -1,0 +1,20 @@
+{
+  "id": "kcl",
+  "name": "Kirby Checklists",
+  "about": "Hand-ticked sticker albums for the Kirby games the app doesn't play: Kirby Air Ride, Kirby's Epic Yarn, Kirby's Return to Dream Land, Kirby: Triple Deluxe, Kirby: Planet Robobot, Kirby and the Rainbow Curse, Kirby Star Allies, Kirby and the Forgotten Land and Kirby's Return to Dream Land Deluxe. No ROM needed.",
+  "version": "0.1",
+  "scripts": ["album.js", "data.js", "game.js"],
+  "writesMemory": false,
+  "checklist": true,
+  "games": [
+    { "id": 1, "system": "checklist", "name": "Kirby Air Ride", "label": "GameCube", "year": 2003 },
+    { "id": 2, "system": "checklist", "name": "Kirby's Epic Yarn", "label": "Wii", "year": 2010 },
+    { "id": 3, "system": "checklist", "name": "Kirby's Return to Dream Land", "label": "Wii", "year": 2011 },
+    { "id": 4, "system": "checklist", "name": "Kirby: Triple Deluxe", "label": "3DS", "year": 2014 },
+    { "id": 5, "system": "checklist", "name": "Kirby and the Rainbow Curse", "label": "Wii U", "year": 2015 },
+    { "id": 6, "system": "checklist", "name": "Kirby: Planet Robobot", "label": "3DS", "year": 2016 },
+    { "id": 7, "system": "checklist", "name": "Kirby Star Allies", "label": "Switch", "year": 2018 },
+    { "id": 8, "system": "checklist", "name": "Kirby and the Forgotten Land", "label": "Switch", "year": 2022 },
+    { "id": 9, "system": "checklist", "name": "Kirby's Return to Dream Land Deluxe", "label": "Switch", "year": 2023 }
+  ]
+}

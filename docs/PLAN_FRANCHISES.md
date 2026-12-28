@@ -225,5 +225,12 @@ Each line is one session; its prompt has the same label in `PROMPTS_FRANCHISES.m
 9. **3D rendering, N64, PSP**: steps 9-11 of `docs/PLAN_MORE_SYSTEMS.md`. This is where emulation stops. (Done in
    Mega Man Companion 0.9 and 0.10, with Mega Man 64, Maverick Hunter X and Powered Up; the other franchises' N64 and
    PSP games are next, each in its franchise's session.)
+10. **N64 and PSP games, one franchise per session** (added 2026-12-28, after K-3; the six franchises' own sessions are
+    done): **CV-5** Castlevania (64) and Legacy of Darkness (N64), Dracula X Chronicles (PSP: Rondo of Blood and
+    Symphony of the Night) · **Z-5** Ocarina of Time and Majora's Mask (N64) · **FF-8** the PSP games: I, II, IV
+    Complete Collection, Tactics: War of the Lions, Crisis Core, Dissidia, Dissidia 012. Each needs the user's ROMs (and
+    saves where they have them); each adds N64 or PSP to its franchise app's systems.
+11. **Then:** Retro Companions, the all-in-one app, comes off hold (see Decisions): its waiting packs, and the Sticker
+    Album theme from Kirby Companion 0.4.
 
 The order within a franchise can change if a game's memory map is hard to find; the session says so and moves on.

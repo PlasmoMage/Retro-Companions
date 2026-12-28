@@ -243,8 +243,11 @@ Each line is one session; its prompt has the same label in `PROMPTS_FRANCHISES.m
     The user then sent new saves for Zero 3, Zero 4, ZX and ZX Advent and asked for a map, above all for Battle Network.
     Their choice: a schematic map now and a map drawn from the ROM's own map data later; Battle Network first, then Zero
     and ZX. Done in 0.15 (PR #35): a MAP page for BN2-BN6 with the game's own areas and rooms, place names read from the
-    ROM, the current room lit (mmbn pack 0.7). BN1 names no places (no map). Next: Zero 2-4 current mission and ZX/ZXA
-    current area with the new saves, then MAP pages for Zero and ZX; later, the paths between areas and ROM-drawn maps.
+    ROM, the current room lit (mmbn pack 0.7). The user allowed two BN1 map sites (Dr. Cossack's Lab / Mega Boy's maps,
+    and the Steam guide reposting them): BN1's Net areas are named from them, matched to the area/room bytes with the
+    probe (real world still unnamed). Zero 2-4's current area is on the STATUS page with names from the ROM (mmz 0.4),
+    also in 0.15. Not found: which Zero 2-4 missions are cleared. Next: ZX/ZXA current area with the new saves, then MAP
+    pages for Zero and ZX; later, the paths between areas and ROM-drawn maps.
 11. **Then:** Retro Companions, the all-in-one app, comes off hold (see Decisions): its waiting packs, and the Sticker
     Album and Hunter Console themes from Kirby Companion 0.4 and Mega Man Companion 0.12.
 

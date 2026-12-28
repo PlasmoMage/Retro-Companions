@@ -6,8 +6,8 @@ usage: python3 tests/theme_contrast.py [--md]     (--md: a Markdown table per th
 import os, re, sys
 
 CSS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'themes.css')
-THEMES = ['gothic', 'pixel', 'neon', 'grimoire', 'slate', 'sticker']
-NAMES = {'gothic': 'Gothic Classic', 'pixel': 'Retro Pixel', 'neon': 'Arcade Neon', 'grimoire': 'Arcane Grimoire', 'slate': 'Modern Slate', 'sticker': 'Sticker Album'}
+THEMES = ['gothic', 'pixel', 'neon', 'grimoire', 'slate', 'sticker', 'hunter']
+NAMES = {'gothic': 'Gothic Classic', 'pixel': 'Retro Pixel', 'neon': 'Arcade Neon', 'grimoire': 'Arcane Grimoire', 'slate': 'Modern Slate', 'sticker': 'Sticker Album', 'hunter': 'Hunter Console'}
 HUES = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink']
 # (what, text, background): a name is a variable, '#...' a colour; 'text@0.8' is the text at 80% opacity (button <small>)
 PAIRS = [
@@ -24,6 +24,7 @@ PAIRS = [
 FRAME = {
     'grimoire': [('bar button', '#f3e2bf', '#6b4428'), ('bar button on', '#2a170c', '#d9a441'), ('name on the leather (lighter end)', '#f0c868', '#5a3620')],
     'sticker': [('tab', '#2b2440', '#ffe48a'), ('heading on the yellow tape', '#2b2440', '#ffe48a')],
+    'hunter': [('tab', '#eaf6ff', '#0d2238'), ('open tab (gold, darker end)', '#08131f', '#f0a800'), ('title on the bar (lighter end)', '#eaf6ff', '#0f2a45')],
 }
 # a theme whose page has a CSS image over --bg: the darkest point of it, for dark text (grimoire's parchment)
 BG_SHADE = {'grimoire': [('#b08040', .22), ('#78501e', .13)], 'sticker': [('#be5a82', .07)]}

@@ -8,5 +8,5 @@
   "icon": "megaman-icon",
   "packs": ["mm", "mmx", "mmz", "mmzx", "mmsf", "mml", "mmbn", "mmcl"],
   "systems": ["nes", "snes", "gba", "nds", "psx", "gb", "n64", "psp"],
-  "theme": "neon"
+  "theme": "hunter"
 }

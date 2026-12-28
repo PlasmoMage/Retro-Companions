@@ -27,8 +27,8 @@ if not re.fullmatch(r'[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+', f['appId']) or f['ap
 if not re.fullmatch(r'[0-9]+\.[0-9]+', f['version']): sys.exit('%s: "version" is MAJOR.MINOR' % ffile)
 if not re.fullmatch(r'[a-z0-9]+', f['keystore']) or f['keystore'] == app['keystore']:
     sys.exit('%s: "keystore" must be its own (a-z 0-9), not %s' % (ffile, app['keystore']))
-if f.get('theme', 'slate') not in ('gothic', 'pixel', 'neon', 'grimoire', 'slate', 'sticker'):
-    sys.exit('%s: "theme" is gothic, pixel, neon, grimoire, slate or sticker (assets/themes.css)' % ffile)
+if f.get('theme', 'slate') not in ('gothic', 'pixel', 'neon', 'grimoire', 'slate', 'sticker', 'hunter'):
+    sys.exit('%s: "theme" is gothic, pixel, neon, grimoire, slate, sticker or hunter (assets/themes.css)' % ffile)
 bad = [s for s in f['systems'] if s not in app['systems']]
 if bad: sys.exit('%s: the one app has no core for %s' % (ffile, bad))
 ids = f['packs']

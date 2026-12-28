@@ -10,7 +10,7 @@
 //   --rom: the file the pack reads as the ROM (first 4 MB); --tap: after PAGE's screenshot, tap SELECTOR in it and screenshot again
 //   PREVIEW_SERIES=1: run as a per-series app (no library): the gear page then offers EXPORT SAVES (checked, gear-export.png)
 //   PREVIEW_SCALE=2 renders at twice the CSS size (for the dual-screen mock-ups: 620x540 makes a 1240x1080 page)
-//   PREVIEW_THEME=gothic|pixel|neon|grimoire|slate|sticker: the page's theme (assets/themes.css; default slate). Every page is also
+//   PREVIEW_THEME=gothic|pixel|neon|grimoire|slate|sticker|hunter: the page's theme (assets/themes.css; default slate). Every page is also
 //   checked for text or boxes cut off (wider than their box, unless they end in "..." on purpose) and the tab labels.
 //   --hostile: also taps the hostile test pack's buttons (tests/hostile_pack) and checks writes and the 5-second watchdog
 const { chromium } = require('playwright');

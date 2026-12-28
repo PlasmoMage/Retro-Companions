@@ -156,3 +156,45 @@ from it; the screen was compared with those maps. Rooms the game has no map for 
 
 Every area has exactly as many rooms as there are maps of it. Which Internet areas join, and the two marked with a town
 (ACDC Town at 1, Government Center at 3), is from the same site's overall Internet map.
+
+## The paths between rooms (MAP, pack 0.8)
+Each BN2-BN6 area has a setup function, listed in two ROM tables of Thumb function pointers: one entry per real-world
+area, then one per Net area (`0x80` up; unused areas point to a shared stub). The function's first PC-relative load is
+the area's **exit table**: a pointer per room (0 = none; a few areas point into work RAM and build theirs as you play)
+to a run of 16-byte records, one per exit:
+
+| Byte | What |
+|---|---|
+| 0, 1 | Destination area, room |
+| 2, 3 | Small values (which way you face on arrival and the like; not read) |
+| 4-15 | Where you arrive: x, y, z, signed 16.16 (whole numbers) |
+
+A room's run ends where the next room's (or the table) begins; records that are all zero are placeholders, and a few
+lead back into the same room (skipped).
+
+| | Real world | Net |
+|---|---|---|
+| BN2 | `0x1D420` | `0x1D48C` |
+| BN3 White / Blue | `0x2316C` / `0x23154` | `0x231CC` / `0x231B4` |
+| BN4 Red Sun / Blue Moon | `0x26604` / `0x26608` | `0x26634` / `0x26638` |
+| BN5 ProtoMan / Colonel | `0x313E0` / `0x313E4` | `0x31410` / `0x31414` |
+| BN6 Gregar / Falzar | `0x30904` | `0x3093C` |
+
+Found with `tests/probe.c` on the user's BN2 save: MegaMan walked up out of Net `0x91` room 3 into room 5; the arrival
+point written into the player record (x `0xFE6A`, y `0xFFE6`) is the third record of room 3's run, and room 5's run leads
+back to room 3. That run is one of six behind a pointer list, which the Net `0x91` setup function loads. Then the tables
+of the other areas and games were found the same way (each pointed at by the same slot of its area's setup function),
+and checked on every save: while you stand in a room, the RAM dump holds the pointer to that room's run (at dump offset BN2 `0xE894`, BN3 Blue
+`0x113C4`, BN4 Red Sun `0x12444`, BN5 Team ProtoMan `0x1B624`, BN6 Gregar `0x19BC4`), and it is the run the table gives
+for the room the player record names (KotoSquare1, SciLab's Lab Hall, Lan's Room, a BN5 Net room, Underground2).
+Two more saves from the user agree too: BN3 White in Hosp Lobby (area `0x06` room 1, pointer at `0x113C4`) and another
+BN4 Red Sun save in DomeRoom (area `0x02` room 2, pointer at `0x12444`), with the page lighting the same room.
+Then one save for each version not yet seen, all from the user: BN4 Blue Moon on Net `0x82` room 3, BN5 Team ProtoMan in
+ACDC Town, BN5 Team Colonel in Nebula Ctrl (area `0x05` room 0) and BN6 Falzar in ResearchLab1 (area `0x02` room 9). In
+each the pointer is at the same offset as in the other version, and it is the run the table gives for that room.
+
+The Blue Moon save showed one fix for the names: in BN4 the Net areas `0x82` to `0x87` all start at the same name
+index (the game's PET said MeteorComp4 there, index base + room 3). A run of names now ends at the next *larger* base,
+and an area that shares its run with the one before it gets a card only while you are in it. As a
+further check, the links nearly all run both ways (a room that leads to another is led to from it): BN2 232 of 239,
+BN3 204 of 220, BN4 188 of 188, BN5 220 of 226, BN6 174 of 175; the rest are one-way, not checked one by one.

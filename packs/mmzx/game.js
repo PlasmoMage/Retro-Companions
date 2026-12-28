@@ -106,6 +106,48 @@ function bioHtml() {
   return h;
 }
 
+// ---------------------------------------------------------------- MAP
+// ZX: a tile per area. The game numbers its areas A = 1 ... G = 7, I = 9, X = 16 (0x0214FC6A), so A to O, then X. Each
+// tile carries the Transerver's stop in that area, if it has one; yours is lit with the sub-area you are in.
+// ZX Advent: the Rough Map's places in the ROM's order, grouped by name (Train1 ... Train4 is one area of four).
+function tile(title, tag, chips, on, sub) {
+  return '<div class="zmarea' + (on ? ' here' : '') + '"><div class="zmhead"><b>' + esc(title) + '</b><small>' + esc(tag) + '</small></div>' +
+    (chips.length ? '<div class="zmrooms">' + chips.join('') + '</div>' : '') + (sub ? '<div class="zmsub">' + esc(sub) + '</div>' : '') + '</div>';
+}
+function chip(text, on) { return '<span class="zmroom' + (on ? ' on' : '') + '">' + (on ? '<i>▶</i>' : '') + esc(text) + '</span>'; }
+function mapHtml() {
+  var L = live;
+  if (!places) places = readPlaces() || [];
+  var w = L ? here(L) : null, h = '<div class="zmtop"><b>' + (G.places.kind === 'trans' ? 'AREA MAP' : 'ROUGH MAP') + '</b><span>' +
+    esc(w ? w.label + (w.name ? ' · ' + w.name : '') : L ? 'On the move' : 'Waiting for the game...') + '</span></div><div class="zmgrid">';
+  if (!places.length) return h + '</div><div class="dim">The place names are read from your ROM; they could not be read from this one.</div>';
+  if (G.places.kind === 'trans') {
+    var stops = {};
+    places.forEach(function (p) { var m = /^Area ([A-Z])-(\d+) (.+)$/.exec(p); if (m) stops[m[1]] = { sub: m[2], name: m[3] }; });
+    var cur = L && L.letter >= 0x61 && L.letter <= 0x7A ? String.fromCharCode(L.letter - 32) : '';
+    'ABCDEFGHIJKLMNOX'.split('').forEach(function (c) {
+      var st = stops[c], on = c === cur, chips = [];
+      if (on) chips.push(chip(c + '-' + L.sub, true));
+      if (st && !(on && String(L.sub) === st.sub)) chips.push(chip(c + '-' + st.sub + ' Transerver', false));
+      else if (st) chips[0] = chip(c + '-' + st.sub + ' Transerver', true);
+      h += tile(st ? st.name : 'Area ' + c, 'AREA ' + c, chips, on, '');
+    });
+    return h + '</div><div class="dim">The game\'s areas, A to O and X, by the letters on its own area signs. Names are the Transerver\'s, ' +
+      'read from your ROM; areas it does not stop in have none. Which sub-areas each area has, and the paths between them, are not drawn yet.</div>';
+  }
+  var groups = [];
+  places.forEach(function (p, i) {
+    var m = /^(.*?)(\d+)$/.exec(p), base = m ? m[1].trim() : p, last = groups[groups.length - 1];
+    if (!last || last.name !== base) { last = { name: base, rooms: [] }; groups.push(last); }
+    last.rooms.push({ no: i + 1, label: m ? m[2] : p });
+  });
+  groups.forEach(function (g) {
+    var on = L && g.rooms.some(function (r) { return r.no === L.place; });
+    h += tile(g.name, g.rooms.length > 1 ? g.rooms.length + ' PARTS' : '', g.rooms.length > 1 ? g.rooms.map(function (r) { return chip(g.name.split(' ').pop() + ' ' + r.label, L && r.no === L.place); }) : on ? [chip('Here', true)] : [], on, '');
+  });
+  return h + '</div><div class="dim">Every place on the Rough Map, by its names read from your ROM, in the game\'s own order. The paths between them are not drawn yet.</div>';
+}
+
 // ---------------------------------------------------------------- STATUS
 function statusHtml() {
   var L = live, h = '';
@@ -122,13 +164,13 @@ function statusHtml() {
       return '<div class="zdtank' + (t < 0 ? ' off' : '') + '"><i>' + (i + 1) + '</i>' + (t < 0 ? '<em>not yet</em>' : bar(t, 32) + '<span>' + t + ' / 32</span>') + '</div>';
     }).join('') : '<div class="dim">None found yet.</div>') + '</div>';
   }
-  if (G.notYet) h += '<h3>Not read yet</h3><div class="dim">' + esc(G.notYet) + ' A map of the areas is planned.</div>';
+  if (G.notYet) h += '<h3>Not read yet</h3><div class="dim">' + esc(G.notYet) + '</div>';
   return h;
 }
 
 window.PACK = {
   name: 'Mega Man ZX',
-  pages: [{ id: 'bio', label: 'BIOMETAL', short: 'BIO', icon: 'status' }, { id: 'status', label: 'STATUS', short: 'LOG', icon: 'items' }],
+  pages: [{ id: 'bio', label: 'BIOMETAL', short: 'BIO', icon: 'status' }, { id: 'status', label: 'STATUS', short: 'LOG', icon: 'items' }, { id: 'map', label: 'MAP', icon: 'map' }],
   cover: {
     norom: 'Choose your Mega Man ZX ROM (DS, USA: ZX or ZX Advent) to begin.',
     badrom: 'That file is not one of the Mega Man ZX games this page knows (DS, USA: ZX, ZX Advent).'
@@ -136,7 +178,7 @@ window.PACK = {
   disclaimer: 'Fan-made and not affiliated with Capcom or Nintendo. No game files are included: you use your own.',
   setGame: function (g) { G = MMZX.GAMES[g] || null; live = null; places = null; return G ? { title: G.title, short: G.short } : null; },
   update: function () { live = readLive(); return live ? 'Life ' + live.life + ' / ' + (live.maxLife || 16) : ''; },
-  html: function (p) { return !G ? '' : p === 'bio' ? bioHtml() : p === 'status' ? statusHtml() : ''; },
+  html: function (p) { return !G ? '' : p === 'bio' ? bioHtml() : p === 'status' ? statusHtml() : p === 'map' ? mapHtml() : ''; },
   click: function () { return false; }
 };
 })();

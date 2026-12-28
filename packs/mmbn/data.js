@@ -35,6 +35,11 @@ var MMBN = (function () {
   // block (BN4-BN6): the game finds its save block through a pointer table in work RAM, and BN4 moves that block about
   // while you play. The addresses above are where the block sits when the table's entry points at rec; the page reads the
   // entry and shifts them by the difference (all but the ones in fixed, which are outside the block).
+  // exits (BN2-BN6): the game's two tables of per-area setup functions (real world, then the Net, one Thumb function
+  // pointer per area). Each function's first PC-relative load is the area's exit table: a pointer per room to 16-byte
+  // records (destination area, room, two small bytes, then where you arrive as x, y, z in 16.16). Found with
+  // tests/probe.c: walking from one Net room into the next, the arrival point matched a record, and in every game the
+  // RAM holds the pointer to the current room's list while you stand in it. The page reads these from your ROM.
   // map: the game's own place names (one per area and room) and how it picks one, found from the code that writes the
   // place on the PET (BN2: the pause menu). An area is a byte (0x00-0x7F the real world, 0x80 up the Net) and a room a
   // byte; both sit at +4 and +5 of the player record (ram.place). grid: name index = byte at real/net + 16 * area + room
@@ -68,7 +73,7 @@ var MMBN = (function () {
     2: {
       title: 'Mega Man Battle Network 2', short: 'BN2', gen: 2, text: TEXT2,
       rom: { chips: 0x00E450, rec: 0x20, count: 320, names: 0x728570, maxLib: 266, pic: PIC23, pa: [[0xBD50], [0xC0A8]],
-        map: { kind: 'grid', real: 0x24B9C, net: 0x24C2C, nreal: 9, nnet: 21, names: 0x7D0058, text: PL2 } },
+        map: { kind: 'grid', real: 0x24B9C, net: 0x24C2C, nreal: 9, nnet: 21, names: 0x7D0058, text: PL2, exits: [0x1D420, 0x1D48C] } },
       ram: { place: 0x8DC4, folder: 0x8AB0, folders: 3, fmt: 'u16', lib: 0x8060, pack: 0x91B0, packRec: 0x12, hp: 0x8DE0, maxHp: 0x8DE2, zenny: 0x8E34 },
       tips: [
         'Fighting a lot in one way changes MegaMan\'s Style (Guts, Custom, Team, Shield), each with an element.',
@@ -79,47 +84,47 @@ var MMBN = (function () {
     3: {
       title: 'Mega Man Battle Network 3 White', short: 'BN3 W', gen: 3, text: TEXT3,
       rom: { chips: 0x011510, rec: 0x20, count: 384, names: 0x704A00, maxLib: 307, pic: PIC23,
-        map: { kind: 'grid', real: 0x2B4BC, net: 0x2B53C, nreal: 8, nnet: 22, names: 0x7CB804, text: PL3 } },
+        map: { kind: 'grid', real: 0x2B4BC, net: 0x2B53C, nreal: 8, nnet: 22, names: 0x7CB804, text: PL3, exits: [0x2316C, 0x231CC] } },
       ram: { place: 0x9884, folder: 0x9410, folders: 3, fmt: 'u16', lib: 0x8330, pack: 0x9F60, packRec: 0x12, hp: 0x98A0, maxHp: 0x98A2, zenny: 0x98F4, frags: 0x98F8 },
       quests: true
     },
     4: {
       title: 'Mega Man Battle Network 3 Blue', short: 'BN3 B', gen: 3, text: TEXT3,
       rom: { chips: 0x011510, rec: 0x20, count: 384, names: 0x7043EC, maxLib: 307, pic: PIC23,
-        map: { kind: 'grid', real: 0x2B4A4, net: 0x2B524, nreal: 8, nnet: 22, names: 0x7CB3F0, text: PL3 } },
+        map: { kind: 'grid', real: 0x2B4A4, net: 0x2B524, nreal: 8, nnet: 22, names: 0x7CB3F0, text: PL3, exits: [0x23154, 0x231B4] } },
       ram: { place: 0x9884, folder: 0x9410, folders: 3, fmt: 'u16', lib: 0x8330, pack: 0x9F60, packRec: 0x12, hp: 0x98A0, maxHp: 0x98A2, zenny: 0x98F4, frags: 0x98F8 },
       quests: true
     },
-    5: bn4('Mega Man Battle Network 4 Red Sun', 'BN4 RS', 0x7481D8, [0x2DEF4, 0x2DF00, 0x6E8770]),
-    6: bn4('Mega Man Battle Network 4 Blue Moon', 'BN4 BM', 0x747CCC, [0x2DEF8, 0x2DF04, 0x6E8264]),
-    7: bn5('Mega Man Battle Network 5 Team ProtoMan', 'BN5 TP', 0x1E214, 0x734DC8, [0x128B70, 0x6E2B6C]),
-    8: bn5('Mega Man Battle Network 5 Team Colonel', 'BN5 TC', 0x1E210, 0x736084, [0x128C58, 0x6E3E34]),
-    9: bn6('Mega Man Battle Network 6 Cybeast Gregar', 'BN6 G', 0x6E88D0, [0x12108C, 0x6C92AC]),
-    10: bn6('Mega Man Battle Network 6 Cybeast Falzar', 'BN6 F', 0x6EA94C, [0x11F2B0, 0x6CB360])
+    5: bn4('Mega Man Battle Network 4 Red Sun', 'BN4 RS', 0x7481D8, [0x2DEF4, 0x2DF00, 0x6E8770], [0x26604, 0x26634]),
+    6: bn4('Mega Man Battle Network 4 Blue Moon', 'BN4 BM', 0x747CCC, [0x2DEF8, 0x2DF04, 0x6E8264], [0x26608, 0x26638]),
+    7: bn5('Mega Man Battle Network 5 Team ProtoMan', 'BN5 TP', 0x1E214, 0x734DC8, [0x128B70, 0x6E2B6C], [0x313E0, 0x31410]),
+    8: bn5('Mega Man Battle Network 5 Team Colonel', 'BN5 TC', 0x1E210, 0x736084, [0x128C58, 0x6E3E34], [0x313E4, 0x31414]),
+    9: bn6('Mega Man Battle Network 6 Cybeast Gregar', 'BN6 G', 0x6E88D0, [0x12108C, 0x6C92AC], [0x30904, 0x3093C]),
+    10: bn6('Mega Man Battle Network 6 Cybeast Falzar', 'BN6 F', 0x6EA94C, [0x11F2B0, 0x6CB360], [0x30904, 0x3093C])
   };
-  function bn4(title, short, names, m) {
+  function bn4(title, short, names, m, x) {
     return {
       title: title, short: short, gen: 4, text: TEXT4,
       rom: { chips: 0x0197EC, rec: 0x2C, count: 390, names: names, maxLib: 330, pic: PIC46,
-        map: { kind: 'base', real: m[0], net: m[1], nreal: 6, nnet: 21, names: m[2], text: PL4 } },
+        map: { kind: 'base', real: m[0], net: m[1], nreal: 6, nnet: 21, names: m[2], text: PL4, exits: x } },
       ram: { place: 0xA328, folder: 0xA820, folders: 3, fmt: 'p9', lib: 0xA714, pack: 0xA8D8, packRec: 0x0C, hp: 0xA344, maxHp: 0xA346, zenny: 0xA398, frags: 0xA39C,
         block: { table: 0x11E70, entry: 16, rec: 0xA324 } }
     };
   }
-  function bn5(title, short, chips, names, m) {
+  function bn5(title, short, chips, names, m, x) {
     return {
       title: title, short: short, gen: 5, text: TEXT5,
       rom: { chips: chips, rec: 0x2C, count: 350, names: names, maxLib: 330, pic: PIC46,
-        map: { kind: 'ptr', ptr: m[0], nreal: 6, nnet: 21, names: m[1], text: PL5 } },
+        map: { kind: 'ptr', ptr: m[0], nreal: 6, nnet: 21, names: m[1], text: PL5, exits: x } },
       ram: { place: 0xA944, folder: 0xADF4, folders: 3, fmt: 'p9', lib: 0xACC8, pack: 0xAEAC, packRec: 0x0C, hp: 0xD2E8, maxHp: 0xD2EA, zenny: 0xA99C, frags: 0xA9A0,
         block: { table: 0x12440, entry: 15, rec: 0xA940, fixed: ['hp', 'maxHp'] } }
     };
   }
-  function bn6(title, short, names, m) {
+  function bn6(title, short, names, m, x) {
     return {
       title: title, short: short, gen: 6, text: TEXT6,
       rom: { chips: 0x021DA8, rec: 0x2C, count: 410, names: names, maxLib: 330, pic: PIC46,
-        map: { kind: 'ptr', ptr: m[0], nreal: 7, nnet: 23, names: m[1], text: PL6 } },
+        map: { kind: 'ptr', ptr: m[0], nreal: 7, nnet: 23, names: m[1], text: PL6, exits: x } },
       ram: { place: 0x9B84, folder: 0xA178, folders: 3, fmt: 'p9', lib: 0xA04C, pack: 0xA230, packRec: 0x0C, hp: 0xC80C, maxHp: 0xC80E, zenny: 0x9BDC, frags: 0x9BE0,
         block: { table: 0x113B0, entry: 15, rec: 0x9B80, fixed: ['hp', 'maxHp'] } }
     };

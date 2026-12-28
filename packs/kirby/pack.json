@@ -1,10 +1,10 @@
 {
   "id": "kirby",
   "name": "Kirby Companion",
-  "about": "Kirby's Dream Land 3 (SNES, USA) read live: the Heart Stars of every stage, the levels open and the game's own percentage. Kirby: Nightmare in Dream Land (GBA, USA) read live: the stages cleared in the Normal and Extra games and both percentages. Kirby 64: The Crystal Shards (N64, USA) read live: the Crystal Shards stage by stage, the level reached and the game's percentage. Kirby's Adventure (NES), Kirby's Dream Land and Kirby's Dream Land 2 (Game Boy), Kirby Super Star (SNES), Kirby & The Amazing Mirror (GBA), Kirby: Canvas Curse, Kirby: Squeak Squad, Kirby Super Star Ultra and Kirby Mass Attack (DS): levels, bosses and collectibles ticked by hand.",
-  "version": "0.3",
+  "about": "Kirby's Dream Land 3 (SNES, USA) read live: the Heart Stars of every stage, the levels open and the game's own percentage. Kirby: Nightmare in Dream Land (GBA, USA) read live: the stages cleared in the Normal and Extra games and both percentages. Kirby 64: The Crystal Shards (N64, USA) read live: the Crystal Shards stage by stage, the level reached and the game's percentage. Kirby's Adventure (NES), Kirby's Dream Land and Kirby's Dream Land 2 (Game Boy), Kirby Super Star (SNES), Kirby & The Amazing Mirror (GBA), Kirby: Canvas Curse, Kirby: Squeak Squad, Kirby Super Star Ultra and Kirby Mass Attack (DS): levels, bosses and collectibles ticked by hand. Every game's page is a sticker album: ALBUM, WORLDS, MISSING and PROGRESS.",
+  "version": "0.4",
   "filePrefix": "k",
-  "scripts": ["data.js", "game.js"],
+  "scripts": ["album.js", "data.js", "game.js"],
   "tickHz": 4,
   "writesMemory": false,
   "games": [

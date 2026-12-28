@@ -116,7 +116,7 @@ The shell's CSS has a small set of building blocks: `card` (with `.top`), `pill`
 ### Themes
 
 The player picks how the page looks (⚙ → THEME, and the library's settings): Gothic Classic, Retro Pixel, Arcade Neon,
-Arcane Grimoire (dark text on light parchment) or Modern Slate. The building blocks above follow the theme by
+Arcane Grimoire (dark text on light parchment), Modern Slate or Sticker Album (dark text on cream paper). The building blocks above follow the theme by
 themselves. A pack's own `style.css` should take its colours from the theme's variables (`assets/themes.css`) rather than
 write them out, or its text may vanish in one of the themes:
 

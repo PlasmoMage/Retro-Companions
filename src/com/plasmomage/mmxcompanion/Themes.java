@@ -11,10 +11,10 @@ import android.content.Context;
 final class Themes {
     private Themes() { }
 
-    static final String[] IDS = { "gothic", "pixel", "neon", "grimoire", "slate" };
+    static final String[] IDS = { "gothic", "pixel", "neon", "grimoire", "slate", "sticker" };
     /** Per theme, in IDS order: the edge tab's colour and the shade's colour (ARGB, drawn at half strength). */
-    private static final int[] HANDLE = { 0xFFF0D58A, 0xFFF7DF7A, 0xFF00E5FF, 0xFFD9A441, 0xFF19D3C5 };
-    private static final int[] SCRIM = { 0xFF000000, 0xFF0B1640, 0xFF12061F, 0xFF2A170C, 0xFF000000 };
+    private static final int[] HANDLE = { 0xFFF0D58A, 0xFFF7DF7A, 0xFF00E5FF, 0xFFD9A441, 0xFF19D3C5, 0xFFFFE48A };
+    private static final int[] SCRIM = { 0xFF000000, 0xFF0B1640, 0xFF12061F, 0xFF2A170C, 0xFF000000, 0xFF5A2A45 };
 
     static boolean valid(String t) {
         for (String s : IDS) if (s.equals(t)) return true;

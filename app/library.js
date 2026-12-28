@@ -8,7 +8,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
 /** The themes, as in shell.js (THEMES): the same choice for the library and the companion page, kept by the app. */
 var THEMES = [['gothic', 'GOTHIC CLASSIC', '#5a0a0e,#151417,#f0d58a,#4b2a6b'], ['pixel', 'RETRO PIXEL', '#1f4fe0,#0b1640,#f7df7a,#1aa34a'],
   ['neon', 'ARCADE NEON', '#00e5ff,#1a0a2e,#ff2bd6,#ffe14d'], ['grimoire', 'ARCANE GRIMOIRE', '#5a1020,#f3e2bf,#d9a441,#0e3b2a'],
-  ['slate', 'MODERN SLATE', '#0f9e9e,#1b232b,#aebfd0,#19d3c5']];
+  ['slate', 'MODERN SLATE', '#0f9e9e,#1b232b,#aebfd0,#19d3c5'], ['sticker', 'STICKER ALBUM', '#f6dbe3,#fffaf0,#ffe48a,#c2255c']];
 function theme() { var t = L.theme ? L.theme() : ''; return THEMES.some(function (x) { return x[0] === t; }) ? t : 'slate'; }
 function applyTheme() { document.documentElement.setAttribute('data-theme', theme()); }
 applyTheme();

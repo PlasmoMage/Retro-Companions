@@ -1,4 +1,4 @@
-/* The five themes of the companion page and the library (docs/PLAN_THEMES.md on the plans branch). GPL-3.0-or-later.
+/* The six themes of the companion page and the library (docs/PLAN_THEMES.md on the plans branch). GPL-3.0-or-later.
    A theme is a set of variables on <html data-theme="..."> plus a few frame details below; the page's kit (card, pill,
    meter, wrow, h3, the tab bar) uses only the variables, so a pack that uses the kit, or these variables in its
    style.css, is themed with no change. Packs can't choose the theme. Every text colour passes WCAG AA on the
@@ -64,6 +64,18 @@
   --art:#e8d3a8;--r:4px;--bar-title:#f0c868;
 }
 
+[data-theme=sticker]{
+  --bg:#f6dbe3;
+  --bg-img:repeating-linear-gradient(0deg,rgba(255,255,255,.28) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(190,90,130,.07) 0 1px,transparent 1px 4px);
+  --panel:#fffaf0;--line:#eaa3bd;--bar:#fff3d6;--bar-fg:#2b2440;--bar-line:#e58fae;
+  --btn:#ffe48a;--btn-fg:#2b2440;--btn-line:#e2b93f;--on:#c2255c;--on-fg:#ffffff;
+  --fg:#2b2440;--dim:#5b4a66;--mute:#665574;--accent:#b0245a;--head:#2b2440;
+  --hfont:"Fredoka","Nunito",system-ui,sans-serif;
+  --warn:#8a5200;--bad:#b3261e;--good:#d6336c;--track:#ece2f3;
+  --red:#b3261e;--orange:#8a4200;--yellow:#7a5a00;--green:#2e6b1f;--blue:#1f5aa8;--purple:#6b3fa0;--pink:#b0245a;--on-hue:#ffffff;
+  --art:#fde7ee;--r:14px;--bar-title:#b0245a;
+}
+
 /* the page itself */
 html,body{background-color:var(--bg);background-image:var(--bg-img);background-attachment:fixed;color:var(--fg)}
 h3{font-family:var(--hfont);color:var(--head)}
@@ -121,6 +133,28 @@ nav button .ic:only-child{width:1.45em;height:1.45em}
 [data-theme=grimoire] #top button.on,[data-theme=grimoire] nav button.on{background:#d9a441;border-color:#d9a441;color:#2a170c}
 [data-theme=grimoire] .card{box-shadow:0 1px 2px rgba(74,42,24,.25)}
 [data-theme=grimoire] h3{letter-spacing:.06em;font-weight:700;border-bottom:1px solid rgba(14,59,42,.35);padding-bottom:2px}
+
+/* Sticker Album: a pink linen desk, cream paper cards with a pink stitched edge, yellow folder tabs for the tab bar
+   (the open one with a pink edge and a little sparkle), rounded buttons, a star before each heading and glossy pink
+   meters. Drawn in CSS only: no pictures. */
+[data-theme=sticker] #top{background:var(--bar);border-bottom:3px solid var(--bar-line);outline:2px dashed #e58fae;outline-offset:-5px}
+[data-theme=sticker] #top b,[data-theme=sticker] #cover h1{letter-spacing:.02em}
+[data-theme=sticker] nav{background:#f0c4d2;border-top:3px solid var(--bar-line);align-items:flex-end}
+[data-theme=sticker] nav button{white-space:nowrap;font-size:13px;padding-left:4px;padding-right:4px;background:#ffe48a;color:#2b2440;border:2px solid #e2b93f;border-bottom-width:4px;border-radius:14px 14px 6px 6px;position:relative}
+[data-theme=sticker] nav button.on{background:#ffe48a;color:#2b2440;border-color:#c2255c;box-shadow:0 0 0 2px #fff3d6 inset}
+[data-theme=sticker] nav button.on::after{content:"";position:absolute;top:-9px;left:6px;width:14px;height:10px;pointer-events:none;
+  background:linear-gradient(60deg,transparent 42%,#f2b705 42% 58%,transparent 58%),linear-gradient(90deg,transparent 44%,#f2b705 44% 56%,transparent 56%),linear-gradient(120deg,transparent 42%,#f2b705 42% 58%,transparent 58%)}
+[data-theme=sticker] button:where(:not(.tile)){border-radius:999px;border-width:2px}
+[data-theme=sticker] .tile{border-radius:14px;border:2px solid var(--line);outline:2px dashed rgba(229,143,174,.7);outline-offset:-6px;box-shadow:0 2px 0 rgba(176,36,90,.18)}
+[data-theme=sticker] button.on{box-shadow:0 2px 0 #8f1a44}
+[data-theme=sticker] .card{border:2px solid var(--line);border-radius:16px;outline:2px dashed rgba(229,143,174,.75);outline-offset:-7px;
+  box-shadow:0 2px 0 #e7b9c8,0 5px 12px rgba(160,60,100,.12)}
+[data-theme=sticker] .pill{border-radius:999px}
+[data-theme=sticker] .meter{border-radius:999px;height:10px;border:1px solid #d9c8e6}
+[data-theme=sticker] .meter b{border-radius:999px;background-image:linear-gradient(#ff7aa8,#d6336c);box-shadow:inset 0 2px 0 rgba(255,255,255,.45)}
+[data-theme=sticker] h3{font-weight:600;letter-spacing:.02em}
+[data-theme=sticker] h3::before{content:"";display:inline-block;width:.85em;height:.85em;margin-right:.35em;vertical-align:-.08em;background:#f2b705;
+  clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 
 /* icons: written by tools/theme_icons.py from its drawings; edit there, not here */
 .ic-status{--ic:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M12 2.5l2.9 6.2 6.6.7-5 4.6 1.4 6.6L12 17.3l-5.9 3.3 1.4-6.6-5-4.6 6.6-.7z%22/></svg>")}

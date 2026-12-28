@@ -278,5 +278,5 @@
     ]
   };
 
-  window.KB = { GAMES: { 1: ADV, 2: DL1, 3: DL2, 4: KSS, 5: DL3, 6: NIDL, 7: AM, 8: K64, 9: CC, 10: SQ, 11: SSU, 12: MA } };
+  window.KB = { DL3_LEVELS: KDL3_LEVELS, NIDL_LEVELS: NIDL_LEVELS, K64_LEVELS: K64_LEVELS, GAMES: { 1: ADV, 2: DL1, 3: DL2, 4: KSS, 5: DL3, 6: NIDL, 7: AM, 8: K64, 9: CC, 10: SQ, 11: SSU, 12: MA } };
 })();

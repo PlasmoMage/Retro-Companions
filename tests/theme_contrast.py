@@ -6,8 +6,8 @@ usage: python3 tests/theme_contrast.py [--md]     (--md: a Markdown table per th
 import os, re, sys
 
 CSS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'themes.css')
-THEMES = ['gothic', 'pixel', 'neon', 'grimoire', 'slate']
-NAMES = {'gothic': 'Gothic Classic', 'pixel': 'Retro Pixel', 'neon': 'Arcade Neon', 'grimoire': 'Arcane Grimoire', 'slate': 'Modern Slate'}
+THEMES = ['gothic', 'pixel', 'neon', 'grimoire', 'slate', 'sticker']
+NAMES = {'gothic': 'Gothic Classic', 'pixel': 'Retro Pixel', 'neon': 'Arcade Neon', 'grimoire': 'Arcane Grimoire', 'slate': 'Modern Slate', 'sticker': 'Sticker Album'}
 HUES = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink']
 # (what, text, background): a name is a variable, '#...' a colour; 'text@0.8' is the text at 80% opacity (button <small>)
 PAIRS = [
@@ -23,9 +23,10 @@ PAIRS = [
 # the frame's own colours, where a theme draws the bars' buttons itself (themes.css)
 FRAME = {
     'grimoire': [('bar button', '#f3e2bf', '#6b4428'), ('bar button on', '#2a170c', '#d9a441'), ('name on the leather (lighter end)', '#f0c868', '#5a3620')],
+    'sticker': [('tab', '#2b2440', '#ffe48a'), ('heading on the yellow tape', '#2b2440', '#ffe48a')],
 }
 # a theme whose page has a CSS image over --bg: the darkest point of it, for dark text (grimoire's parchment)
-BG_SHADE = {'grimoire': [('#b08040', .22), ('#78501e', .13)]}
+BG_SHADE = {'grimoire': [('#b08040', .22), ('#78501e', .13)], 'sticker': [('#be5a82', .07)]}
 
 
 def parse():

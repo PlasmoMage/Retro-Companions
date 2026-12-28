@@ -1,6 +1,6 @@
 # MMBN Companion (Mega Man Battle Network)
 
-Part of [Retro Companions](../../README.md). Game pack: this folder. Also built into Mega Man Companion 0.12 ([downloads](../../downloads/README.md#mega-man-companion-version-012)), the Mega Man franchise app, with the same pages.
+Part of [Retro Companions](../../README.md). Game pack: this folder. Also built into Mega Man Companion 0.13 ([downloads](../../downloads/README.md#mega-man-companion-version-013)), the Mega Man franchise app, with the same pages.
 Its own app, MMBN Companion, is retired in favour of Mega Man Companion: [moving saves](../../downloads/README.md#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion).
 
 A companion for **every Mega Man Battle Network game on the GBA** (USA): BN1, BN2, BN3 White and Blue, BN4 Red Sun and
@@ -36,8 +36,11 @@ on its page is the save's own, read by `tests/pack_preview.js` with `PREVIEW_SCA
   load, so the lists match the game exactly and nothing of the game is copied into the app.
 - **FOLDER** (live), the Navi Terminal (pack 0.5): HP as a segmented bar, Zenny (and BugFrags from BN3 on), library
   totals, every folder you have as chip rows with an element icon and the code as a badge; tap a chip for its card
-  (damage, code, element, MB). Which Program Advances that folder can make (BN1, BN2). The card's picture box shows the
-  element icon; the chip pictures themselves are to be read from your ROM in a later version.
+  (damage, code, element, MB) and the chip's picture. Which Program Advances that folder can make (BN1, BN2).
+- **Chip pictures from your ROM (pack 0.6)**: the card in FOLDER and a tapped chip in LIBRARY show the chip's picture,
+  decoded by the page from the cartridge you load (each chip record points at its 4-bit tiles and 16-colour palette; the
+  page turns them into a small PNG), in all ten games. No picture is kept in the pack; if one can't be read, the
+  element icon shows instead. The screenshots here show that icon, not a picture.
 - **LIBRARY** (live): every library chip in the game's order, ticked from the game's own library, with the codes you own
   in bold and how many copies you have. BN3 to BN6 split Standard, Mega and Giga. MISSING ONLY shows what is left.
 - **NAVIS**: every Navi with its chips (V2, V3 ...; SP and DS in BN4/BN5, EX and SP in BN6), lit once in your library;

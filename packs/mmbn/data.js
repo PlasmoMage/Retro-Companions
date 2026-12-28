@@ -20,6 +20,11 @@ var MMBN = (function () {
   // BN4-BN6 records are 0x2C bytes: codes 0-3, element 4 (1 Fire, 2 Aqua, 3 Elec, 4 Wood), MB 6 (BN4) or 8 (BN5/6),
   // class 8 (BN4) or 7 (BN5/6: 0 standard, 1 mega, 2 giga, 3 secret, 4 program advance), kind 9 (bit 4: a Navi),
   // damage 0x1A, library number 0x1C.
+  // rom.pic: where each chip record points at its picture and palette, and the picture's size in 8x8 tiles. The picture is
+  // 4 bits a pixel, tiles left to right then top to bottom, uncompressed; the palette is 16 colours (BGR555). BN1:
+  // picture at +0x14, palette at +0x18; BN2/BN3: +0x18, +0x1C (64x56); BN4-BN6: +0x24, +0x28 (56x48). Variants of a
+  // chip (Cannon, HiCannon ...) may share one picture. Found by decoding the pointers in each record and looking at the
+  // result; the page decodes them from your ROM the same way, and no picture is kept in this pack.
   // rom.names: the chip-name text table (u16 offsets, then the strings); a second table for ids 256 and up follows it.
   // rom.pa: Program Advance tables. BN1: [address, chips per recipe]; byte pairs (id, code) then the result id, ended by 0xFF.
   // BN2: [address]; each recipe is u8 0x10/0x18, u8 count, u16 result, then count x (u16 id, u16 code); ended by 0xFF.
@@ -30,10 +35,11 @@ var MMBN = (function () {
   // block (BN4-BN6): the game finds its save block through a pointer table in work RAM, and BN4 moves that block about
   // while you play. The addresses above are where the block sits when the table's entry points at rec; the page reads the
   // entry and shifts them by the difference (all but the ones in fixed, which are outside the block).
+  var PIC1 = { gfx: 0x14, pal: 0x18, w: 8, h: 7 }, PIC23 = { gfx: 0x18, pal: 0x1C, w: 8, h: 7 }, PIC46 = { gfx: 0x24, pal: 0x28, w: 7, h: 6 };
   var GAMES = {
     1: {
       title: 'Mega Man Battle Network', short: 'BN1', gen: 1, text: TEXT1,
-      rom: { chips: 0x007D70, rec: 0x1C, count: 256, names: 0x69D57C, maxLib: 176, pa: [[0x7C828, 3], [0x7C974, 4], [0x7C9BC, 5]] },
+      rom: { chips: 0x007D70, rec: 0x1C, count: 256, names: 0x69D57C, maxLib: 176, pic: PIC1, pa: [[0x7C828, 3], [0x7C974, 4], [0x7C9BC, 5]] },
       ram: { folder: 0x81C0, folders: 1, fmt: 'bb', lib: 0x8020, pack: 0x84A0, packRec: 0x10, hp: 0x822C, maxHp: 0x822E, zenny: 0x8284 },
       tips: [
         'One folder of 30 chips. Up to five chips can be picked each turn if they share a code, are the same chip, or are * code.',
@@ -43,7 +49,7 @@ var MMBN = (function () {
     },
     2: {
       title: 'Mega Man Battle Network 2', short: 'BN2', gen: 2, text: TEXT2,
-      rom: { chips: 0x00E450, rec: 0x20, count: 320, names: 0x728570, maxLib: 266, pa: [[0xBD50], [0xC0A8]] },
+      rom: { chips: 0x00E450, rec: 0x20, count: 320, names: 0x728570, maxLib: 266, pic: PIC23, pa: [[0xBD50], [0xC0A8]] },
       ram: { folder: 0x8AB0, folders: 3, fmt: 'u16', lib: 0x8060, pack: 0x91B0, packRec: 0x12, hp: 0x8DE0, maxHp: 0x8DE2, zenny: 0x8E34 },
       tips: [
         'Fighting a lot in one way changes MegaMan\'s Style (Guts, Custom, Team, Shield), each with an element.',
@@ -53,13 +59,13 @@ var MMBN = (function () {
     },
     3: {
       title: 'Mega Man Battle Network 3 White', short: 'BN3 W', gen: 3, text: TEXT3,
-      rom: { chips: 0x011510, rec: 0x20, count: 384, names: 0x704A00, maxLib: 307 },
+      rom: { chips: 0x011510, rec: 0x20, count: 384, names: 0x704A00, maxLib: 307, pic: PIC23 },
       ram: { folder: 0x9410, folders: 3, fmt: 'u16', lib: 0x8330, pack: 0x9F60, packRec: 0x12, hp: 0x98A0, maxHp: 0x98A2, zenny: 0x98F4, frags: 0x98F8 },
       quests: true
     },
     4: {
       title: 'Mega Man Battle Network 3 Blue', short: 'BN3 B', gen: 3, text: TEXT3,
-      rom: { chips: 0x011510, rec: 0x20, count: 384, names: 0x7043EC, maxLib: 307 },
+      rom: { chips: 0x011510, rec: 0x20, count: 384, names: 0x7043EC, maxLib: 307, pic: PIC23 },
       ram: { folder: 0x9410, folders: 3, fmt: 'u16', lib: 0x8330, pack: 0x9F60, packRec: 0x12, hp: 0x98A0, maxHp: 0x98A2, zenny: 0x98F4, frags: 0x98F8 },
       quests: true
     },
@@ -73,7 +79,7 @@ var MMBN = (function () {
   function bn4(title, short, names) {
     return {
       title: title, short: short, gen: 4, text: TEXT4,
-      rom: { chips: 0x0197EC, rec: 0x2C, count: 390, names: names, maxLib: 330 },
+      rom: { chips: 0x0197EC, rec: 0x2C, count: 390, names: names, maxLib: 330, pic: PIC46 },
       ram: { folder: 0xA820, folders: 3, fmt: 'p9', lib: 0xA714, pack: 0xA8D8, packRec: 0x0C, hp: 0xA344, maxHp: 0xA346, zenny: 0xA398, frags: 0xA39C,
         block: { table: 0x11E70, entry: 16, rec: 0xA324 } }
     };
@@ -81,7 +87,7 @@ var MMBN = (function () {
   function bn5(title, short, chips, names) {
     return {
       title: title, short: short, gen: 5, text: TEXT5,
-      rom: { chips: chips, rec: 0x2C, count: 350, names: names, maxLib: 330 },
+      rom: { chips: chips, rec: 0x2C, count: 350, names: names, maxLib: 330, pic: PIC46 },
       ram: { folder: 0xADF4, folders: 3, fmt: 'p9', lib: 0xACC8, pack: 0xAEAC, packRec: 0x0C, hp: 0xD2E8, maxHp: 0xD2EA, zenny: 0xA99C, frags: 0xA9A0,
         block: { table: 0x12440, entry: 15, rec: 0xA940, fixed: ['hp', 'maxHp'] } }
     };
@@ -89,7 +95,7 @@ var MMBN = (function () {
   function bn6(title, short, names) {
     return {
       title: title, short: short, gen: 6, text: TEXT6,
-      rom: { chips: 0x021DA8, rec: 0x2C, count: 410, names: names, maxLib: 330 },
+      rom: { chips: 0x021DA8, rec: 0x2C, count: 410, names: names, maxLib: 330, pic: PIC46 },
       ram: { folder: 0xA178, folders: 3, fmt: 'p9', lib: 0xA04C, pack: 0xA230, packRec: 0x0C, hp: 0xC80C, maxHp: 0xC80E, zenny: 0x9BDC, frags: 0x9BE0,
         block: { table: 0x113B0, entry: 15, rec: 0x9B80, fixed: ['hp', 'maxHp'] } }
     };

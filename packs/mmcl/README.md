@@ -1,7 +1,7 @@
 # Mega Man Checklists (no ROM)
 
-Part of [Retro Companions](../../README.md). Game pack: this folder. Built into Mega Man Companion 0.12
-([downloads](../../downloads/README.md#mega-man-companion-version-012)), the Mega Man franchise app. It has no app of its own.
+Part of [Retro Companions](../../README.md). Game pack: this folder. Built into Mega Man Companion 0.13
+([downloads](../../downloads/README.md#mega-man-companion-version-013)), the Mega Man franchise app. It has no app of its own.
 
 Checklists for the Mega Man games the app doesn't play, for use beside a console or a PC: **Mega Man 9**, **10** and
 **11**, **Mega Man X7** and **X8**, and the two GameCube games, **Mega Man X: Command Mission** and **Mega Man Battle

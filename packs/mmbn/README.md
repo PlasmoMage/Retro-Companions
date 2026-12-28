@@ -1,6 +1,6 @@
 # MMBN Companion (Mega Man Battle Network)
 
-Part of [Retro Companions](../../README.md). Game pack: this folder. Also built into Mega Man Companion 0.14 ([downloads](../../downloads/README.md#mega-man-companion-version-014)), the Mega Man franchise app, with the same pages.
+Part of [Retro Companions](../../README.md). Game pack: this folder. Also built into Mega Man Companion 0.15 ([downloads](../../downloads/README.md#mega-man-companion-version-015)), the Mega Man franchise app, with the same pages.
 Its own app, MMBN Companion, is retired in favour of Mega Man Companion: [moving saves](../../downloads/README.md#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion).
 
 A companion for **every Mega Man Battle Network game on the GBA** (USA): BN1, BN2, BN3 White and Blue, BN4 Red Sun and
@@ -21,6 +21,9 @@ find their save data the same way.
   <img src="docs/screenshots/battle-network-6-cybeast-gregar.png" width="32%" alt="Mega Man Battle Network 6 Cybeast Gregar on the top screen, its FOLDER page on the bottom">
   <br>
   <img src="docs/screenshots/battle-network-3-blue.png" width="32%" alt="Mega Man Battle Network 3 Blue in a story scene on the top screen, its FOLDER page as the Navi Terminal (pack 0.5) on the bottom">
+  <img src="docs/screenshots/battle-network-2.png" width="32%" alt="Mega Man Battle Network 2 with MegaMan on the Net on the top screen, its MAP page with KotoSquare1 lit on the bottom">
+  <img src="docs/screenshots/battle-network-4-red-sun.png" width="32%" alt="Mega Man Battle Network 4 Red Sun with Lan in his room on the top screen, its MAP page with Lan's Room lit on the bottom">
+  <img src="docs/screenshots/battle-network-1-map.png" width="32%" alt="Mega Man Battle Network with MegaMan in Internet 16 on the top screen, its MAP page with Internet 16 lit on the bottom">
 </p>
 
 Battle Network 1, 3 White and 6 Cybeast Gregar on a two-screen handheld (top 1920x1080, bottom 1240x1080, as on a
@@ -29,6 +32,9 @@ moment's memory, so both screens agree. They are early in a new game; no progres
 composed on a computer by `tests/dual_screenshot.py` (pages by `tests/page_preview.js`), not photographed on a device.
 Battle Network 3 Blue (pack 0.5, Hunter Console theme) is the same kind of picture made from a finished save: every value
 on its page is the save's own, read by `tests/pack_preview.js` with `PREVIEW_SCALE=2` at 620x540.
+Battle Network 2 and 4 Red Sun (pack 0.7) show the MAP page from finished saves in the same way: the lit room is where the
+save put MegaMan (KotoSquare1, on the Net) and Lan (his room), and the game's own PET said the same at that moment.
+Battle Network (MAP, pack 0.7) is from the user's save, with MegaMan on the four big panels of Internet 16.
 
 ## What works now
 - One app for all ten games, recognised from the game code; each keeps its own saves and save states.
@@ -45,6 +51,14 @@ on its page is the save's own, read by `tests/pack_preview.js` with `PREVIEW_SCA
   in bold and how many copies you have. BN3 to BN6 split Standard, Mega and Giga. MISSING ONLY shows what is left.
 - **NAVIS**: every Navi with its chips (V2, V3 ...; SP and DS in BN4/BN5, EX and SP in BN6), lit once in your library;
   element and weakness hidden until you ask.
+- **MAP** (live, pack 0.7), BN2 to BN6: the game's own areas and rooms, with the place names read from your ROM (the
+  names the PET or pause menu shows), split into the real world and the Net. The area you are in comes first with your
+  room lit, and the marker moves as you play. It is a schematic: areas and rooms in the game's own order, not yet a
+  drawn map with the paths between them. BN1 names no places itself: its MAP page has the Net only, with the names and
+  numbers of the maps by Mega Boy on Dr. Cossack's Lab (interordi.com/mega_man_pc, used with the user's go-ahead):
+  Internet 1 to 16 (with which Internet areas each one leads to), Oven, School, WaterWorks, Traffic Light, Power Plant
+  and WWW Server. Each was matched to the game's own area and room numbers with `tests/probe.c`; no picture or text of
+  those maps is in the pack.
 - **LOG** (was GUIDE): every Program Advance recipe read from the ROM (BN1, BN2); BN3's mystery data (blue and purple), jobs and
   other one-time rewards, ticked live from your save; tips.
 - From the base app: 8 save-state slots, fast-forward, screen filters, RetroAchievements (softcore), button mapping.
@@ -52,5 +66,6 @@ on its page is the save's own, read by `tests/pack_preview.js` with `PREVIEW_SCA
 - Build: `PACK=mmbn tools/build_apk.sh` (signed with `tools/mmbncompanion.keystore`, kept out of git).
 
 ## Planned
-- Program Advance recipes for BN3 to BN6, Navi Customizer programs, styles and souls, the current area in the top bar,
-  and chip locations.
+- Program Advance recipes for BN3 to BN6, Navi Customizer programs, styles and souls, and chip locations.
+- MAP: the paths between areas and a drawn map from the game's own map data; names for BN1's real world and its small
+  computers (homepages and the like), which the maps above leave out.

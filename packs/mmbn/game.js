@@ -4,7 +4,7 @@
 // Chip names, codes, damage and Program Advance recipes are read from the ROM you load, so nothing of the game is copied here.
 'use strict';
 var S = window.SHELL, esc = S.esc, mem = S.mem, store = S.store;
-var G = null, gid = 0, chips = null, pas = null, live = null, romTried = 0, packAll = null;
+var G = null, gid = 0, chips = null, pas = null, live = null, romTried = 0, packAll = null, map = null, mapSide = null;
 var showWeak = store('bn-showweak') === '1', libClass = 'std', missingOnly = false, openChip = -1;
 var CODES = MMBN.CODES, ELEMENTS = MMBN.ELEMENTS;
 
@@ -158,6 +158,111 @@ function ensureRom() {                                       // the ROM may stil
   try { chips = readChips(); pas = chips ? readPAs() : null; } catch (e) { chips = null; }
   return !!chips;
 }
+// ---------------------------------------------------------------- the map: the game's own areas and rooms, from your ROM
+// Each area (0x00-0x7F the real world, 0x80 up the Net) has rooms; a room's name is in the game's place-name table, and
+// data.js (rom.map) says how the game picks the name for an area and a room. Rooms with the same name next to each other
+// are one stop on the map.
+function placeName(b, p, M) {
+  var T = G.text, P = M.text, s = '', end = T.term || 0xE7;
+  for (var n = 0; n < 40 && p < b.length && b[p] !== end; n++, p++) {
+    var c = b[p];
+    if (P.skip.indexOf(c) >= 0) continue;
+    if (c === 0) s += ' ';
+    else if (c >= T.d0 && c < T.d0 + 10) s += String.fromCharCode(48 + c - T.d0);
+    else if (c >= T.A && c < T.A + 26) s += String.fromCharCode(65 + c - T.A);
+    else if (c >= T.a && c < T.a + 26) s += String.fromCharCode(97 + c - T.a);
+    else if (P.glyph[c] !== undefined) s += P.glyph[c];
+    else return null;                                         // a test string, or not a name
+  }
+  s = s.replace(/^\s+|\s+$/g, '');
+  return /[A-Za-z]/.test(s) ? s : null;
+}
+function readMap() {                                          // [{ id: area byte, net: bool, stops: [{ name, rooms: [room bytes] }] }]
+  var M = G.rom.map, nb = romBytes(M.names, 0x3000);
+  if (!M || !nb) return null;
+  var count = u16(nb, 0) >> 1, names = [];
+  function nm(i) { if (i >= count) return null; if (names[i] === undefined) names[i] = placeName(nb, u16(nb, 2 * i), M); return names[i]; }
+  var areas = [], total = M.nreal + M.nnet, a, k, idx;
+  var tab = M.kind === 'ptr' ? romBytes(M.ptr, 4 * total) : M.kind === 'grid' ? null : [romBytes(M.real, M.nreal), romBytes(M.net, M.nnet)];
+  for (a = 0; a < total; a++) {
+    var net = a >= M.nreal, id = net ? 0x80 + a - M.nreal : a, rooms = [];
+    if (M.kind === 'grid') {
+      var row = romBytes((net ? M.net : M.real) + 16 * (net ? a - M.nreal : a), 16) || [];
+      for (k = 0; k < 16; k++) if (row[k]) rooms.push([k, row[k]]);
+    } else if (M.kind === 'base') {
+      var t = tab[net ? 1 : 0], j = net ? a - M.nreal : a;
+      if (!t) return null;
+      var b0 = t[j], b1 = j + 1 < t.length ? t[j + 1] : !net && tab[1] ? tab[1][0] : b0 + 32;
+      for (k = 0; k < Math.min(32, b1 - b0); k++) { if (!nm(b0 + k)) break; rooms.push([k, b0 + k]); }
+    } else {
+      if (!tab) return null;
+      var pa = u32(tab, 4 * a) - 0x08000000, rb = pa >= 0 && pa < 0x2000000 ? romBytes(pa, 16) : null;
+      for (k = 0; rb && k < 16; k++) if (rb[k] !== 0xFF) rooms.push([k, rb[k]]);
+    }
+    var stops = [];
+    rooms.forEach(function (r) {
+      var n = nm(r[1]), last = stops[stops.length - 1];
+      if (!n) return;
+      if (last && last.name === n) last.rooms.push(r[0]); else stops.push({ name: n, rooms: [r[0]] });
+    });
+    if (stops.length) areas.push({ id: id, net: net, stops: stops });
+  }
+  return areas.length ? areas : null;
+}
+function handMap() {                                          // BN1: the Net areas written in data.js
+  return G.net.map(function (A) {
+    var stops = [];
+    for (var k = 0; k < A.rooms; k++) {
+      var no = k + 1, to = (A.links || []).filter(function (l) { return l[0] === no || l[1] === no; })
+        .map(function (l) { return A.name + ' ' + (l[0] === no ? l[1] : l[0]); });
+      if (A.town && A.town[no]) to.unshift(A.town[no]);
+      stops.push({ name: A.name + ' ' + no, rooms: [k], to: to });
+    }
+    return { id: A.id, net: true, stops: stops, title: A.name };
+  });
+}
+function ensureMap() {
+  if (!map && G.net) map = handMap();
+  if (!map && G.rom.map && ensureRom()) { try { map = readMap(); } catch (e) { map = null; } }
+  return map;
+}
+function hereOf(L) {                                          // { area, stop } where MegaMan (or Lan) is now, or null
+  if (!L || !L.place || !map) return null;
+  for (var i = 0; i < map.length; i++) if (map[i].id === L.place[0]) {
+    var st = map[i].stops.filter(function (s) { return s.rooms.indexOf(L.place[1]) >= 0; })[0];
+    return st ? { area: map[i], stop: st } : null;
+  }
+  return null;
+}
+function areaCard(A, here, big) {
+  var h = '<div class="narea' + (here && here.area === A ? ' here' : '') + (big ? ' big' : '') + '"><div class="nahead"><b>' + esc(A.title || A.stops[0].name) + '</b><small>' +
+    (A.net ? 'NET ' : 'AREA ') + ('0' + A.id.toString(16).toUpperCase()).slice(-2) + '</small></div><div class="nrooms">';
+  A.stops.forEach(function (s) {
+    var on = here && here.stop === s;
+    h += '<span class="nroom' + (on ? ' on' : '') + '">' + (on ? '<i>▶</i>' : '') + esc(s.name) + (s.rooms.length > 1 ? ' <small>×' + s.rooms.length + '</small>' : '') + '</span>';
+  });
+  h += '</div>';
+  if (big && here && here.stop.to && here.stop.to.length) h += '<div class="dim">Leads to ' + here.stop.to.map(esc).join(', ') + '</div>';
+  return h + '</div>';
+}
+function mapHtml() {
+  if (!G.rom.map && !G.net) return '<div class="dim">' + esc(G.short) + ' shows no place names on its own screens, so there is no map for it yet.</div>';
+  if (!ensureMap()) return '<div class="dim">Reading the places from the ROM…</div>';
+  var here = live && live.valid ? hereOf(live) : null, net = mapSide !== null ? mapSide : here ? here.area.net : false;
+  var h = '<div class="ntop"><b>NAVI MAP</b><span>' + (here ? esc(here.stop.name) : live && live.valid ? (G.net && live.place && !(live.place[0] & 0x80) ? 'Real world' : 'On the move') : 'No save loaded') + '</span></div>';
+  if (here) h += '<div class="nyou"><small>YOU ARE HERE</small>' + areaCard(here.area, here, true) + '</div>';
+  h += '<div class="row"><button data-side="0"' + (!net ? ' class="on"' : '') + '>REAL WORLD</button><button data-side="1"' + (net ? ' class="on"' : '') + '>THE NET</button></div>';
+  if (!here && live && live.valid && live.place) h += '<div class="dim">' + (live.place[0] & 0x80 ? 'The Net' : 'The real world') + ', area ' + hex2(live.place[0]) + ' room ' + hex2(live.place[1]) + '</div>';
+  h += '<div class="nmap">';
+  map.forEach(function (A) { if (A.net === net) h += areaCard(A, here); });
+  if (G.net) return h + '</div>' + (net ? '' : '<div class="dim">' + esc(G.short) + '\'s towns and buildings have no names on its screens, and are not named here yet.</div>') +
+    '<div class="dim">The Net areas by the names and numbers of the maps by Mega Boy (Dr. Cossack\'s Lab), matched to the game\'s own area numbers. The marker follows you as you play.</div>';
+  h += '</div><div class="dim">Areas and rooms as the game numbers them, with the names read from your ROM. Rooms of one name in a row are one stop (×2 …). ' +
+    'The marker follows you as you play. Which area leads to which is not drawn yet.</div>';
+  return h;
+}
+
+function hex2(n) { return ('0' + n.toString(16).toUpperCase()).slice(-2); }
 function chipName(id) { var c = chips && chips[id]; return c ? c.name : '#' + id; }
 
 // ---------------------------------------------------------------- reading the game's memory
@@ -177,6 +282,7 @@ function readLive() {
   if (st.length < 4) return null;
   var L = { R: R, hp: u16(st, 0), maxHp: u16(st, 2), zenny: (z[0] | z[1] << 8 | z[2] << 16) + z[3] * 16777216 };
   if (R.frags) { var f = mem(R.frags, 2); L.frags = u16(f, 0); }
+  if (R.place) { var pl = mem(R.place, 2); if (pl.length === 2) L.place = [pl[0], pl[1]]; }
   L.lib = mem(R.lib, 0x40);
   var step = R.fmt === 'u16' ? 0x78 : 0x3C, fb = mem(R.folder, step * R.folders);
   L.folders = [];
@@ -377,14 +483,14 @@ function guideHtml() {
 
 window.PACK = {
   name: 'MMBN Companion',
-  pages: [{ id: 'fold', label: 'FOLDER', short: 'FLDR' }, { id: 'lib', label: 'LIBRARY', short: 'LIB' }, { id: 'navi', label: 'NAVIS' }, { id: 'guide', label: 'LOG' }],
+  pages: [{ id: 'fold', label: 'FOLDER', short: 'FLDR' }, { id: 'lib', label: 'LIBRARY', short: 'LIB' }, { id: 'navi', label: 'NAVIS' }, { id: 'map', label: 'MAP' }, { id: 'guide', label: 'LOG' }],
   cover: {
     norom: 'Choose your Mega Man Battle Network ROM (BN1 to BN6, any version; GBA, USA) to begin.',
     badrom: 'That file is not a Mega Man Battle Network game for the GBA (USA).'
   },
   disclaimer: 'Fan-made and not affiliated with Capcom or Nintendo. No game files are included: you use your own.',
   setGame: function (g) {
-    G = MMBN.GAMES[g] || null; gid = g; chips = null; pics = {}; pas = null; live = null; romTried = 0; packAll = null; openChip = -1; libClass = 'std';
+    G = MMBN.GAMES[g] || null; gid = g; chips = null; pics = {}; pas = null; live = null; romTried = 0; packAll = null; openChip = -1; libClass = 'std'; map = null; mapSide = null;
     return G ? { title: G.title, short: G.short } : null;
   },
   update: function () {
@@ -393,7 +499,7 @@ window.PACK = {
     live = readLive();
     return live && live.valid ? 'HP ' + live.hp + '/' + live.maxHp : '';
   },
-  html: function (p) { return !G ? '' : p === 'fold' ? folderHtml() : p === 'lib' ? libHtml() : p === 'navi' ? navisHtml() : p === 'guide' ? guideHtml() : ''; },
+  html: function (p) { return !G ? '' : p === 'fold' ? folderHtml() : p === 'lib' ? libHtml() : p === 'navi' ? navisHtml() : p === 'map' ? mapHtml() : p === 'guide' ? guideHtml() : ''; },
   click: function (p, e) {
     var t = e.target;
     if (p === 'fold') {
@@ -408,6 +514,7 @@ window.PACK = {
       var c = t.closest('[data-chip]');
       if (c) { var k = +c.getAttribute('data-chip'); openChip = openChip === k ? -1 : k; return true; }
     }
+    if (p === 'map') { var sd = t.closest('[data-side]'); if (sd) { mapSide = sd.getAttribute('data-side') === '1'; return true; } return false; }
     if (p === 'navi' && t.id === 'showweak') { showWeak = !showWeak; store('bn-showweak', showWeak ? '1' : '0'); return true; }
     return false;
   }

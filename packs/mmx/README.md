@@ -1,6 +1,6 @@
 # Mega Man X Companion
 
-Part of [Retro Companions](../../README.md). Game pack: this folder; build with `PACK=mmx tools/build_apk.sh`. Also built into Mega Man Companion 0.14 ([downloads](../../downloads/README.md#mega-man-companion-version-014)), the Mega Man franchise app, with the same pages.
+Part of [Retro Companions](../../README.md). Game pack: this folder; build with `PACK=mmx tools/build_apk.sh`. Also built into Mega Man Companion 0.15 ([downloads](../../downloads/README.md#mega-man-companion-version-015)), the Mega Man franchise app, with the same pages.
 Its own app, MMX Companion, is retired in favour of Mega Man Companion: [moving saves](../../downloads/README.md#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion).
 
 A companion for **Mega Man X, X2 and X3** (SNES, USA), from pack 1.5 **Mega Man X4, X5 and X6** (PS1, USA) and, from

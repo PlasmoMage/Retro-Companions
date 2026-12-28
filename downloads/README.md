@@ -6,7 +6,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Companion | Folder | Latest |
 |---|---|---|
 | Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
-| Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.14.apk](mega-man/Mega-Man-Companion-0.14.apk) |
+| Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.15.apk](mega-man/Mega-Man-Companion-0.15.apk) |
 | Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.1.apk](castlevania-companion/Castlevania-Companion-0.1.apk) |
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
 | Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.9.apk](final-fantasy-companion/Final-Fantasy-Companion-0.9.apk) |
@@ -485,6 +485,27 @@ emulator here plays. Android 7.0 or newer, arm64. Installs next to CV Companion,
 
 SHA-256 of Castlevania-Companion-0.1.apk: `2b46ca8ff73723e321a5b1bce1f7fc11c7c491db680e8a6a4c1c5b3e4a948977`
 (signing certificate SHA-256: `3193d34eb272581a04578364a591bb7c4cdbad9e600d5fd5f27f7967b19cb92a`)
+
+## Mega Man Companion: version 0.15
+**A map for Battle Network.** The [mmbn pack](../packs/mmbn/README.md) 0.7 adds a MAP page for BN2 to BN6 (every
+version): the game's own areas and rooms, split into the real world and the Net, with the place names read from the ROM
+you load (the names the PET shows). The area you are in comes first with your room lit, and the marker moves as you play.
+It is a schematic for now: the areas and rooms in the game's own order, not yet a drawn map with the paths between them.
+BN1 names no places on its own screens, so its MAP page has the Net only, named and numbered as in the maps by Mega Boy
+(Dr. Cossack's Lab): Internet 1 to 16 with where each leads, Oven, School, WaterWorks, Traffic Light, Power Plant and
+WWW Server.
+
+**Zero 2 to 4: where Zero is.** The [mmz pack](../packs/mmz/README.md) 0.4 shows the area Zero is in (or that he is at
+the base or the caravan) on the STATUS page, with the area's mission and boss in Zero 3 and 4, and every area in the
+game's mission order with the current one lit. The names are read from the ROM you load.
+
+Installs over 0.1 to 0.14 (same signing key) and keeps your ROM folder, saves and save states.
+
+- Everything from 0.14 unchanged.
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Mega-Man-Companion-0.15.apk: `84dc813c7a41e5db69c027c01fc2bd400f4f89325c2f25a22d414563d5b8a6f5`
+(signing certificate SHA-256: `406d75d08b36487903688ead62585f47daefaafb5987d7e44aeef833e1b04ad5`)
 
 ## Mega Man Companion: version 0.14
 **Zero's current mission and the ZX models you own.** In Mega Man Zero ([mmz pack](../packs/mmz/README.md) 0.3) the

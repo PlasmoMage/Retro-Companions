@@ -1,5 +1,5 @@
 (function () {
-// The Mega Man Zero pack (Mega Man Zero 1-4, GBA, USA): the STATUS and GEAR pages. GPL-3.0-or-later.
+// The Mega Man Zero pack (Mega Man Zero 1-4, GBA, USA): the Resistance docket: STATUS and LOADOUT. GPL-3.0-or-later.
 // What each game keeps where is in data.js (MMZ); the shell (assets/shell.js) does everything else; see docs/TEMPLATE.md.
 'use strict';
 var S = window.SHELL, esc = S.esc, mem = S.mem;
@@ -57,7 +57,6 @@ function readLive() {
   return L;
 }
 
-function meter(cur, max) { var pct = max ? Math.max(0, Math.min(100, Math.round(cur * 100 / max))) : 0; return '<i class="meter"><b style="width:' + pct + '%"></b></i>'; }
 function clock(f) {
   var s = Math.floor(f / 60), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
   return h + ':' + (m < 10 ? '0' : '') + m + '\'' + (s % 60 < 10 ? '0' : '') + s % 60;
@@ -65,36 +64,46 @@ function clock(f) {
 function rank(v) { return MMZ.RANKS[v] || '?'; }
 function stars(n, max) { var s = ''; for (var i = 0; i < max; i++) s += i < n ? '\u2605' : '\u2606'; return s; }
 
-// ---------------------------------------------------------------- STATUS
+// ---------------------------------------------------------------- the docket's parts
+function bar(cur, max, cls) {
+  var n = 16, on = max ? Math.round(Math.max(0, Math.min(cur, max)) * n / max) : 0, h = '<i class="sbbar' + (cls ? ' ' + cls : '') + '">';
+  for (var i = 0; i < n; i++) h += '<b' + (i < on ? ' class="on"' : '') + '></b>';
+  return h + '</i>';
+}
+function head(L) {
+  return '<div class="zdhead"><div class="zdtag"><b>ZERO</b><span>GBA</span></div><div class="zdfig"><small>LIFE</small><b>' + L.life + (L.maxLife ? ' / ' + L.maxLife : '') + '</b></div>' +
+    '<div class="zdfig"><small>RANK</small><b class="zdrank">' + rank(L.rank) + '</b></div></div>';
+}
+
+// ---------------------------------------------------------------- STATUS: the Resistance docket
 function statusHtml() {
   var L = live, h = '';
   if (!L) return '<div class="dim">Waiting for the game...</div>';
   var max = L.maxLife || 32;
-  h += '<div class="card"><div class="top"><b>Life ' + L.life + (L.maxLife ? ' / ' + L.maxLife : '') + '</b><span>Zero \u00d7' + L.lives + '</span></div>' +
-    meter(L.life, max) + '</div>';
-  h += '<div class="zstats">' +
-    '<div><em>Level</em><b class="rank">' + rank(L.rank) + '</b></div>' +
-    '<div><em>E-Crystals</em><b>' + L.crystals + '</b></div>' +
-    '<div><em>Play time</em><b>' + clock(L.time) + '</b></div></div>';
-  h += '<h3>Sub Tanks</h3>';
+  h += head(L) + '<div class="zdock"><small class="zdlabel">RESISTANCE DOCKET</small><div class="zdtitle">' + esc(G.title) + '</div>' + bar(L.life, max, 'life') +
+    '<div class="zdgrid"><div><small>LIVES</small><b>×' + L.lives + '</b></div><div><small>E-CRYSTALS</small><b>' + L.crystals + '</b></div>' +
+    '<div><small>PLAY TIME</small><b>' + clock(L.time) + '</b></div></div></div>';
   var got = L.tanks.filter(function (t) { return t !== -2; }).length;
-  if (!got) h += '<div class="dim">None found yet.</div>';
-  else h += L.tanks.map(function (t, i) {
-    if (t === -2) return '<div class="wrow off"><span>Sub Tank ' + (i + 1) + '</span><em>not yet</em></div>';
-    return '<div class="wrow"><span>Sub Tank ' + (i + 1) + '</span>' + meter(t, 32) + '</div>';
-  }).join('');
-  return h;
+  if (G.ram.tanks !== undefined) {
+    h += '<div class="zdock"><small class="zdlabel">SUB TANKS ' + got + ' / 4</small>';
+    h += got ? L.tanks.map(function (t, i) {
+      return '<div class="zdtank' + (t === -2 ? ' off' : '') + '"><i>' + (i + 1) + '</i>' + (t === -2 ? '<em>not yet</em>' : bar(t, 32) + '<span>' + t + ' / 32</span>') + '</div>';
+    }).join('') : '<div class="dim">None found yet.</div>';
+    h += '</div>';
+  }
+  return h + '<div class="dim">The mission list and map come once this game\'s mission number is mapped.</div>';
 }
 
 // ---------------------------------------------------------------- GEAR
 function gearHtml() {
   var L = live, h = '';
   if (!L) return '<div class="dim">Waiting for the game...</div>';
+  h += head(L);
   if (L.weapons) {
     h += '<h3>Weapons</h3>';
     h += L.weapons.map(function (w, i) {
       var name = G.weapons[i][0];
-      return '<div class="wrow' + (w.own ? '' : ' off') + '"><span>' + esc(name) + '</span><em>' +
+      return '<div class="wrow zdw' + (w.own ? '' : ' off') + '"><span>' + esc(name) + '</span><em>' +
         (w.own ? '<span class="stars" title="Level ' + w.lv + ' of ' + G.weapons[i][1] + '">' + stars(w.lv, G.weapons[i][1]) + '</span> Lv ' + w.lv : 'not yet') + '</em></div>';
     }).join('');
   }
@@ -129,7 +138,7 @@ function gearHtml() {
 
 window.PACK = {
   name: 'Mega Man Zero',
-  pages: [{ id: 'status', label: 'STATUS', short: 'ZERO', icon: 'status' }, { id: 'equip', label: 'GEAR', icon: 'items' }],
+  pages: [{ id: 'status', label: 'STATUS', short: 'ZERO', icon: 'status' }, { id: 'equip', label: 'LOADOUT', short: 'GEAR', icon: 'items' }],
   cover: {
     norom: 'Choose your Mega Man Zero ROM (GBA, USA: Zero, Zero 2, Zero 3 or Zero 4) to begin.',
     badrom: 'That file is not one of the Mega Man Zero games this page knows (GBA, USA: Zero 1-4).'

@@ -91,3 +91,28 @@
 .zstats b.rank { color: var(--yellow); }
 .stars { color: var(--yellow); letter-spacing: 1px; }
 .pill.used { text-decoration: line-through; color: var(--dim); }
+/* The Resistance docket: Zero's pages in red and black, slanted headers, a rank badge. Under other themes the red is the
+   theme's --red. */
+.zdhead{display:flex;align-items:stretch;gap:6px;margin-bottom:8px}
+.zdtag{display:flex;flex-direction:column;justify-content:center;padding:4px 18px 4px 10px;background:var(--red);color:var(--on-hue);
+  clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.zdtag b{font-family:var(--hfont);font-style:italic;font-size:20px;line-height:1}
+.zdtag span{font-size:11px;letter-spacing:.1em}
+.zdfig{display:flex;flex-direction:column;justify-content:center;padding:2px 14px;border:2px solid var(--line);background:var(--panel);
+  clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.zdfig small,.zdlabel,.zdgrid small{font-family:var(--hfont);font-style:italic;font-size:11px;letter-spacing:.12em;color:var(--dim)}
+.zdfig b{font-family:var(--hfont);font-style:italic;font-size:18px}
+.zdfig .zdrank{color:var(--yellow);font-size:22px}
+.zdock{border:2px solid var(--line);border-left:6px solid var(--red);background:var(--panel);padding:8px 10px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px}
+.zdtitle{font-family:var(--hfont);font-style:italic;font-size:22px;text-transform:uppercase;line-height:1.1}
+.zdtitle::before{content:"";display:inline-block;width:6px;height:.9em;margin-right:8px;background:var(--red);vertical-align:-.1em}
+.zdgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.zdgrid div{border-top:1px solid var(--line);padding-top:4px}
+.zdgrid b{display:block;font-family:var(--hfont);font-size:17px}
+.zdtank{display:flex;align-items:center;gap:8px}
+.zdtank>i:first-child{font-style:normal;font-family:var(--hfont);width:20px;text-align:center;border:2px solid var(--red);color:var(--red)}
+.zdtank span{font-size:12px;color:var(--dim);white-space:nowrap}
+.zdtank em{font-size:12px;color:var(--mute)}
+.zdtank.off{opacity:.6}
+.sbbar.life b.on{background:var(--yellow)}
+.zdw span::before{content:"";display:inline-block;width:5px;height:.9em;margin-right:8px;background:var(--red);transform:skewX(-15deg);vertical-align:-.1em}

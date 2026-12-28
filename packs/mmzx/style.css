@@ -89,3 +89,46 @@
 .zstats em { display: block; font-style: normal; color: var(--dim); font-size: 0.8em; }
 .zstats b { color: var(--accent); font-size: 1.15em; }
 .zstats b.model { color: var(--yellow); }
+/* The Resistance docket (as packs/mmz): Zero's pages in red and black, slanted headers, a rank badge. Under other themes the red is the
+   theme's --red. */
+.zdhead{display:flex;align-items:stretch;gap:6px;margin-bottom:8px}
+.zdtag{display:flex;flex-direction:column;justify-content:center;padding:4px 18px 4px 10px;background:var(--red);color:var(--on-hue);
+  clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.zdtag b{font-family:var(--hfont);font-style:italic;font-size:20px;line-height:1}
+.zdtag span{font-size:11px;letter-spacing:.1em}
+.zdfig{display:flex;flex-direction:column;justify-content:center;padding:2px 14px;border:2px solid var(--line);background:var(--panel);
+  clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.zdfig small,.zdlabel,.zdgrid small{font-family:var(--hfont);font-style:italic;font-size:11px;letter-spacing:.12em;color:var(--dim)}
+.zdfig b{font-family:var(--hfont);font-style:italic;font-size:18px}
+.zdfig .zdrank{color:var(--yellow);font-size:22px}
+.zdock{border:2px solid var(--line);border-left:6px solid var(--red);background:var(--panel);padding:8px 10px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px}
+.zdtitle{font-family:var(--hfont);font-style:italic;font-size:22px;text-transform:uppercase;line-height:1.1}
+.zdtitle::before{content:"";display:inline-block;width:6px;height:.9em;margin-right:8px;background:var(--red);vertical-align:-.1em}
+.zdgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.zdgrid div{border-top:1px solid var(--line);padding-top:4px}
+.zdgrid b{display:block;font-family:var(--hfont);font-size:17px}
+.zdtank{display:flex;align-items:center;gap:8px}
+.zdtank>i:first-child{font-style:normal;font-family:var(--hfont);width:20px;text-align:center;border:2px solid var(--red);color:var(--red)}
+.zdtank span{font-size:12px;color:var(--dim);white-space:nowrap}
+.zdtank em{font-size:12px;color:var(--mute)}
+.zdtank.off{opacity:.6}
+.sbbar.life b.on{background:var(--yellow)}
+.zdw span::before{content:"";display:inline-block;width:5px;height:.9em;margin-right:8px;background:var(--red);transform:skewX(-15deg);vertical-align:-.1em}
+/* ZX: violet and teal (the theme's --purple and --green), a two-part emblem drawn in CSS */
+.zdtag.zx{background:var(--purple)}
+.zdock.zx{border-left-color:var(--purple)}
+.zxwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin-bottom:8px}
+.zxemblem{position:relative;width:110px;height:110px}
+.zxemblem i{position:absolute;top:8px;width:52px;height:94px;background:var(--purple);opacity:.35;clip-path:polygon(100% 0,100% 30%,55% 50%,100% 70%,100% 100%,0 75%,0 25%)}
+.zxemblem i+i{left:56px;background:var(--green);clip-path:polygon(0 0,100% 25%,100% 75%,0 100%,0 70%,45% 50%,0 30%)}
+.zxemblem i:first-child{left:2px}
+.zxemblem.on i{opacity:1}
+.zxlist{display:flex;flex-direction:column;gap:4px;min-width:0}
+.zxmodel{display:flex;align-items:center;gap:8px;padding:5px 10px;border:2px solid var(--line);background:var(--panel);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.zxmodel i{width:12px;height:12px;border:2px solid var(--purple)}
+.zxmodel.on{background:var(--green);color:var(--on-hue);border-color:var(--green)}
+.zxmodel.on i{background:var(--on-hue);border-color:var(--on-hue)}
+.zxmodel em{margin-left:auto;font-size:11px}
+.zxmodel span{font-family:var(--hfont);font-style:italic}
+.zdock.zx .zdtitle::before{background:var(--purple)}
+.zdock.zx .zdtank>i:first-child{border-color:var(--purple);color:var(--purple)}

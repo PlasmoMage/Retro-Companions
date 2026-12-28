@@ -15,6 +15,9 @@ window.MMZX = {
         model: 0x14FC75                                       // the form the pause screen draws: value >> 1 indexes MODELS
       },
       models: ['Model X', 'Model ZX', 'Model HX', 'Model FX', 'Model LX', 'Model PX', 'Model OX'],
+      // what each form fights with and can do, written by hand (BIOMETAL page)
+      kit: [['Buster'], ['Buster', 'Saber'], ['Twin sabers', 'Air dash', 'Hover'], ['Twin knuckle busters', 'Ground fire'],
+        ['Halberd', 'Swimming'], ['Shuriken', 'Hiding', 'Scanning'], ['Saber', 'Buster']],
       human: 0x10,                                            // no biometal: Vent or Aile
       notYet: 'Which biometals you own, their levels, the chosen hero (Vent or Aile), missions and secret disks.'
     },
@@ -24,6 +27,8 @@ window.MMZX = {
         life: 0x169D1A, maxLife: 0x169DEE,
         lives: 0x169DE4, crystals: 0x169DE8, time: 0x178F00
       },
+      models: ['Model A'],
+      kit: [['Homing shot', 'A-trans into bosses you beat']],
       notYet: 'Sub Tanks, the form in use and the forms you own (A-trans), the chosen hero (Grey or Ashe), missions and medals.'
     }
   }

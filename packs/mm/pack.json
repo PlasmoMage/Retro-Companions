@@ -3,7 +3,7 @@
   "name": "Mega Man Companion",
   "about": "Mega Man 1-6 (NES, USA), Mega Man I-V (Game Boy, USA), Mega Man 7 (SNES, USA), Mega Man & Bass (GBA, USA), Mega Man 8 (PS1, USA) and Mega Man Powered Up (PSP, USA), read live from the game: life, lives, tanks, weapons and energy, bosses beaten, boss health (NES), bolts (7, Mega Man & Bass, 8), P-chips (IV, V), RUSH letters (7); Powered Up: life and lives read live, bosses ticked by hand; MAP and HELP.",
   "appId": "com.plasmomage.mmnescompanion",
-  "version": "0.7",
+  "version": "0.8",
   "keystore": "mmnescompanion",
   "agent": "MMNESCompanion",
   "filePrefix": "n",

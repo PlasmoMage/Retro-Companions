@@ -174,8 +174,8 @@ html[data-theme=hunter],[data-theme=hunter] body{background-size:24px 24px}
   box-shadow:0 2px 10px rgba(43,196,245,.35)}
 [data-theme=hunter] #top b,[data-theme=hunter] #cover h1{font-style:italic;letter-spacing:.03em;text-transform:uppercase}
 [data-theme=hunter] nav{background:var(--bar);border-top:2px solid var(--bar-line);box-shadow:0 -2px 10px rgba(43,196,245,.35);gap:2px}
-[data-theme=hunter] nav button{font-style:italic;text-transform:uppercase;letter-spacing:.04em;border:2px solid #2a7fb0;background:#0d2238;
-  clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);padding-left:12px;padding-right:12px;white-space:nowrap}
+[data-theme=hunter] nav button{font-style:italic;text-transform:uppercase;font-size:13px;border:2px solid #2a7fb0;background:#0d2238;
+  clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);padding-left:6px;padding-right:6px;white-space:nowrap}
 [data-theme=hunter] nav button.on{background:linear-gradient(#ffd24d,#f0a800);color:#08131f;border-color:#ffe48a}
 [data-theme=hunter] .card{border:2px solid var(--line);border-radius:0;box-shadow:inset 0 0 14px rgba(43,196,245,.12);
   clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}

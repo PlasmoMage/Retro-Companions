@@ -3,7 +3,51 @@
 // What each game keeps where is in data.js (MMZ); the shell (assets/shell.js) does everything else; see docs/TEMPLATE.md.
 'use strict';
 var S = window.SHELL, esc = S.esc, mem = S.mem;
-var G = null, live = null;
+var G = null, live = null, areas = null;
+
+// ---------------------------------------------------------------- area names, decoded from your ROM (Zero 2-4)
+// The games' text code: 0 space, 0x01-0x0A digits, 0x0B-0x24 A-Z, 0x25-0x3E a-z, a few marks, 0xFC a new line and 0xFF
+// the end of a string. Bytes the page does not know (colour codes and the like) are left out.
+var MARK = { 0xD0: '\'', 0xD6: '-', 0xD9: ':', 0xDD: '?', 0xE2: '.', 0xE3: ':', 0xE5: '.' };
+function romBytes(off, len) { var r = S.rom ? S.rom(off, len) : null; return r && r.length >= len ? r : null; }
+// count strings from off, each as its lines
+function zStrings(off, count) {
+  var b = romBytes(off, 0x1000), out = [], line = '', lines = [], i = 0;
+  if (!b) return null;
+  while (out.length < count && i < b.length) {
+    var c = b[i++];
+    if (c === 0xFF || c === 0xFC) { lines.push(line.trim()); line = ''; if (c === 0xFF) { out.push(lines); lines = []; } }
+    else if (c === 0) line += ' ';
+    else if (c <= 0x0A) line += String.fromCharCode(47 + c);
+    else if (c <= 0x24) line += String.fromCharCode(54 + c);
+    else if (c <= 0x3E) line += String.fromCharCode(60 + c);
+    else if (MARK[c]) line += MARK[c];
+  }
+  return out.length === count ? out : null;
+}
+// A card's line "AREA: X" or "A:X" -> "X"
+function after(l) { var k = (l || '').indexOf(':'); return k < 0 ? '' : l.slice(k + 1).trim(); }
+// The game's areas in mission order: [{ no, name, boss, task }], or null if the ROM can't be read
+function readAreas() {
+  var A = G.areas, list = [], k;
+  if (A.opening) list.push({ no: 1, name: A.opening });
+  if (A.names) {
+    var n = zStrings(A.names, A.count);
+    if (!n) return null;
+    for (k = 0; k < n.length; k++) list.push({ no: A.first + k, name: n[k][0] });
+  }
+  if (A.cards) {
+    var c = zStrings(A.cards, A.ncards);
+    if (!c) return null;
+    c.forEach(function (lines, j) {
+      var area = after(lines[0]), boss = after(lines[1]), task = after(lines[2]);
+      var at = A.names ? list.filter(function (x) { return x.name === area && !x.boss; })[0] : null;
+      if (!at && !A.names) { at = { no: A.first + j, name: area }; list.push(at); }
+      if (at) { if (boss && boss !== '???') at.boss = boss; if (task) at.task = task; }
+    });
+  }
+  return list.every(function (x) { return x.name && /[A-Za-z]/.test(x.name); }) ? list : null;
+}
 
 // ---------------------------------------------------------------- live reading
 // Each game's addresses lie within a few KB of EWRAM: read that span once per update.
@@ -86,7 +130,7 @@ function statusHtml() {
   var L = live, h = '';
   if (!L) return '<div class="dim">Waiting for the game...</div>';
   var max = L.maxLife || 32;
-  h += head(L) + (G.missions ? missionHtml(L) : '') + '<div class="zdock"><small class="zdlabel">RESISTANCE DOCKET</small><div class="zdtitle">' + esc(G.title) + '</div>' + bar(L.life, max, 'life') +
+  h += head(L) + (G.missions ? missionHtml(L) : G.areas ? areaHtml(L) : '') + '<div class="zdock"><small class="zdlabel">RESISTANCE DOCKET</small><div class="zdtitle">' + esc(G.title) + '</div>' + bar(L.life, max, 'life') +
     '<div class="zdgrid"><div><small>LIVES</small><b>×' + L.lives + '</b></div><div><small>E-CRYSTALS</small><b>' + L.crystals + '</b></div>' +
     '<div><small>PLAY TIME</small><b>' + clock(L.time) + '</b></div></div></div>';
   var got = L.tanks.filter(function (t) { return t !== -2; }).length;
@@ -97,7 +141,7 @@ function statusHtml() {
     }).join('') : '<div class="dim">None found yet.</div>';
     h += '</div>';
   }
-  return h + (G.missions ? '' : '<div class="dim">The mission list comes once this game\'s mission number is mapped.</div>');
+  return h;
 }
 
 // The mission Zero is on, the ones Ciel offers at the base, and the whole docket with the current one lit.
@@ -111,6 +155,25 @@ function missionHtml(L) {
   h += '</div><div class="zdock"><small class="zdlabel">MISSION DOCKET</small><ol class="zdlist">';
   for (var i = 1; i < M.length; i++) h += '<li' + (i === m ? ' class="now"' : '') + '><i>' + (i < 10 ? '0' : '') + i + '</i><span>' + esc(M[i]) + '</span>' + (i === m ? '<em>NOW</em>' : '') + '</li>';
   return h + '</ol></div>';
+}
+
+// Zero 2-4: the area Zero is in (or the base), and every area in mission order with the current one lit.
+function areaHtml(L) {
+  if (!areas) areas = readAreas() || [];
+  var A = G.areas, m = L.mission, atBase = m === A.base, cur = areas.filter(function (x) { return x.no === m; })[0];
+  var h = '<div class="zdock"><small class="zdlabel">' + (atBase ? 'BETWEEN MISSIONS' : 'CURRENT AREA') + '</small>' +
+    '<div class="zdtitle">' + esc(atBase ? A.baseName : cur ? cur.name : 'Area ' + m) + '</div>';
+  if (cur && cur.task) h += '<span class="zdno">' + esc(cur.task) + (cur.boss ? ' · ' + esc(cur.boss) : '') + '</span>';
+  else if (!atBase && m) h += '<span class="zdno">No. ' + (m < 10 ? '0' : '') + m + '</span>';
+  h += '</div>';
+  if (!areas.length) return h + '<div class="dim">The area names are read from your ROM; they could not be read from this one.</div>';
+  h += '<div class="zdock"><small class="zdlabel">AREAS</small><ol class="zdlist">';
+  areas.forEach(function (x) {
+    var on = x.no === m;
+    h += '<li' + (on ? ' class="now"' : '') + '><i>' + (x.no < 10 ? '0' : '') + x.no + '</i><span>' + esc(x.name) +
+      (x.task ? '<small class="dim"> ' + esc(x.task) + '</small>' : '') + '</span>' + (on ? '<em>NOW</em>' : '') + '</li>';
+  });
+  return h + '</ol><div class="dim">Names as your ROM writes them, in the game\'s mission order. Which areas are cleared is not read yet.</div></div>';
 }
 
 // ---------------------------------------------------------------- GEAR
@@ -163,7 +226,7 @@ window.PACK = {
     badrom: 'That file is not one of the Mega Man Zero games this page knows (GBA, USA: Zero 1-4).'
   },
   disclaimer: 'Fan-made and not affiliated with Capcom or Nintendo. No game files are included: you use your own.',
-  setGame: function (g) { G = MMZ.GAMES[g] || null; live = null; return G ? { title: G.title, short: G.short } : null; },
+  setGame: function (g) { G = MMZ.GAMES[g] || null; live = null; areas = null; return G ? { title: G.title, short: G.short } : null; },
   update: function () { live = readLive(); return live ? 'Level ' + rank(live.rank) : ''; },
   html: function (p) { return !G ? '' : p === 'status' ? statusHtml() : p === 'equip' ? gearHtml() : ''; },
   click: function () { return false; }

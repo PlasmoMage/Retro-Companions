@@ -209,7 +209,23 @@ function readMap() {                                          // [{ id: area byt
   }
   return areas.length ? areas : null;
 }
-function ensureMap() { if (!map && G.rom.map && ensureRom()) { try { map = readMap(); } catch (e) { map = null; } } return map; }
+function handMap() {                                          // BN1: the Net areas written in data.js
+  return G.net.map(function (A) {
+    var stops = [];
+    for (var k = 0; k < A.rooms; k++) {
+      var no = k + 1, to = (A.links || []).filter(function (l) { return l[0] === no || l[1] === no; })
+        .map(function (l) { return A.name + ' ' + (l[0] === no ? l[1] : l[0]); });
+      if (A.town && A.town[no]) to.unshift(A.town[no]);
+      stops.push({ name: A.name + ' ' + no, rooms: [k], to: to });
+    }
+    return { id: A.id, net: true, stops: stops, title: A.name };
+  });
+}
+function ensureMap() {
+  if (!map && G.net) map = handMap();
+  if (!map && G.rom.map && ensureRom()) { try { map = readMap(); } catch (e) { map = null; } }
+  return map;
+}
 function hereOf(L) {                                          // { area, stop } where MegaMan (or Lan) is now, or null
   if (!L || !L.place || !map) return null;
   for (var i = 0; i < map.length; i++) if (map[i].id === L.place[0]) {
@@ -219,28 +235,34 @@ function hereOf(L) {                                          // { area, stop } 
   return null;
 }
 function areaCard(A, here, big) {
-  var h = '<div class="narea' + (here && here.area === A ? ' here' : '') + (big ? ' big' : '') + '"><div class="nahead"><b>' + esc(A.stops[0].name) + '</b><small>' +
+  var h = '<div class="narea' + (here && here.area === A ? ' here' : '') + (big ? ' big' : '') + '"><div class="nahead"><b>' + esc(A.title || A.stops[0].name) + '</b><small>' +
     (A.net ? 'NET ' : 'AREA ') + ('0' + A.id.toString(16).toUpperCase()).slice(-2) + '</small></div><div class="nrooms">';
   A.stops.forEach(function (s) {
     var on = here && here.stop === s;
     h += '<span class="nroom' + (on ? ' on' : '') + '">' + (on ? '<i>▶</i>' : '') + esc(s.name) + (s.rooms.length > 1 ? ' <small>×' + s.rooms.length + '</small>' : '') + '</span>';
   });
-  return h + '</div></div>';
+  h += '</div>';
+  if (big && here && here.stop.to && here.stop.to.length) h += '<div class="dim">Leads to ' + here.stop.to.map(esc).join(', ') + '</div>';
+  return h + '</div>';
 }
 function mapHtml() {
-  if (!G.rom.map) return '<div class="dim">' + esc(G.short) + ' shows no place names on its own screens, so there is no map for it yet.</div>';
+  if (!G.rom.map && !G.net) return '<div class="dim">' + esc(G.short) + ' shows no place names on its own screens, so there is no map for it yet.</div>';
   if (!ensureMap()) return '<div class="dim">Reading the places from the ROM…</div>';
   var here = live && live.valid ? hereOf(live) : null, net = mapSide !== null ? mapSide : here ? here.area.net : false;
-  var h = '<div class="ntop"><b>NAVI MAP</b><span>' + (here ? esc(here.stop.name) : live && live.valid ? 'On the move' : 'No save loaded') + '</span></div>';
+  var h = '<div class="ntop"><b>NAVI MAP</b><span>' + (here ? esc(here.stop.name) : live && live.valid ? (G.net && live.place && !(live.place[0] & 0x80) ? 'Real world' : 'On the move') : 'No save loaded') + '</span></div>';
   if (here) h += '<div class="nyou"><small>YOU ARE HERE</small>' + areaCard(here.area, here, true) + '</div>';
   h += '<div class="row"><button data-side="0"' + (!net ? ' class="on"' : '') + '>REAL WORLD</button><button data-side="1"' + (net ? ' class="on"' : '') + '>THE NET</button></div>';
+  if (!here && live && live.valid && live.place) h += '<div class="dim">' + (live.place[0] & 0x80 ? 'The Net' : 'The real world') + ', area ' + hex2(live.place[0]) + ' room ' + hex2(live.place[1]) + '</div>';
   h += '<div class="nmap">';
   map.forEach(function (A) { if (A.net === net) h += areaCard(A, here); });
+  if (G.net) return h + '</div>' + (net ? '' : '<div class="dim">' + esc(G.short) + '\'s towns and buildings have no names on its screens, and are not named here yet.</div>') +
+    '<div class="dim">The Net areas by the names and numbers of the maps by Mega Boy (Dr. Cossack\'s Lab), matched to the game\'s own area numbers. The marker follows you as you play.</div>';
   h += '</div><div class="dim">Areas and rooms as the game numbers them, with the names read from your ROM. Rooms of one name in a row are one stop (×2 …). ' +
     'The marker follows you as you play. Which area leads to which is not drawn yet.</div>';
   return h;
 }
 
+function hex2(n) { return ('0' + n.toString(16).toUpperCase()).slice(-2); }
 function chipName(id) { var c = chips && chips[id]; return c ? c.name : '#' + id; }
 
 // ---------------------------------------------------------------- reading the game's memory

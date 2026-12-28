@@ -135,8 +135,43 @@ Max life is left out as in Zero 3.
 Mission ranks and scores, the list of code names, Zero 3 and 4's chips, and Zero 2's Sub Tanks, EX skills and
 Cyber-elves.
 
-The current mission in Zero 2, 3 and 4. Zero 2 (the save is at the last area): `02036B34` is `0x11` at the base and
-`0x0F` in the Temple of Wind mission, but writing it does not change the stage a retry loads, and the mission names were
-not read, so it is not used; `02036BC8` (copied at `02036BCC`) looks like a bitfield of cleared missions, its high byte
-changing what Ciel says. Zero 3's save is at the very start and Zero 4's is from the Japanese game, so neither was
-searched.
+Which missions are cleared in Zero 2, 3 and 4: no byte or bit field was found that differs between two Zero 4 save
+slots in just the one mission one of them has cleared.
+
+## Current area (Zero 2, 3 and 4, pack 0.4)
+Zero 2, 3 and 4 keep the area Zero is in at +4 of the block the game saves (the bytes after the save file's 16-byte
+header: the slot's "INTI" header, then this block):
+
+| Game | Address | Base | Numbers |
+|---|---|---|---|
+| Zero 2 | `02036B34` | `0x11`, Resistance Base | 1 the opening desert, 2-15 the 14 names below in order |
+| Zero 3 | `02037100` | `0x11`, Resistance Base | 1-15 the 15 names below in order |
+| Zero 4 | `02035870` | `0x11`, the caravan | the area's place on the trans server map (`020303DE`, 0-15) + 1 |
+
+Found by diffing RAM between the base and three Zero 4 stages (17 at the caravan; 7, 9 and 4 in Artificial Sun,
+Magnetic Zone and Deep Sea), then matching the save file against RAM in Zero 3 and 2 to find the same block. Writing
+the byte does not change the stage: the game sets it again from the map (Zero 4) or the story (Zero 2) when the stage
+loads.
+
+The names come from your ROM: the games write text in one code (0 space, `01`-`0A` the digits, `0B`-`24` A-Z, `25`-`3E`
+a-z, `D9`/`E3` a colon, `E2`/`E5` a full stop, `D6` a hyphen, `FC` a new line, `FF` the end of a string). The page decodes:
+
+| Game | Names (one string each) | Cards (AREA, BOSS, MISSION) |
+|---|---|---|
+| Zero 2 | `0x34CBBA`, 14 | - |
+| Zero 3 | `0x36F609`, 15 | `0x36F6F3`, 12, matched by area name |
+| Zero 4 | - | `0x86A487`, 16, in map order |
+
+Checked with `tests/probe.c`:
+- Zero 4, the user's save (slot 3, at the caravan): writing 0-15 into the map cursor showed each card's area on the map
+  in that order. Then each of Deep Sea, Hanging Gardens, Artificial Sun, Magnetic Zone, Living City and Ragnarok
+  Control (still locked), and the cleared Area Zero, was entered from the map: the byte read 4, 5, 7, 9, 10, 13 and 2,
+  the stage was the one on the card, and it read 17 back in the caravan. Slot 1 is saved in the convoy stage, the
+  Resistance Trailer card: it reads 1.
+- Zero 3, the user's save: slot 1 (a second playthrough, in the opening stage) reads 1, Derelict Spacecraft; slot 2
+  reads 17 at the base, then 7 in the desert mission the story sends Zero to, Twilight Desert.
+- Zero 2, the earlier save: 17 at the base, 15 in the mission Ciel calls "the temple of wind" (Temple of Wind, the 14th
+  name), and a new game reads 1 in the opening desert.
+
+The save files need care: Zero 4's (EEPROM) loads in mGBA only with each 8-byte block reversed from the GameShark SP
+file's order, because the game reads the EEPROM through Nintendo's library, which reverses each 64-bit block.

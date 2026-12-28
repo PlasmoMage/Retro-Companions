@@ -491,13 +491,20 @@ SHA-256 of Castlevania-Companion-0.1.apk: `2b46ca8ff73723e321a5b1bce1f7fc11c7c49
 version): the game's own areas and rooms, split into the real world and the Net, with the place names read from the ROM
 you load (the names the PET shows). The area you are in comes first with your room lit, and the marker moves as you play.
 It is a schematic for now: the areas and rooms in the game's own order, not yet a drawn map with the paths between them.
-BN1 names no places on its own screens, so its MAP page says there is no map yet. Installs over 0.1 to 0.14 (same
-signing key) and keeps your ROM folder, saves and save states.
+BN1 names no places on its own screens, so its MAP page has the Net only, named and numbered as in the maps by Mega Boy
+(Dr. Cossack's Lab): Internet 1 to 16 with where each leads, Oven, School, WaterWorks, Traffic Light, Power Plant and
+WWW Server.
+
+**Zero 2 to 4: where Zero is.** The [mmz pack](../packs/mmz/README.md) 0.4 shows the area Zero is in (or that he is at
+the base or the caravan) on the STATUS page, with the area's mission and boss in Zero 3 and 4, and every area in the
+game's mission order with the current one lit. The names are read from the ROM you load.
+
+Installs over 0.1 to 0.14 (same signing key) and keeps your ROM folder, saves and save states.
 
 - Everything from 0.14 unchanged.
 - Test build: checked on a computer, not yet on a handheld.
 
-SHA-256 of Mega-Man-Companion-0.15.apk: `2f634d6be6ad81f78a78ccc05a5d53e65f840bc8e96df3b028b119f0bab34f4b`
+SHA-256 of Mega-Man-Companion-0.15.apk: `84dc813c7a41e5db69c027c01fc2bd400f4f89325c2f25a22d414563d5b8a6f5`
 (signing certificate SHA-256: `406d75d08b36487903688ead62585f47daefaafb5987d7e44aeef833e1b04ad5`)
 
 ## Mega Man Companion: version 0.14

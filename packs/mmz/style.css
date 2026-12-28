@@ -125,3 +125,5 @@
 .zdlist li em{margin-left:auto;font-style:normal;font-family:var(--hfont);font-size:10px;padding:0 4px;background:var(--red);color:var(--on-hue)}
 .zdlist li.now{background:var(--on);color:var(--on-fg)}
 .zdlist li.now i{color:var(--on-fg)}
+.zdlist li small{font-size:.85em}
+.zdlist li.now small{color:var(--on-fg);opacity:.85}

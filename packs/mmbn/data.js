@@ -41,7 +41,10 @@ var MMBN = (function () {
   // (0 = none). base: name index = byte at real/net + area, plus the room. ptr: a pointer per area (real-world areas
   // first, then the Net), then a byte per room (0xFF = none). names: a text table like the chip names (u16 offsets).
   // glyph/skip: bytes the place names use besides letters and digits, and padding bytes to leave out.
-  // BN1 shows no place names, so it has no map.
+  // BN1 shows no place names, so its map is written by hand (net): the Net areas as the maps by Mega Boy on Dr. Cossack's
+  // Lab (interordi.com) name and number them, matched to the game's area and room bytes with tests/probe.c (each room
+  // warped to and compared with those maps; every area has as many rooms as the maps). links: which Internet areas join
+  // (that site's overall Internet map). The real world is left unnamed.
   var PL2 = { glyph: { 0x50: '.', 0x53: "'" }, skip: [] }, PL3 = { glyph: { 0x50: "'", 0x3F: '-', 0x4D: '.', 0x48: '?' }, skip: [0x60, 0x61] };
   var PL4 = { glyph: { 0x51: "'" }, skip: [0x5D, 0x63] }, PL5 = { glyph: { 0xA6: "'" }, skip: [0xB2] }, PL6 = { glyph: { 0xA9: "'", 0x98: '-' }, skip: [0xB2] };
   var PIC1 = { gfx: 0x14, pal: 0x18, w: 8, h: 7 }, PIC23 = { gfx: 0x18, pal: 0x1C, w: 8, h: 7 }, PIC46 = { gfx: 0x24, pal: 0x28, w: 7, h: 6 };
@@ -49,6 +52,12 @@ var MMBN = (function () {
     1: {
       title: 'Mega Man Battle Network', short: 'BN1', gen: 1, text: TEXT1,
       rom: { chips: 0x007D70, rec: 0x1C, count: 256, names: 0x69D57C, maxLib: 176, pic: PIC1, pa: [[0x7C828, 3], [0x7C974, 4], [0x7C9BC, 5]] },
+      net: [
+        { id: 0x90, name: 'Internet', rooms: 16, links: [[1, 2], [2, 3], [2, 4], [4, 5], [5, 6], [6, 7], [7, 8], [3, 9], [9, 10],
+          [10, 11], [11, 12], [10, 13], [13, 14], [14, 15], [15, 16]], town: { 1: 'ACDC Town', 3: 'Government Center' } },
+        { id: 0x81, name: 'Oven', rooms: 2 }, { id: 0x80, name: 'School', rooms: 5 }, { id: 0x82, name: 'WaterWorks', rooms: 6 },
+        { id: 0x83, name: 'Traffic Light', rooms: 5 }, { id: 0x84, name: 'Power Plant', rooms: 4 }, { id: 0x85, name: 'WWW Server', rooms: 5 }
+      ],
       ram: { place: 0x8214, folder: 0x81C0, folders: 1, fmt: 'bb', lib: 0x8020, pack: 0x84A0, packRec: 0x10, hp: 0x822C, maxHp: 0x822E, zenny: 0x8284 },
       tips: [
         'One folder of 30 chips. Up to five chips can be picked each turn if they share a code, are the same chip, or are * code.',

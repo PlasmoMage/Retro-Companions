@@ -43,10 +43,14 @@ window.MMZ = {
       ram: {
         life: 0x3FD94, maxLife: 0x3FEED,
         lives: 0x3EBB4, rank: 0x3EBB5, crystals: 0x3FEEE, time: 0x3EBC0,
-        weapons: { own: 0x3FF00, lv: 0x3FF12 }
+        weapons: { own: 0x3FF00, lv: 0x3FF12 },
+        mission: 0x3EB34                                      // the area Zero is in: see areas (0x11 at the base)
       },
+      // The areas by the game's own names, read from your ROM: a list of names in the game's text code, in mission order.
+      // Mission 1 is the opening desert, which the list leaves out, so the list starts at mission 2.
+      areas: { names: 0x34CBBA, count: 14, first: 2, opening: 'Opening desert', base: 0x11, baseName: 'Resistance Base' },
       weapons: [['Buster Shot', 3], ['Z Saber', 5], ['Chain Rod', 3], ['Shield Boomerang', 3]],
-      notYet: 'Sub Tanks, EX skills, Cyber-elves, mission ranks and the code name.'
+      notYet: 'Sub Tanks, EX skills, Cyber-elves, which missions are cleared, mission ranks and the code name.'
     },
     3: {
       title: 'Mega Man Zero 3', short: 'Zero 3',
@@ -55,8 +59,12 @@ window.MMZ = {
         lives: 0x3F2B0, rank: 0x3F2B1, crystals: 0x4005A, time: 0x3F2BC,
         tanks: 0x4005C,                                      // four bytes: 0xFF not found, else the fill (32 full)
         ex: [0x40068, 2],                                     // a bit per EX skill, in the order below
-        elfList: [0x3F218, 74]                                // a byte per Cyber-elf, in the order below: bit 0 have it, bit 1 used
+        elfList: [0x3F218, 74],                               // a byte per Cyber-elf, in the order below: bit 0 have it, bit 1 used
+        mission: 0x3F100                                      // the area Zero is in: see areas (0x11 at the base)
       },
+      // The 15 area names in mission order (Derelict Spacecraft is mission 1), then the cards the trans server shows
+      // (AREA, BOSS, MISSION) for 12 of them, matched to the names by the area.
+      areas: { names: 0x36F609, count: 15, first: 1, cards: 0x36F6F3, ncards: 12, base: 0x11, baseName: 'Resistance Base' },
       elves: [                                                // as the Elf List names them, in memory order
         ['Nurse', ['Martina', 'Milvy', 'Elphy', 'Sylphy', 'Rilphy', 'Artan', 'Zictan', 'Mott', 'Dott', 'Curiph', 'Luriph',
           'Suriph', 'Tiriph', 'Yuriph', 'Beriph', 'Wiliph', 'Cyliph', 'Snoq', 'Mathiq', 'Miyaq', 'Ajiq', 'Dobuq', 'Mulaq',
@@ -70,7 +78,7 @@ window.MMZ = {
       ],
       ex: ['Reflect Laser', 'V-Shot', 'Burst Shot', 'Blizzard Arrow', 'Gale Attack', 'Saber Smash', 'Split Heavens',
         'Throw Blade', '1000 Slash', 'Soul Launcher', 'Shield Sweep', 'Orbit Shield'],
-      notYet: 'Chips, mission ranks and the code name; max life (the bar turns blue past 16).'
+      notYet: 'Chips, which missions are cleared, mission ranks and the code name; max life (the bar turns blue past 16).'
     },
     4: {
       title: 'Mega Man Zero 4', short: 'Zero 4',
@@ -79,10 +87,13 @@ window.MMZ = {
         lives: 0x3D910, rank: 0x3D911, crystals: 0x3E6BA, time: 0x3D918,
         tanks: 0x3E6BC,
         ex: [0x3E6CA, 1],
-        elf: { carried: 0x3E6F5, lv: 0x3E6F1, max: 0x3E6F4 }  // the one elf: carried (0xFF none), Nurse/Animal/Hacker levels
+        elf: { carried: 0x3E6F5, lv: 0x3E6F1, max: 0x3E6F4 }, // the one elf: carried (0xFF none), Nurse/Animal/Hacker levels
+        mission: 0x3D870                                      // the area Zero is in: its place on the map + 1 (0x11 in the caravan)
       },
+      // The map's 16 cards (A: area, B: boss, M: mission) in map order, so card n is mission n + 1.
+      areas: { cards: 0x86A487, ncards: 16, first: 1, base: 0x11, baseName: 'Caravan' },
       ex: ['Time Stopper', 'Tractor Shot', 'Burning Shot', 'Ice Javelin', 'Sky Chaser', 'Thunder Stab', 'Flame Fang', 'Ice Blade'],
-      notYet: 'Chips and parts, mission ranks and the code name; max life (the bar turns blue past 16).'
+      notYet: 'Chips and parts, which missions are cleared, mission ranks and the code name; max life (the bar turns blue past 16).'
     }
   }
 };

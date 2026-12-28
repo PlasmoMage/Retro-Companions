@@ -136,5 +136,23 @@ ProtoMan): with the PET open, the name the page decodes from the RAM dump and th
 bytes and the PET opened again: the game showed the decoded name each time it drew the PET (Dad's Lab, Net Castle, Piano,
 UnderBoard, Outdoor Bath, Hosp Room, Alpha, NetBattl Cmp, Secret 3, ToyRoboComp3, HeroComp, WtrGodComp6, Undernet1,
 Higsby's, Engine Room, Castle Keep, DrkChpFactry, Stg6Dungeon3, HeliportComp, PrcplOfcComp, UndernetZero). A real-world
-area written while MegaMan was on the Net reset the game instead; that says nothing about the names. BN1 has no place
-names on any screen, so its MAP page says so.
+area written while MegaMan was on the Net reset the game instead; that says nothing about the names.
+
+BN1 has no place names on any screen, so its Net areas are named by hand from the maps by Mega Boy on Dr. Cossack's Lab
+(interordi.com/mega_man_pc/games/mmbn1, the same maps as the Steam guide 2962114566), with the user's go-ahead. Each area
+byte 0x80-0x91 and room 0x00-0x0F was written at `0x02000214`/`0x02000215`, saved in the game, and the game continued
+from it; the screen was compared with those maps. Rooms the game has no map for come back to where the save was.
+
+| Area | Rooms | Maps |
+|---|---|---|
+| `0x80` | 0-4 | School 1-5 |
+| `0x81` | 0-1 | Oven 1-2 |
+| `0x82` | 0-5 | WaterWorks 1-6 |
+| `0x83` | 0-4 | Traffic Light 1-5 |
+| `0x84` | 0-3 | Power Plant 1-4 |
+| `0x85` | 0-4 | WWW Server 1-5 (each in the style of an earlier area, in the same order); room 5 is a server room the maps leave out |
+| `0x88`, `0x8C` | 1, 13 | small computers, not named |
+| `0x90` | 0-15 | Internet 1-16 (the user's save, at `0x90`/`0x0F`, stands on Internet 16's four big panels) |
+
+Every area has exactly as many rooms as there are maps of it. Which Internet areas join, and the two marked with a town
+(ACDC Town at 1, Government Center at 3), is from the same site's overall Internet map.

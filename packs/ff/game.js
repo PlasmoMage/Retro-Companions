@@ -23,6 +23,7 @@ var MAGIC = /summon|esper|materia|enemy skill|limit|^gfs|^magic|eidolon|^crystal
 // the page ids stay the same; what each shows depends on the layout
 var VIEWS = { party: ['party', 'magic', 'items', 'story'], journal: ['route', 'keys', 'notes', ''], workbench: ['jobs', 'abil', 'party', 'story'] };
 var IDS = ['one', 'two', 'three', 'four'];
+var ABIL = { 7: 1, 13: 1 };                                     // games whose ABILITIES page lists each member's abilities, from the game
 var LABEL = { party: 'PARTY', items: 'ITEMS', story: 'JOURNAL', route: 'ROUTE', keys: 'KEY ITEMS', notes: 'NOTES', jobs: 'JOBS', abil: 'ABILITIES' };
 
 function P() { return G.parts[part]; }
@@ -58,9 +59,9 @@ function groups(which) {
     var mg = MAGIC.test(c.name), job = /job/i.test(c.name);
     var take = which === 'magic' ? mg : which === 'items' ? !mg : which === 'jobs' ? job : which === 'abil' ? !job : true;
     if (!take) return;
-    var got = l && l.collect && l.collect[c.name], key = pre() + 'k' + j + '.';
+    var got = l && l.collect && l.collect[c.name], key = pre() + 'k' + j + '.', by = wearers(l);
     out.push({ name: c.name, note: c.note, live: !!got, items: c.items.map(function (x, i) {
-      return { n: x, got: got ? !!got[i] : ticked(key + (i + 1)), key: got ? null : key + (i + 1) };
+      return { n: x, got: got ? !!got[i] : ticked(key + (i + 1)), key: got ? null : key + (i + 1), by: by[c.name + ':' + i] };
     }) });
   });
   if (l && (which === 'items' || which === 'keys')) (l.lists || []).forEach(function (x) {
@@ -71,6 +72,14 @@ function groups(which) {
     out = first.concat(out.filter(function (g) { return first.indexOf(g) < 0; }));
   }
   return out;
+}
+function wearers(l) {                                           // who wears each esper, by list and place in it (FF VI)
+  var by = {};
+  if (l && l.esperAt) l.party.forEach(function (c) {
+    var at = c.magic && c.magic.esper >= 0 && l.esperAt[c.magic.esper];
+    if (at) (by[at[0] + ':' + at[1]] = by[at[0] + ':' + at[1]] || []).push(c.n);
+  });
+  return by;
 }
 function nGot(g) { return g.items.filter(function (x) { return x.got; }).length; }
 function whereIs(name) {                                         // a list item named among the things of a story place
@@ -96,6 +105,7 @@ function picker(v, gs, icon, title) {
   var where = whereIs(it.n);
   h += '</div><div class="ffdetail"><div class="ffbig">' + ico(icon) + '<b>' + esc(it.n) + '</b></div>' +
     (where ? '<div class="ffline">' + ico('pin') + '<span>' + esc(where) + '</span></div>' : '') +
+    (it.by ? '<div class="ffline">' + ico('party') + '<span>Worn by ' + esc(it.by.join(', ')) + '</span></div>' : '') +
     '<div class="ffstate' + (it.got ? ' got' : '') + '">' + (it.got ? (g.live ? 'Have it (from the game)' : 'Have it') : 'Not yet') + '</div>' +
     (it.key ? '<div class="row"><button data-t="' + esc(it.key) + '"' + (it.got ? ' class="on"' : '') + '>' + (it.got ? 'HAVE IT' : 'MARK AS FOUND') + '</button></div>' : '') +
     (g.note ? '<div class="dim">' + esc(g.note) + '</div>' : '') + '</div></div></div>';
@@ -205,23 +215,77 @@ function routeHtml() {
 }
 function notesHtml() { return partBar() + tipsCard() + optionalCard('Don\'t miss') + bossCard(); }
 
+// ---------------------------------------------------------------- FF VI: each character's esper and spells, from the game
+function chips(names) {
+  return '<div class="ffchips">' + names.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') + '</div>';
+}
+function who(list) {                                             // the member shown, and a button for the next one
+  var m = list[mem % list.length];
+  return { m: m, next: list.length > 1 ? '<div class="row"><button data-mem="1">NEXT MEMBER &rsaquo;</button></div>' : '' };
+}
+function bagCard(l) {                                            // the bag as the game keeps it, in its order (VI)
+  if (!l || !l.bag) return '';
+  var h = '<div class="card ffpanel"><div class="ffhead">' + ico('flask') + '<b>Bag</b><span>' + l.bag.length + (l.bag.length === 1 ? ' kind' : ' kinds') + ' &middot; from the game</span></div>';
+  if (!l.bag.length) return h + '<div class="dim">Nothing in the bag.</div></div>';
+  return h + '<div class="ffchips ffbag">' + l.bag.map(function (x) { return '<span>' + esc(x.n) + ' <b>' + x.c + '</b></span>'; }).join('') + '</div></div>';
+}
+function magicCard(l) {
+  var list = l ? l.party.filter(function (c) { return c.magic && c.magic.total; }) : [];
+  if (!list.length) return '';
+  var w = who(list), m = w.m, g = m.magic, at = g.esper >= 0 && l.esperAt && l.esperAt[g.esper], e = '';
+  if (at) P().collect.forEach(function (c) { if (c.name === at[0]) e = c.items[at[1]] || ''; });
+  var h = '<div class="card ffpanel"><div class="ffhead">' + ico('book') + '<b>Magic learned</b><span>from the game</span></div>' +
+    '<div class="ffbig">' + ico(jobIcon(m.job)) + '<b>' + esc(m.n) + '</b></div>' +
+    '<div class="ffline">' + ico('esper') + '<span>' + (e ? 'Esper: ' + esc(e) : 'No esper worn') + '</span></div>' +
+    '<div class="ffline">' + ico('star') + '<span>' + g.learned.length + ' / ' + g.total + ' spells learned</span></div>';
+  if (g.partial.length) h += '<h3>Learning now</h3><div class="ffbars">' + g.partial.map(function (x) {
+    return '<div class="ffbar ffbar-mp"><em>' + esc(x.n) + '</em><span>' + x.pc + '%</span><i class="meter"><b style="width:' + x.pc + '%"></b></i></div>';
+  }).join('') + '</div>';
+  if (g.learned.length) h += '<h3>Learned</h3>' + chips(g.learned);
+  return h + w.next + '</div>';
+}
+
+// ---------------------------------------------------------------- FF V: each member's abilities, from the game
+function abilHtml() {
+  var l = L(), list = l ? l.party.filter(function (c) { return c.learned; }) : [], h = partBar() + liveNote();
+  if (!list.length) return h + '<div class="card dim">Start or continue a game: each member\'s learned and set abilities fill in from the game.</div>';
+  var w = who(list), m = w.m;
+  h += '<div class="card ffpanel"><div class="ffhead">' + ico('sparkle') + '<b>Abilities</b><span>' + (m.count != null ? m.count + ' learned &middot; ' : '') + 'from the game</span></div>' +
+    '<div class="ffbig">' + ico(jobIcon(m.job)) + '<b>' + esc(m.n) + '</b></div>' + (m.job ? '<div class="ffline">' + ico(jobIcon(m.job)) + '<span>' + esc(m.job) + '</span></div>' : '') +
+    '<h3>Set now</h3>' + (m.eq.length ? chips(m.eq) : '<div class="dim">Nothing set.</div>');
+  [['c', 'Commands'], ['m', 'Magic'], ['s', 'Support']].forEach(function (k) {
+    var n = m.learned.filter(function (x) { return x.k === k[0]; }).map(function (x) { return x.n; });
+    if (n.length) h += '<h3>' + k[1] + ' <small class="dim">' + n.length + '</small></h3>' + chips(n);
+  });
+  return h + w.next + '</div>';
+}
+
 // ---------------------------------------------------------------- Job Workbench
 function jobsHtml() {
   var gs = groups('jobs'), l = L(), h = partBar() + liveNote();
   if (!gs.length) return h + '<div class="card dim">This game has no job list here.</div>';
-  var gi = Math.min(grp.jobs || 0, gs.length - 1), g = gs[gi], used = {};
+  var gi = Math.min(grp.jobs || 0, gs.length - 1), g = gs[gi], used = {}, m = l && l.party.length ? l.party[mem % l.party.length] : null;
   (l ? l.party : []).forEach(function (c) { if (c.job) used[c.job.toLowerCase()] = 1; });
+  function jl(n) {                                               // the shown member's level in a job, when the game gives it
+    var k = m && m.jobs && l.jobNames ? l.jobNames.indexOf(n.replace(/ \(GBA\)$/, '')) : -1;
+    return k >= 0 ? m.jobs[k] : null;
+  }
   h += '<div class="card ffpanel"><div class="ffhead">' + ico('anvil') + '<b>Jobs</b><span>' + nGot(g) + ' / ' + g.items.length + '</span></div>' + pills('jobs', gs, gi) + '<div class="ffsplit"><div class="ffjobs">';
   g.items.forEach(function (x) {
-    var use = !!used[x.n.toLowerCase()], cls = 'fftile' + (x.got ? ' got' : '') + (use ? ' use' : '');
-    h += x.key ? '<button data-t="' + esc(x.key) + '" class="' + cls + '">' + ico(jobIcon(x.n)) + '<span>' + esc(x.n) + '</span></button>'
-      : '<div class="' + cls + '">' + ico(jobIcon(x.n)) + '<span>' + esc(x.n) + '</span></div>';
+    var use = !!(m ? m.job && m.job.toLowerCase() === x.n.replace(/ \(GBA\)$/, '').toLowerCase() : used[x.n.toLowerCase()]), j = jl(x.n);
+    var cls = 'fftile' + (x.got ? ' got' : '') + (use ? ' use' : '') + (j && j.max && j.lv >= j.max ? ' master' : '');
+    var lab = '<span>' + esc(x.n) + (j && j.max ? '<small>' + (j.lv >= j.max ? 'Mastered' : 'Lv ' + j.lv) + '</small>' : '') + '</span>';
+    h += x.key ? '<button data-t="' + esc(x.key) + '" class="' + cls + '">' + ico(jobIcon(x.n)) + lab + '</button>'
+      : '<div class="' + cls + '">' + ico(jobIcon(x.n)) + lab + '</div>';
   });
   h += '</div><div class="ffdetail">';
-  if (l && l.party.length) {
-    var m = l.party[mem % l.party.length];
+  if (m) {
+    var cj = m.job && jl(m.job), nm = m.jobs ? m.jobs.filter(function (j) { return j.max && j.lv >= j.max; }).length : 0;
     h += '<div class="ffbig">' + ico(jobIcon(m.job)) + '<b>' + esc(m.n) + '</b></div>' + (m.job ? '<div class="ffline">' + ico(jobIcon(m.job)) + '<span>' + esc(m.job) + '</span></div>' : '') +
-      (m.lv != null ? '<div class="ffline">' + ico('star') + '<span>Level ' + m.lv + '</span></div>' : '') + bar('hp', m.hp, m.maxHp) + (m.maxMp ? bar('mp', m.mp, m.maxMp) : '') +
+      (m.lv != null ? '<div class="ffline">' + ico('star') + '<span>Level ' + m.lv + '</span></div>' : '') +
+      (cj && cj.max ? '<div class="ffline">' + ico('anvil') + '<span>Job level ' + cj.lv + ' / ' + cj.max + (cj.lv >= cj.max ? ' &middot; mastered' : ' &middot; ' + cj.abp + ' ABP') + '</span></div>' : '') +
+      (m.jobs ? '<div class="ffline">' + ico('crystal') + '<span>' + nm + ' / ' + m.jobs.filter(function (j) { return j.max; }).length + ' jobs mastered</span></div>' : '') +
+      bar('hp', m.hp, m.maxHp) + (m.maxMp ? bar('mp', m.mp, m.maxMp) : '') +
       (l.party.length > 1 ? '<div class="row"><button data-mem="1">NEXT MEMBER &rsaquo;</button></div>' : '');
   } else h += '<div class="dim">Tap a job you have to tick it. ' + (FF.LIVE[gid] ? 'Start or continue a game to see who wears which job (gold).' : '') + '</div>';
   return h + '</div></div>' + (g.note ? '<div class="dim">' + esc(g.note) + '</div>' : '') + '</div>';
@@ -232,9 +296,10 @@ function magicTitle() { return { ESPERS: 'Espers', SUMMONS: 'Summons', CRYSTALS:
 function html(pg) {
   var v = view(pg), l = L();
   return v === 'party' ? partyHtml() : v === 'story' ? storyHtml() : v === 'route' ? routeHtml() : v === 'notes' ? notesHtml() : v === 'jobs' ? jobsHtml() :
-    v === 'magic' ? partBar() + liveNote() + picker('magic', groups('magic'), 'esper', magicTitle()) :
-    v === 'items' ? partBar() + liveNote() + moneyCard(l) + picker('items', groups('items'), 'flask', 'Items') :
+    v === 'magic' ? partBar() + liveNote() + picker('magic', groups('magic'), 'esper', magicTitle()) + magicCard(l) :
+    v === 'items' ? partBar() + liveNote() + moneyCard(l) + picker('items', groups('items'), 'flask', 'Items') + bagCard(l) :
     v === 'keys' ? partBar() + liveNote() + picker('keys', groups('keys'), 'key', 'Key Items') :
+    v === 'abil' && ABIL[gid] ? abilHtml() :
     v === 'abil' ? partBar() + liveNote() + picker('abil', groups('abil'), 'sparkle', magicTitle()) : '';
 }
 function tabs() {
@@ -242,6 +307,7 @@ function tabs() {
   IDS.forEach(function (id, k) {
     var v = VIEWS[lay][k], name = LABEL[v] || '';
     if (v === 'magic' || v === 'abil') { var gs = p.collect.filter(function (c) { return v === 'magic' ? MAGIC.test(c.name) : !/job/i.test(c.name); }); name = gs.length ? SECOND[gid] || 'MORE' : ''; }
+    if (v === 'abil' && ABIL[gid]) name = 'ABILITIES';
     if (v === 'keys') name = p.collect.length ? SECOND[gid] || 'KEY ITEMS' : '';
     if (v === 'jobs' && !p.collect.some(function (c) { return /job/i.test(c.name); })) name = '';
     if (v === 'story' && !p.places.length && !p.tips.length && !p.bosses.length) name = '';

@@ -43,17 +43,22 @@ final class Sys {
      *  games' RAM from 08800000), as RetroAchievements lays it out. A UMD image is a .iso or a compressed .cso (up to 2 GB);
      *  it keeps its own extension when copied. Packs match it by the game ID in its PARAM.SFO (Rom.pspSerial). */
     static final Sys PSP = new Sys("psp", ".iso", "PSP", 0x2000000, Integer.MAX_VALUE, 2);
-    static final Sys[] ALL = { SNES, NES, GBA, NDS, MD, PSX, GB, N64, PSP };
+    /** GameCube (Dolphin, drawn with Vulkan). Native.read sees the 24 MB of main RAM (80000000-817FFFFF) in the GameCube's
+     *  own byte order (big-endian). A disc is a plain .iso / .gcm, or Dolphin's compressed .rvz, .gcz or .ciso; it keeps its
+     *  own extension when copied. Packs match it by the game ID in its disc header ("GM8E01") and its revision (Rom.gcDisc).
+     *  The controller: A B X Y, Start, the control stick (left stick), the C stick (right stick), L and R (L2 / R2), Z (R). */
+    static final Sys GC = new Sys("gc", ".iso", "GameCube", 0x1800000, Integer.MAX_VALUE, 2);
+    static final Sys[] ALL = { SNES, NES, GBA, NDS, MD, PSX, GB, N64, PSP, GC };
     static final int MAX_ROM = 512 << 20;
     boolean dual() { return this == NDS; }
     /** The game reads analog sticks (Native.setAnalog): the left stick goes to the game, only the hat is the d-pad. */
-    boolean sticks() { return this == N64 || this == PSP; }
-    /** The game has L2 / R2 (the N64's Z and R). */
-    boolean triggers() { return this == PSX || this == N64; }
+    boolean sticks() { return this == N64 || this == PSP || this == GC; }
+    /** The game has L2 / R2 (the N64's Z and R; the GameCube's L and R). */
+    boolean triggers() { return this == PSX || this == N64 || this == GC; }
     /** The core draws with Vulkan (Native.load fails with -4 on a device without it). */
-    boolean vulkan() { return this == N64 || this == PSP; }
+    boolean vulkan() { return this == N64 || this == PSP || this == GC; }
     /** A disc image: copied with its own extension. */
-    boolean disc() { return this == PSX || this == PSP; }
+    boolean disc() { return this == PSX || this == PSP || this == GC; }
 
     /** The system called name; SNES when it is missing or unknown (older packs say nothing). */
     static Sys of(String name) {

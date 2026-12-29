@@ -152,6 +152,9 @@ static const struct sysdesc SYSTEMS[] = {
   /* PSP (PPSSPP): 32 MB from 08000000, the kernel's 8 MB then the games' RAM from 08800000, as RetroAchievements lays it
    * out; the core's SYSTEM_RAM pointer is that base, and exists only once the game has booted (its first retro_run) */
   { "psp",  0x2000000, { { 0x0000000, 0x2000000, RETRO_MEMORY_SYSTEM_RAM, 0 } } },
+  /* GameCube (Dolphin): the 24 MB of main RAM (MEM1), 80000000 - 817FFFFF, in the GameCube's own byte order (big-endian).
+   * The core reports it in its memory map once the game has started (its first retro_run) */
+  { "gc",   0x1800000, { { 0x0000000, 0x1800000, MAPPED, 0x80000000 } } },
 };
 static const struct sysdesc *sys = &SYSTEMS[0];
 static int is_snes(void) { return sys == &SYSTEMS[0]; }
@@ -256,6 +259,10 @@ static const char *OPTIONS[][2] = {
   { "ppsspp_backend", "vulkan" }, { "ppsspp_internal_resolution", "480x272" }, { "ppsspp_language", "English" },
   { "ppsspp_enable_wlan", "disabled" }, { "ppsspp_enable_upnp", "disabled" }, { "ppsspp_analog_deadzone", "0.15" },
   { "ppsspp_analog_sensitivity", "1.00" }, { "ppsspp_button_preference", "Cross" },
+  /* Dolphin: Vulkan (the frontend draws only that; native/dolphin_patch.py lets it draw with no window surface), English,
+   * the DSP in high-level emulation (no DSP ROM files), the CPU and GPU on threads of their own, no on-screen messages */
+  { "dolphin_renderer", "Hardware" }, { "dolphin_language", "1" }, { "dolphin_dsp_hle", "enabled" },
+  { "dolphin_main_cpu_thread", "enabled" }, { "dolphin_osd_enabled", "disabled" }, { "dolphin_widescreen_hack", "disabled" },
   /* clownmdemu: an American console (NTSC, overseas). Without the region option it runs as a Japanese one, and a
    * region-locked USA game (Castlevania: Bloodlines) waits on its logo forever */
   { "clownmdemu_overseas_region", "elsewhere" }, { "clownmdemu_tv_standard", "ntsc" },

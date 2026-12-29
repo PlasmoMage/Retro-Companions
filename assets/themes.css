@@ -1,4 +1,4 @@
-/* The eight themes of the companion page and the library (docs/PLAN_THEMES.md on the plans branch). GPL-3.0-or-later.
+/* The nine themes of the companion page and the library (docs/PLAN_THEMES.md on the plans branch). GPL-3.0-or-later.
    A theme is a set of variables on <html data-theme="..."> plus a few frame details below; the page's kit (card, pill,
    meter, wrow, h3, the tab bar) uses only the variables, so a pack that uses the kit, or these variables in its
    style.css, is themed with no change. Packs can't choose the theme. Every text colour passes WCAG AA on the
@@ -119,6 +119,28 @@
   --red:#ffa0a0;--orange:#ffb67a;--yellow:#f2d98c;--green:#8fe39a;--blue:#8cc8ff;--purple:#d0b8ff;--pink:#ffa6dc;--on-hue:#0b2a30;
   --art:#082025;--r:6px;--bar-title:#f2d98c;
   --frame:#d8b45a;--frame-dk:#7a6328;--hp:#8fe39a;--mp:#7cc0ff;--on-hi:#fbe7a6;--rule:rgba(201,165,78,.4);
+}
+
+[data-theme=visor]{
+  --bg:#061218;
+  --bg-img:linear-gradient(rgba(60,200,225,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(60,200,225,.05) 1px,transparent 1px);
+  --panel:#0a1d24;--line:#2b9db0;--bar:#040d11;--bar-fg:#e2f8fc;--bar-line:#3fd2e6;
+  --btn:#0c2830;--btn-fg:#e2f8fc;--btn-line:#2a8ea0;--on:#5c0d16;--on-fg:#ffffff;
+  --fg:#e2f8fc;--dim:#a9cdd5;--mute:#8db4bd;--accent:#6fe6f5;--head:#8ff0fa;
+  --hfont:"Orbitron","Oxanium",system-ui,sans-serif;
+  --warn:#ffc23a;--bad:#ff8a8a;--good:#5ff0ff;--track:#05161b;
+  --red:#ff8a8a;--orange:#ffae63;--yellow:#ffd65a;--green:#6ff0a8;--blue:#7fd0ff;--purple:#c6a8ff;--pink:#ff9ad8;--on-hue:#061218;
+  --art:#040d11;--r:0;--bar-title:#e2f8fc;
+  --frame:#5fe3f3;--hot:#ff4d5a;--hot-glow:rgba(255,60,75,.55);--rule:rgba(63,210,230,.32);
+}
+[data-theme=visor][data-mood=command]{
+  --panel:#0a2124;--line:#4fb3a8;--bar-line:#7fded2;--btn:#0c2a2c;--btn-line:#3f9a92;
+  --on:#3d2a05;--on-fg:#ffd76a;--accent:#9ff0e4;--head:#b5f5ea;
+  --frame:#9fe8de;--hot:#ffc23a;--hot-glow:rgba(255,190,50,.45);--rule:rgba(127,222,210,.32);
+}
+[data-theme=visor][data-mood=atlas]{
+  --on:#3d2a05;--on-fg:#ffd76a;
+  --hot:#ffb52e;--hot-glow:rgba(255,180,40,.45);--r:12px;
 }
 
 /* the page itself */
@@ -245,6 +267,37 @@ html[data-theme=hunter],[data-theme=hunter] body{background-size:24px 24px}
 [data-theme=crystal] button.on,[data-theme=crystal] .pill.on{border-color:var(--frame)}
 [data-theme=crystal] .meter{border-radius:999px;height:8px;border:1px solid var(--rule)}
 [data-theme=crystal] .meter b{border-radius:999px;background-image:linear-gradient(rgba(255,255,255,.35),transparent)}
+
+/* Visor HUD (Metroid Companion's default): a suit's diagnostic display. Near-black teal panels with thin cyan lines and
+   cut corners drawn in a brighter cyan, "////" hatching after the headings, Orbitron headings and tabs, the open tab
+   and picked rows lit in red. Two moods a pack picks per game (setGame's mood): command (seafoam lines, amber picks)
+   and atlas (cyan lines, amber picks, rounded windows). Its own variables: --frame the bright corner lines, --hot and
+   --hot-glow a picked thing's border and glow, --rule the fine inner lines. CSS only. */
+html[data-theme=visor],[data-theme=visor] body{background-size:22px 22px}
+[data-theme=visor] #top{background:var(--bar);border-bottom:2px solid var(--bar-line);box-shadow:0 2px 10px rgba(63,210,230,.25)}
+[data-theme=visor] #top b,[data-theme=visor] #cover h1{text-transform:uppercase;letter-spacing:.06em}
+[data-theme=visor] nav{background:var(--bar);border-top:2px solid var(--bar-line);gap:4px}
+[data-theme=visor] nav button{text-transform:uppercase;letter-spacing:.05em;font-size:12px;font-weight:700;background:var(--btn);border:1.5px solid var(--btn-line);
+  border-radius:0;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+[data-theme=visor] nav button.on{background:var(--on);color:var(--on-fg);border-color:var(--hot);box-shadow:inset 0 0 10px var(--hot-glow)}
+@media (min-width:560px) and (min-height:360px){                 /* the tabs down the left (assets/index.html, body.rail) */
+[data-theme=visor] body.rail nav{border-right:2px solid var(--bar-line)}
+[data-theme=visor] body.rail nav button.on::before{content:"\25B8";margin-right:6px}
+}
+[data-theme=visor] .card{position:relative;border:1.5px solid var(--line);border-radius:var(--r);box-shadow:inset 0 0 16px rgba(63,210,230,.08);
+  clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+[data-theme=visor] .card::before,[data-theme=visor] .card::after{content:"";position:absolute;width:15px;height:15px;pointer-events:none;
+  background:linear-gradient(135deg,transparent calc(50% - 1.5px),var(--frame) calc(50% - 1.5px) calc(50% + 1.5px),transparent calc(50% + 1.5px))}
+[data-theme=visor] .card::before{left:-1px;top:-1px}[data-theme=visor] .card::after{right:-1px;bottom:-1px}
+[data-theme=visor][data-mood=atlas] .card{clip-path:none;border-width:2px;box-shadow:0 0 10px rgba(63,210,230,.25),inset 0 0 16px rgba(63,210,230,.08)}
+[data-theme=visor][data-mood=atlas] .card::before,[data-theme=visor][data-mood=atlas] .card::after{display:none}
+[data-theme=visor] h3{text-transform:uppercase;letter-spacing:.07em;font-size:13px;display:flex;align-items:center;gap:10px}
+[data-theme=visor] h3::after{content:"";flex:1;min-width:40px;height:10px;
+  background:repeating-linear-gradient(115deg,var(--frame) 0 3px,transparent 3px 7px) no-repeat 0 50%/30px 10px,linear-gradient(var(--rule),var(--rule)) no-repeat 38px 50%/100% 1px}
+[data-theme=visor] button:where(:not(.tile)){border-radius:0}
+[data-theme=visor] button.on,[data-theme=visor] .pill.on{border-color:var(--hot);box-shadow:inset 0 0 8px var(--hot-glow)}
+[data-theme=visor] .meter{border-radius:0;height:10px;border:1px solid var(--rule)}
+[data-theme=visor] .meter b{border-radius:0;background-image:repeating-linear-gradient(90deg,transparent 0 9px,var(--track) 9px 11px)}
 
 /* icons: written by tools/theme_icons.py from its drawings; edit there, not here */
 .ic-status{--ic:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M12 2.5l2.9 6.2 6.6.7-5 4.6 1.4 6.6L12 17.3l-5.9 3.3 1.4-6.6-5-4.6 6.6-.7z%22/></svg>")}

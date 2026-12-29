@@ -131,7 +131,7 @@ final class Rom {
      *  (0x80 plays on both, 0xC0 Color only, else 0) and sum the global checksum in hex ("1F2E"). */
     static final class Facts {
         String crc = "", serial = "", code = "", sum = "";
-        int cgb = -1;
+        int cgb = -1, rev = -1;   // rev: a GameCube disc's revision
         String[] titles = new String[0];
         int[] regions = new int[0];
         String title() { return titles.length > 0 ? titles[0] : ""; }
@@ -143,6 +143,7 @@ final class Rom {
                 for (int i = 0; i < titles.length; i++) { t.put(titles[i]); r.put(regions[i]); }
                 j.put("titles", t).put("regions", r);
                 if (cgb >= 0) j.put("cgb", cgb).put("sum", sum);
+                if (rev >= 0) j.put("rev", rev);
             } catch (Exception ignored) { }
             return j;
         }
@@ -151,7 +152,7 @@ final class Rom {
             try {
                 org.json.JSONObject j = new org.json.JSONObject(json == null ? "{}" : json);
                 f.crc = j.optString("crc"); f.serial = j.optString("serial"); f.code = j.optString("code");
-                f.cgb = j.optInt("cgb", -1); f.sum = j.optString("sum");
+                f.cgb = j.optInt("cgb", -1); f.sum = j.optString("sum"); f.rev = j.optInt("rev", -1);
                 org.json.JSONArray t = j.optJSONArray("titles"), r = j.optJSONArray("regions");
                 int n = t == null ? 0 : t.length();
                 f.titles = new String[n]; f.regions = new int[n];
@@ -240,6 +241,39 @@ final class Rom {
             }
         } catch (Exception ignored) { }
         return "";
+    }
+    /** A GameCube disc image's header (the first 0x80 bytes of the disc), or null if f is no GameCube disc: a plain .iso /
+     *  .gcm (the header at 0), Dolphin's .rvz or .wia (the header kept whole in the file's disc block, at 0x58), a .ciso (at
+     *  0x8000, after its block map) or a .gcz (its first block, deflated unless stored). A Wii disc is not one. */
+    static byte[] gcDisc(File f) {
+        try (java.io.RandomAccessFile r = new java.io.RandomAccessFile(f, "r")) {
+            byte[] m = new byte[0x80]; r.readFully(m, 0, 8);
+            long at = 0;
+            if ((m[0] == 'R' || m[0] == 'W') && m[1] == (m[0] == 'R' ? 'V' : 'I') && m[2] == (m[0] == 'R' ? 'Z' : 'A') && m[3] == 1) at = 0x58;
+            else if (m[0] == 'C' && m[1] == 'I' && m[2] == 'S' && m[3] == 'O') at = 0x8000;
+            else if ((m[0] & 0xFF) == 0x01 && (m[1] & 0xFF) == 0xC0 && (m[2] & 0xFF) == 0x0B && (m[3] & 0xFF) == 0xB1) {   // GCZ
+                byte[] h = new byte[32]; r.seek(0); r.readFully(h);
+                long blocks = le32(h, 28);
+                if (blocks <= 0 || blocks > 1 << 24) return null;
+                byte[] p = new byte[16]; r.seek(32); r.readFully(p);
+                long b0 = le32(p, 0) | le32(p, 4) << 32, b1 = blocks > 1 ? le32(p, 8) | (le32(p, 12) << 32) : -1;
+                long data = 32 + blocks * 12, start = b0 & ~(1L << 63), len = (b1 >= 0 ? b1 & ~(1L << 63) : start + 0x8000) - start;
+                byte[] c = new byte[(int) Math.min(Math.max(len, 0x80), 0x10000)]; r.seek(data + start); r.readFully(c, 0, (int) Math.min(c.length, r.length() - data - start));
+                if ((b0 & (1L << 63)) != 0) System.arraycopy(c, 0, m, 0, 0x80);
+                else { java.util.zip.Inflater z = new java.util.zip.Inflater(); z.setInput(c); if (z.inflate(m) < 0x80) return null; z.end(); }
+                at = -1;
+            }
+            if (at >= 0) { r.seek(at); r.readFully(m); }
+            int magic = (m[0x1C] & 0xFF) << 24 | (m[0x1D] & 0xFF) << 16 | (m[0x1E] & 0xFF) << 8 | (m[0x1F] & 0xFF);
+            if (magic != 0xC2339F3D) return null;
+            for (int i = 0; i < 6; i++) if (!Character.isLetterOrDigit(m[i])) return null;
+            return m;
+        } catch (Exception e) { return null; }
+    }
+    /** The game ID ("GM8E01"), its revision and its title, from a disc header (gcDisc), into f. */
+    static void gcFacts(byte[] h, Facts f) {
+        f.code = text(h, 0, 6); f.rev = h[7] & 0xFF;
+        f.titles = new String[] { text(h, 0x20, 0x60) }; f.regions = new int[] { -1 };
     }
     private static long le32(byte[] b, int o) { return (b[o] & 0xFFL) | (b[o + 1] & 0xFFL) << 8 | (b[o + 2] & 0xFFL) << 16 | (b[o + 3] & 0xFFL) << 24; }
     /** An ISO 9660 directory's entry called name: { first sector, size }, or null. */

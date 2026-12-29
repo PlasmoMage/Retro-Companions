@@ -9,7 +9,8 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
 var THEMES = [['gothic', 'GOTHIC CLASSIC', '#5a0a0e,#151417,#f0d58a,#4b2a6b'], ['pixel', 'RETRO PIXEL', '#1f4fe0,#0b1640,#f7df7a,#1aa34a'],
   ['neon', 'ARCADE NEON', '#00e5ff,#1a0a2e,#ff2bd6,#ffe14d'], ['grimoire', 'ARCANE GRIMOIRE', '#5a1020,#f3e2bf,#d9a441,#0e3b2a'],
   ['slate', 'MODERN SLATE', '#0f9e9e,#1b232b,#aebfd0,#19d3c5'], ['sticker', 'STICKER ALBUM', '#f6dbe3,#fffaf0,#ffe48a,#c2255c'],
-  ['hunter', 'HUNTER CONSOLE', '#08131f,#0e2136,#2bc4f5,#ffc21a'], ['crystal', 'CRYSTAL MENU', '#13153a,#1b1e4b,#b8bde0,#cdc6f8']];
+  ['hunter', 'HUNTER CONSOLE', '#08131f,#0e2136,#2bc4f5,#ffc21a'], ['crystal', 'CRYSTAL MENU', '#13153a,#1b1e4b,#b8bde0,#cdc6f8'],
+  ['visor', 'VISOR HUD', '#061218,#0a1d24,#5fe3f3,#ff4d5a']];
 function theme() { var t = L.theme ? L.theme() : ''; return THEMES.some(function (x) { return x[0] === t; }) ? t : 'slate'; }
 function applyTheme() { document.documentElement.setAttribute('data-theme', theme()); }
 applyTheme();
@@ -46,7 +47,8 @@ var EMU = { nes: 'FCEUmm for NES (GPL-2.0-or-later)', snes: 'bsnes for SNES (GPL
   nds: 'melonDS for DS (GPL-3.0, with FreeBIOS)', md: 'clownmdemu for Genesis (AGPL-3.0)', psx: 'PCSX ReARMed for PS1 (GPL-2.0-or-later)',
   gb: 'SameBoy for Game Boy and Game Boy Color (MIT, &copy; Lior Halphon)',
   n64: 'Mupen64Plus-Next for N64 (GPL-2.0-or-later) with paraLLEl-RDP and paraLLEl-RSP (MIT, &copy; Hans-Kristian Arntzen; drawn with Vulkan)',
-  psp: 'PPSSPP for PSP (GPL-2.0-or-later, &copy; Henrik Rydg&aring;rd and contributors; drawn with Vulkan)' };
+  psp: 'PPSSPP for PSP (GPL-2.0-or-later, &copy; Henrik Rydg&aring;rd and contributors; drawn with Vulkan)',
+  gc: 'Dolphin for GameCube (GPL-2.0-or-later, &copy; the Dolphin Emulator Project; its libretro port; drawn with Vulkan)' };
 function emulators() {
   var l = (st.systems || []).map(function (x) { return EMU[x.sys]; }).filter(Boolean);
   return l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l.join('');

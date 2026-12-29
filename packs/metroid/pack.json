@@ -2,7 +2,7 @@
   "id": "metroid",
   "name": "Metroid Companion",
   "about": "Metroid (NES), Metroid II: Return of Samus (Game Boy), Super Metroid (SNES), Metroid Fusion and Zero Mission (GBA) and Metroid Prime Hunters and Metroid Prime Pinball (DS), USA, read live: energy and energy tanks, missiles, Super Missiles and Power Bombs, Samus's equipment and beams, the Metroids left, and Pinball's score and balls; bosses ticked by hand.",
-  "version": "0.4",
+  "version": "0.5",
   "filePrefix": "t",
   "scripts": ["data.js", "game.js"],
   "tickHz": 4,

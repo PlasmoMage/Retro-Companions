@@ -8,17 +8,30 @@ Checklists for the Metroid games the app doesn't play, for use beside a console:
 Force** and **Metroid: Samus Returns** (3DS), and **Metroid Dread**, **Metroid Prime Remastered** and **Metroid Prime 4:
 Beyond** (Switch). They are checklist games (`"system": "checklist"`, see
 [docs/TEMPLATE.md](../../docs/TEMPLATE.md#checklist-games-no-rom)): the library lists them under "Checklists, no ROM
-needed", and opening one shows its LIST page with no game running. Nothing is read live; ticks are kept per game. The
-GameCube, Wii and 3DS games stay checklists until those systems are emulated, which is not planned for now.
+needed", and opening one shows its pages with no game running. Nothing is read live; ticks are kept per game. Since
+Metroid Companion 0.7 the app plays GameCube discs (Dolphin), so Prime and Prime 2 can be played in it, beside their
+checklists here; reading them live waits for their memory to be mapped with a disc. The Wii and 3DS games stay
+checklists until those systems are emulated.
 
 ## Screenshots
 <p align="center">
-  <img src="docs/screenshots/metroid-prime.png" width="45%" alt="Metroid Prime's LIST page: the seven areas, one ticked, the seven bosses, the twelve Chozo Artifacts and the beams">
-  <img src="docs/screenshots/metroid-dread.png" width="45%" alt="Metroid Dread's LIST page: the nine areas of ZDR, the seven bosses and the seven E.M.M.I.">
+  <img src="docs/screenshots/metroid-prime.png" width="45%" alt="Metroid Prime's ARTIFACTS page: the twelve marks in a grid, the second picked, 0 of 12 recovered and the Artifact of Strength card">
+  <img src="docs/screenshots/metroid-dread.png" width="45%" alt="Metroid Dread's ATLAS page: the nine areas of ZDR as a route, Burenia picked, not yet reached">
 </p>
 
-The page as `tests/pack_preview.js` renders it (`PREVIEW_SCALE=2`, 620x540, Arcade Neon, the app's theme), with one tick
-tapped in Metroid Prime. There is no game frame: these games are not emulated.
+The page as `tests/pack_preview.js` renders it (`PREVIEW_SCALE=2`, 620x540, Visor HUD, the app's theme), with the second
+artifact tapped in Metroid Prime and Burenia in Dread. There is no game frame: these games are not emulated.
+
+## Layout (pack 0.3): the Exploration Atlas
+From the user's concept image, in the Visor HUD theme's atlas mood (rounded windows, amber picks), with the tabs down
+the left on wide screens. The tick keys are as before, so earlier ticks carry over.
+- **ATLAS**: the game's areas as a route of nodes in the order listed; tap one for its card and tick it reached.
+- **SCANS** (Prime, Prime 2, Prime 3, Prime Remastered): your own count of logged scans per logbook category (+1 with
+  RECORD NEXT SCAN, or one fewer). The totals are not given: the game shows them on its logbook screen.
+- **ARTIFACTS**, **KEYS** (Echoes' Sky Temple Keys, Prime 4's Master Teleporter Keys), **CELLS** (Corruption's Energy
+  Cells) or **E.M.M.I.** (Dread): the set as a grid of marks, with a card for the picked one and MARK ACQUIRED. The marks
+  are plain shapes drawn for the page, not the games' symbols. Other M, Federation Force and Samus Returns have no tab.
+- **LOG**: every other list by category, with its count, MARK NEXT and the list to tick.
 
 ## What works now
 - **LIST**: Metroid Prime and Prime Remastered: the seven areas, seven bosses, twelve Chozo Artifacts, the beams and
@@ -52,6 +65,8 @@ Federation Force was not checked: the guide link given was a wiki, which this pr
   games or from wikis.
 
 ## Checking
+- Pack 0.3: all nine games, every tab, at 620x540 and 403x540 in Visor HUD, and Prime and Dread in the other eight
+  themes: no page errors, nothing cut off.
 - `node tests/pack_preview.js packs/mtcl GAME - OUTDIR 620 540` renders each game's page (`-`: no RAM, as a checklist
   game runs); all nine games pass (again with 0.2's lists): no page errors, nothing cut off, no requests off the page.
   `--tap=list:.ticks>*:nth-child(2)` checked that a tap ticks an entry and the count follows.

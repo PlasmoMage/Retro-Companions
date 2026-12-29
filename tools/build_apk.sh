@@ -15,7 +15,8 @@ case " $SYSTEMS " in *" psp "*) mkdir -p "$STAGE/assets/psp"
 # replacement fonts for the console's (Apache-2.0, their licence beside them), the Wii's shared files and its shaders
 # (without Shaders/default_pre_post_process.glsl every frame is black), as one zip the app unpacks to the core's folder
 # once per version. Not its DSP ROM stand-ins: the app runs the DSP in HLE.
-case " $SYSTEMS " in *" gc "*) mkdir -p "$STAGE/assets/gc"
+# Wii games run on the same core and use the same folder.
+case " $SYSTEMS " in *" gc "*|*" wii "*) mkdir -p "$STAGE/assets/gc"
   python3 - "$SRC/dolphin/Data/Sys" "$STAGE/assets/gc/sys.zip" <<'PY'
 import os, sys, zipfile
 src, out = sys.argv[1:]
@@ -31,7 +32,8 @@ PY
 # the frontend, and the cores of the systems the pack's games run on (an SNES-only pack gets bsnes alone)
 LIBS=lib/arm64-v8a/libmmxdual.so
 cp "$ROOT/out/android/libmmxdual.so" "$B/lib/arm64-v8a/"
-for s in $SYSTEMS; do cp "$ROOT/out/android/libcore_$s.so" "$B/lib/arm64-v8a/"; LIBS="$LIBS lib/arm64-v8a/libcore_$s.so"; done
+for s in $(for s in $SYSTEMS; do [ "$s" = wii ] && s=gc; echo "$s"; done | sort -u); do   # Wii: Dolphin, libcore_gc.so
+  cp "$ROOT/out/android/libcore_$s.so" "$B/lib/arm64-v8a/"; LIBS="$LIBS lib/arm64-v8a/libcore_$s.so"; done
 # The Java package stays com.plasmomage.mmxcompanion (the JNI names depend on it); only the installed application id changes.
 aapt package -f -m -J "$B/gen" -M "$MANIFEST" -S "$STAGE/res" -A "$STAGE/assets" -I "$ANDROID_JAR" -F "$B/res.apk" \
   --rename-manifest-package "$APP_ID" --version-code "$CODE" --version-name "$VER"

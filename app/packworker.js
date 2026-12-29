@@ -27,7 +27,7 @@ function hex(v, n) { var s = (v >>> 0).toString(16).toUpperCase(); while (s.leng
 function hexToBytes(h) { var out = new Uint8Array((h || '').length >> 1); for (var i = 0; i < out.length; i++) out[i] = parseInt(h.substr(i * 2, 2), 16); return out; }
 function diffBytes(a, b, base) { var out = [], n = Math.min(a.length, b.length); for (var i = 0; i < n; i++) if (a[i] !== b[i]) out.push({ addr: base + i, from: a[i], to: b[i] }); return out; }
 /** Read-only views of one tick's copy of memory (or of the ROM): u8/u16/u32, bytes(off, len). u16 and u32 read the way
- *  the system's CPU does: little-endian, except on the Genesis, the N64 and the GameCube (the 68000, the VR4300 and the Gekko are big-endian; init's
+ *  the system's CPU does: little-endian, except on the Genesis, the N64, the GameCube and the Wii (the 68000, the VR4300, the Gekko and the Broadway are big-endian; init's
  *  big). */
 var big = false;
 /** With a big address space (the DS; init's sparse), the 4 KB pages the pack reads are noted, and only those are copied
@@ -136,7 +136,7 @@ var onMsg = function (ev) {
   try {
     if (m.t === 'init') {
       store = m.store || {}; gameId = m.game | 0; big = m.big === true; sparse = m.sparse === true;
-      if (sparse) mem8 = new Uint8Array(Math.max(0, Math.min(m.space | 0, 64 << 20)));
+      if (sparse) mem8 = new Uint8Array(Math.max(0, Math.min(m.space | 0, 96 << 20)));
       if (m.rom) rom8 = new Uint8Array(m.rom);
       load.apply(G, m.scripts);                    // the pack's own files only (/pack/...), then importScripts is gone
       load = null;

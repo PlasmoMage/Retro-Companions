@@ -11,6 +11,8 @@ var THEMES = [['gothic', 'GOTHIC CLASSIC', '#5a0a0e,#151417,#f0d58a,#4b2a6b'], [
   ['slate', 'MODERN SLATE', '#0f9e9e,#1b232b,#aebfd0,#19d3c5'], ['sticker', 'STICKER ALBUM', '#f6dbe3,#fffaf0,#ffe48a,#c2255c'],
   ['hunter', 'HUNTER CONSOLE', '#08131f,#0e2136,#2bc4f5,#ffc21a'], ['crystal', 'CRYSTAL MENU', '#13153a,#1b1e4b,#b8bde0,#cdc6f8'],
   ['visor', 'VISOR HUD', '#061218,#0a1d24,#5fe3f3,#ff4d5a']];
+// a franchise app offers only Modern Slate and its own theme (Lib.themes: the offered ids; absent or empty: all)
+THEMES = (function (l) { return l.length ? THEMES.filter(function (x) { return l.indexOf(x[0]) >= 0; }) : THEMES; })(L.themes ? String(L.themes() || '').split(',').filter(Boolean) : []);
 function theme() { var t = L.theme ? L.theme() : ''; return THEMES.some(function (x) { return x[0] === t; }) ? t : 'slate'; }
 function applyTheme() { document.documentElement.setAttribute('data-theme', theme()); }
 applyTheme();
@@ -48,9 +50,9 @@ var EMU = { nes: 'FCEUmm for NES (GPL-2.0-or-later)', snes: 'bsnes for SNES (GPL
   gb: 'SameBoy for Game Boy and Game Boy Color (MIT, &copy; Lior Halphon)',
   n64: 'Mupen64Plus-Next for N64 (GPL-2.0-or-later) with paraLLEl-RDP and paraLLEl-RSP (MIT, &copy; Hans-Kristian Arntzen; drawn with Vulkan)',
   psp: 'PPSSPP for PSP (GPL-2.0-or-later, &copy; Henrik Rydg&aring;rd and contributors; drawn with Vulkan)',
-  gc: 'Dolphin for GameCube (GPL-2.0-or-later, &copy; the Dolphin Emulator Project; its libretro port; drawn with Vulkan)' };
+  gc: 'Dolphin for GameCube and Wii (GPL-2.0-or-later, &copy; the Dolphin Emulator Project; its libretro port; drawn with Vulkan)' };
 function emulators() {
-  var l = (st.systems || []).map(function (x) { return EMU[x.sys]; }).filter(Boolean);
+  var l = (st.systems || []).map(function (x) { return EMU[x.sys === 'wii' ? 'gc' : x.sys]; }).filter(function (e, i, a) { return e && a.indexOf(e) === i; });
   return l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l.join('');
 }
 

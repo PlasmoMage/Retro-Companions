@@ -11,7 +11,13 @@
    Android code belongs to its Java app. So the few places that tell Android from Linux by the build's ANDROID macro ask
    the compiler's __ANDROID__ as well: no pthread_setaffinity_np (bionic has none), and the emulated memory is a memfd
    where Linux takes a shm_open file (bionic has no shm_open). cpp-ipc (the Triforce's network link, never used here)
-   is left out with DOLPHIN_NO_CPPIPC, as its platform check knows no Android."""
+   is left out with DOLPHIN_NO_CPPIPC, as its platform check knows no Android.
+3. Wii games stay offline: the emulated console's host-name lookups (gethostbyname, getaddrinfo) fail as they would with
+   no connection, so a game that looks for Nintendo's old servers (Metroid Prime 3 does at start) reaches no host;
+   and Dolphin's own HTTP requests (its WiiConnect24 service downloads banners and game data in the background) are
+   refused before they start.
+4. A Wii Remote can be pushed and pulled: with the swing modifier held, the right stick up and down also swing the
+   remote forward and back (the port bound only up, down, left and right), as Metroid Prime 3's handles ask."""
 import sys
 
 d = sys.argv[1]
@@ -136,11 +142,36 @@ FILES = {
         ('#ifdef __ANDROID__\n#include "Core/HW/WiimoteReal/IOAndroid.h"',
          '#ifdef ANDROID   // ' + MARK + '\n#include "Core/HW/WiimoteReal/IOAndroid.h"'),
         ('#ifdef __ANDROID__\n\nnamespace GCAdapter', '#ifdef ANDROID\n\nnamespace GCAdapter')],
+    # 4: a Wii Remote's push and pull. The port swings the remote up, down, left and right with the right stick while
+    # the swing modifier is held, but never forward or back, which Metroid Prime 3 asks for (pushing a handle, pulling
+    # the lasso): with the stick up the remote now also swings forward, with it down, back.
+    'Source/Core/DolphinLibretro/Input.cpp': [
+        ('          wmSwing->SetControlExpression(3, wrap(swingModifier, "`" + devAnalog + ":X1+`"));  // Right\n',
+         '          wmSwing->SetControlExpression(3, wrap(swingModifier, "`" + devAnalog + ":X1+`"));  // Right\n'
+         '          wmSwing->SetControlExpression(4, wrap(swingModifier, "`" + devAnalog + ":Y1-`"));  // Forward: ' + MARK + '\n'
+         '          wmSwing->SetControlExpression(5, wrap(swingModifier, "`" + devAnalog + ":Y1+`"));  // Backward\n'),
+        ('          wmSwing->SetControlExpression(3, "");\n        }',
+         '          wmSwing->SetControlExpression(3, "");\n          wmSwing->SetControlExpression(4, "");\n'
+         '          wmSwing->SetControlExpression(5, "");\n        }')],
+    # 3, continued: Dolphin's own HTTP requests (the emulated Wii's WiiConnect24 downloads: channel banners, game
+    # data from Nintendo's old servers) are refused before they start.
+    'Source/Core/Common/HttpRequest.cpp': [
+        ('                                               std::span<Multiform> multiform)\n{\n  m_response_headers.clear();',
+         '                                               std::span<Multiform> multiform)\n{\n'
+         '  return {};   // ' + MARK + ': Dolphin\'s own requests (WiiConnect24) never go out\n  m_response_headers.clear();')],
     'Source/Core/Core/IOS/Network/IP/Top.cpp': [
         ('#ifdef __ANDROID__\n#include "jni/AndroidCommon/AndroidCommon.h"',
          '#ifdef ANDROID   // ' + MARK + '\n#include "jni/AndroidCommon/AndroidCommon.h"'),
         ('#elif defined(__ANDROID__)\n  const u32 addr = GetNetworkIpAddress();',
          '#elif defined(ANDROID)\n  const u32 addr = GetNetworkIpAddress();'),
+        # 3: a Wii game in the app stays offline. The console's servers are gone, and the app reaches no host but its own
+        # catalog: the emulated Wii's name lookups fail, as with no connection, so a game never reaches the network.
+        ('  hostent* remoteHost = gethostbyname(hostname.c_str());\n\n  if (remoteHost == nullptr ||',
+         '  hostent* remoteHost = nullptr;   // ' + MARK + ': no lookups, the game stays offline\n\n  if (remoteHost == nullptr ||'),
+        ('  hostent* remoteHost = gethostbyname(hostname.c_str());\n\n  INFO_LOG_FMT',
+         '  hostent* remoteHost = nullptr;   // ' + MARK + ': no lookups, the game stays offline\n\n  INFO_LOG_FMT'),
+        ('  int ret = getaddrinfo(pNodeName, pServiceName, hints_valid ? &hints : nullptr, &result);',
+         '  int ret = EAI_FAIL;   // ' + MARK + ': no lookups, the game stays offline'),
         ('#elif (defined(__linux__) && !defined(ANDROID)) || defined(__APPLE__)',          # bionic has no _res: the
          '#elif (defined(__linux__) && !defined(__ANDROID__)) || defined(__APPLE__)')],   # default DNS server is used
 }

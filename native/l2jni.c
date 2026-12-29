@@ -118,6 +118,7 @@ EXPORT jint J(stateLoad)(JNIEnv *e, jclass c, jstring path) {
   fclose(f); free(buf); return r;
 }
 EXPORT void J(setMusicDivider)(JNIEnv *e, jclass c, jint n) { l2_set_music_divider((unsigned)n); }
+EXPORT void J(setWiimote)(JNIEnv *e, jclass c, jint kind) { l2_set_wiimote((int)kind); }
 EXPORT void J(write)(JNIEnv *e, jclass c, jint off, jbyteArray data) {
   jbyte b[256]; jsize n = (*e)->GetArrayLength(e, data);
   if (off < 0 || n <= 0 || n > (jsize)sizeof b) return;

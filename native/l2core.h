@@ -19,6 +19,7 @@ void l2_install_cdreader(void);                     /* chdreader.c: rcheevos's C
 int l2_load(const char *path);                    /* the battery save is <savedir>/<rom name>.srm */
 void l2_unload(void);
 void l2_set_pad(unsigned bits);                   /* RETRO_DEVICE_ID_JOYPAD_* bits */
+void l2_set_wiimote(int kind);                     /* a Wii game's controller, before l2_load: 0 upright, 1 with a Nunchuk, 2 sideways */
 void l2_set_pointer(int x, int y, int down);      /* touch, as RETRO_DEVICE_POINTER: x and y from -0x7FFF to 0x7FFF */
 void l2_set_analog(int lx, int ly, int rx, int ry); /* the sticks, as RETRO_DEVICE_ANALOG: -0x7FFF to 0x7FFF (N64, PSP) */
 void l2_run(void);

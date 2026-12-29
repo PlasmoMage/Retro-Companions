@@ -313,5 +313,122 @@
     }
   };
 
-  window.MT = { GAMES: { 1: M1, 2: M2, 3: SM, 4: MF, 5: ZM, 6: PH, 7: PP, 8: MP } };
+  // ------------------------------------------------------------------ Metroid Prime 2: Echoes (GameCube, USA)
+  // Main RAM 803DCBEC holds a pointer straight to the player's state (8071AA60 as the game starts, 8071F160 in the
+  // attract demo: the pointer followed it both times). In the state, +14 is the energy (a 32-bit float, all of it: 99
+  // plus 100 for each full tank), +58 the number of item slots (109) and +5C the slots, twelve bytes each: the amount,
+  // the capacity, a third word (32-bit, big-endian). The slots were told apart on the pause screen's Inventory, by giving
+  // Samus one slot at a time and reading the item it listed: 0 Power Beam, 1 Dark Beam, 2 Light Beam, 3 Annihilator
+  // Beam, 4 Super Missile, 5 Darkburst, 6 Sunburst, 7 Sonic Boom, 8 Combat Visor, 9 Scan Visor, 10 Dark Visor, 11 Echo
+  // Visor, 12 Varia Suit, 13 Dark Suit, 14 Light Suit, 15 Morph Ball, 16 Boost Ball, 17 Spider Ball, 18 Morph Ball Bomb,
+  // 22 Charge Beam, 23 Grapple Beam, 24 Space Jump Boots, 25 Gravity Boost, 26 Seeker Missile Launcher, 27 Screw Attack,
+  // 29-31 and 101-106 the Sky Temple Keys (the Inventory files them under Dark Agon (29, 30), Dark Torvus (31, 101),
+  // the Ing Hive (102, 103) and the Temple Grounds (104-106)), 32-34 the Dark Agon, 35-37 the Dark Torvus and 38-40 the
+  // Ing Hive Temple Keys, 42 Energy Tanks, 43 Power Bombs, 44 Missiles, 107 the Energy Transfer Module. Poking the
+  // energy to 40, the missiles to 3, the Dark and Light ammo (45, 46) to 10 and 77 and the tanks to 2 moved the visor's
+  // counters to match; 47 is the Items percentage on the pause screen.
+  var P2_SLOTS = 109;
+  var P2_SKY = [29, 30, 31, 101, 102, 103, 104, 105, 106];
+  var P2 = {
+    title: 'Metroid Prime 2: Echoes', short: 'Prime 2',
+    bosses: ['Dark Alpha Splinter', 'Bomb Guardian', 'Jump Guardian', 'Dark Samus (1)', 'Amorbis', 'Dark Missile Trooper', 'Boost Guardian',
+      'Alpha Blogg', 'Grapple Guardian', 'Chykka', 'Spider Guardian', 'Power Bomb Guardian', 'Dark Samus (2)', 'Caretaker Class Drone',
+      'Quadraxis', 'Emperor Ing', 'Dark Samus (last)'],
+    hand: [['Energy restored to the Great Temple', 'e', ['Agon Wastes', 'Torvus Bog', 'Sanctuary Fortress']]],
+    liveNote: 'Energy, the tanks, missiles, beam ammo, Power Bombs, the Temple Keys, the Items percentage and Samus\u2019s equipment are read live. The bosses and the energy restored are ticked by hand on the LOG page.',
+    tips: [
+      'The Dark Beam and Light Beam spend ammo: shooting dark creatures with light (and light with dark) works best, and pickups of the other colour refill it.',
+      'Dark Aether\u2019s air drains energy: stand in the light of a crystal or beacon to stop it, until the Dark and Light Suits protect Samus.',
+      'Each temple needs its three Temple Keys before its guardian\u2019s door opens; the Sky Temple needs all nine Sky Temple Keys.',
+      'The Echo Visor shows sound: it finds cloaked enemies and the sonic locks that only it can see.',
+      'Hold the charge button and press the missile button for a beam\u2019s Charge Combo once you have found it.'
+    ],
+    read: function () {
+      var a = rd(0x3DCBEC, 4); if (!a) return null;
+      var o = gcPtr(u32be(a, 0)); if (o < 0) return { ok: false };
+      var s = rd(o, 0x5C + P2_SLOTS * 12); if (!s) return null;
+      if (u32be(s, 0x58) !== P2_SLOTS) return { ok: false };
+      if (!u32be(s, 0x5C)) return { ok: false };                // no Power Beam: the menus, before a game is loaded
+      var amt = function (i) { return u32be(s, 0x5C + i * 12); }, cap = function (i) { return u32be(s, 0x60 + i * 12); };
+      var tanks = cap(42), e = f32be(s, 0x14), max = 99 + 100 * tanks;
+      if (tanks > 14 || !(e >= 0 && e <= max + 1) || cap(44) > 255 || amt(44) > cap(44) || cap(43) > 99 || amt(43) > cap(43) ||
+        cap(45) > 999 || cap(46) > 999 || amt(47) > 100) return { ok: false };
+      var total = Math.ceil(e), got = function (list) { return list.map(function (x) { return { n: x[0], on: amt(x[1]) > 0 }; }); };
+      var n = function (list) { return list.filter(function (i) { return amt(i) > 0; }).length; };
+      var ammo = [];
+      if (cap(44)) ammo.push({ n: 'Missiles', v: amt(44), max: cap(44) });
+      if (amt(1) || amt(3)) ammo.push({ n: 'Dark Ammo', v: amt(45), max: cap(45) });
+      if (amt(2) || amt(3)) ammo.push({ n: 'Light Ammo', v: amt(46), max: cap(46) });
+      if (cap(43)) ammo.push({ n: 'Power Bombs', v: amt(43), max: cap(43) });
+      return {
+        ok: true, energy: total % 100, max: max, tanks: tanks, full: Math.floor(total / 100), ammo: ammo,
+        missileCap: cap(44), seeker: amt(26) > 0, items: amt(47),
+        keys: { sky: n(P2_SKY), agon: n([32, 33, 34]), torvus: n([35, 36, 37]), hive: n([38, 39, 40]) },
+        groups: [
+          ['Arm Cannon', got([['Power Beam', 0], ['Dark Beam', 1], ['Light Beam', 2], ['Annihilator Beam', 3], ['Charge Beam', 22]])],
+          ['Missiles', got([['Missile Launcher', 44], ['Super Missile', 4], ['Seeker Missile Launcher', 26]])],
+          ['Charge Combos', got([['Darkburst', 5], ['Sunburst', 6], ['Sonic Boom', 7]])],
+          ['Visors', got([['Combat Visor', 8], ['Scan Visor', 9], ['Dark Visor', 10], ['Echo Visor', 11]])],
+          ['Suits', got([['Varia Suit', 12], ['Dark Suit', 13], ['Light Suit', 14]])],
+          ['Morph Ball', got([['Morph Ball', 15], ['Morph Ball Bomb', 18], ['Boost Ball', 16], ['Spider Ball', 17], ['Power Bomb', 43]])],
+          ['Secondary', got([['Space Jump Boots', 24], ['Gravity Boost', 25], ['Grapple Beam', 23], ['Screw Attack', 27], ['Energy Transfer Module', 107]])]
+        ]
+      };
+    }
+  };
+
+  // ------------------------------------------------------------------ Metroid Prime 3: Corruption (Wii, USA)
+  // MEM1 805C7D80 holds a pointer to an object whose word +24 points to the player's state (809934C0 in every state
+  // seen: the menus, the opening cockpit and later; the pointer was found by scanning a memory dump for words that
+  // point at the state, and kept because it sits in the game's fixed data). In the state, +0C is the energy (a 32-bit
+  // float, all of it), +50 the number of item slots (70) and +54 the slots, twelve bytes each: the amount, the
+  // capacity, a third word (32-bit, big-endian). The game's fixed data holds the item types' names in slot order
+  // (PowerBeam, PlasmaBeam, ... ShipMissile, ...): the slots Samus has as the game starts (0, 3, 10, 11, 12, 15, 32) are
+  // the Power Beam, Charge Upgrade, Morph Ball Bomb, Combat and Scan Visors, Space Jump (DoubleJump) and Morph Ball,
+  // and the counts (6 suit kinds, 100 percent, 9 Energy Cells) sit where those names say. Poking the energy to 33
+  // moved the visor's counter. The display names below are written by hand.
+  var P3_SLOTS = 70;
+  var P3 = {
+    title: 'Metroid Prime 3: Corruption', short: 'Prime 3',
+    bosses: ['Meta Ridley', 'Rundas', 'Mogenar', 'Ghor', 'Helios', 'Gandrayda', 'Omega Ridley', 'Dark Samus', 'Aurora Unit 313'],
+    hand: [['Leviathan Seeds destroyed', 's', ['Bryyo', 'Elysia', 'Pirate Homeworld']]],
+    liveNote: 'Energy, the tanks, missiles, ship missiles, Energy Cells and Samus\u2019s equipment are read live. The Leviathan Seeds and bosses are ticked by hand on the LOG page.',
+    tips: [
+      'On a pad the right stick is the Wii Remote\u2019s pointer: aim with it, and push it to an edge of the screen to turn. Hold the Nunchuk\u2019s Z (Y on the pad) to lock on.',
+      'Hold L3 and move the right stick to swing the Wii Remote; L2 and R2 shake the Nunchuk and the Wii Remote.',
+      'Hypermode spends energy for Phazon-charged shots; Samus\u2019s corruption rises while she stays in it.',
+      'The Command Visor calls the gunship to Samus once the ship upgrades let it land, bomb or lift.',
+      'Scan everything with the Scan Visor: some doors and machines answer only to a scan.'
+    ],
+    read: function () {
+      var a = rd(0x5C7D80, 4); if (!a) return null;
+      var o = gcPtr(u32be(a, 0)); if (o < 0) return { ok: false };
+      var b = rd(o + 0x24, 4); if (!b) return null;
+      o = gcPtr(u32be(b, 0)); if (o < 0) return { ok: false };
+      var s = rd(o, 0x54 + P3_SLOTS * 12); if (!s) return null;
+      if (u32be(s, 0x50) !== P3_SLOTS) return { ok: false };
+      if (!u32be(s, 0x54)) return { ok: false };                // no Power Beam: the menus, before a game is loaded
+      var amt = function (i) { return u32be(s, 0x54 + i * 12); }, cap = function (i) { return u32be(s, 0x58 + i * 12); };
+      var tanks = amt(20), e = f32be(s, 0x0C), max = 99 + 100 * tanks;
+      if (tanks > 14 || !(e >= 0 && e <= max + 1) || cap(4) > 999 || amt(4) > cap(4) || cap(45) > 99 || amt(45) > cap(45) || amt(22) > 9) return { ok: false };
+      var total = Math.ceil(e), got = function (list) { return list.map(function (x) { return { n: x[0], on: amt(x[1]) > 0 }; }); };
+      var ammo = [];
+      if (cap(4)) ammo.push({ n: 'Missiles', v: amt(4), max: cap(4) });
+      if (cap(45)) ammo.push({ n: 'Ship Missiles', v: amt(45), max: cap(45) });
+      ammo.push({ n: 'Energy Cells', v: amt(22), max: 9 });
+      return {
+        ok: true, energy: total % 100, max: max, tanks: tanks, full: Math.floor(total / 100), ammo: ammo,
+        groups: [
+          ['Arm Cannon', got([['Power Beam', 0], ['Plasma Beam', 1], ['Nova Beam', 2], ['Charge Upgrade', 3], ['Ice Missile', 5], ['Seeker Missile', 6]])],
+          ['Visors', got([['Combat Visor', 11], ['Scan Visor', 12], ['Command Visor', 13], ['X-Ray Visor', 14]])],
+          ['Morph Ball', got([['Morph Ball', 32], ['Morph Ball Bomb', 10], ['Boost Ball', 33], ['Spider Ball', 34]])],
+          ['Secondary', got([['Space Jump Boots', 15], ['Screw Attack', 16], ['Grapple Lasso', 7], ['Grapple Swing', 8], ['Grapple Voltage', 9]])],
+          ['Hypermode', got([['Hyper Missile', 37], ['Hyper Ball', 38], ['Hyper Grapple', 39]])],
+          ['Gunship', got([['Ship Grapple', 44], ['Ship Missile Launcher', 45]])]
+        ]
+      };
+    }
+  };
+
+  window.MT = { GAMES: { 1: M1, 2: M2, 3: SM, 4: MF, 5: ZM, 6: PH, 7: PP, 8: MP, 9: P3, 10: P2 } };
 })();

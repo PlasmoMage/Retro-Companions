@@ -2,6 +2,7 @@
  *   run N [BUTTONS]    run N frames holding buttons, e.g. "run 30 RIGHT+B" (B Y SELECT START UP DOWN LEFT RIGHT A X L R)
  *   tap BUTTONS        hold for 4 frames, release for 12
  *   stick X Y          (N64, PSP) hold the left stick at X Y (-32767 to 32767) until changed; "stick 0 0" lets go
+ *   rstick X Y         the same for the right stick (the GameCube's C stick; a Wii game's pointer)
  *   drag X1 Y1 X2 Y2   (NDS) draw on the lower screen from one point to the other over 20 frames
  *   touch X Y          (NDS) touch the lower screen at X Y (0-255, 0-191) for 6 frames, then release for 12
  *   hold X Y / lift    (NDS) put the stylus down at X Y and keep it there (moving it if already down); lift it
@@ -25,11 +26,11 @@
 #include "use_core.h"
 void l2_log(const char *m) { fputs(m, stderr); }
 
-static const char *NAMES[] = { "B", "Y", "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A", "X", "L", "R", "L2", "R2" };
+static const char *NAMES[] = { "B", "Y", "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A", "X", "L", "R", "L2", "R2", "L3", "R3" };
 static unsigned buttons(const char *s) {
   unsigned bits = 0; char buf[128]; snprintf(buf, sizeof buf, "%s", s ? s : "");
   for (char *t = strtok(buf, "+"); t; t = strtok(NULL, "+"))
-    for (unsigned i = 0; i < 14; i++) if (!strcmp(t, NAMES[i])) bits |= 1u << i;
+    for (unsigned i = 0; i < 16; i++) if (!strcmp(t, NAMES[i])) bits |= 1u << i;
   return bits;
 }
 static long frames;
@@ -46,14 +47,16 @@ int main(int argc, char **argv) {
   use_core(argv[1]);
   l2_init(argv[2], argv[2]);
   if (getenv("L2_DISC")) l2_disc_start(atoi(getenv("L2_DISC")), getenv("L2_DISC_PATH"));   /* start on another disc */
+  if (getenv("L2_WIIMOTE")) l2_set_wiimote(atoi(getenv("L2_WIIMOTE")));   /* a Wii game's controller: 0 upright, 1 Nunchuk, 2 sideways */
   if (l2_load(argv[1])) { fputs("load failed\n", stderr); return 1; }
-  char line[512];
+  char line[512]; int lx = 0, ly = 0, rx = 0, ry = 0;
   while (fgets(line, sizeof line, stdin)) {
     char cmd[32] = "", a[256] = "", b[256] = "";
     if (sscanf(line, "%31s %255s %255s", cmd, a, b) < 1 || cmd[0] == '#') continue;
     if (!strcmp(cmd, "run")) run(atoi(a), buttons(b));
     else if (!strcmp(cmd, "tap")) { run(4, buttons(a)); run(12, 0); }
-    else if (!strcmp(cmd, "stick")) l2_set_analog(atoi(a), atoi(b), 0, 0);
+    else if (!strcmp(cmd, "stick")) { lx = atoi(a); ly = atoi(b); l2_set_analog(lx, ly, rx, ry); }
+    else if (!strcmp(cmd, "rstick")) { rx = atoi(a); ry = atoi(b); l2_set_analog(lx, ly, rx, ry); }   /* a Wii game's pointer */
     else if (!strcmp(cmd, "touch")) {         /* the picture is 256x384, top screen above the bottom one */
       int x = atoi(a), y = atoi(b) + 192;
       l2_set_pointer((x * 2 + 1) * 0x10000 / 512 - 0x8000, (y * 2 + 1) * 0x10000 / 768 - 0x8000, 1);

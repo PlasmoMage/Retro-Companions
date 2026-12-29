@@ -155,6 +155,9 @@ static const struct sysdesc SYSTEMS[] = {
   /* GameCube (Dolphin): the 24 MB of main RAM (MEM1), 80000000 - 817FFFFF, in the GameCube's own byte order (big-endian).
    * The core reports it in its memory map once the game has started (its first retro_run) */
   { "gc",   0x1800000, { { 0x0000000, 0x1800000, MAPPED, 0x80000000 } } },
+  /* Wii (the same Dolphin core, libcore_gc.so): MEM1's 24 MB (80000000 - 817FFFFF) at 0, then MEM2's 64 MB (90000000 -
+   * 93FFFFFF) straight after it, at 1800000, so 90001234 is offset 0x1801234; big-endian, from the core's memory map */
+  { "wii",  0x5800000, { { 0x0000000, 0x1800000, MAPPED, 0x80000000 }, { 0x1800000, 0x4000000, MAPPED, 0x90000000 } } },
 };
 static const struct sysdesc *sys = &SYSTEMS[0];
 static int is_snes(void) { return sys == &SYSTEMS[0]; }
@@ -190,7 +193,7 @@ int l2_use_system(const char *name) {
   if (!s) return -1;
   if (s != sys) close_core();
   sys = s;
-  if (!C.lib) snprintf(core_lib, sizeof core_lib, "libcore_%s.so", s->name);
+  if (!C.lib) snprintf(core_lib, sizeof core_lib, "libcore_%s.so", strcmp(s->name, "wii") ? s->name : "gc");   /* Dolphin plays both */
   return 0;
 }
 /* Another file for the core than libcore_<system>.so (the desktop tests give a full path). Call after l2_use_system. */
@@ -212,7 +215,7 @@ static uint16_t fb[L2_MAX_W * L2_MAX_H], swfb[L2_MAX_W * L2_MAX_H];
 static int fb_w = 256, fb_h = 224, fb_new, fmt = RETRO_PIXEL_FORMAT_0RGB1555;
 static int16_t abuf[32768];
 static int alen;
-static unsigned pad;
+static unsigned pad, wiimote = 3 << 8 | RETRO_DEVICE_JOYPAD;
 static int ptr_x, ptr_y, ptr_down;                           /* the touch screen, libretro's -0x7FFF .. 0x7FFF */
 static int stick[2][2];                                      /* left and right stick, x and y, the same range */
 static int loaded, inited;
@@ -263,6 +266,9 @@ static const char *OPTIONS[][2] = {
    * the DSP in high-level emulation (no DSP ROM files), the CPU and GPU on threads of their own, no on-screen messages */
   { "dolphin_renderer", "Hardware" }, { "dolphin_language", "1" }, { "dolphin_dsp_hle", "enabled" },
   { "dolphin_main_cpu_thread", "enabled" }, { "dolphin_osd_enabled", "disabled" }, { "dolphin_widescreen_hack", "disabled" },
+  /* a Wii Remote: the right stick points it; held with L3, the stick swings it instead (up and down also push it forward
+   * and pull it back, native/dolphin_patch.py), as Metroid Prime 3's handles and lasso ask */
+  { "dolphin_swing_modifier", "L3" },
   /* clownmdemu: an American console (NTSC, overseas). Without the region option it runs as a Japanese one, and a
    * region-locked USA game (Castlevania: Bloodlines) waits on its logo forever */
   { "clownmdemu_overseas_region", "elsewhere" }, { "clownmdemu_tv_standard", "ntsc" },
@@ -449,9 +455,10 @@ int l2_load(const char *path) {
     retro_unload_game(); loaded = 0; l2vk_stop(); free(rom_data); rom_data = NULL; return -4;
   }
   { struct retro_system_av_info av; retro_get_system_av_info(&av); }   /* as RetroArch does: some cores pick their pixel format here */
-  if (!strcmp(sys->name, "gc")) {             /* as RetroArch does after loading: Dolphin binds its pad only when told */
+  if (!strcmp(sys->name, "gc") || !strcmp(sys->name, "wii")) {   /* as RetroArch does after loading: Dolphin binds its pad
+                                                                  * (a Wii game: its Wii Remote, l2_set_wiimote) only when told */
     void (*port_device)(unsigned, unsigned) = (void (*)(unsigned, unsigned))dlsym(C.lib, "retro_set_controller_port_device");
-    if (port_device) port_device(0, RETRO_DEVICE_JOYPAD);
+    if (port_device) port_device(0, strcmp(sys->name, "wii") ? RETRO_DEVICE_JOYPAD : wiimote);
   }
   srm_path(path);
   if (!C.write_save) read_srm();
@@ -470,6 +477,9 @@ int l2_save_flush(void) {
 }
 void l2_unload(void) { if (loaded) { l2vk_destroy_context(); retro_unload_game(); l2vk_stop(); } loaded = 0; npoke = 0; nds_cheats = 0; free(rom_data); rom_data = NULL; }
 void l2_set_pad(unsigned bits) { pad = bits; }
+/* A Wii game's controller, before l2_load: 0 a Wii Remote held upright, 1 with a Nunchuk (the default), 2 held sideways
+ * (Dolphin's libretro device ids: RETRO_DEVICE_JOYPAD with the subclass 0, 3 or 2) */
+void l2_set_wiimote(int kind) { wiimote = kind == 0 ? RETRO_DEVICE_JOYPAD : kind == 2 ? (2 << 8 | RETRO_DEVICE_JOYPAD) : (3 << 8 | RETRO_DEVICE_JOYPAD); }
 void l2_set_pointer(int x, int y, int down) { ptr_x = x; ptr_y = y; ptr_down = !!down; }
 static int clamp7fff(int v) { return v < -0x7FFF ? -0x7FFF : v > 0x7FFF ? 0x7FFF : v; }
 void l2_set_analog(int lx, int ly, int rx, int ry) { stick[0][0] = clamp7fff(lx); stick[0][1] = clamp7fff(ly); stick[1][0] = clamp7fff(rx); stick[1][1] = clamp7fff(ry); }

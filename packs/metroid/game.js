@@ -54,11 +54,36 @@ var DESC = {
   'Morph Ball Bomb': 'Lay bombs as a ball: they break weak walls and lift Samus in a bomb jump.',
   'Boost Ball': 'Charge up as a ball and dash forward, up half-pipes and through obstacles.',
   'Power Bomb': 'A ball bomb that breaks what nothing else can.',
-  'Space Jump Boots': 'Jump a second time in mid-air.'
+  'Space Jump Boots': 'Jump a second time in mid-air.',
+  'Nova Beam': 'A beam that pierces Phazite and, with the X-Ray Visor, hits what hides behind it.',
+  'Charge Upgrade': 'Hold the button to charge a stronger shot.',
+  'Ice Missile': 'Missiles that freeze.', 'Seeker Missile': 'Charge to lock on to up to five targets for a volley of missiles.',
+  'Command Visor': 'Call and direct the gunship from the ground.',
+  'Grapple Lasso': 'Latch on and pull: shields off enemies, covers off machines.',
+  'Grapple Swing': 'Swing from grapple points across gaps.',
+  'Grapple Voltage': 'Feed energy into a target through the grapple, or drain it out.',
+  'Hyper Missile': 'Phazon missiles in Hypermode.', 'Hyper Ball': 'A Phazon burst from the Morph Ball in Hypermode.',
+  'Hyper Grapple': 'Grapple Voltage that drains Phazon out of enemies.',
+  'Ship Grapple': 'Lets the gunship lift and carry heavy objects.', 'Ship Missile Launcher': 'Lets the gunship bomb targets on the ground.',
+  'Dark Beam': 'Shots of dark energy that spend Dark Ammo; charged, they hold a target in place.',
+  'Light Beam': 'Fast shots of light energy that spend Light Ammo and burn what they hit.',
+  'Annihilator Beam': 'Sound-based shots that home in and spend both kinds of ammo.',
+  'Missile Launcher': 'Explosive shots for doors, shields and tough enemies.',
+  'Super Missile': 'A Power Beam Charge Combo: one heavy missile.',
+  'Seeker Missile Launcher': 'Charge to lock on to up to five targets for a volley of missiles.',
+  'Darkburst': 'The Dark Beam\u2019s Charge Combo: a shot that pulls enemies out of the world.',
+  'Sunburst': 'The Light Beam\u2019s Charge Combo: a slow, burning sphere of light.',
+  'Sonic Boom': 'The Annihilator Beam\u2019s Charge Combo: an instant blast at the target.',
+  'Dark Visor': 'See things from the other dimension: hidden enemies and objects.',
+  'Echo Visor': 'See sound: cloaked enemies and sonic locks show up.',
+  'Dark Suit': 'Halves the drain of the dark world\u2019s air.',
+  'Light Suit': 'Full protection from the dark world\u2019s air; light beams carry Samus.',
+  'Gravity Boost': 'Move freely underwater, and thrust upward from a jump there.',
+  'Energy Transfer Module': 'Lets Samus carry energy from one place to another to power machines.'
 };
 function category(n) {
   if (/Grapple/.test(n)) return 'move';
-  if (/Beam|Spazer|Volt|Battlehammer|Imperialist|Judicator|Magmaul|Shock Coil|Omega/.test(n)) return 'beam';
+  if (/Beam|burst|Sonic Boom|Spazer|Volt|Battlehammer|Imperialist|Judicator|Magmaul|Shock Coil|Omega/.test(n)) return 'beam';
   if (/Suit|^Varia/.test(n)) return 'suit';
   if (/Visor/.test(n)) return 'visor';
   if (/Missile/.test(n)) return 'arms';
@@ -83,6 +108,10 @@ function found(L) {
     case 6: return [['Energy Tanks', L.tanks, null], ['Artifacts', L.art || 0, 24]];
     case 8: return [['Energy Tanks', L.tanks, 14], ['Missile Expansions', Math.max(0, cap('Missiles') - 5) / 5, 49],
       ['Power Bomb Expansions', Math.max(0, cap('Power Bombs') - 4), 4]];
+    case 10: return [['Energy Tanks', L.tanks, 14], ['Missile Expansions', Math.max(0, L.missileCap - 5 - (L.seeker ? 5 : 0)) / 5, 49],
+      ['Sky Temple Keys', L.keys.sky, 9], ['Dark Agon Temple Keys', L.keys.agon, 3], ['Dark Torvus Temple Keys', L.keys.torvus, 3],
+      ['Ing Hive Temple Keys', L.keys.hive, 3], ['Items', L.items, 100, 'percent']];
+    case 9: return [['Energy Tanks', L.tanks, 14], ['Energy Cells', (L.ammo.filter(function (a) { return a.n === 'Energy Cells'; })[0] || { v: 0 }).v, 9]];
   }
   return [];
 }
@@ -154,13 +183,12 @@ function vitals(L) {
 }
 
 // ------------------------------------------------------------------ EQUIPMENT
-function diagram(c) {                                 // an exploded suit drawn in CSS; the picked category's parts light up
-  var on = function (k) { return k.indexOf(c) >= 0 ? ' lit' : ''; };
-  return '<div class="tsd"><i class="tl tl1"></i><i class="tl tl2"></i><i class="tl tl3"></i><i class="tl tl4"></i>' +
-    '<i class="tp tp-helm' + on('suitvisor') + '"></i><i class="tp tp-shl l' + on('suit') + '"></i><i class="tp tp-shl r' + on('suitbeam') + '"></i>' +
-    '<i class="tp tp-arm' + on('beam') + '"></i><i class="tp tp-core' + on('suit') + '"><b></b></i>' +
-    '<i class="tp tp-fin l' + on('move') + '"></i><i class="tp tp-fin r' + on('move') + '"></i>' +
-    '<i class="tp tp-bolt l' + on('move') + '"></i><i class="tp tp-bolt r' + on('move') + '"></i><i class="tp tp-boot' + on('move') + '"></i></div>';
+// The figure (an original armoured explorer, not a game's art): each part names the categories that light it.
+var FIG = [['neck', 'suit'], ['torso', 'suit'], ['plate-l', 'suit'], ['plate-r', 'suit'], ['hips', 'suit'], ['chest', 'suit visor beam move'], ['arm-l', 'suit'], ['fore-l', 'suit'], ['hand-l', 'suit'], ['arm-r', 'suit'], ['fore-r', 'beam'], ['tip-r', 'beam'], ['thigh-l', 'move'], ['thigh-r', 'move'], ['knee-l', 'move'], ['knee-r', 'move'], ['shin-l', 'move'], ['shin-r', 'move'], ['boot-l', 'move'], ['boot-r', 'move'], ['helm', 'visor'], ['visor', 'visor']];
+function diagram(c) {                                 // the figure as a hologram; the picked category's parts light up
+  var h = '<div class="tsd"><i class="tring"></i>';
+  FIG.forEach(function (p) { h += '<i class="tf-' + p[0] + (p[1].split(' ').indexOf(c) >= 0 ? ' lit' : '') + '"></i>'; });
+  return h + '</div>';
 }
 function equipment(L) {
   if (!L || !L.ok) return waiting();
@@ -230,7 +258,7 @@ function pickups(L) {
       h += '<div class="tcount"><div class="t"><span>' + esc(x[0]) + (x[3] ? ' <small class="dim">(' + esc(x[3]) + ')</small>' : '') + '</span><b>' + v + (x[2] ? ' / ' + x[2] : '') + '</b></div>' +
         (x[2] ? '<i class="tmeter"><b style="width:' + Math.round(Math.min(1, v / x[2]) * 100) + '%"></b></i>' : '') + '</div>';
     });
-    h += '<div class="dim">' + (gameId === 1 ? 'Counted from the list of what Samus has taken, which the game keeps for its password.' : gameId === 2 ? 'Energy Tanks as the game counts them.' : 'Counted from the capacities the game keeps' + (gameId === 3 ? ' (5 missiles, Super Missiles or Power Bombs to an expansion)' : gameId === 5 ? ' (5 missiles, 2 Super Missiles or 2 Power Bombs to a tank)' : gameId === 8 ? ' (5 missiles to an expansion after the launcher\u2019s 5; 1 Power Bomb to an expansion after the first 4; on the Frigate Orpheon, before Samus loses her gear, her 15 missiles count as 2)' : '') + '.') + '</div></div>';
+    h += '<div class="dim">' + (gameId === 1 ? 'Counted from the list of what Samus has taken, which the game keeps for its password.' : gameId === 2 ? 'Energy Tanks as the game counts them.' : 'Counted from the capacities the game keeps' + (gameId === 3 ? ' (5 missiles, Super Missiles or Power Bombs to an expansion)' : gameId === 5 ? ' (5 missiles, 2 Super Missiles or 2 Power Bombs to a tank)' : gameId === 8 ? ' (5 missiles to an expansion after the launcher\u2019s 5; 1 Power Bomb to an expansion after the first 4; on the Frigate Orpheon, before Samus loses her gear, her 15 missiles count as 2)' : gameId === 10 ? ' (5 missiles to an expansion after the Missile Launcher\u2019s 5 and the Seeker Missile Launcher\u2019s 5); the keys and the Items percentage as the game keeps them' : '') + '.') + '</div></div>';
   } else if (!h) h = L && L.ok ? '<div class="dim">Nothing to count in this game.</div>' : waiting();
   return h;
 }

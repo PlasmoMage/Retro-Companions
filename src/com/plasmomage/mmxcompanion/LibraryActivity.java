@@ -42,7 +42,8 @@ public class LibraryActivity extends Activity {
     /** File extensions per system the app has a core for. */
     static final String[][] EXTS = { { "nes", ".nes" }, { "md", ".md", ".gen", ".bin" }, { "snes", ".sfc", ".smc" }, { "gba", ".gba" }, { "nds", ".nds" },
         { "gb", ".gb", ".gbc" }, { "psx", ".chd", ".cue", ".pbp", ".m3u" }, { "n64", ".z64", ".n64", ".v64" }, { "psp", ".iso", ".cso" },
-        { "gc", ".rvz", ".gcm", ".gcz", ".ciso", ".wia" } };   // a GameCube .iso is told from a PSP one by its header (walk)
+        { "gc", ".rvz", ".gcm", ".gcz", ".ciso", ".wia" }, { "wii", ".wbfs" } };   // a GameCube or Wii .iso is told from a PSP
+        // one by its header, and a Wii .rvz / .wia from a GameCube one (walk, discKind)
     /** The disc files an .m3u may list (one per line, in the same folder), and the most discs in a set. */
     static final String[] DISC_EXTS = { ".chd", ".cue", ".pbp", ".iso", ".img", ".bin" };
     static final int MAX_DISCS = 8;
@@ -55,7 +56,7 @@ public class LibraryActivity extends Activity {
         ART_DIRS.put("gb", "Nintendo - Game Boy"); ART_DIRS.put("gbc", "Nintendo - Game Boy Color");
         ART_DIRS.put("n64", "Nintendo - Nintendo 64");
         ART_DIRS.put("psp", "Sony - PlayStation Portable");
-        ART_DIRS.put("gc", "Nintendo - GameCube");
+        ART_DIRS.put("gc", "Nintendo - GameCube"); ART_DIRS.put("wii", "Nintendo - Wii");
     }
 
     WebView web;
@@ -177,13 +178,24 @@ public class LibraryActivity extends Activity {
         for (String[] e : EXTS) for (int i = 1; i < e.length; i++) if (f.endsWith(e[i])) return e[0];
         return null;
     }
-    /** The .iso at u is a GameCube disc: the disc header's magic word, C2339F3D at 1C. */
-    boolean gcIso(Uri u) {
+    /** "gc" or "wii" for the disc image at u, by its disc header's magic word (C2339F3D at 1C: GameCube; 5D1C9EA3 at 18:
+     *  Wii), found where the file keeps it (Rom.gcDisc: at 0, 0x58 in an .rvz / .wia, 0x200 in a .wbfs, 0x8000 in a .ciso);
+     *  null if it is neither (a PSP .iso) or a .gcz (always taken as a GameCube disc). */
+    String discKind(Uri u) {
         try (InputStream in = getContentResolver().openInputStream(u)) {
-            byte[] h = new byte[0x20]; int n = 0, r;
-            while (n < h.length && (r = in.read(h, n, h.length - n)) > 0) n += r;
-            return n == h.length && (h[0x1C] & 0xFF) == 0xC2 && (h[0x1D] & 0xFF) == 0x33 && (h[0x1E] & 0xFF) == 0x9F && (h[0x1F] & 0xFF) == 0x3D;
-        } catch (Exception e) { return false; }
+            byte[] h = new byte[0x8080]; int n = 0, r;
+            while (n < 0x100 && (r = in.read(h, n, 0x100 - n)) > 0) n += r;
+            if (n < 0x100) return null;
+            int at = 0;
+            if ((h[0] == 'R' || h[0] == 'W') && h[1] == (h[0] == 'R' ? 'V' : 'I') && h[2] == (h[0] == 'R' ? 'Z' : 'A') && h[3] == 1) at = 0x58;
+            else if (h[0] == 'W' && h[1] == 'B' && h[2] == 'F' && h[3] == 'S') at = 0x200;
+            else if (h[0] == 'C' && h[1] == 'I' && h[2] == 'S' && h[3] == 'O') at = 0x8000;
+            while (n < at + 0x20 && (r = in.read(h, n, at + 0x80 - n)) > 0) n += r;
+            if (n < at + 0x20) return null;
+            byte[] d = java.util.Arrays.copyOfRange(h, at, at + 0x20);
+            if (Rom.isWii(d)) return "wii";
+            return (d[0x1C] & 0xFF) == 0xC2 && (d[0x1D] & 0xFF) == 0x33 && (d[0x1E] & 0xFF) == 0x9F && (d[0x1F] & 0xFF) == 0x3D ? "gc" : null;
+        } catch (Exception e) { return null; }
     }
     boolean hasCore(String sys) { for (String s : Pack.librarySystems) if (s.equals(sys)) return true; return false; }
 
@@ -223,7 +235,10 @@ public class LibraryActivity extends Activity {
                 continue;
             }
             String sys = sysOf(d.name);
-            if ("psp".equals(sys) && hasCore("gc") && gcIso(d.uri)) sys = "gc";   // .iso: a PSP UMD or a GameCube disc
+            if ("psp".equals(sys) || "gc".equals(sys)) {                       // .iso: a PSP UMD, or a GameCube or Wii disc;
+                String k = hasCore("gc") || hasCore("wii") ? discKind(d.uri) : null; // .rvz / .wia: a GameCube or Wii disc
+                if (k != null) sys = k;
+            }
             if (sys == null || !hasCore(sys)) continue;
             if (d.name.toLowerCase(java.util.Locale.ROOT).endsWith(".bin")) {    // .bin is also a CD image's track: leave out Game.bin
                 // next to Game.cue, and Game (Track 2).bin in a folder that has a .cue
@@ -392,9 +407,9 @@ public class LibraryActivity extends Activity {
                 if (sys == Sys.GB && !Rom.isGb(head, hn)) err = g.file + " is not a Game Boy ROM (no cartridge header).";
                 if (sys == Sys.N64 && !Rom.isN64(head, hn)) err = g.file + " is not an N64 ROM (no cartridge header).";
                 facts = Rom.facts(sys, head, hn, got[0]);
-                if (sys == Sys.GC && err == null) {                               // the game ID and revision, from the disc header
+                if (sys.dolphin() && err == null) {                               // the game ID and revision, from the disc header
                     byte[] h = Rom.gcDisc(tmp);
-                    if (h == null) err = g.file + " is not a GameCube disc (a Wii disc, or no disc header). The app plays GameCube discs: .iso, .gcm, .rvz, .gcz, .ciso.";
+                    if (h == null || Rom.isWii(h) != (sys == Sys.WII)) err = g.file + " is not a " + sys.label + " disc" + (h == null ? " (no disc header)" : "") + ". The app plays GameCube discs (.iso, .gcm, .rvz, .gcz, .ciso) and Wii discs (.wbfs, .iso, .rvz, .wia).";
                     else Rom.gcFacts(h, facts);
                 }
                 if (sys == Sys.PSP && err == null) {                              // the game ID, from PARAM.SFO inside the image
@@ -725,6 +740,7 @@ public class LibraryActivity extends Activity {
         }
         /** The theme (Themes): the same choice as the companion page's. */
         @JavascriptInterface public String theme() { return Themes.get(LibraryActivity.this); }
+        @JavascriptInterface public String themes() { return Themes.list(); }
         @JavascriptInterface public void setTheme(String t) { Themes.set(LibraryActivity.this, t); }
         @JavascriptInterface public void setBoxArt(boolean on) { prefs.edit().putBoolean("boxArt", on).apply(); changed(); if (on) fetchArt(); }
         @JavascriptInterface public void back() { ui.post(new Runnable() { public void run() { LibraryActivity.this.back(); } }); }

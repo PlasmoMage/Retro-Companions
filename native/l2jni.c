@@ -112,7 +112,8 @@ EXPORT jint J(stateLoad)(JNIEnv *e, jclass c, jstring path) {
   FILE *f = fopen(p, "rb"); (*e)->ReleaseStringUTFChars(e, path, p);
   if (!f) return -1;
   fseek(f, 0, SEEK_END); long n = ftell(f); fseek(f, 0, SEEK_SET);
-  void *buf = n > 0 && n < (64 << 20) ? malloc(n) : NULL; int r = -2;   /* an N64 state is 16 MB (8 MB RDRAM and more) */
+  /* an N64 state is 16 MB (8 MB RDRAM and more), a GameCube one about 160 MB (24 MB of RAM, 16 MB of ARAM, the GPU's) */
+  void *buf = n > 0 && n < (384 << 20) ? malloc(n) : NULL; int r = -2;
   if (buf && fread(buf, 1, n, f) == (size_t)n) r = l2_state_load(buf, n) ? 0 : -3;
   fclose(f); free(buf); return r;
 }

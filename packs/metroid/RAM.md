@@ -125,7 +125,28 @@ Mission, on Pirate Frigate and Tallon Overworld, and in a second game started af
 Nothing was poked: every value was read from a game left to play itself. The artifacts (00 on the Multi Mission
 screen) were not found: none was won in testing.
 
+## Metroid Prime (GameCube, USA, disc revision 2)
+
+| Address | What | How it was checked |
+|---|---|---|
+| 8045BAC0 | a pointer to a two-word block (80745840 in one game, 80738C48 in another) whose first word points to the player's state | the same in every game started; the state it leads to held 99.0 and the item slots below in both |
+| state +0C | energy, all of it (32-bit float: 99 plus 100 for each full tank) | poked 50.0: the visor's counter read 50 and the bar shortened |
+| state +24 | the number of item slots (41) | the page waits unless it reads 41 |
+| state +28 + 8 x slot | each slot's amount, then its capacity (32-bit, big-endian); a capacity above zero means Samus has it | slot 4 (missiles) poked from 15 to 7: the missile gauge fell to about half |
+
+The slots were told apart on the pause screen's Inventory, which lists each item Samus has and shows question marks for the
+rest. Slots 1-28 were all set to amount 1 and capacity 1 (the list then showed every item), then in five more runs only
+the slots whose number plus one had bit 0, 1, 2, 3 or 4 set; each item's five yes-or-no answers spell its slot:
+0 Power Beam, 1 Ice Beam, 2 Wave Beam, 3 Plasma Beam, 4 Missiles (Missile Launcher), 5 Scan Visor, 6 Morph Ball Bomb,
+7 Power Bombs (the Morph Ball page hides when Morph Ball is not held, so its other items were read only in the runs
+that had it), 9 Thermal Visor, 10 Charge Beam, 12 Grapple Beam, 13 X-Ray Visor, 15 Space Jump Boots, 16 Morph Ball,
+17 Combat Visor, 18 Boost Ball, 19 Spider Ball, 20 Power Suit, 21 Gravity Suit, 22 Varia Suit, 23 Phazon Suit (the
+Phazon Beam appears with it), 24 Energy Tanks. A new game on the Frigate Orpheon has capacity in 0, 4, 5, 6, 10, 12,
+16, 17, 20 and 22, and its Inventory lists exactly those items. The beam combos sit under one Beam Combo entry, so their
+slots were not told apart, and slots 25-40 were not read. Every run started from a state saved on the landing pad.
+
 ## Checked
 
 - `node` with the pack's `data.js` on each game's dump: the values poked above; each dump reads only as its own game, and every title screen (and Hunters' ship) as "waiting".
-- `tests/pack_preview.js packs/metroid N DUMP OUT 620 540` for the seven games (403 x 540 for the DS games' drawers): no page errors, nothing cut off.
+- Metroid Prime: `tests/pack_preview.js packs/metroid 8` on a dump from the landing pad shows 99 energy and 15 / 15 missiles, as the visor did.
+- `tests/pack_preview.js packs/metroid N DUMP OUT 620 540` for the eight games (403 x 540 for the DS games' drawers): no page errors, nothing cut off.

@@ -2,7 +2,8 @@
 // Every address here was found with tests/probe.c, by poking a byte in a new game and watching the status bar, the
 // suit, the shots or Samus's moves change (RAM.md has the list and how each was checked). Names and tips are written
 // by hand. Offsets are the app's: the NES CPU address, the Game Boy CPU address, for the SNES the work RAM offset
-// (7E0000 = 0), for the GBA IWRAM at 0 (03000000 = 0), for the DS main RAM (02000000 = 0).
+// (7E0000 = 0), for the GBA IWRAM at 0 (03000000 = 0), for the DS main RAM (02000000 = 0), for the GameCube main RAM
+// (80000000 = 0).
 (function () {
   'use strict';
   function rd(off, len) { var b = SHELL.mem(off, len); return b && b.length >= len ? b : null; }
@@ -258,5 +259,59 @@
       return { ok: true, score: score, balls: balls };
     }
   };
-  window.MT = { GAMES: { 1: M1, 2: M2, 3: SM, 4: MF, 5: ZM, 6: PH, 7: PP } };
+  // ------------------------------------------------------------------ Metroid Prime (GameCube, USA, disc revision 2)
+  // Main RAM 8045BAC0 holds a pointer to a two-word block whose first word points to the player's state; the state
+  // moves from game to game (80DFE700 and 80E02DE0 were seen), the pointer does not. In the state, +0C is the energy
+  // (a 32-bit float, all of it: 99 plus 100 for each full tank), +24 the number of item slots (41) and +28 the slots,
+  // eight bytes each: the amount, then the capacity (32-bit, big-endian). A capacity above zero means Samus has it.
+  // The slots were told apart on the pause screen's Inventory, by giving Samus the slots whose number (plus one) had
+  // one bit set, five times, and reading which items it listed: 0 Power Beam, 1 Ice Beam, 2 Wave Beam, 3 Plasma Beam,
+  // 4 Missiles, 5 Scan Visor, 6 Morph Ball Bomb, 7 Power Bombs, 9 Thermal Visor, 10 Charge Beam, 12 Grapple Beam,
+  // 13 X-Ray Visor, 15 Space Jump Boots, 16 Morph Ball, 17 Combat Visor, 18 Boost Ball, 19 Spider Ball, 20 Power Suit,
+  // 21 Gravity Suit, 22 Varia Suit, 23 Phazon Suit, 24 Energy Tanks. Poking the energy to 50 and the missiles to 7 moved
+  // the visor's counters to match. The beam combos are not listed one by one there, so they are not read.
+  var MP_SLOTS = 41;
+  function u32be(b, o) { return (b[o] << 24 | b[o + 1] << 16 | b[o + 2] << 8 | b[o + 3]) >>> 0; }
+  function f32be(b, o) { return new DataView(b.buffer, b.byteOffset + o, 4).getFloat32(0, false); }
+  function gcPtr(v) { return v >= 0x80000000 && v < 0x81800000 - 0x200 ? v - 0x80000000 : -1; }
+  var MP = {
+    title: 'Metroid Prime', short: 'Prime',
+    bosses: ['Parasite Queen', 'Hive Mecha', 'Incinerator Drone', 'Flaahgra', 'Sheegoth', 'Thardus', 'Omega Pirate', 'Meta Ridley', 'Metroid Prime'],
+    hand: [['Chozo Artifacts', 'a', ['Truth', 'Strength', 'Elder', 'Wild', 'Lifegiver', 'Warrior', 'Chozo', 'Nature', 'Sun', 'World', 'Spirit', 'Newborn']]],
+    liveNote: 'Energy, the tanks, missiles, Power Bombs and Samus\u2019s equipment are read live. The Chozo Artifacts and bosses are ticked by hand on the LOG page.',
+    tips: [
+      'Scan everything with the Scan Visor: the Log Book fills in, and some doors and machines answer only to a scan.',
+      'Hold the charge button and press the missile button for a beam\u2019s Charge Combo once you have found it.',
+      'The Thermal Visor shows warm enemies and machines in the dark; the X-Ray Visor shows what is hidden and invisible.',
+      'Save stations refill energy; the map shows them once the area\u2019s map is downloaded.',
+      'The twelve Chozo Artifacts open the way into the Impact Crater at the Artifact Temple.'
+    ],
+    read: function () {
+      var a = rd(0x45BAC0, 4); if (!a) return null;
+      var o = gcPtr(u32be(a, 0)); if (o < 0) return { ok: false };
+      var b = rd(o, 4); if (!b) return null;
+      o = gcPtr(u32be(b, 0)); if (o < 0) return { ok: false };
+      var s = rd(o, 0x28 + MP_SLOTS * 8); if (!s) return null;
+      if (u32be(s, 0x24) !== MP_SLOTS) return { ok: false };
+      var amt = function (i) { return u32be(s, 0x28 + i * 8); }, cap = function (i) { return u32be(s, 0x2C + i * 8); };
+      var tanks = cap(24), e = f32be(s, 0x0C), max = 99 + 100 * tanks;
+      if (tanks > 14 || !(e >= 0 && e <= max + 1) || cap(4) > 250 || amt(4) > cap(4) || cap(7) > 8 || amt(7) > cap(7)) return { ok: false };
+      var total = Math.ceil(e), got = function (list) { return list.map(function (x) { return { n: x[0], on: cap(x[1]) > 0 }; }); };
+      var ammo = [];
+      if (cap(4)) ammo.push({ n: 'Missiles', v: amt(4), max: cap(4) });
+      if (cap(7)) ammo.push({ n: 'Power Bombs', v: amt(7), max: cap(7) });
+      return {
+        ok: true, energy: total % 100, max: max, tanks: tanks, full: Math.floor(total / 100), ammo: ammo,
+        groups: [
+          ['Arm Cannon', got([['Power Beam', 0], ['Ice Beam', 1], ['Wave Beam', 2], ['Plasma Beam', 3], ['Charge Beam', 10]])],
+          ['Visors', got([['Combat Visor', 17], ['Scan Visor', 5], ['Thermal Visor', 9], ['X-Ray Visor', 13]])],
+          ['Suits', got([['Power Suit', 20], ['Varia Suit', 22], ['Gravity Suit', 21], ['Phazon Suit', 23]])],
+          ['Morph Ball', got([['Morph Ball', 16], ['Morph Ball Bomb', 6], ['Boost Ball', 18], ['Spider Ball', 19], ['Power Bomb', 7]])],
+          ['Secondary', got([['Space Jump Boots', 15], ['Grapple Beam', 12]])]
+        ]
+      };
+    }
+  };
+
+  window.MT = { GAMES: { 1: M1, 2: M2, 3: SM, 4: MF, 5: ZM, 6: PH, 7: PP, 8: MP } };
 })();

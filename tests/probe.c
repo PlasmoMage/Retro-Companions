@@ -105,7 +105,8 @@ int main(int argc, char **argv) {
     }
     else if (!strcmp(cmd, "load")) {
       FILE *f = fopen(a, "rb"); if (!f) { fprintf(stderr, "no %s\n", a); continue; }
-      size_t n = l2_state_size(); void *s = malloc(n); size_t got = fread(s, 1, n, f); fclose(f);
+      fseek(f, 0, SEEK_END); size_t n = (size_t)ftell(f); fseek(f, 0, SEEK_SET);   /* the file's size, as the app does: */
+      void *s = malloc(n); size_t got = fread(s, 1, n, f); fclose(f);                 /* Dolphin's state size varies */
       if (got != n || !l2_state_load(s, n)) fprintf(stderr, "load %s failed\n", a);
       free(s);
     }

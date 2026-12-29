@@ -1,6 +1,6 @@
 (function () {
 // Metroid pack (Metroid Companion): the pages. GPL-3.0-or-later. Two layouts, after the user's concept images:
-// - Suit Diagnostics (Metroid, Metroid II, Super Metroid, Zero Mission, Prime Hunters, Prime Pinball): VITALS (energy,
+// - Suit Diagnostics (Metroid, Metroid II, Super Metroid, Zero Mission, Prime Hunters, Prime Pinball, Metroid Prime): VITALS (energy,
 //   the tanks, ammo), EQUIPMENT (beam, suit and mobility beside a suit diagram drawn in CSS, and a card for the picked
 //   item), PICKUPS (tanks and expansions found, from the capacities the game keeps; Super Metroid's major items by area,
 //   lit from the game; Hunters' artifacts by area) and LOG (bosses and other lists ticked by hand, tips).
@@ -44,16 +44,27 @@ var DESC = {
   'Omega Cannon': 'One overwhelming shot.',
   'Missiles': 'Explosive shots for doors and tough enemies.', 'Super Missiles': 'Stronger missiles for doors that missiles can\u2019t open.',
   'Ice Missiles': 'Missiles that freeze.', 'Diffusion Missiles': 'Charged missiles that burst outwards.',
-  'Power Bombs': 'A bomb that fills the screen.'
+  'Power Bombs': 'A bomb that fills the screen.',
+  'Combat Visor': 'The visor\u2019s everyday view: energy, ammo, the radar and the target lock.',
+  'Scan Visor': 'Scan creatures, objects and writings to learn about them and fill in the Log Book.',
+  'Thermal Visor': 'See by heat: warm enemies and machines stand out in the dark.',
+  'X-Ray Visor': 'See through walls and spot what is invisible.',
+  'Power Suit': 'Samus\u2019s armour as she starts.',
+  'Phazon Suit': 'Protection from blue Phazon, and less damage taken.',
+  'Morph Ball Bomb': 'Lay bombs as a ball: they break weak walls and lift Samus in a bomb jump.',
+  'Boost Ball': 'Charge up as a ball and dash forward, up half-pipes and through obstacles.',
+  'Power Bomb': 'A ball bomb that breaks what nothing else can.',
+  'Space Jump Boots': 'Jump a second time in mid-air.'
 };
 function category(n) {
   if (/Grapple/.test(n)) return 'move';
   if (/Beam|Spazer|Volt|Battlehammer|Imperialist|Judicator|Magmaul|Shock Coil|Omega/.test(n)) return 'beam';
   if (/Suit|^Varia/.test(n)) return 'suit';
+  if (/Visor/.test(n)) return 'visor';
   if (/Missile/.test(n)) return 'arms';
   return 'move';
 }
-var CATS = { beam: 'BEAM', suit: 'SUIT', move: 'MOBILITY' };
+var CATS = { beam: 'BEAM', suit: 'SUIT', visor: 'VISOR', move: 'MOBILITY' };   // VISOR shows only when the game has visors
 
 // ------------------------------------------------------------------ pickups: tanks and expansions found, from capacities
 // Totals and the size of each expansion are game facts written by hand; the counts come from what the game keeps.
@@ -70,6 +81,8 @@ function found(L) {
     case 5: return [['Energy Tanks', L.tanks, 12], ['Missile Tanks', cap('Missiles') / 5, 50], ['Super Missile Tanks', cap('Super Missiles') / 2, 15],
       ['Power Bomb Tanks', cap('Power Bombs') / 2, 9]];
     case 6: return [['Energy Tanks', L.tanks, null], ['Artifacts', L.art || 0, 24]];
+    case 8: return [['Energy Tanks', L.tanks, 14], ['Missile Expansions', Math.max(0, cap('Missiles') - 5) / 5, 49],
+      ['Power Bomb Expansions', Math.max(0, cap('Power Bombs') - 4), 4]];
   }
   return [];
 }
@@ -144,7 +157,7 @@ function vitals(L) {
 function diagram(c) {                                 // an exploded suit drawn in CSS; the picked category's parts light up
   var on = function (k) { return k.indexOf(c) >= 0 ? ' lit' : ''; };
   return '<div class="tsd"><i class="tl tl1"></i><i class="tl tl2"></i><i class="tl tl3"></i><i class="tl tl4"></i>' +
-    '<i class="tp tp-helm' + on('suit') + '"></i><i class="tp tp-shl l' + on('suit') + '"></i><i class="tp tp-shl r' + on('suitbeam') + '"></i>' +
+    '<i class="tp tp-helm' + on('suitvisor') + '"></i><i class="tp tp-shl l' + on('suit') + '"></i><i class="tp tp-shl r' + on('suitbeam') + '"></i>' +
     '<i class="tp tp-arm' + on('beam') + '"></i><i class="tp tp-core' + on('suit') + '"><b></b></i>' +
     '<i class="tp tp-fin l' + on('move') + '"></i><i class="tp tp-fin r' + on('move') + '"></i>' +
     '<i class="tp tp-bolt l' + on('move') + '"></i><i class="tp tp-bolt r' + on('move') + '"></i><i class="tp tp-boot' + on('move') + '"></i></div>';
@@ -153,7 +166,8 @@ function equipment(L) {
   if (!L || !L.ok) return waiting();
   var items = all(L), weapons = gameId === 6;
   if (weapons) items = [{ n: 'Power Beam', on: true }, { n: 'Missiles', on: true }].concat(items);
-  var cats = weapons ? { beam: 'WEAPONS' } : CATS;
+  var cats = weapons ? { beam: 'WEAPONS' } : {};
+  if (!weapons) Object.keys(CATS).forEach(function (c) { if (c !== 'visor' || items.some(function (x) { return category(x.n) === 'visor'; })) cats[c] = CATS[c]; });
   if (!cats[cat]) cat = 'beam';
   var list = items.filter(function (x) { return weapons || category(x.n) === cat; });
   var first = 0; list.some(function (x, i) { if (x.on) { first = i; return true; } return false; });
@@ -216,7 +230,7 @@ function pickups(L) {
       h += '<div class="tcount"><div class="t"><span>' + esc(x[0]) + (x[3] ? ' <small class="dim">(' + esc(x[3]) + ')</small>' : '') + '</span><b>' + v + (x[2] ? ' / ' + x[2] : '') + '</b></div>' +
         (x[2] ? '<i class="tmeter"><b style="width:' + Math.round(Math.min(1, v / x[2]) * 100) + '%"></b></i>' : '') + '</div>';
     });
-    h += '<div class="dim">' + (gameId === 1 ? 'Counted from the list of what Samus has taken, which the game keeps for its password.' : gameId === 2 ? 'Energy Tanks as the game counts them.' : 'Counted from the capacities the game keeps' + (gameId === 3 ? ' (5 missiles, Super Missiles or Power Bombs to an expansion)' : gameId === 5 ? ' (5 missiles, 2 Super Missiles or 2 Power Bombs to a tank)' : '') + '.') + '</div></div>';
+    h += '<div class="dim">' + (gameId === 1 ? 'Counted from the list of what Samus has taken, which the game keeps for its password.' : gameId === 2 ? 'Energy Tanks as the game counts them.' : 'Counted from the capacities the game keeps' + (gameId === 3 ? ' (5 missiles, Super Missiles or Power Bombs to an expansion)' : gameId === 5 ? ' (5 missiles, 2 Super Missiles or 2 Power Bombs to a tank)' : gameId === 8 ? ' (5 missiles to an expansion after the launcher\u2019s 5; 1 Power Bomb to an expansion after the first 4; on the Frigate Orpheon, before Samus loses her gear, her 15 missiles count as 2)' : '') + '.') + '</div></div>';
   } else if (!h) h = L && L.ok ? '<div class="dim">Nothing to count in this game.</div>' : waiting();
   return h;
 }

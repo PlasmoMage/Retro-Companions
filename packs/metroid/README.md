@@ -3,9 +3,9 @@
 Part of [Retro Companions](../../README.md). Game pack: this folder. It is the pack of **Metroid Companion** (the
 franchise app, `franchises/metroid.json`, first in 0.1) and of the one app.
 
-**Metroid Companion 0.7**: [download Metroid-Companion-0.7.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/metroid-companion/Metroid-Companion-0.7.apk) (also in `downloads/metroid-companion/`). Android 7.0 or newer, arm64.
+**Metroid Companion 0.8**: [download Metroid-Companion-0.8.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/metroid-companion/Metroid-Companion-0.8.apk) (also in `downloads/metroid-companion/`). Android 7.0 or newer, arm64.
 
-A companion for seven Metroid games (USA), read live from the game as you play:
+A companion for eight Metroid games (USA), read live from the game as you play:
 
 | Game | System | Read live | Ticked by hand (LOG) |
 |---|---|---|---|
@@ -16,18 +16,19 @@ A companion for seven Metroid games (USA), read live from the game as you play:
 | Metroid: Zero Mission | GBA | energy, energy tanks, missiles, Super Missiles and Power Bombs with their capacities, the beams, Bombs, suits and moves (dimmed while an unknown item does not work yet) | the nine bosses |
 | Metroid Prime Hunters | DS | energy, energy tanks, missiles and Universal Ammo with capacities, the weapons held, the 24 artifacts by boss portal | bosses, the six rival hunters and the eight Octoliths |
 | Metroid Prime Pinball | DS | the score and the balls left after the one in play (from 0.5) | Omega Pirate, Thardus, Meta Ridley; the six tables; the twelve artifacts |
+| Metroid Prime | GameCube (disc revision 2) | energy, energy tanks, missiles and Power Bombs with their capacities, the beams, visors, suits, Morph Ball upgrades, Space Jump Boots and Grapple Beam (from pack 0.6) | the nine bosses and the twelve Chozo Artifacts |
 
 Each game has tips, written by hand.
 
 ## Layouts (pack 0.5)
 From the user's concept images, in the Visor HUD theme (Metroid Companion's default from 0.6; the other themes stay in
 ⚙ → THEME):
-- **Suit Diagnostics** (Metroid, Metroid II, Super Metroid, Zero Mission, Prime Hunters, Prime Pinball):
+- **Suit Diagnostics** (Metroid, Metroid II, Super Metroid, Zero Mission, Prime Hunters, Prime Pinball, Metroid Prime):
   - VITALS: energy in large figures, the tanks as cells (full ones lit) and each ammo with its icon and capacity
     (Pinball: the score and balls).
   - EQUIPMENT: BEAM, SUIT and MOBILITY (Hunters: WEAPONS) beside a suit drawn in CSS whose parts light for the picked
     category, a card for the picked item (what it does, written by hand; online, switched off or not yet), and the
-    category's items to pick.
+    category's items to pick. Metroid Prime adds VISOR.
   - PICKUPS: tanks and expansions found, worked out from the capacities the game keeps, against the game's totals
     (Super Metroid: 14 Energy Tanks, 4 Reserve Tanks, 46, 10 and 10 expansions; Zero Mission: 12, 50, 15 and 9 tanks;
     Metroid II: 5; Metroid: 8 Energy Tanks and 21 Missile Tanks, counted from the list of what Samus has taken, which the
@@ -58,13 +59,14 @@ Tick keys are as before, so earlier ticks carry over.
 </p>
 <p align="center">
   <img src="docs/screenshots/prime-pinball.png" width="32%" alt="Metroid Prime Pinball: the VITALS drawer open over the upper screen of Tallon Overworld: score 53,650 and two balls left">
+  <img src="docs/screenshots/metroid-prime.png" width="32%" alt="Metroid Prime: Samus on the Frigate Orpheon's landing pad in a new game; VITALS with 99 energy and 15 of 15 missiles, as the visor shows">
 </p>
 
 On a two-screen handheld (top 1920x1080, bottom 1240x1080, as on a Retroid Pocket Duo), Visor HUD theme (from pack 0.5). The game frames are
-real frames from the app's emulators (FCEUmm, SameBoy, bsnes, mGBA, melonDS) run by `tests/probe.c`, and the pages
-are this pack rendered by `tests/pack_preview.js` from the same moment's memory. Metroid's is the user's Tourian password and Fusion's the user's save, played with no poke; in the others a new game had values poked in
+real frames from the app's emulators (FCEUmm, SameBoy, bsnes, mGBA, melonDS, Dolphin) run by `tests/probe.c`, and the pages
+are this pack rendered by `tests/pack_preview.js` from the same moment's memory. Metroid's is the user's Tourian password, Fusion's the user's save and Prime's a new game on the Frigate Orpheon, played with no poke; in the others a new game had values poked in
 first (energy, tanks, ammo, items), so there is something to show; Super Metroid's page has SUIT tapped (Pinball's was played with no poke); the status bars in the frames show the same numbers.
-Composed by `tests/dual_screenshot.py` (NES, Game Boy, SNES) and `tests/dual_screenshot_gba_ds.py` (GBA, DS), not
+Composed by `tests/dual_screenshot.py` (NES, Game Boy, SNES; GameCube at 4:3) and `tests/dual_screenshot_gba_ds.py` (GBA, DS), not
 photographed on a device. A DS game keeps both of its screens on a two-screen handheld, so its page is the drawer open
 over the upper screen (page at 403x540).
 
@@ -87,7 +89,11 @@ guide the user supplied; the lists and tips are written by hand, and no text was
 - Fusion's mission follows the abilities installed (and the boss ticks), not a story flag of the game's own.
 - Metroid II's missile tanks are not counted: its missile capacity is not mapped yet (the only save was edited).
 - Per-area pickups (which expansion in which room) are not read; the counts are totals.
-- Bosses are ticked by hand in all seven games. Metroid II's Varia Suit and Ice Beam values are known by elimination,
+- Metroid Prime: the beam combos (Super Missile, Wavebuster, Ice Spreader, Flamethrower) are not read: the pause screen
+  lists them under one entry, so their slots could not be told apart. The Chozo Artifacts are ticked by hand (the Log
+  Book did not open in testing to check their slots). Where Samus is (world and room) is not read. Checked on disc
+  revision 2 only; Prime 2: Echoes plays but is not read live yet.
+- Bosses are ticked by hand in all eight games. Metroid II's Varia Suit and Ice Beam values are known by elimination,
   not seen on screen (see RAM.md).
 - The games no emulator here plays have checklists in [mtcl](../mtcl/README.md) (from Metroid Companion 0.3).
 

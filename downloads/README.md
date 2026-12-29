@@ -10,7 +10,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.1.apk](castlevania-companion/Castlevania-Companion-0.1.apk) |
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
 | Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.13.apk](final-fantasy-companion/Final-Fantasy-Companion-0.13.apk) |
-| Metroid Companion (NES, SNES, GB, GBA, DS, GameCube; seven games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.7.apk](metroid-companion/Metroid-Companion-0.7.apk) |
+| Metroid Companion (NES, SNES, GB, GBA, DS, GameCube; eight games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.8.apk](metroid-companion/Metroid-Companion-0.8.apk) |
 | Kirby Companion (NES, SNES, GB, GBA, N64, DS; three games read live, nine more ticked by hand, nine checklists) | `kirby-companion/` | [Kirby-Companion-0.4.apk](kirby-companion/Kirby-Companion-0.4.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | Retired, use Zelda Companion ([moving saves](#moving-from-zelda-gbc-companion-to-zelda-companion)); last: [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
@@ -173,6 +173,26 @@ The Kirby franchise app. Android 7.0 or newer, arm64. A new app: it installs nex
 
 SHA-256 of Kirby-Companion-0.1.apk: `419983f61747a3c1d5a19fb26db6b878e0dacda85e1467521b0db833c6587d56`
 Signing certificate SHA-256: `98ddb8bbddac6e56d26adf69f75fb3bda19a43c9fa7f38fad1d412f0aba235ab`
+
+## Metroid Companion: version 0.8
+Metroid Prime read live. Same signing key as before: installs over 0.7, 0.6 or 0.5 and keeps your saves, states,
+settings and ticks. Android 7.0 or newer, arm64, and a phone with Vulkan 1.1 for GameCube games.
+
+- **Metroid Prime (GameCube, USA, disc revision 2):** energy and energy tanks, missiles and Power Bombs with their
+  capacities, and Samus's beams, visors, suits, Morph Ball upgrades, Space Jump Boots and Grapple Beam, read live in
+  the Suit Diagnostics layout (EQUIPMENT gains a VISOR tab); pickups counted from the capacities (14 Energy Tanks, 49
+  Missile Expansions, 4 Power Bomb Expansions). The bosses and the twelve Chozo Artifacts are ticked by hand.
+- **Fixes:** the GameCube controller now reaches the game (0.7 never bound Dolphin's pad, so no button worked), and a
+  GameCube save state (about 160 MB) loads again after the app restarts (0.7 refused states over 64 MB).
+- **Not yet:** the beam combos and where Samus is are not read; Prime 2: Echoes plays but is not read live; Wii discs
+  (Prime 3, Other M) don't play yet.
+- Everything in 0.7 (below) is included: 0.7 was not released on its own.
+- Test build: checked on a computer through the app's own frontend (`tests/probe.c`, Dolphin drawing with Vulkan in
+  software): a new game of Metroid Prime started from the menus with the pad, played to the Frigate Orpheon, saved and
+  loaded as a state; the page's values matched the visor. Not yet tried on a phone.
+
+SHA-256 of Metroid-Companion-0.8.apk: `284a2f2b58c5cfe1347c940c64253a05a44ea4e9e31e19cb1399b19abfef37d2`
+Signing certificate SHA-256: `213ce88aa3f2c65fa6bdc5eec2b9a74128c36bf3ee25edd2dd8f6b229b12e269`
 
 ## Metroid Companion: version 0.7
 GameCube games: the app now plays GameCube discs on Dolphin (its libretro port, GPL-2.0-or-later), drawn with Vulkan,

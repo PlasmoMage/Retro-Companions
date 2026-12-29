@@ -10,7 +10,8 @@ Beyond** (Switch). They are checklist games (`"system": "checklist"`, see
 [docs/TEMPLATE.md](../../docs/TEMPLATE.md#checklist-games-no-rom)): the library lists them under "Checklists, no ROM
 needed", and opening one shows its pages with no game running. Nothing is read live; ticks are kept per game. Since
 Metroid Companion 0.7 the app plays GameCube discs (Dolphin), so Prime and Prime 2 can be played in it, beside their
-checklists here; reading them live waits for their memory to be mapped with a disc. The Wii and 3DS games stay
+checklists here. From Metroid Companion 0.8 Metroid Prime (USA, disc revision 2) is read live by the
+[metroid](../metroid/README.md) pack when its disc is opened; Prime 2's reading waits for its memory to be mapped. The Wii and 3DS games stay
 checklists until those systems are emulated.
 
 ## Screenshots

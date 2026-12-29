@@ -449,6 +449,10 @@ int l2_load(const char *path) {
     retro_unload_game(); loaded = 0; l2vk_stop(); free(rom_data); rom_data = NULL; return -4;
   }
   { struct retro_system_av_info av; retro_get_system_av_info(&av); }   /* as RetroArch does: some cores pick their pixel format here */
+  if (!strcmp(sys->name, "gc")) {             /* as RetroArch does after loading: Dolphin binds its pad only when told */
+    void (*port_device)(unsigned, unsigned) = (void (*)(unsigned, unsigned))dlsym(C.lib, "retro_set_controller_port_device");
+    if (port_device) port_device(0, RETRO_DEVICE_JOYPAD);
+  }
   srm_path(path);
   if (!C.write_save) read_srm();
   remember_save();

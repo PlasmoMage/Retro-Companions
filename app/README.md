@@ -120,6 +120,9 @@ Test build: checked on a computer, not yet on a handheld.
   L2 / R2 the L and R triggers and R the Z button. Part of Dolphin's Sys folder (its per-game settings and its own
   GameCube fonts) is unpacked to the core's folder once per app version; no GameCube BIOS is used. Memory cards are kept
   by Dolphin in the app's saves folder (`User/GC`), not yet copied to the save folder you chose. Wii discs come later.
+  From Metroid Companion 0.8: Dolphin's pad is bound once the game is loaded (`retro_set_controller_port_device`, as
+  RetroArch does; without it no button reached the game), and save states of up to 384 MB are loaded (a GameCube
+  state is about 160 MB).
 - **0.9** (franchise step F1): checklist games (no ROM) in the library, opening their pack's pages with no game
   running. The same app can now be built as a franchise app with only one series' packs and systems
   ([franchises/](../franchises/README.md)); the all-in-one app is unchanged by that.

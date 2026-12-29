@@ -43,7 +43,12 @@ Checked in Narshe at the start (Terra, Wedge, Vicks) with the main menu, the Ite
 | `1850`-`185F` | Party position of each character (changing it moves or hides them in the menu); not read by the pack | |
 | `1860` | Gil, 3 bytes little-endian | 12345 written, 12345 GP shown |
 | `1869`-`1968` | Bag: 256 item numbers (`FF` empty) | items written, names read on the Item screen |
-| `1969`-`1A68` | Their counts, same order | 5 and 7 written, shown |
+| `1969`-`1A68` | Their counts, same order | 5 and 7 written, shown; with the bag set to Dirk 5, Bard's Hat 2, Exp. Egg 1, X-Potion 9 (items 00, 71, E4, EA), the Item screen showed those four in that order |
+
+Item names are read from your ROM, not kept in the pack: 256 records of 13 bytes (an icon, then 12 letters: A-Z from
+`80`, a-z from `9A`, 0-9 from `B4`, `C3` ', `C4` -, `C5` ., `FE` a space, `FF` padding), at file offset `12B300` in this
+ROM (bank `D2`, `B300`). The pack finds the table by its first two names (Dirk, then MithrilKnife 13 bytes on), so a copier
+header does not move it. Checked: the four names above as the Item screen shows them; item `FF` is "Empty".
 | `1A69`-`1A6C` | Espers, one bit each from bit 0 of `1A69`: Ramuh, Ifrit, Shiva, Siren, Terrato, Shoat, Maduin, Bismark, Stray, Palidor, Tritoch, Odin, Raiden, Bahamut, Alexandr, Crusader, Ragnarok, Kirin, ZoneSeek, Carbunkl, Phantom, Sraphim, Golem, Unicorn, Fenrir, Starlet, Phoenix | each of the 27 bits set on its own (and all with one cleared), the esper read on the Espers screen |
 | +1E (character) | The esper worn, in the order of the bits above; `FF` none | Terra's set to 1 with Ramuh and Ifrit owned: the Espers screen showed Ifrit worn |
 | `1A6E`-`1CF5` | Spells: 12 rows of 54 bytes, one per character (Terra first, by character number), one byte per spell: 0 not started, 1-99 percent learned, `FF` learned. Spell order: Fire, Ice, Bolt, Poison, Drain, Fire 2, Ice 2, Bolt 2, Bio, Fire 3, Ice 3, Bolt 3, Break, Doom, Pearl, Flare, Demi, Quartr, X-Zone, Meteor, Ultima, Quake, W Wind, Merton, Scan, Slow, Rasp, Mute, Safe, Sleep, Muddle, Haste, Stop, Bserk, Float, Imp, Rflect, Shell, Vanish, Haste2, Slow2, Osmose, Warp, Quick, Dispel, Cure, Cure 2, Cure 3, Life, Life 2, Antdot, Remedy, Regen, Life 3 | Terra's Fire set to 50, Ice to `FF` and Cure (her `FF`) to 0: the Magic screen showed "Fire ...50%", Ice learned and no Cure |
@@ -125,7 +130,8 @@ same block from `1400` on.
 |---|---|---|
 | `2F600` | The 16 characters, 37 bytes each, as on the SNES (+00 actor, `FF` not met; +02 name, 6 letters; +08 level, +09 HP, +0B most HP, +0D MP, +0F most MP; the top two bits of most HP and MP are flags) | Terra Lv 3, HP 55/63, Wedge and Biggs (slots 14, 15) Lv 2, HP 68 and 61, as in the first battle; with the save's records written in, Terra HP 9999, MP 999/999 in battle |
 | `2F860` | GP (3 bytes) | 3000 at the start, 3096 after a battle that found 96 GP; 9999999 in the save |
-| `2F869` | Items, as on the SNES (256 numbers, counts 0x100 later) | the save's bag written in: Tonic, Potion, X-Potion, Tincture, 99 each, in the battle Item list |
+| `2F869` | Items, as on the SNES (256 numbers, counts 0x100 later) | the save's bag written in: Tonic, Potion, X-Potion, Tincture, 99 each, in the battle Item list; Dirk 5, Bard's Hat 2, Exp. Egg 1, X-Potion 9 written, the same on the menu's Item screen |
+| `1A26D4` | The names of all 256 items, each ended by `FF`, in this translation's spelling (Dirk, MythrilKnife ... Empty): letters as below, `7F` a space, `63` ', `64` -, `65` . | in every dump taken on the field and in the Item menu; at the title screen it is not there. A second copy with an icon byte before each name (and `9F` for a space) was at `1C96B1` in another dump; the pack looks for "Dirk" when `1A26D4` does not hold the list, and keeps the names once found |
 | `2FA69` | Espers, one bit each, as on the SNES | Ramuh and Ifrit set: both listed on the Espers screen (the menu opens once an esper is owned) |
 | +1E (character) | The esper worn, as on the SNES | Terra's set to 1: the Espers screen showed Ifrit worn |
 | `2FA6E` | Spells, as on the SNES (12 rows of 54 bytes, 0 / 1-99 percent / `FF` learned) | Terra's Fire set to 50 and Ice to `FF`: "Fire ...50%" and Ice on the Magic screen |
@@ -449,8 +455,13 @@ The SNES block, 0x8000 higher once a game is loaded. Checked with a save on the 
 | `9869` | Spells: 12 rows of 64 bytes (57 used), one per character by character number, one byte per spell: 0 not started, 1-99 percent, `FF` learned. Order: Fire, Blizzard, Thunder, Poison, Drain, Fira, Blizzara, Thundara, Bio, Firaga, Blizzaga, Thundaga, Break, Death, Holy, Flare, Gravity, Graviga, Banish, Meteor, Ultima, Quake, Tornado, Meltdown, Libra, Slow, Rasp, Silence, Protect, Sleep, Confuse, Haste, Stop, Berserk, Float, Imp, Reflect, Shell, Vanish, Hastega, Slowga, Osmose, Teleport, Quick, Dispel, Cure, Cura, Curaga, Raise, Arise, Poisona, Esuna, Regen, Reraise, Flood, Gravija, Valor | Celes's row (`99E9`): Fire set to 50 showed "Fire 50%"; +54-56 set to 20, 30, 40 showed Flood 20%, Gravija 30%, Valor 40%; bytes 32-63 cleared hid her healing spells. Edgar's row (`9969`): Fire 25%, Valor 45% shown |
 | `41000` | Espers, one bit each (4 bytes, bit 0 first): the SNES game's 27 in its order (GBA names: Ramuh, Ifrit, Shiva, Siren, Midgardsormr, Catoblepas, Maduin, Bismarck, Cait Sith, Palidor, Valigarmanda, Odin, Raiden, Bahamut, Alexander, Crusader, Ragnarok, Kirin, Zona Seeker, Carbuncle, Phantom, Seraph, Golem, Unicorn, Fenrir, Lakshmi, Phoenix), then Leviathan, Cactuar, Diabolos, Gilgamesh | bits and whole bytes cleared, the Espers screen read; the save has all 31 |
 
-Not read: the bag (item numbers at `41010`, counts from about `41130`). The SNES places do nothing here: writing the esper
-bits at `9A69` or clearing `9A6E`-`9B68` changed nothing on screen.
+| `41010` | The bag: 288 item numbers, one byte each, `FF` empty (shown as "Unarmed"); the numbers are the SNES game's | items 00, 05, 2D, E8, FE written with counts 7, 1, 2, 12, 3: the Item screen showed Dagger 7, Assassin's Dagger 1, Kiku-ichimonji 2, Potion 12, Dried Meat 3 |
+| `41130` | Their counts, same order | as above |
+
+The names are written by hand in the pack (`FF6A_ITEM`), as the Item screen shows them: items 00 to FE were written into
+the bag in order and read off the screen page by page. The GBA's names are not plain text in the ROM (only a table cut to
+8 letters, at `79A00E`), so nothing is read from it. The SNES places do nothing here: writing the esper bits at `9A69` or
+clearing `9A6E`-`9B68` changed nothing on screen.
 
 ## Final Fantasy Tactics Advance (GBA, USA)
 

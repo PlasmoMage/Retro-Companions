@@ -9,7 +9,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.16.apk](mega-man/Mega-Man-Companion-0.16.apk) |
 | Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.1.apk](castlevania-companion/Castlevania-Companion-0.1.apk) |
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
-| Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.11.apk](final-fantasy-companion/Final-Fantasy-Companion-0.11.apk) |
+| Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.12.apk](final-fantasy-companion/Final-Fantasy-Companion-0.12.apk) |
 | Metroid Companion (NES, SNES, GB, GBA, DS; seven games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.5.apk](metroid-companion/Metroid-Companion-0.5.apk) |
 | Kirby Companion (NES, SNES, GB, GBA, N64, DS; three games read live, nine more ticked by hand, nine checklists) | `kirby-companion/` | [Kirby-Companion-0.4.apk](kirby-companion/Kirby-Companion-0.4.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
@@ -259,6 +259,19 @@ and `com.plasmomage.finalfantasycompanion`): keep the old one until your saves a
   the ROM's file name without its extension, and `states/fN/` as `states/NAME/`. The battery save is the cartridge's own
   memory, the same bytes in both apps. Both apps use the same bsnes, FCEUmm and mGBA builds, so the states should load;
   if one doesn't, the battery save does. Ticks and settings don't carry over.
+
+## Final Fantasy Companion: version 0.12
+The bag in Final Fantasy VI. Same signing key as before: installs over 0.11 (or 0.10) and keeps your saves, states,
+settings and ticks. Android 7.0 or newer, arm64.
+
+- **Final Fantasy III (SNES), VI Advance, VI (Anthology):** ITEMS ends with a Bag card, every item you carry with its
+  count, in the game's order and with each game's own names (on the SNES read from your ROM, on the PS1 from the game's
+  memory once it has loaded them, on the GBA written in the pack).
+- Everything from 0.11 (VI espers worn and spells, V jobs and abilities) unchanged.
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Final-Fantasy-Companion-0.12.apk: `954e595cf472c347c1f8c2947a983e1f1c54c60f0041246202655b00b8a9b00d`
+Signing certificate SHA-256: `fbd98ed25cb7f1dfa901927bdbe97eed5fc95981365f551b5cf59b692d7bfc5d`
 
 ## Final Fantasy Companion: version 0.11
 The VI and V pages read more of the game: who wears each esper and the spells each character is learning, and every

@@ -97,6 +97,55 @@
   }
   var FF6_ESPER_AT = [];                                        // where each esper bit is in the pack's lists
   for (var e6 = 0; e6 < 27; e6++) FF6_ESPER_AT.push(['Espers', e6]);
+  // The bag (SNES 0x1869, PS1 the same at 0x2E000 higher): 256 item numbers (0xFF empty), their counts 0x100 later.
+  function ff6bag(it, names) {
+    var bag = [];
+    for (var i = 0; i < 256; i++) {
+      var id = it[i], n = it[0x100 + i];
+      if (id === 0xFF || !n) continue;
+      bag.push({ n: names && names[id] || 'Item ' + id, c: n });
+    }
+    return bag;
+  }
+  // Item names, read from your ROM once (none are kept in this pack): 256 records of 13 bytes, an icon then 12 letters
+  // (A-Z from 0x80, a-z from 0x9A, 0-9 from 0xB4, 0xFE a space, 0xFF padding). The table is found by its first two
+  // names (Dirk, then MithrilKnife 13 bytes on), so a copier header or another revision does not matter.
+  var ff6Names = null, ff6NamesTried = false;
+  function romBytes(off, len) {
+    if (SHELL.rom) { var r = SHELL.rom(off, len); return r && r.length ? r : null; }
+    var t = SHELL.N && SHELL.N.rom ? SHELL.N.rom(off, len) : '';
+    if (!t) return null;
+    var b = atob(t), u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return u;
+  }
+  var FF6_PUNCT = { 0xC3: "'", 0xC4: '-', 0xC5: '.', 0xBE: '!', 0xBF: '?', 0xC1: ':', 0xC6: ',' };
+  function ff6names() {
+    if (ff6Names || ff6NamesTried) return ff6Names;
+    var r = romBytes(0, 0x400000);
+    if (!r || r.length < 0x10000) return null;                     // no ROM yet: try again next tick
+    ff6NamesTried = true;
+    for (var o = 1; o + 13 * 256 <= r.length; o++) {
+      if (r[o] !== 0x83 || r[o + 1] !== 0xA2 || r[o + 2] !== 0xAB || r[o + 3] !== 0xA4 || r[o + 4] !== 0xFF) continue;
+      if (r[o + 13] !== 0x8C || r[o + 14] !== 0xA2 || r[o + 15] !== 0xAD || r[o + 16] !== 0xA1) continue;
+      var out = [];
+      for (var k = 0; k < 256; k++) {
+        var t = '';
+        for (var j = 0; j < 12; j++) {
+          var c = r[o + k * 13 + j];
+          if (c >= 0x80 && c <= 0x99) t += String.fromCharCode(65 + c - 0x80);
+          else if (c >= 0x9A && c <= 0xB3) t += String.fromCharCode(97 + c - 0x9A);
+          else if (c >= 0xB4 && c <= 0xBD) t += String.fromCharCode(48 + c - 0xB4);
+          else if (c === 0xFE) t += ' ';
+          else if (FF6_PUNCT[c]) t += FF6_PUNCT[c];
+        }
+        out.push(t.trim());
+      }
+      ff6Names = out;
+      break;
+    }
+    return ff6Names;
+  }
   function ff6() {
     var ch = rd(0x1600, 37 * 16), g = rd(0x1860, 3), it = rd(0x1869, 0x200), es = rd(0x1A69, 4), sp = rd(0x1A6E, 54 * 12);
     if (!ch || !g || !it || !es) return null;
@@ -114,7 +163,8 @@
     for (var i = 0; i < 256; i++) if (it[i] !== 0xFF && it[0x100 + i]) kinds++;
     var have = [];
     for (var j = 0; j < 27; j++) have.push(!!(es[j >> 3] >> (j & 7) & 1));
-    return { ok: true, title: 'Characters met', party: party, gil: gil(g), kinds: kinds, collect: { Espers: have }, esperAt: FF6_ESPER_AT };
+    return { ok: true, title: 'Characters met', party: party, gil: gil(g), kinds: kinds, collect: { Espers: have }, esperAt: FF6_ESPER_AT,
+      bag: ff6bag(it, ff6names()) };
   }
 
   // ---------------------------------------------------------------- Final Fantasy (NES)
@@ -342,8 +392,44 @@
     'Float', 'Imp', 'Reflect', 'Shell', 'Vanish', 'Hastega', 'Slowga', 'Osmose', 'Teleport', 'Quick', 'Dispel', 'Cure',
     'Cura', 'Curaga', 'Raise', 'Arise', 'Poisona', 'Esuna', 'Regen', 'Reraise', 'Flood', 'Gravija', 'Valor'];
   var FF6A_ESPER_AT = FF6_ESPER_AT.concat([['GBA espers', 0], ['GBA espers', 2], ['GBA espers', 3], ['GBA espers', 1]]);
+  // The bag: 0x41010, 288 item numbers (0xFF empty), their counts 0x120 later (0x41130). Names as the Item screen
+  // shows them, written by hand; the numbers are the SNES game's, with the GBA's names.
+  var FF6A_ITEM = ['Dagger', 'Mythril Knife', 'Main Gauche', 'Air Knife', 'Thief\'s Knife', 'Assassin\'s Dagger', 'Man-Eater',
+    'Swordbreaker', 'Gladius', 'Valiant Knife', 'Mythril Sword', 'Great Sword', 'Rune Blade', 'Flametongue', 'Icebrand',
+    'Thunder Blade', 'Bastard Sword', 'Stoneblade', 'Blood Sword', 'Enhancer', 'Crystal Sword', 'Falchion', 'Soul Sabre',
+    'Organyx', 'Excalibur', 'Zantetsuken', 'Lightbringer', 'Ragnarok', 'Ultima Weapon', 'Mythril Spear', 'Trident',
+    'Heavy Lance', 'Partisan', 'Holy Lance', 'Golden Spear', 'Radiant Lance', 'Impartisan', 'Kunai', 'Kodachi', 'Sakura',
+    'Sasuke', 'Ichigeki', 'Kagenui', 'Ashura', 'Kotetsu', 'Kiku-ichimonji', 'Kazekiri', 'Murasame', 'Masamune', 'Murakumo',
+    'Mutsunokami', 'Healing Rod', 'Mythril Rod', 'Flame Rod', 'Ice Rod', 'Thunder Rod', 'Poison Rod', 'Holy Rod',
+    'Gravity Rod', 'Punisher', 'Magus Rod', 'Chocobo Brush', 'Da Vinci Brush', 'Magical Brush', 'Rainbow Brush', 'Shuriken',
+    'Fuma Shuriken', 'Pinwheel', 'Chain Flail', 'Moonring Blade', 'Morning Star', 'Boomerang', 'Rising Sun', 'Hawkeye',
+    'Bone Club', 'Sniper', 'Wing Edge', 'Cards', 'Darts', 'Death Tarot', 'Viper Darts', 'Dice', 'Fixed Dice',
+    'Metal Knuckles', 'Mythril Claws', 'Kaiser Knuckles', 'Venom Claws', 'Burning Fist', 'Dragon Claws', 'Tigerfang',
+    'Buckler', 'Heavy Shield', 'Mythril Shield', 'Golden Shield', 'Aegis Shield', 'Diamond Shield', 'Flame Shield',
+    'Ice Shield', 'Thunder Shield', 'Crystal Shield', 'Genji Shield', 'Tortoise Shield', 'Cursed Shield', 'Paladin\'s Shield',
+    'Force Shield', 'Leather Cap', 'Hairband', 'Plumed Hat', 'Beret', 'Magus Hat', 'Bandana', 'Iron Helm', 'Hypno Crown',
+    'Priest\'s Miter', 'Green Beret', 'Twist Headband', 'Mythril Helm', 'Tiara', 'Golden Helm', 'Tiger Mask', 'Red Cap',
+    'Mystery Veil', 'Circlet', 'Royal Crown', 'Diamond Helm', 'Black Cowl', 'Crystal Helm', 'Oath Veil', 'Cat-Ear Hood',
+    'Genji Helm', 'Thornlet', 'Saucer', 'Leather Armor', 'Cotton Robe', 'Kenpo Gi', 'Iron Armor', 'Silk Robe',
+    'Mythril Vest', 'Ninja Gear', 'White Dress', 'Mythril Mail', 'Gaia Gear', 'Mirage Vest', 'Golden Armor', 'Power Sash',
+    'Luminous Robe', 'Diamond Vest', 'Red Jacket', 'Force Armor', 'Diamond Armor', 'Black Garb', 'Magus Robe',
+    'Crystal Mail', 'Regal Gown', 'Genji Armor', 'Reed Cloak', 'Minerva Bustier', 'Tabby Suit', 'Chocobo Suit',
+    'Moogle Suit', 'Nutkin Suit', 'Behemoth Suit', 'Snow Scarf', 'Noiseblaster', 'Bioblaster', 'Flash', 'Chainsaw',
+    'Debilitator', 'Drill', 'Air Anchor', 'Auto Crossbow', 'Flame Scroll', 'Water Scroll', 'Lightning Scroll',
+    'Invisibility Scroll', 'Shadow Scroll', 'Silver Spectacles', 'Star Pendant', 'Peace Ring', 'Amulet', 'White Cape',
+    'Jeweled Ring', 'Fairy Ring', 'Barrier Ring', 'Mythril Glove', 'Protect Ring', 'Hermes Sandals', 'Reflect Ring',
+    'Angel Wings', 'Angel Ring', 'Knight\'s Code', 'Dragoon Boots', 'Zephyr Cloak', 'Princess Ring', 'Cursed Ring',
+    'Earring', 'Gigas Glove', 'Blizzard Orb', 'Berserker Ring', 'Thief\'s Bracer', 'Guard Bracelet', 'Hero\'s Ring',
+    'Ribbon', 'Muscle Belt', 'Crystal Orb', 'Gold Hairpin', 'Celestriad', 'Brigand\'s Glove', 'Gauntlet', 'Genji Glove',
+    'Hyper Wrist', 'Master\'s Scroll', 'Prayer Beads', 'Black Belt', 'Heiji\'s Jitte', 'Fake Mustache', 'Soul of Thamasa',
+    'Dragon Horn', 'Merit Award', 'Memento Ring', 'Safety Bit', 'Lich Ring', 'Molulu\'s Charm', 'Ward Bangle',
+    'Miracle Shoes', 'Alarm Earring', 'Gale Hairpin', 'Sniper Eye', 'Growth Egg', 'Tintinnabulum', 'Sprint Shoes',
+    'Rename Card', 'Potion', 'Hi-Potion', 'X-Potion', 'Ether', 'Hi-Ether', 'X-Ether', 'Elixir', 'Megalixir',
+    'Phoenix Down', 'Holy Water', 'Antidote', 'Eye Drops', 'Gold Needle', 'Remedy', 'Sleeping Bag', 'Tent',
+    'Green Cherry', 'Magicite Shard', 'Super Ball', 'Echo Screen', 'Smoke Bomb', 'Teleport Stone', 'Dried Meat'];
   function ff6a() {
-    var ch = rd(0x9600, 37 * 16), pt = rd(0x9850, 16), g = rd(0x9860, 3), sp = rd(0x9869, 64 * 12), es = rd(0x41000, 4);
+    var ch = rd(0x9600, 37 * 16), pt = rd(0x9850, 16), g = rd(0x9860, 3), sp = rd(0x9869, 64 * 12), es = rd(0x41000, 4),
+      it = rd(0x41010, 0x240);
     if (!ch || !pt || !g) return null;
     var party = [];
     for (var k = 0; k < 16; k++) {
@@ -360,6 +446,14 @@
     if (!party.length || gil(g) < 0) return { ok: false };
     party.sort(function (a, b) { return a.at - b.at; });
     var r = { ok: true, party: party, gil: gil(g), esperAt: FF6A_ESPER_AT };
+    if (it) {
+      var bag = [];
+      for (var i = 0; i < 0x120; i++) {
+        var id = it[i], n = it[0x120 + i];
+        if (id < FF6A_ITEM.length && n) bag.push({ n: FF6A_ITEM[id], c: n });
+      }
+      r.bag = bag; r.kinds = bag.length;
+    }
     if (es) {
       var have = [], more = [false, false, false, false];
       for (var j = 0; j < 31; j++) {
@@ -720,6 +814,43 @@
     }
     return s || null;
   }
+  // Item names, read from memory (none are kept in this pack): the game keeps a list of all 256, each ended by 0xFF,
+  // at 0x1A26D4 on the field; in menus a copy with an icon byte before each name is elsewhere. Letters as in the
+  // names above (A-Z 0x20, a-z 0x3A, 0-9 0x54), 0x7F and 0x9F spaces, 0x63 ', 0x64 -, 0x65 . Found once, then kept.
+  var ff6pNames = null, ff6pWait = 0, ff6pScans = 0;
+  var FF6P_PUNCT = { 0x7F: ' ', 0x9F: ' ', 0x63: "'", 0x64: '-', 0x65: '.', 0x5E: '!', 0x5F: '?' };
+  function ff6pList(d, o) {                                      // the 256 names from o (at "Dirk"), or null
+    var out = [];
+    for (var k = 0; k < 256; k++) {
+      var t = '', n = 0;
+      while (o < d.length && d[o] !== 0xFF) {
+        var c = d[o++];
+        if (++n > 16) return null;
+        if (c >= 0x20 && c <= 0x39) t += String.fromCharCode(65 + c - 0x20);
+        else if (c >= 0x3A && c <= 0x53) t += String.fromCharCode(97 + c - 0x3A);
+        else if (c >= 0x54 && c <= 0x5D) t += String.fromCharCode(48 + c - 0x54);
+        else if (FF6P_PUNCT[c]) t += FF6P_PUNCT[c];
+        else if (c < 0x66) return null;
+      }
+      out.push(t.trim()); o++;
+      if (o < d.length && d[o] >= 0x66 && d[o] !== 0xFF && d[o] !== 0x7F && d[o] !== 0x9F) o++;   // an icon
+    }
+    return out[1] && out[255] === 'Empty' ? out : null;
+  }
+  function ff6pnames() {
+    if (ff6pNames) return ff6pNames;
+    var d = rd(0x1A26D4, 0x1000);                                  // where the field keeps it: cheap, every tick
+    if (d && d[0] === 0x23 && d[3] === 0x44) ff6pNames = ff6pList(d, 0);
+    if (ff6pNames || ff6pWait-- > 0) return ff6pNames;
+    ff6pWait = ff6pScans++ ? 30 : 1;                               // the wider search: again next tick (memory read for the
+    d = rd(0x100000, 0x100000);                                    // first time can come a tick late), then twice a minute
+    if (!d) return null;
+    for (var o = 0; o + 0x1000 < d.length && !ff6pNames; o++) {
+      if (d[o] !== 0x23 || d[o + 1] !== 0x42 || d[o + 2] !== 0x4B || d[o + 3] !== 0x44 || d[o + 4] !== 0xFF) continue;
+      ff6pNames = ff6pList(d, o);
+    }
+    return ff6pNames;
+  }
   function ff6p() {
     var B = 0x2E000, ch = rd(B + 0x1600, 37 * 16), g = rd(B + 0x1860, 3), it = rd(B + 0x1869, 0x200), es = rd(B + 0x1A69, 4),
       sp = rd(B + 0x1A6E, 54 * 12);
@@ -739,7 +870,8 @@
     for (var i = 0; i < 256; i++) if (it[i] !== 0xFF && it[0x100 + i]) kinds++;
     var have = [];
     for (var j = 0; j < 27; j++) have.push(!!(es[j >> 3] >> (j & 7) & 1));
-    return { ok: true, title: 'Characters met', party: party, gil: gil(g), money: 'GP', kinds: kinds, collect: { Espers: have }, esperAt: FF6_ESPER_AT };
+    return { ok: true, title: 'Characters met', party: party, gil: gil(g), money: 'GP', kinds: kinds, collect: { Espers: have }, esperAt: FF6_ESPER_AT,
+      bag: ff6bag(it, ff6pnames()) };
   }
 
   // ---------------------------------------------------------------- Final Fantasy Origins (PS1, USA)

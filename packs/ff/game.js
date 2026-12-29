@@ -223,6 +223,12 @@ function who(list) {                                             // the member s
   var m = list[mem % list.length];
   return { m: m, next: list.length > 1 ? '<div class="row"><button data-mem="1">NEXT MEMBER &rsaquo;</button></div>' : '' };
 }
+function bagCard(l) {                                            // the bag as the game keeps it, in its order (VI)
+  if (!l || !l.bag) return '';
+  var h = '<div class="card ffpanel"><div class="ffhead">' + ico('flask') + '<b>Bag</b><span>' + l.bag.length + (l.bag.length === 1 ? ' kind' : ' kinds') + ' &middot; from the game</span></div>';
+  if (!l.bag.length) return h + '<div class="dim">Nothing in the bag.</div></div>';
+  return h + '<div class="ffchips ffbag">' + l.bag.map(function (x) { return '<span>' + esc(x.n) + ' <b>' + x.c + '</b></span>'; }).join('') + '</div></div>';
+}
 function magicCard(l) {
   var list = l ? l.party.filter(function (c) { return c.magic && c.magic.total; }) : [];
   if (!list.length) return '';
@@ -291,7 +297,7 @@ function html(pg) {
   var v = view(pg), l = L();
   return v === 'party' ? partyHtml() : v === 'story' ? storyHtml() : v === 'route' ? routeHtml() : v === 'notes' ? notesHtml() : v === 'jobs' ? jobsHtml() :
     v === 'magic' ? partBar() + liveNote() + picker('magic', groups('magic'), 'esper', magicTitle()) + magicCard(l) :
-    v === 'items' ? partBar() + liveNote() + moneyCard(l) + picker('items', groups('items'), 'flask', 'Items') :
+    v === 'items' ? partBar() + liveNote() + moneyCard(l) + picker('items', groups('items'), 'flask', 'Items') + bagCard(l) :
     v === 'keys' ? partBar() + liveNote() + picker('keys', groups('keys'), 'key', 'Key Items') :
     v === 'abil' && ABIL[gid] ? abilHtml() :
     v === 'abil' ? partBar() + liveNote() + picker('abil', groups('abil'), 'sparkle', magicTitle()) : '';

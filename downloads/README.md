@@ -186,18 +186,18 @@ app's default. Same signing key as before: installs over 0.5 and keeps your save
   (energy, tanks as cells, ammo with icons), EQUIPMENT (beam, suit and mobility beside a suit diagram that lights the
   picked category, and a card saying what each item does), PICKUPS (tanks and expansions found out of the game's
   totals, counted from the capacities it keeps; Super Metroid's major items by area and Hunters' Octolith portals,
-  read live), LOG (bosses and tips).
-- **Sector Command** (Metroid Fusion): SECTORS (the Main Deck and six sectors; tap the one you are in), BRIEFING (the
-  main and next task from the boss list, done when ticked or when the ability it leaves is installed), SUIT LOG
-  (abilities installed and upcoming, the security level set by tap, energy and Energy Tanks found).
+  read live; Metroid's Energy and Missile Tanks counted from the list the game keeps for its password), LOG (bosses
+  and tips).
+- **Sector Command** (Metroid Fusion): SECTORS (the Main Deck and six sectors, the one Samus is in read live),
+  BRIEFING (the main and next task from the boss list, done when ticked or when the ability it leaves is installed),
+  SUIT LOG (abilities installed and upcoming, the security level read live, energy and Energy Tanks found).
 - **Exploration Atlas** (the nine checklists): ATLAS (the areas as a route, tick each reached), SCANS (your own count
   per logbook category, in the Prime games), the game's set as a grid of marks (artifacts, keys, Energy Cells,
   E.M.M.I.), LOG (every other list with MARK NEXT).
-- Tick keys are unchanged, so earlier ticks carry over. Fusion's sector, security level and mission are not read from
-  the game yet.
+- Tick keys are unchanged, so earlier ticks carry over.
 - Test build: checked on a computer, not yet on a handheld.
 
-SHA-256 of Metroid-Companion-0.6.apk: `6bbdbc7ebd641bfbdc0943806fb6b9b3c0d6ddf6ab93e03bfd87ab436e6fffb9`
+SHA-256 of Metroid-Companion-0.6.apk: `38cb335df35e5c298793180b1ed1c312f3128a30f271fc8c5f9a69164207072f`
 Signing certificate SHA-256: `213ce88aa3f2c65fa6bdc5eec2b9a74128c36bf3ee25edd2dd8f6b229b12e269`
 
 ## Metroid Companion: version 0.5

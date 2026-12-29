@@ -133,3 +133,4 @@
 .tlock small{font-size:13px;letter-spacing:.06em}
 .tlock b{font-size:28px;font-weight:800;white-space:nowrap}
 .tlock .dim{color:var(--on-fg);opacity:.85;font-family:system-ui,sans-serif;font-size:11px}
+.tnode.here::before{content:"\25B8";position:absolute;left:-13px;top:50%;transform:translateY(-50%);color:var(--hi);font-size:13px}

@@ -21,6 +21,7 @@ the GBA the bus address with IWRAM at 0 (03001310 is 0x1310), for the DS main RA
 | 6878 | equipment: 01 Bombs, 02 High Jump Boots, 04 Long Beam, 08 Screw Attack, 10 Morph Ball, 20 Varia, 40 Wave Beam, 80 Ice Beam | picking up the Morph Ball sets 10; each other bit poked alone: a bomb goes off in the ball, a higher jump, a shot that flies the whole screen, a spinning jump, the pink suit, the wave and ice shots |
 | 6879 | missiles | poked 37 (0x25): the bar shows 037, one missile fired shows 036 |
 | 687A | missile capacity | with it at 0 the missile counter is gone; at 10 it shows 000 |
+| 6886, 6887-68E6 | what Samus has taken: 6886 the list's length in bytes, then up to 48 16-bit entries (low byte first), the top 6 bits the kind, the low 10 a place on the 32x32 map; kind 8 an Energy Tank, 9 a Missile Tank | the user's passwords, typed into the password screen by the probe (from pack 0.5). New-game passwords that only give an item: length 0. JUSTIN BAILEY: 58 bytes, five kind-8 entries with five tanks held, eleven kind-9 with a capacity of 205 (11 x 5, plus 75 each for Kraid and Ridley); the Tourian password ("M7---- ..."): 96 bytes, seven kind-8 with six tanks held (the most Samus carries) and twenty kind-9 with a capacity of 250 (20 x 5 + 150). Kind 10 (ten and sixteen entries) is something else taken or opened; not used |
 
 6000-7FFF is the cartridge's work RAM. Metroid's has no battery, so the NES core reports it only in its memory map, not
 as save RAM: the app (from Metroid Companion 0.1) reads it there, 1 KB at a time. Battery carts read the same bytes as
@@ -73,6 +74,8 @@ GBA states load only after the core has run about 60 frames, so every probe scri
 | 0300131A | beams: 01 Charge, 02 Wide, 04 Plasma, 08 Wave, 10 Ice | each bit alone, then the status screen (START, R): one name each |
 | 0300131B | 01 Missiles, 02 Super, 04 Ice Missile, 08 Diffusion, 10 Bombs, 20 Power Bombs | as above; 02, 04 and 08 show only with 01, 20 only with 10 |
 | 0300131C | 01 Hi-Jump, 02 Speed Booster, 04 Space Jump, 08 Screw Attack, 10 Varia, 20 Gravity, 40 Morph Ball | as above; Varia and Gravity also change the suit's colour |
+| 0300131D | security level, 0-4 | the user's save (GameShark SP file, three files): Main Deck 4, Sector 6 2, Sector 2 0, as their map screens show (L1-L4 OPEN or LOCK); poked 3 on the Sector 2 file: L1-L3 OPEN (from pack 0.5) |
+| 0300002C | sector Samus is in: 0 Main Deck, 1-6 Sectors 1-6 | the same three files read 0, 6 and 2; poked 5 on the Sector 2 file: the map screen's title reads SECTOR 5 |
 
 A new game starts with 10 missiles and 10 Power Bombs in the counts before Samus has either: the page shows a count
 only once its ability is there, as the game does.

@@ -14,6 +14,11 @@
   // ------------------------------------------------------------------ Metroid (NES)
   // 0106-0107: energy (0107 low nibble tens, 0106 high nibble ones; 0107 high nibble the full tanks).
   // 6877 energy tanks, 6878 equipment bits, 6879 missiles, 687A missile capacity: cartridge RAM without a battery.
+  // 6886: the length in bytes of the list after it (up to 48 16-bit entries, low byte first) of what Samus has taken,
+  // which the password keeps: the top 6 bits the kind, the low 10 a place on the 32x32 map. Kind 8 is an Energy Tank and
+  // 9 a Missile Tank: found by entering the user's passwords and checked against them (JUSTIN BAILEY: five kind-8 entries
+  // and five tanks, eleven kind-9 and a capacity of 205 = 11 x 5 + 2 x 75 for Kraid and Ridley; the Tourian password:
+  // twenty kind-9 and 250 = 20 x 5 + 150, seven kind-8 with six tanks held, the most Samus carries).
   var M1 = {
     title: 'Metroid', short: 'Metroid',
     bosses: ['Kraid', 'Ridley', 'Mother Brain'],
@@ -27,12 +32,13 @@
       'The game gives a password when Samus dies; it keeps her items, energy tanks and missiles.'
     ],
     read: function () {
-      var e = rd(0x0106, 2), c = rd(0x6877, 4);
+      var e = rd(0x0106, 2), c = rd(0x6877, 4), t = rd(0x6886, 97), et = 0, mt = 0;
       if (!e || !c) return null;
+      if (t && t[0] <= 96 && !(t[0] & 1)) for (var i = 0; i < t[0] >> 1; i++) { var k = t[2 + 2 * i] >> 2; if (k === 8) et++; else if (k === 9) mt++; }
       var tanks = c[0], full = e[1] >> 4;
       if (tanks > 8 || full > tanks || (e[1] & 15) > 9 || (e[0] >> 4) > 9 || (!(e[1] & 15) && !(e[0] >> 4) && !full)) return { ok: false };
       return {
-        ok: true, energy: (e[1] & 15) * 10 + (e[0] >> 4), tanks: tanks, full: full,
+        ok: true, energy: (e[1] & 15) * 10 + (e[0] >> 4), tanks: tanks, full: full, etFound: et, mtFound: mt,
         ammo: c[3] ? [{ n: 'Missiles', v: c[2], max: c[3] }] : [],
         items: items([['Morph Ball', 0x10], ['Bombs', 0x01], ['High Jump Boots', 0x02], ['Screw Attack', 0x08], ['Varia', 0x20]], c[1]),
         beams: items([['Long Beam', 0x04], ['Ice Beam', 0x80], ['Wave Beam', 0x40]], c[1])
@@ -110,7 +116,10 @@
   // ------------------------------------------------------------------ Metroid Fusion (GBA)
   // IWRAM 3001310 (pack offset 0x1310): energy, capacity, missiles, capacity (16-bit), Power Bombs and capacity (bytes),
   // then three bytes of abilities: beams, missiles and bombs, suit and moves. The counts are there before Samus has the
-  // ability (the status screen shows them only after), so a count is shown only with its ability.
+  // ability (the status screen shows them only after), so a count is shown only with its ability. 300131D, the next
+  // byte, is the security level (0-4) and 300002C the sector Samus is in (0 Main Deck, 1-6 Sectors 1-6): found with the
+  // user's save (three files: Main Deck at level 4, Sector 6 at level 2, Sector 2 at level 0) and checked by poking
+  // each, the map screen following (L1-L3 OPEN; SECTOR 5).
   var MF = {
     title: 'Metroid Fusion', short: 'Fusion',
     hand: [['Bosses', 'b2', ['Arachnus', 'Charge Core-X', 'Zazabi', 'Serris', 'Mega Core-X', 'Wide Core-X', 'B.O.X.', 'Yakuza', 'Nightmare', 'Neo-Ridley', 'SA-X', 'Omega Metroid']]],
@@ -128,11 +137,11 @@
       if (!a) return null;
       var energy = u16(a, 0), max = u16(a, 2), mis = u16(a, 4), mmax = u16(a, 6), beams = a[10], mb = a[11], suit = a[12];
       if (max < 99 || max > 2099 || (max - 99) % 100 || energy > max || mis > mmax || mmax > 999 || a[8] > a[9] || a[9] > 99) return { ok: false };
-      var ammo = [];
+      var ammo = [], z = rd(0x2C, 1), sec = z && z[0] <= 6 ? z[0] : -1, lock = a[13] <= 4 ? a[13] : -1;
       if (mb & 0x01) ammo.push({ n: 'Missiles', v: mis, max: mmax });
       if (mb & 0x20) ammo.push({ n: 'Power Bombs', v: a[8], max: a[9] });
       return {
-        ok: true, energy: energy % 100, max: max, tanks: (max - 99) / 100, full: Math.floor(energy / 100), ammo: ammo,
+        ok: true, sec: sec, lock: lock, energy: energy % 100, max: max, tanks: (max - 99) / 100, full: Math.floor(energy / 100), ammo: ammo,
         groups: [
           ['Beams', items([['Charge Beam', 0x01], ['Wide Beam', 0x02], ['Plasma Beam', 0x04], ['Wave Beam', 0x08], ['Ice Beam', 0x10]], beams)],
           ['Missiles and bombs', items([['Missiles', 0x01], ['Super Missiles', 0x02], ['Ice Missiles', 0x04], ['Diffusion Missiles', 0x08], ['Bombs', 0x10], ['Power Bombs', 0x20]], mb)],

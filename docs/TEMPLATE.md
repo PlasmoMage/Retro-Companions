@@ -98,9 +98,10 @@ window.PACK = {
   - `tabs: { pageId: 'LABEL' }` to rename a tab (`{ label, short }` works too), or `''` to hide it;
   - `rail: true` to show the tabs as a menu down the left of the page where the screen is wide enough (560 px and up),
     with the bottom bar kept on narrow screens;
-  - `mood: 'word'` for a variant of the player's theme. Only Crystal Menu has moods so far: `journal` (parchment, gold
-    and royal blue) and `workbench` (teal and gold); any other theme ignores the word. The FF pack (packs/ff) uses all
-    three for its three layouts.
+  - `mood: 'word'` for a variant of the player's theme. Two themes have moods: Crystal Menu, `journal` (parchment, gold
+    and royal blue) and `workbench` (teal and gold), which the FF pack (packs/ff) uses for its three layouts; and Visor
+    HUD, `command` (seafoam lines, amber picks) and `atlas` (rounded windows, amber picks), which the metroid and mtcl
+    packs use. Any other theme ignores the word.
 - Page ids become element ids, so don't use `gear`, `ra`, `debug`, `states`, `toast`, `cover` or `map-label`.
 - `short` is the label used on very narrow panes.
 - `icon` (optional) puts a small icon before the tab's label: `status` (a star), `items` (a chest), `guide` (a book),

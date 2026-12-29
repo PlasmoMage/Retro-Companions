@@ -10,7 +10,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.1.apk](castlevania-companion/Castlevania-Companion-0.1.apk) |
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
 | Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.13.apk](final-fantasy-companion/Final-Fantasy-Companion-0.13.apk) |
-| Metroid Companion (NES, SNES, GB, GBA, DS; seven games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.5.apk](metroid-companion/Metroid-Companion-0.5.apk) |
+| Metroid Companion (NES, SNES, GB, GBA, DS; seven games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.6.apk](metroid-companion/Metroid-Companion-0.6.apk) |
 | Kirby Companion (NES, SNES, GB, GBA, N64, DS; three games read live, nine more ticked by hand, nine checklists) | `kirby-companion/` | [Kirby-Companion-0.4.apk](kirby-companion/Kirby-Companion-0.4.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | Retired, use Zelda Companion ([moving saves](#moving-from-zelda-gbc-companion-to-zelda-companion)); last: [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
@@ -173,6 +173,32 @@ The Kirby franchise app. Android 7.0 or newer, arm64. A new app: it installs nex
 
 SHA-256 of Kirby-Companion-0.1.apk: `419983f61747a3c1d5a19fb26db6b878e0dacda85e1467521b0db833c6587d56`
 Signing certificate SHA-256: `98ddb8bbddac6e56d26adf69f75fb3bda19a43c9fa7f38fad1d412f0aba235ab`
+
+## Metroid Companion: version 0.6
+A new look from the user's concept images: the pages are redrawn in three layouts, in a new theme, Visor HUD, the
+app's default. Same signing key as before: installs over 0.5 and keeps your saves, states, settings and ticks. Android
+7.0 or newer, arm64.
+
+- **Visor HUD theme:** near-black teal panels, thin cyan lines with cut corners, "////" hatching, Orbitron headings
+  and tabs (SIL OFL); the open tab and picked things lit in red, or amber in the Fusion and checklist pages. The other
+  themes stay in ⚙ → THEME.
+- **Suit Diagnostics** (Metroid, Metroid II, Super Metroid, Zero Mission, Prime Hunters, Prime Pinball): VITALS
+  (energy, tanks as cells, ammo with icons), EQUIPMENT (beam, suit and mobility beside a suit diagram that lights the
+  picked category, and a card saying what each item does), PICKUPS (tanks and expansions found out of the game's
+  totals, counted from the capacities it keeps; Super Metroid's major items by area and Hunters' Octolith portals,
+  read live), LOG (bosses and tips).
+- **Sector Command** (Metroid Fusion): SECTORS (the Main Deck and six sectors; tap the one you are in), BRIEFING (the
+  main and next task from the boss list, done when ticked or when the ability it leaves is installed), SUIT LOG
+  (abilities installed and upcoming, the security level set by tap, energy and Energy Tanks found).
+- **Exploration Atlas** (the nine checklists): ATLAS (the areas as a route, tick each reached), SCANS (your own count
+  per logbook category, in the Prime games), the game's set as a grid of marks (artifacts, keys, Energy Cells,
+  E.M.M.I.), LOG (every other list with MARK NEXT).
+- Tick keys are unchanged, so earlier ticks carry over. Fusion's sector, security level and mission are not read from
+  the game yet.
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Metroid-Companion-0.6.apk: `6bbdbc7ebd641bfbdc0943806fb6b9b3c0d6ddf6ab93e03bfd87ab436e6fffb9`
+Signing certificate SHA-256: `213ce88aa3f2c65fa6bdc5eec2b9a74128c36bf3ee25edd2dd8f6b229b12e269`
 
 ## Metroid Companion: version 0.5
 Metroid Prime Pinball, and fuller checklists. Android 7.0 or newer, arm64. Installs over 0.4.

@@ -6,8 +6,8 @@ usage: python3 tests/theme_contrast.py [--md]     (--md: a Markdown table per th
 import os, re, sys
 
 CSS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'themes.css')
-THEMES = ['gothic', 'pixel', 'neon', 'grimoire', 'slate', 'sticker', 'hunter', 'crystal', 'crystal-journal', 'crystal-workbench']
-NAMES = {'gothic': 'Gothic Classic', 'pixel': 'Retro Pixel', 'neon': 'Arcade Neon', 'grimoire': 'Arcane Grimoire', 'slate': 'Modern Slate', 'sticker': 'Sticker Album', 'hunter': 'Hunter Console', 'crystal': 'Crystal Menu', 'crystal-journal': 'Crystal Menu, journal', 'crystal-workbench': 'Crystal Menu, workbench'}
+THEMES = ['gothic', 'pixel', 'neon', 'grimoire', 'slate', 'sticker', 'hunter', 'crystal', 'crystal-journal', 'crystal-workbench', 'visor', 'visor-command', 'visor-atlas']
+NAMES = {'gothic': 'Gothic Classic', 'pixel': 'Retro Pixel', 'neon': 'Arcade Neon', 'grimoire': 'Arcane Grimoire', 'slate': 'Modern Slate', 'sticker': 'Sticker Album', 'hunter': 'Hunter Console', 'crystal': 'Crystal Menu', 'crystal-journal': 'Crystal Menu, journal', 'crystal-workbench': 'Crystal Menu, workbench', 'visor': 'Visor HUD', 'visor-command': 'Visor HUD, command', 'visor-atlas': 'Visor HUD, atlas'}
 HUES = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink']
 # (what, text, background): a name is a variable, '#...' a colour; 'text@0.8' is the text at 80% opacity (button <small>)
 PAIRS = [
@@ -27,6 +27,9 @@ FRAME = {
     'crystal': [('tab on the bar', 'bar-fg', 'bar'), ('open tab (light end)', 'on-fg', 'on-hi')],
     'crystal-journal': [('tab on the bar', 'bar-fg', 'bar'), ('open tab (light end)', 'on-fg', 'on-hi')],
     'crystal-workbench': [('tab on the bar', 'bar-fg', 'bar'), ('open tab (light end)', 'on-fg', 'on-hi')],
+    'visor': [('open tab', 'on-fg', 'on'), ('tab on the bar', 'bar-fg', 'btn')],
+    'visor-command': [('open tab', 'on-fg', 'on'), ('tab on the bar', 'bar-fg', 'btn')],
+    'visor-atlas': [('open tab', 'on-fg', 'on'), ('tab on the bar', 'bar-fg', 'btn')],
     'hunter': [('tab', '#eaf6ff', '#0d2238'), ('open tab (gold, darker end)', '#08131f', '#f0a800'), ('title on the bar (lighter end)', '#eaf6ff', '#0f2a45')],
 }
 # a theme whose page has a CSS image over --bg: the darkest point of it, for dark text (grimoire's parchment)

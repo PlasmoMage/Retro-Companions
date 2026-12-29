@@ -189,7 +189,7 @@
       ['Hunters beaten', 'h', ['Kanden', 'Spire', 'Trace', 'Sylux', 'Noxus', 'Weavel']],
       ['Octoliths', 'o', ['Alinos (1)', 'Alinos (2)', 'Celestial Archives (1)', 'Celestial Archives (2)', 'Arcterra (1)', 'Arcterra (2)', 'Vesper Defense Outpost (1)', 'Vesper Defense Outpost (2)']]
     ],
-    liveNote: 'Artifacts: the three each boss portal needs, as the pause screen shows them. Octoliths are ticked by hand on the BOSSES page.',
+    liveNote: 'Artifacts: the three each boss portal needs, as the pause screen shows them. Octoliths are ticked by hand on the LOG page.',
     tips: [
       'Every weapon but the Power Beam and missiles draws on Universal Ammo; missiles have their own count.',
       'Switch weapons by touching their icons on the lower screen.',
@@ -208,6 +208,7 @@
       if (umax) ammo.push({ n: 'Universal Ammo', v: Math.floor(ua / 10), max: Math.floor(umax / 10) });
       return {
         ok: true, energy: energy % 100, max: max, tanks: (max - 99) / 100, full: Math.floor(energy / 100), ammo: ammo,
+        art: (function () { var c = 0; for (var i = 0; i < 24; i++) if (art >> i & 1) c++; return c; })(),
         groups: [
           ['Weapons', items([['Volt Driver', 0x02], ['Battlehammer', 0x08], ['Imperialist', 0x10], ['Judicator', 0x20], ['Magmaul', 0x40],
             ['Shock Coil', 0x80], ['Omega Cannon', 0x100]], wb)],
@@ -232,7 +233,7 @@
     placesName: 'Tables reached',
     places: ['Pirate Frigate', 'Tallon Overworld', 'Phazon Mines', 'Phendrana Drifts', 'Artifact Temple', 'Impact Crater'],
     hand: [['Artifacts', 'a', ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']]],
-    liveNote: 'Artifacts and tables are ticked by hand on the BOSSES page.',
+    liveNote: 'Artifacts and tables are ticked by hand on the TABLES page.',
     tips: [
       'Multi Mission moves from table to table; twelve artifacts open the way to the last table.',
       'Artifacts come from finishing missions, beating bosses and some prizes.',

@@ -256,8 +256,9 @@ Each line is one session; its prompt has the same label in `PROMPTS_FRANCHISES.m
     NOTES shows tips rather than a notes box. Done in Final Fantasy Companion 0.10 (ff pack 1.2, PR #38): the Crystal Menu theme
     (the app's default, with journal and workbench moods) and the three layouts from the data already read. Phase 2
     done in Final Fantasy Companion 0.11 (ff pack 1.3, PR #39): VI's esper worn by whom and spell learning % (SNES III,
-    VI Advance, VI Anthology), V's job levels, ABP and abilities set and learned (V Advance, V Anthology). Still open:
-    the VI item bag with names and counts (GBA bag place found, not mapped).
+    VI Advance, VI Anthology), V's job levels, ABP and abilities set and learned (V Advance, V Anthology). The VI
+    item bag with names and counts followed in 0.12 (ff pack 1.4, same PR): SNES names from the ROM, PS1 names from
+    memory, GBA names by hand from its Item screen. Phase 2 is done.
 11. **Then:** Retro Companions, the all-in-one app, comes off hold (see Decisions): its waiting packs, and the Sticker
     Album, Hunter Console and Crystal Menu themes from Kirby Companion 0.4, Mega Man Companion 0.12 and Final Fantasy
     Companion 0.10.

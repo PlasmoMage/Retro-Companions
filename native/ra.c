@@ -117,6 +117,16 @@ static uint32_t ra_read(uint32_t a, uint8_t *buf, uint32_t n, rc_client_t *c) {
     if (n > 0x1800000 - a) n = 0x1800000 - a;
     l2_read(a, buf, n);
     return n;
+  case RC_CONSOLE_WII:                                          /* RA: MEM1 at 0, MEM2 at 10000000; the app's MEM2 is at 1800000 */
+    for (uint32_t i = 0; i < n; ) {
+      uint32_t x = a + i, end, off;
+      if (x < 0x1800000) { end = 0x1800000; off = x; }
+      else if (x >= 0x10000000 && x < 0x14000000) { end = 0x14000000; off = x - 0x10000000 + 0x1800000; }
+      else { buf[i++] = 0; continue; }
+      uint32_t k = end - x < n - i ? end - x : n - i;
+      l2_read(off, buf + i, k); i += k;
+    }
+    return n;
   case RC_CONSOLE_NINTENDO_DS:
     if (a >= 0x400000) { memset(buf, 0, n); return n; }
     if (n > 0x400000 - a) n = 0x400000 - a;
@@ -136,7 +146,7 @@ static int console_of(const char *sys) {
        : !strcmp(sys, "nds") ? RC_CONSOLE_NINTENDO_DS : !strcmp(sys, "md") ? RC_CONSOLE_MEGA_DRIVE
        : !strcmp(sys, "psx") ? RC_CONSOLE_PLAYSTATION : !strcmp(sys, "gb") ? RC_CONSOLE_GAMEBOY
        : !strcmp(sys, "n64") ? RC_CONSOLE_NINTENDO_64 : !strcmp(sys, "psp") ? RC_CONSOLE_PSP
-       : !strcmp(sys, "gc") ? RC_CONSOLE_GAMECUBE : RC_CONSOLE_SUPER_NINTENDO;
+       : !strcmp(sys, "gc") ? RC_CONSOLE_GAMECUBE : !strcmp(sys, "wii") ? RC_CONSOLE_WII : RC_CONSOLE_SUPER_NINTENDO;
 }
 /* A Game Boy cartridge made for the Color (header byte 0x143: 0x80 works on both, 0xC0 Color only) is a GBC game to RA. */
 static int gb_console(const char *path) {

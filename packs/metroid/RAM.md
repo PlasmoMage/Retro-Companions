@@ -145,8 +145,38 @@ Phazon Beam appears with it), 24 Energy Tanks. A new game on the Frigate Orpheon
 16, 17, 20 and 22, and its Inventory lists exactly those items. The beam combos sit under one Beam Combo entry, so their
 slots were not told apart, and slots 25-40 were not read. Every run started from a state saved on the landing pad.
 
+## Metroid Prime 3: Corruption (Wii, USA)
+
+| Address | What | How it was checked |
+|---|---|---|
+| 805C7D80 | a pointer to an object (80996760 on the menus, 80A08CA0 in the game) whose word +24 points to the player's state | the same at the Game Select menu, in the opening cockpit and at the ship's controls; found by scanning a memory dump for words that point at the state (8 did), then keeping the ones in the game's fixed data (below 80680000, where two dumps taken minutes apart were alike) that reach it in one more step |
+| state (809934C0 every time) +0C | energy, all of it (32-bit float) | poked 33.0: the visor's counter read 33 |
+| state +50 | the number of item slots (70) | the page waits unless it reads 70, and while slot 0 (the Power Beam) is empty, as on the menus |
+| state +54 + 12 x slot | each slot's amount, its capacity and a third word (32-bit, big-endian); an amount above zero means Samus has it | a new game has amount 1 in slots 0, 3, 10, 11, 12, 15 and 32 |
+
+The slots were named from the game's own list of item types in its fixed data (8057B568 on: PowerBeam, PlasmaBeam,
+NovaBeam, ChargeUpgrade, Missile, ...), twelve bytes an entry, in slot order. The list agrees with what a new game holds
+(0 Power Beam, 3 Charge Upgrade, 10 Bomb, 11 Combat Visor, 12 Scan Visor, 15 DoubleJump, 32 Morph Ball) and with the
+capacities it sets (17 SuitType 6, 21 ItemPercentage 100, 22 Fuses 9, 23-31 Fuse1-9 1 each). The pack uses 0-3 (Power,
+Plasma, Nova Beam, Charge Upgrade), 4 Missile, 5 Ice Missile, 6 Seeker Missile, 7-9 Grapple Lasso, Swing and Voltage,
+10 Morph Ball Bomb, 11-14 Combat, Scan, Command and X-Ray Visor, 15 Space Jump Boots, 16 Screw Attack, 20 Energy Tanks,
+22 Energy Cells (Fuses), 32-34 Morph Ball, Boost Ball, Spider Ball, 37-39 Hyper Missile, Ball and Grapple, 44 Ship
+Grapple and 45 Ship Missiles. Only the energy and the new game's items were seen on screen: the pause screen does not
+open during the opening, so the other slots could not be checked against the Inventory, and the Energy Tank and missile
+slots poked in the cockpit did not show on the visor there (no launcher and no tank cells yet). The display names are
+written by hand.
+
+## Metroid: Other M (Wii, USA)
+
+Not read. Other M plays (held sideways) as far as its first training room, but no value tried for the energy changed
+the counter: every 32-bit, 16-bit and float 99 in memory was poked to 50 in batches, the energy shown stayed at 99, and
+the counter may only redraw when Samus is hurt, which the probe could not arrange there.
+
 ## Checked
 
 - `node` with the pack's `data.js` on each game's dump: the values poked above; each dump reads only as its own game, and every title screen (and Hunters' ship) as "waiting".
 - Metroid Prime: `tests/pack_preview.js packs/metroid 8` on a dump from the landing pad shows 99 energy and 15 / 15 missiles, as the visor did.
-- `tests/pack_preview.js packs/metroid N DUMP OUT 620 540` for the eight games (403 x 540 for the DS games' drawers): no page errors, nothing cut off.
+- Metroid Prime 3: `tests/pack_preview.js packs/metroid 9` on a dump from the cockpit shows 99 energy, no tanks and
+  the new game's items, as the visor does; with tanks, missiles, Energy Cells and items poked into a copy of that dump,
+  every page shows them.
+- `tests/pack_preview.js packs/metroid N DUMP OUT 620 540` for the nine games (403 x 540 for the DS games' drawers): no page errors, nothing cut off.

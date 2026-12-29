@@ -123,6 +123,18 @@ Test build: checked on a computer, not yet on a handheld.
   From Metroid Companion 0.8: Dolphin's pad is bound once the game is loaded (`retro_set_controller_port_device`, as
   RetroArch does; without it no button reached the game), and save states of up to 384 MB are loaded (a GameCube
   state is about 160 MB).
+- **Wii step** (first in Metroid Companion 0.9): **Wii** discs on the same Dolphin core: `.wbfs`, `.iso`, `.rvz` and
+  `.wia` (a Wii disc is told from a GameCube one by its header's magic word). Packs match by game ID
+  (`"system": "wii", "code": "RM3E01"`) and say how the game holds the Wii Remote (`"wiimote"`: `"nunchuk"`, the
+  default, `"sideways"` or `"upright"`; a game no pack reads gets the Nunchuk, except Metroid: Other M, held sideways:
+  `Rom.wiimoteOf`); memory is MEM1 then MEM2 (88 MB), read in 4 KB pages as on the DS. On a pad,
+  with the Nunchuk: the left stick is the Nunchuk's stick, the right stick the Wii Remote's pointer, A and B the
+  remote's A and B, Start and Select its 1 and 2, L and R its minus and plus, X and Y the Nunchuk's C and Z; L2 shakes
+  the Nunchuk and R2 the remote. Holding L3 makes the right stick swing the remote (`dolphin_swing_modifier`; forward and
+  back are bound by `native/dolphin_patch.py`), so on Wii games L3 is no longer fast-forward. Held sideways: the d-pad
+  is the remote's, A and B its 2 and 1. Dolphin is kept off the network: its host lookups fail and its HTTP requests
+  (WiiConnect24's downloads) are not sent (`native/dolphin_patch.py`). No Wii system menu or NAND from a console is
+  used: Dolphin makes its own empty one (`User/Wii`, beside the GameCube memory cards), where Wii games keep their saves.
 - **0.9** (franchise step F1): checklist games (no ROM) in the library, opening their pack's pages with no game
   running. The same app can now be built as a franchise app with only one series' packs and systems
   ([franchises/](../franchises/README.md)); the all-in-one app is unchanged by that.

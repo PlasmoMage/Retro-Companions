@@ -58,6 +58,8 @@ public final class Native {
     public static native void setCheats(String codes);
     /** Slows the sound chip alone to 1/n, so music keeps its speed while n frames run for each one shown. */
     public static native void setMusicDivider(int n);
+    /** A Wii game's controller, set before load: 0 a Wii Remote held upright, 1 with a Nunchuk (the default), 2 held sideways. */
+    public static native void setWiimote(int kind);
     /** One-shot write into the address space (256 bytes at most). */
     public static native void write(int off, byte[] data);
 

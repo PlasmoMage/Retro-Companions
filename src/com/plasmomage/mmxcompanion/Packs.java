@@ -53,6 +53,8 @@ final class Packs {
         File dir;
         final List<String> scripts = new ArrayList<String>();
         boolean style;
+        /** A Wii game's controller (games[].wiimote): 0 "upright", 1 "nunchuk" (the default), 2 "sideways"; Native.setWiimote. */
+        int wiimote = 1;
     }
 
     static final int MAX_FILE = 8 << 20;
@@ -132,7 +134,7 @@ final class Packs {
             int cgb = e.optInt("cgb", -1);
             return !header.isEmpty() && header.equals(f.title()) && (code.isEmpty() || code.equals(f.code)) && (sum.isEmpty() || sum.equalsIgnoreCase(f.sum)) && (cgb < 0 || cgb == f.cgb);
         }
-        if (sys == Sys.GC) return !code.isEmpty() && code.equals(f.code) && (e.optInt("revision", -1) < 0 || e.optInt("revision") == f.rev);
+        if (sys.dolphin()) return !code.isEmpty() && code.equals(f.code) && (e.optInt("revision", -1) < 0 || e.optInt("revision") == f.rev);
         if (sys == Sys.GBA || sys == Sys.NDS || sys == Sys.N64) return !code.isEmpty() && code.equals(f.code) && (header.isEmpty() || header.equals(f.title()));
         return false;
     }
@@ -196,7 +198,11 @@ final class Packs {
             if (g == null) return null;
             for (int i = 0; i < g.length() && p.game == 0; i++) {
                 JSONObject e = g.optJSONObject(i);
-                if (list > 0 ? listGame(j, e) && e.optInt("id") == list : plays(e, sys, f)) p.game = Math.max(1, e.optInt("id", 1));
+                if (list > 0 ? listGame(j, e) && e.optInt("id") == list : plays(e, sys, f)) {
+                    p.game = Math.max(1, e.optInt("id", 1));
+                    String w = e.optString("wiimote");
+                    p.wiimote = "upright".equals(w) ? 0 : "sideways".equals(w) ? 2 : 1;
+                }
             }
             if (p.game == 0) return null;
             p.name = clip(j.optString("name", id), 60);

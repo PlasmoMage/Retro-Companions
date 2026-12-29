@@ -10,7 +10,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.1.apk](castlevania-companion/Castlevania-Companion-0.1.apk) |
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
 | Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.13.apk](final-fantasy-companion/Final-Fantasy-Companion-0.13.apk) |
-| Metroid Companion (NES, SNES, GB, GBA, DS, GameCube; eight games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.8.apk](metroid-companion/Metroid-Companion-0.8.apk) |
+| Metroid Companion (NES, SNES, GB, GBA, DS, GameCube, Wii; nine games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.9.apk](metroid-companion/Metroid-Companion-0.9.apk) |
 | Kirby Companion (NES, SNES, GB, GBA, N64, DS; three games read live, nine more ticked by hand, nine checklists) | `kirby-companion/` | [Kirby-Companion-0.4.apk](kirby-companion/Kirby-Companion-0.4.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | Retired, use Zelda Companion ([moving saves](#moving-from-zelda-gbc-companion-to-zelda-companion)); last: [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
@@ -173,6 +173,31 @@ The Kirby franchise app. Android 7.0 or newer, arm64. A new app: it installs nex
 
 SHA-256 of Kirby-Companion-0.1.apk: `419983f61747a3c1d5a19fb26db6b878e0dacda85e1467521b0db833c6587d56`
 Signing certificate SHA-256: `98ddb8bbddac6e56d26adf69f75fb3bda19a43c9fa7f38fad1d412f0aba235ab`
+
+## Metroid Companion: version 0.9
+Wii games, and Metroid Prime 3: Corruption read live. Same signing key as before: installs over 0.8 or earlier and
+keeps your saves, states, settings and ticks. Android 7.0 or newer, arm64, and a phone with Vulkan 1.1 for GameCube
+and Wii games.
+
+- **Wii games:** Wii discs play on the same Dolphin: `.wbfs`, `.iso`, `.rvz` and `.wia`. No Wii system menu or
+  console files are needed. On a pad, with the Nunchuk: the left stick is the Nunchuk's stick, the right stick the Wii
+  Remote's pointer, A and B the remote's A and B, Start and Select its 1 and 2, L and R its minus and plus, X and Y the
+  Nunchuk's C and Z; L2 shakes the Nunchuk and R2 the remote; hold L3 and move the right stick to swing the remote (so
+  on Wii games L3 is not fast-forward). Other M is held sideways: the d-pad, with A and B as 2 and 1. Wii games
+  stay offline: Dolphin's online lookups and downloads are turned off.
+- **Metroid Prime 3: Corruption (Wii, USA):** energy and energy tanks, missiles and ship missiles with their
+  capacities, Energy Cells, and Samus's beams, missile upgrades, visors, Morph Ball upgrades, Space Jump Boots, Screw
+  Attack, grapple, Hypermode and gunship upgrades, read live in the Suit Diagnostics layout. Bosses and the three
+  Leviathan Seeds are ticked by hand.
+- **Not yet:** Other M plays but is not read live (its checklist stays); Prime 3's items past the opening were named
+  from the game's own item list, not yet seen on its pause screen; Prime 2: Echoes is not read live.
+- Test build: checked on a computer through the app's own frontend (`tests/probe.c`, Dolphin drawing with Vulkan in
+  software): Prime 3 started from its menus with the pointer on the right stick and played into the opening (the
+  security code entered on the gunship's radio), the page's energy matched the visor; Other M played into its first
+  training room. Not yet tried on a phone, so the pointer's feel and the L3 swing are untested there.
+
+SHA-256 of Metroid-Companion-0.9.apk: `46b1e90511f1a727e9c4254e20b28b3fdbefd708884be2ec889337808556ee1b`
+Signing certificate SHA-256: `213ce88aa3f2c65fa6bdc5eec2b9a74128c36bf3ee25edd2dd8f6b229b12e269`
 
 ## Metroid Companion: version 0.8
 Metroid Prime read live. Same signing key as before: installs over 0.7, 0.6 or 0.5 and keeps your saves, states,

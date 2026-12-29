@@ -313,5 +313,58 @@
     }
   };
 
-  window.MT = { GAMES: { 1: M1, 2: M2, 3: SM, 4: MF, 5: ZM, 6: PH, 7: PP, 8: MP } };
+  // ------------------------------------------------------------------ Metroid Prime 3: Corruption (Wii, USA)
+  // MEM1 805C7D80 holds a pointer to an object whose word +24 points to the player's state (809934C0 in every state
+  // seen: the menus, the opening cockpit and later; the pointer was found by scanning a memory dump for words that
+  // point at the state, and kept because it sits in the game's fixed data). In the state, +0C is the energy (a 32-bit
+  // float, all of it), +50 the number of item slots (70) and +54 the slots, twelve bytes each: the amount, the
+  // capacity, a third word (32-bit, big-endian). The game's fixed data holds the item types' names in slot order
+  // (PowerBeam, PlasmaBeam, ... ShipMissile, ...): the slots Samus has as the game starts (0, 3, 10, 11, 12, 15, 32) are
+  // the Power Beam, Charge Upgrade, Morph Ball Bomb, Combat and Scan Visors, Space Jump (DoubleJump) and Morph Ball,
+  // and the counts (6 suit kinds, 100 percent, 9 Energy Cells) sit where those names say. Poking the energy to 33
+  // moved the visor's counter. The display names below are written by hand.
+  var P3_SLOTS = 70;
+  var P3 = {
+    title: 'Metroid Prime 3: Corruption', short: 'Prime 3',
+    bosses: ['Meta Ridley', 'Rundas', 'Mogenar', 'Ghor', 'Helios', 'Gandrayda', 'Omega Ridley', 'Dark Samus', 'Aurora Unit 313'],
+    hand: [['Leviathan Seeds destroyed', 's', ['Bryyo', 'Elysia', 'Pirate Homeworld']]],
+    liveNote: 'Energy, the tanks, missiles, ship missiles, Energy Cells and Samus\u2019s equipment are read live. The Leviathan Seeds and bosses are ticked by hand on the LOG page.',
+    tips: [
+      'On a pad the right stick is the Wii Remote\u2019s pointer: aim with it, and push it to an edge of the screen to turn. Hold the Nunchuk\u2019s Z (Y on the pad) to lock on.',
+      'Hold L3 and move the right stick to swing the Wii Remote; L2 and R2 shake the Nunchuk and the Wii Remote.',
+      'Hypermode spends energy for Phazon-charged shots; Samus\u2019s corruption rises while she stays in it.',
+      'The Command Visor calls the gunship to Samus once the ship upgrades let it land, bomb or lift.',
+      'Scan everything with the Scan Visor: some doors and machines answer only to a scan.'
+    ],
+    read: function () {
+      var a = rd(0x5C7D80, 4); if (!a) return null;
+      var o = gcPtr(u32be(a, 0)); if (o < 0) return { ok: false };
+      var b = rd(o + 0x24, 4); if (!b) return null;
+      o = gcPtr(u32be(b, 0)); if (o < 0) return { ok: false };
+      var s = rd(o, 0x54 + P3_SLOTS * 12); if (!s) return null;
+      if (u32be(s, 0x50) !== P3_SLOTS) return { ok: false };
+      if (!u32be(s, 0x54)) return { ok: false };                // no Power Beam: the menus, before a game is loaded
+      var amt = function (i) { return u32be(s, 0x54 + i * 12); }, cap = function (i) { return u32be(s, 0x58 + i * 12); };
+      var tanks = amt(20), e = f32be(s, 0x0C), max = 99 + 100 * tanks;
+      if (tanks > 14 || !(e >= 0 && e <= max + 1) || cap(4) > 999 || amt(4) > cap(4) || cap(45) > 99 || amt(45) > cap(45) || amt(22) > 9) return { ok: false };
+      var total = Math.ceil(e), got = function (list) { return list.map(function (x) { return { n: x[0], on: amt(x[1]) > 0 }; }); };
+      var ammo = [];
+      if (cap(4)) ammo.push({ n: 'Missiles', v: amt(4), max: cap(4) });
+      if (cap(45)) ammo.push({ n: 'Ship Missiles', v: amt(45), max: cap(45) });
+      ammo.push({ n: 'Energy Cells', v: amt(22), max: 9 });
+      return {
+        ok: true, energy: total % 100, max: max, tanks: tanks, full: Math.floor(total / 100), ammo: ammo,
+        groups: [
+          ['Arm Cannon', got([['Power Beam', 0], ['Plasma Beam', 1], ['Nova Beam', 2], ['Charge Upgrade', 3], ['Ice Missile', 5], ['Seeker Missile', 6]])],
+          ['Visors', got([['Combat Visor', 11], ['Scan Visor', 12], ['Command Visor', 13], ['X-Ray Visor', 14]])],
+          ['Morph Ball', got([['Morph Ball', 32], ['Morph Ball Bomb', 10], ['Boost Ball', 33], ['Spider Ball', 34]])],
+          ['Secondary', got([['Space Jump Boots', 15], ['Screw Attack', 16], ['Grapple Lasso', 7], ['Grapple Swing', 8], ['Grapple Voltage', 9]])],
+          ['Hypermode', got([['Hyper Missile', 37], ['Hyper Ball', 38], ['Hyper Grapple', 39]])],
+          ['Gunship', got([['Ship Grapple', 44], ['Ship Missile Launcher', 45]])]
+        ]
+      };
+    }
+  };
+
+  window.MT = { GAMES: { 1: M1, 2: M2, 3: SM, 4: MF, 5: ZM, 6: PH, 7: PP, 8: MP, 9: P3 } };
 })();

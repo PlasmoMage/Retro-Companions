@@ -2,11 +2,11 @@
   "name": "Metroid Companion",
   "tagline": "Fan-made and unofficial",
   "appId": "com.plasmomage.metroidcompanion",
-  "version": "0.8",
+  "version": "0.9",
   "keystore": "metroidcompanion",
   "agent": "MetroidCompanion",
   "icon": "metroid-icon",
   "packs": ["metroid", "mtcl"],
-  "systems": ["nes", "snes", "gba", "nds", "gb", "gc"],
+  "systems": ["nes", "snes", "gba", "nds", "gb", "gc", "wii"],
   "theme": "visor"
 }

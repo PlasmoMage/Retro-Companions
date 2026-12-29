@@ -48,9 +48,9 @@ var EMU = { nes: 'FCEUmm for NES (GPL-2.0-or-later)', snes: 'bsnes for SNES (GPL
   gb: 'SameBoy for Game Boy and Game Boy Color (MIT, &copy; Lior Halphon)',
   n64: 'Mupen64Plus-Next for N64 (GPL-2.0-or-later) with paraLLEl-RDP and paraLLEl-RSP (MIT, &copy; Hans-Kristian Arntzen; drawn with Vulkan)',
   psp: 'PPSSPP for PSP (GPL-2.0-or-later, &copy; Henrik Rydg&aring;rd and contributors; drawn with Vulkan)',
-  gc: 'Dolphin for GameCube (GPL-2.0-or-later, &copy; the Dolphin Emulator Project; its libretro port; drawn with Vulkan)' };
+  gc: 'Dolphin for GameCube and Wii (GPL-2.0-or-later, &copy; the Dolphin Emulator Project; its libretro port; drawn with Vulkan)' };
 function emulators() {
-  var l = (st.systems || []).map(function (x) { return EMU[x.sys]; }).filter(Boolean);
+  var l = (st.systems || []).map(function (x) { return EMU[x.sys === 'wii' ? 'gc' : x.sys]; }).filter(function (e, i, a) { return e && a.indexOf(e) === i; });
   return l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l.join('');
 }
 

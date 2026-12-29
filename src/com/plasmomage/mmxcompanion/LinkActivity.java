@@ -125,7 +125,7 @@ public class LinkActivity extends Activity {
 
     // RETRO_DEVICE_ID_JOYPAD_* bits
     static final int B = 1, Y = 1 << 1, SELECT = 1 << 2, START = 1 << 3, UP = 1 << 4, DOWN = 1 << 5, LEFT = 1 << 6, RIGHT = 1 << 7,
-            A = 1 << 8, X = 1 << 9, L = 1 << 10, R = 1 << 11, L2 = 1 << 12, R2 = 1 << 13;
+            A = 1 << 8, X = 1 << 9, L = 1 << 10, R = 1 << 11, L2 = 1 << 12, R2 = 1 << 13, L3 = 1 << 14;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -765,6 +765,7 @@ public class LinkActivity extends Activity {
             public void saved() { if (Pack.library) Folders.pushSave(app, name); }
             public void stateSaved(int slot) { if (Pack.library) Folders.pushState(app, name, slot); }
         }, Pack.system(gameId), romFile.getAbsolutePath(), sysDir(Pack.system(gameId)), saves.getAbsolutePath(), states.getAbsolutePath());
+        if (Pack.system(gameId) == Sys.WII) Native.setWiimote(pack != null ? pack.wiimote : Rom.wiimoteOf(libFacts.code));   // before the Emu thread loads the game
         emu.cheats = Pack.library ? Cheats.active(prefs, libName) : prefs.getString("cheats", "");
         emu.ffMusic = ffMusic;
         emu.fastRuns = ffSpeed;
@@ -778,10 +779,10 @@ public class LinkActivity extends Activity {
      *  whose PPSSPP folder gets the files PPSSPP reads at start (assets/psp: its compat.ini and the app's own dialog font);
      *  for the GameCube files/gc, whose dolphin-emu/Sys gets Dolphin's files (assets/gc/sys.zip), once per app version. */
     String sysDir(Sys s) {
-        File d = s == Sys.PSX ? Bios.dir(this) : s == Sys.PSP ? new File(getFilesDir(), "psp") : s == Sys.GC ? new File(getFilesDir(), "gc") : getFilesDir();
+        File d = s == Sys.PSX ? Bios.dir(this) : s == Sys.PSP ? new File(getFilesDir(), "psp") : s.dolphin() ? new File(getFilesDir(), "gc") : getFilesDir();
         d.mkdirs();
         if (s == Sys.PSP) copyAssets("psp", new File(d, "PPSSPP"));
-        if (s == Sys.GC) unzipAsset("gc/sys.zip", new File(d, "dolphin-emu/Sys"));
+        if (s.dolphin()) unzipAsset("gc/sys.zip", new File(d, "dolphin-emu/Sys"));   // GameCube and Wii share one Dolphin folder
         return d.getAbsolutePath();
     }
     /** Unpacks the zip asset from into the folder to, unless this install of the app already did (to/.version holds
@@ -869,7 +870,9 @@ public class LinkActivity extends Activity {
             case KeyEvent.KEYCODE_BUTTON_R2: if (!psx) return super.dispatchKeyEvent(e); bit = R2; break;
             case KeyEvent.KEYCODE_BUTTON_SELECT: case KeyEvent.KEYCODE_SHIFT_RIGHT: bit = SELECT; break;
             case KeyEvent.KEYCODE_BUTTON_START: case KeyEvent.KEYCODE_ENTER: bit = START; break;
-            case KeyEvent.KEYCODE_BUTTON_THUMBL: case KeyEvent.KEYCODE_TAB: if (down && first) toggleFast(); return true;
+            case KeyEvent.KEYCODE_BUTTON_THUMBL: case KeyEvent.KEYCODE_TAB:
+                if (Pack.system(gameId) == Sys.WII && code == KeyEvent.KEYCODE_BUTTON_THUMBL) { bit = L3; break; }   // Wii: held with the right stick, swings the remote
+                if (down && first) toggleFast(); return true;
             case KeyEvent.KEYCODE_BUTTON_THUMBR:                // R3: open or close the page in swipe mode
                 if (down && first && drawerOn) slideDrawer(drawerX <= -drawerW / 2f);
                 return true;

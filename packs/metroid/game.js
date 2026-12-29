@@ -54,7 +54,17 @@ var DESC = {
   'Morph Ball Bomb': 'Lay bombs as a ball: they break weak walls and lift Samus in a bomb jump.',
   'Boost Ball': 'Charge up as a ball and dash forward, up half-pipes and through obstacles.',
   'Power Bomb': 'A ball bomb that breaks what nothing else can.',
-  'Space Jump Boots': 'Jump a second time in mid-air.'
+  'Space Jump Boots': 'Jump a second time in mid-air.',
+  'Nova Beam': 'A beam that pierces Phazite and, with the X-Ray Visor, hits what hides behind it.',
+  'Charge Upgrade': 'Hold the button to charge a stronger shot.',
+  'Ice Missile': 'Missiles that freeze.', 'Seeker Missile': 'Charge to lock on to up to five targets for a volley of missiles.',
+  'Command Visor': 'Call and direct the gunship from the ground.',
+  'Grapple Lasso': 'Latch on and pull: shields off enemies, covers off machines.',
+  'Grapple Swing': 'Swing from grapple points across gaps.',
+  'Grapple Voltage': 'Feed energy into a target through the grapple, or drain it out.',
+  'Hyper Missile': 'Phazon missiles in Hypermode.', 'Hyper Ball': 'A Phazon burst from the Morph Ball in Hypermode.',
+  'Hyper Grapple': 'Grapple Voltage that drains Phazon out of enemies.',
+  'Ship Grapple': 'Lets the gunship lift and carry heavy objects.', 'Ship Missile Launcher': 'Lets the gunship bomb targets on the ground.'
 };
 function category(n) {
   if (/Grapple/.test(n)) return 'move';
@@ -83,6 +93,7 @@ function found(L) {
     case 6: return [['Energy Tanks', L.tanks, null], ['Artifacts', L.art || 0, 24]];
     case 8: return [['Energy Tanks', L.tanks, 14], ['Missile Expansions', Math.max(0, cap('Missiles') - 5) / 5, 49],
       ['Power Bomb Expansions', Math.max(0, cap('Power Bombs') - 4), 4]];
+    case 9: return [['Energy Tanks', L.tanks, 14], ['Energy Cells', (L.ammo.filter(function (a) { return a.n === 'Energy Cells'; })[0] || { v: 0 }).v, 9]];
   }
   return [];
 }

@@ -129,6 +129,10 @@ final class Rom {
      *  serial the Genesis header serial; code the GBA or DS game code; titles the header titles (SNES: the LoROM and the
      *  HiROM place, the likelier one first, with its region byte in regions). Game Boy: the header title and game code, cgb the Color flag
      *  (0x80 plays on both, 0xC0 Color only, else 0) and sum the global checksum in hex ("1F2E"). */
+    /** For a Wii game no pack reads: how it holds the Wii Remote (Native.setWiimote), by its game ID. Written by hand:
+     *  Metroid: Other M (R3O) is played sideways with no Nunchuk and refuses one; any other game gets the Nunchuk. */
+    static int wiimoteOf(String code) { return code != null && code.startsWith("R3O") ? 2 : 1; }
+
     static final class Facts {
         String crc = "", serial = "", code = "", sum = "";
         int cgb = -1, rev = -1;   // rev: a GameCube disc's revision
@@ -242,15 +246,17 @@ final class Rom {
         } catch (Exception ignored) { }
         return "";
     }
-    /** A GameCube disc image's header (the first 0x80 bytes of the disc), or null if f is no GameCube disc: a plain .iso /
+    /** A GameCube or Wii disc image's header (the first 0x80 bytes of the disc), or null if f is neither: a plain .iso /
      *  .gcm (the header at 0), Dolphin's .rvz or .wia (the header kept whole in the file's disc block, at 0x58), a .ciso (at
-     *  0x8000, after its block map) or a .gcz (its first block, deflated unless stored). A Wii disc is not one. */
+     *  0x8000, after its block map), a .gcz (its first block, deflated unless stored) or a .wbfs (at 0x200, after the WBFS
+     *  header). isWii tells the two apart. */
     static byte[] gcDisc(File f) {
         try (java.io.RandomAccessFile r = new java.io.RandomAccessFile(f, "r")) {
             byte[] m = new byte[0x80]; r.readFully(m, 0, 8);
             long at = 0;
             if ((m[0] == 'R' || m[0] == 'W') && m[1] == (m[0] == 'R' ? 'V' : 'I') && m[2] == (m[0] == 'R' ? 'Z' : 'A') && m[3] == 1) at = 0x58;
             else if (m[0] == 'C' && m[1] == 'I' && m[2] == 'S' && m[3] == 'O') at = 0x8000;
+            else if (m[0] == 'W' && m[1] == 'B' && m[2] == 'F' && m[3] == 'S') at = 0x200;
             else if ((m[0] & 0xFF) == 0x01 && (m[1] & 0xFF) == 0xC0 && (m[2] & 0xFF) == 0x0B && (m[3] & 0xFF) == 0xB1) {   // GCZ
                 byte[] h = new byte[32]; r.seek(0); r.readFully(h);
                 long blocks = le32(h, 28);
@@ -265,10 +271,14 @@ final class Rom {
             }
             if (at >= 0) { r.seek(at); r.readFully(m); }
             int magic = (m[0x1C] & 0xFF) << 24 | (m[0x1D] & 0xFF) << 16 | (m[0x1E] & 0xFF) << 8 | (m[0x1F] & 0xFF);
-            if (magic != 0xC2339F3D) return null;
+            if (magic != 0xC2339F3D && !isWii(m)) return null;
             for (int i = 0; i < 6; i++) if (!Character.isLetterOrDigit(m[i])) return null;
             return m;
         } catch (Exception e) { return null; }
+    }
+    /** A disc header (gcDisc) is a Wii disc's: 5D1C9EA3 at 0x18 (a GameCube disc has C2339F3D at 0x1C). */
+    static boolean isWii(byte[] h) {
+        return h != null && h.length >= 0x20 && (h[0x18] & 0xFF) == 0x5D && (h[0x19] & 0xFF) == 0x1C && (h[0x1A] & 0xFF) == 0x9E && (h[0x1B] & 0xFF) == 0xA3;
     }
     /** The game ID ("GM8E01"), its revision and its title, from a disc header (gcDisc), into f. */
     static void gcFacts(byte[] h, Facts f) {

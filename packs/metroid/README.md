@@ -3,9 +3,9 @@
 Part of [Retro Companions](../../README.md). Game pack: this folder. It is the pack of **Metroid Companion** (the
 franchise app, `franchises/metroid.json`, first in 0.1) and of the one app.
 
-**Metroid Companion 0.8**: [download Metroid-Companion-0.8.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/metroid-companion/Metroid-Companion-0.8.apk) (also in `downloads/metroid-companion/`). Android 7.0 or newer, arm64.
+**Metroid Companion 0.9**: [download Metroid-Companion-0.9.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/metroid-companion/Metroid-Companion-0.9.apk) (also in `downloads/metroid-companion/`). Android 7.0 or newer, arm64.
 
-A companion for eight Metroid games (USA), read live from the game as you play:
+A companion for nine Metroid games (USA), read live from the game as you play:
 
 | Game | System | Read live | Ticked by hand (LOG) |
 |---|---|---|---|
@@ -17,13 +17,14 @@ A companion for eight Metroid games (USA), read live from the game as you play:
 | Metroid Prime Hunters | DS | energy, energy tanks, missiles and Universal Ammo with capacities, the weapons held, the 24 artifacts by boss portal | bosses, the six rival hunters and the eight Octoliths |
 | Metroid Prime Pinball | DS | the score and the balls left after the one in play (from 0.5) | Omega Pirate, Thardus, Meta Ridley; the six tables; the twelve artifacts |
 | Metroid Prime | GameCube (disc revision 2) | energy, energy tanks, missiles and Power Bombs with their capacities, the beams, visors, suits, Morph Ball upgrades, Space Jump Boots and Grapple Beam (from pack 0.6) | the nine bosses and the twelve Chozo Artifacts |
+| Metroid Prime 3: Corruption | Wii | energy, energy tanks, missiles and ship missiles with their capacities, Energy Cells, the beams, missile upgrades, visors, Morph Ball upgrades, Space Jump Boots, Screw Attack, Grapple Lasso, Swing and Voltage, Hypermode upgrades and the gunship's (from pack 0.7) | the nine bosses and the three Leviathan Seeds |
 
 Each game has tips, written by hand.
 
 ## Layouts (pack 0.5)
 From the user's concept images, in the Visor HUD theme (Metroid Companion's default from 0.6; the other themes stay in
 ⚙ → THEME):
-- **Suit Diagnostics** (Metroid, Metroid II, Super Metroid, Zero Mission, Prime Hunters, Prime Pinball, Metroid Prime):
+- **Suit Diagnostics** (Metroid, Metroid II, Super Metroid, Zero Mission, Prime Hunters, Prime Pinball, Metroid Prime, Prime 3):
   - VITALS: energy in large figures, the tanks as cells (full ones lit) and each ammo with its icon and capacity
     (Pinball: the score and balls).
   - EQUIPMENT: BEAM, SUIT and MOBILITY (Hunters: WEAPONS) beside a suit drawn in CSS whose parts light for the picked
@@ -60,13 +61,14 @@ Tick keys are as before, so earlier ticks carry over.
 <p align="center">
   <img src="docs/screenshots/prime-pinball.png" width="32%" alt="Metroid Prime Pinball: the VITALS drawer open over the upper screen of Tallon Overworld: score 53,650 and two balls left">
   <img src="docs/screenshots/metroid-prime.png" width="32%" alt="Metroid Prime: Samus on the Frigate Orpheon's landing pad in a new game; VITALS with 99 energy and 15 of 15 missiles, as the visor shows">
+  <img src="docs/screenshots/metroid-prime-3.png" width="32%" alt="Metroid Prime 3: Corruption: the gunship's cockpit at the start of a new game; VITALS with 99 energy and no Energy Cells yet, as the visor shows">
 </p>
 
 On a two-screen handheld (top 1920x1080, bottom 1240x1080, as on a Retroid Pocket Duo), Visor HUD theme (from pack 0.5). The game frames are
 real frames from the app's emulators (FCEUmm, SameBoy, bsnes, mGBA, melonDS, Dolphin) run by `tests/probe.c`, and the pages
-are this pack rendered by `tests/pack_preview.js` from the same moment's memory. Metroid's is the user's Tourian password, Fusion's the user's save and Prime's a new game on the Frigate Orpheon, played with no poke; in the others a new game had values poked in
+are this pack rendered by `tests/pack_preview.js` from the same moment's memory. Metroid's is the user's Tourian password, Fusion's the user's save, Prime's a new game on the Frigate Orpheon and Prime 3's the cockpit at the start of a new game, played with no poke; in the others a new game had values poked in
 first (energy, tanks, ammo, items), so there is something to show; Super Metroid's page has SUIT tapped (Pinball's was played with no poke); the status bars in the frames show the same numbers.
-Composed by `tests/dual_screenshot.py` (NES, Game Boy, SNES; GameCube at 4:3) and `tests/dual_screenshot_gba_ds.py` (GBA, DS), not
+Composed by `tests/dual_screenshot.py` (NES, Game Boy, SNES; GameCube and Wii at 4:3) and `tests/dual_screenshot_gba_ds.py` (GBA, DS), not
 photographed on a device. A DS game keeps both of its screens on a two-screen handheld, so its page is the drawer open
 over the upper screen (page at 403x540).
 
@@ -93,7 +95,12 @@ guide the user supplied; the lists and tips are written by hand, and no text was
   lists them under one entry, so their slots could not be told apart. The Chozo Artifacts are ticked by hand (the Log
   Book did not open in testing to check their slots). Where Samus is (world and room) is not read. Checked on disc
   revision 2 only; Prime 2: Echoes plays but is not read live yet.
-- Bosses are ticked by hand in all eight games. Metroid II's Varia Suit and Ice Beam values are known by elimination,
+- Metroid Prime 3: only the energy and a new game's items were checked on screen; the other item slots are named
+  from the game's own list of item types (RAM.md), not from the pause screen, which does not open in the opening.
+  The PED Suit, Hazard Shield and Hypermode itself are not shown; corruption and where Samus is are not read.
+- Metroid: Other M plays (held sideways) but is not read live: no energy value was found (RAM.md). It keeps its
+  checklist in mtcl.
+- Bosses are ticked by hand in all nine games. Metroid II's Varia Suit and Ice Beam values are known by elimination,
   not seen on screen (see RAM.md).
 - The games no emulator here plays have checklists in [mtcl](../mtcl/README.md) (from Metroid Companion 0.3).
 

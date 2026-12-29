@@ -74,7 +74,13 @@ the app packs only the emulators its games need, so an SNES-only pack stays as s
   ID at the start of the disc header (e.g. `GM8E01`: game, region, maker), and an optional `revision` is the disc's
   revision byte (header 0x07; `0` for 1.00), for games whose revisions lay out memory differently. Read from an `.iso`,
   `.gcm`, `.rvz`, `.gcz` or `.ciso`. Memory is the 24 MB of main RAM, so 80451234 is offset 0x451234; `mem.u16`/`mem.u32`
-  read big-endian, as the GameCube does. Wii discs are not played yet.
+  read big-endian, as the GameCube does.
+- **Wii** (one app and franchise apps; the same Dolphin): `"system": "wii"`, `code` the six-letter game ID as for the
+  GameCube (e.g. `RM3E01`), read from a `.wbfs`, `.iso`, `.rvz` or `.wia` (a Wii disc is told from a GameCube one by the
+  magic word in its header). An optional `"wiimote"` says how the game wants the Wii Remote: `"nunchuk"` (the default;
+  the Wii Remote with a Nunchuk), `"sideways"` (held sideways, no Nunchuk) or `"upright"` (pointed, no Nunchuk). Memory
+  is MEM1 (24 MB, 80000000-817FFFFF at offset 0) then MEM2 (64 MB, 90000000-93FFFFFF at offset 0x1800000); both read
+  big-endian. Read sparingly: the page copies only the 4 KB pages a pack reads.
 - **Game Boy and Game Boy Color** (one app only; one core, SameBoy): `header` is the title in the cartridge header
   (0x134, up to its first zero byte; up to 16 characters, 15 on a Color cartridge, whose 0x143 is the Color flag).
   Color-era cartridges end the title area with a four-letter game code (0x13F, e.g. `AZ8E`, the last letter the
@@ -248,6 +254,7 @@ achievement and the other way round:
 | N64 | 0x000000-0x7FFFFF RDRAM (80000000-807FFFFF), in the N64's own byte order | 8 MB |
 | PSP | 0x0000000-0x1FFFFFF user memory (08000000-09FFFFFF) | 32 MB |
 | GameCube | 0x0000000-0x17FFFFF main RAM (80000000-817FFFFF), in the GameCube's own byte order | 24 MB |
+| Wii | 0x0000000-0x17FFFFF MEM1 (80000000-817FFFFF), 0x1800000-0x57FFFFF MEM2 (90000000-93FFFFFF), big-endian | 88 MB |
 | Game Boy / Color | the CPU's address space: 0x8000 video RAM, 0xA000 cartridge RAM (bank 0), 0xC000 work RAM bank 0, 0xD000 bank 1, 0xFE00 sprites, 0xFF00 I/O, 0xFF80 high RAM; 0x10000-0x15FFF the Color's work RAM banks 2-7 (bank n at 0x10000 + (n-2) * 0x1000); ROM reads 0 | 88 KB |
 
 **N64 byte order.** Offset `a` is the N64's byte `80000000 + a`, and `mem.u16`/`mem.u32` read big-endian, as the N64

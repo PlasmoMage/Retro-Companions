@@ -77,8 +77,28 @@
     }
     return s.trim() || '?';
   }
+  // 0x1A6E: what each of the first 12 characters knows of the 54 spells, 54 bytes each in the order below: 0 not
+  // started, 1-99 the percent learned so far, 0xFF learned. A character's +1E is the esper worn (the Espers list's
+  // order; 0xFF none). Both were written and read on the Magic and Espers screens.
+  var FF6_SPELL = ['Fire', 'Ice', 'Bolt', 'Poison', 'Drain', 'Fire 2', 'Ice 2', 'Bolt 2', 'Bio', 'Fire 3', 'Ice 3', 'Bolt 3',
+    'Break', 'Doom', 'Pearl', 'Flare', 'Demi', 'Quartr', 'X-Zone', 'Meteor', 'Ultima', 'Quake', 'W Wind', 'Merton', 'Scan',
+    'Slow', 'Rasp', 'Mute', 'Safe', 'Sleep', 'Muddle', 'Haste', 'Stop', 'Bserk', 'Float', 'Imp', 'Rflect', 'Shell', 'Vanish',
+    'Haste2', 'Slow2', 'Osmose', 'Warp', 'Quick', 'Dispel', 'Cure', 'Cure 2', 'Cure 3', 'Life', 'Life 2', 'Antdot', 'Remedy',
+    'Regen', 'Life 3'];
+  function ff6magic(c, k, esper, sp, names) {                    // c.magic: the esper worn and the spells, for one character
+    var m = { esper: esper === 0xFF ? -1 : esper, learned: [], partial: [] };
+    if (sp && k < 12) for (var i = 0; i < names.length; i++) {
+      var v = sp[i];
+      if (v === 0xFF) m.learned.push(names[i]); else if (v > 0 && v < 100) m.partial.push({ n: names[i], pc: v });
+    }
+    m.total = sp && k < 12 ? names.length : 0;
+    c.magic = m;
+    return c;
+  }
+  var FF6_ESPER_AT = [];                                        // where each esper bit is in the pack's lists
+  for (var e6 = 0; e6 < 27; e6++) FF6_ESPER_AT.push(['Espers', e6]);
   function ff6() {
-    var ch = rd(0x1600, 37 * 16), g = rd(0x1860, 3), it = rd(0x1869, 0x200), es = rd(0x1A69, 4);
+    var ch = rd(0x1600, 37 * 16), g = rd(0x1860, 3), it = rd(0x1869, 0x200), es = rd(0x1A69, 4), sp = rd(0x1A6E, 54 * 12);
     if (!ch || !g || !it || !es) return null;
     var party = [];
     for (var k = 0; k < 16; k++) {
@@ -87,14 +107,14 @@
       var c = { n: ff6name(ch, b + 2), job: k >= 14 ? 'guest' : '', lv: ch[b + 8],
         hp: u16(ch, b + 9), maxHp: u16(ch, b + 0x0B), mp: u16(ch, b + 0x0D), maxMp: u16(ch, b + 0x0F) };
       if (c.n === null || !sane(c)) return { ok: false };
-      party.push(c);
+      party.push(ff6magic(c, k, ch[b + 0x1E], sp && sp.subarray(k * 54, k * 54 + 54), FF6_SPELL));
     }
     if (!party.length || gil(g) < 0) return { ok: false };
     var kinds = 0;
     for (var i = 0; i < 256; i++) if (it[i] !== 0xFF && it[0x100 + i]) kinds++;
     var have = [];
     for (var j = 0; j < 27; j++) have.push(!!(es[j >> 3] >> (j & 7) & 1));
-    return { ok: true, title: 'Characters met', party: party, gil: gil(g), kinds: kinds, collect: { Espers: have } };
+    return { ok: true, title: 'Characters met', party: party, gil: gil(g), kinds: kinds, collect: { Espers: have }, esperAt: FF6_ESPER_AT };
   }
 
   // ---------------------------------------------------------------- Final Fantasy (NES)
@@ -225,8 +245,60 @@
   var FF5_JOB = ['Knight', 'Monk', 'Thief', 'Dragoon', 'Ninja', 'Samurai', 'Berserker', 'Ranger', 'Mystic Knight', 'White Mage',
     'Black Mage', 'Time Mage', 'Summoner', 'Blue Mage', 'Red Mage', 'Beastmaster', 'Chemist', 'Geomancer', 'Bard', 'Dancer',
     'Necromancer', 'Oracle', 'Cannoneer', 'Gladiator', 'Mime', 'Freelancer'];
+  // The jobs and abilities, mapped by writing them and reading the Job and Ability screens:
+  // 0x15F80: each party member's jobs, 0x34 bytes each (26 u16 in the job list's order): the top 4 bits are the job
+  // level, the low 12 the ABP towards the next. 0x16050: abilities learned, one byte each. 0x16054: what each member has
+  // learned, 0x20 bytes each, one bit per ability number (bit 0 first; FF5_ABIL below). Member +21, +22: the abilities
+  // set in command slots 2 and 3 (the same numbers). Members are in party order everywhere.
+  // Every number below was read on the Ability screen with only its bit set. Magic comes in levels: one bit per level.
+  var FF5_ABIL = [
+    [0x06, 'Guard', 'Guard'], [0x07, '', 'Kick'], [0x08, 'Focus', 'Store'], [0x09, 'Chakra', 'Chkra'], [0x0A, 'Flee', 'Flee'],
+    [0x0B, 'Steal', 'Steal'], [0x0C, 'Mug', 'Mug'], [0x0D, 'Jump', 'Jump'], [0x0E, 'Lance', 'Lance'], [0x0F, 'Smoke', 'Dustb'],
+    [0x10, 'Image', 'Twin'], [0x11, 'Throw', 'Throw'], [0x12, 'Mineuchi', 'Sslap'], [0x13, 'Zeninage', '$toss'],
+    [0x14, 'Iainuki', 'Fdraw'], [0x15, 'Animals', 'Critt'], [0x16, 'Aim', 'Aim'], [0x17, 'Rapid Fire', 'Sshot'],
+    [0x18, 'Call', 'Call'], [0x19, 'Check', 'Check'], [0x1A, 'Scan', 'View'], [0x1B, 'Calm', 'Tame'], [0x1C, 'Control', 'Cntrl'],
+    [0x1D, 'Catch', 'Catch'], [0x1E, '', 'Free'], [0x1F, 'Mix', 'Mix'], [0x20, 'Drink', 'Drink'], [0x21, 'Recover', 'Recvr'],
+    [0x22, 'Revive', 'Rvive'], [0x23, 'Gaia', 'Earth'], [0x25, 'Hide', 'Hide'], [0x26, '', 'Ready'], [0x28, 'Sing', 'Sing'],
+    [0x29, 'Flirt', 'Flirt'], [0x2A, 'Dance', 'Dance'], [0x2B, 'Mimic', 'Mimic'],
+    [0x2C, 'Spellblade', 'Sword', 6], [0x32, 'White', 'White', 6], [0x38, 'Black', 'Black', 6], [0x3E, 'Time', 'Time', 6],
+    [0x44, 'Summon', 'Summn', 5], [0x49, 'Red', 'Red', 3], [0x4C, 'Dualcast', 'Redx2'], [0x4D, 'Blue', 'Blue'],
+    [0x57, 'Dark Arts', '', 5], [0x5C, 'Oath', ''], [0x5D, 'Condemn', ''], [0x5E, 'Predict', ''], [0x5F, 'Open Fire', ''],
+    [0x60, 'Combine', ''], [0x61, 'Bladeblitz', ''], [0x62, 'Finisher', ''],
+    [0x80, 'Equip Shields', 'EqShield'], [0x81, 'Equip Armor', 'EqArmor'], [0x82, 'Equip Ribbons', 'EqRibbon'],
+    [0x83, 'Equip Swords', 'EqSword'], [0x84, 'Equip Lances', 'EqLance'], [0x85, 'Equip Katanas', 'EqKatana'],
+    [0x86, 'Equip Axes', 'EqAxe'], [0x87, 'Equip Bows', 'EqBow'], [0x88, 'Equip Whips', 'EqWhip'], [0x89, 'Equip Harps', 'EqHarp'],
+    [0x8A, 'Artful Dodger', 'Footwork'], [0x8B, 'HP +10%', 'HP+10%'], [0x8C, 'HP +20%', 'HP+20%'], [0x8D, 'HP +30%', 'HP+30%'],
+    [0x8E, 'MP +10%', 'MP+10%'], [0x8F, 'MP +30%', 'MP+30%'], [0x90, 'Barehanded', 'Barefist'], [0x91, 'Two-Handed', '2-handed'],
+    [0x92, 'Dual-Wield', '2-swords'], [0x93, 'Pharmacology', 'Medicine'], [0x94, 'Cover', 'Cover'], [0x95, 'Counter', 'Counter'],
+    [0x96, 'Shirahadori', 'Swrdgrab'], [0x97, 'Learning', 'Learning'], [0x98, 'Magic Shell', 'Magiwall'],
+    [0x99, 'Berserk', 'Berserk'], [0x9A, 'Vigilance', 'Caution'], [0x9B, 'First Strike', 'Firstatk'],
+    [0x9C, 'Find Passages', 'Secret'], [0x9D, 'Light Step', 'Antitrap'], [0x9E, 'Find Pits', 'Findhole'],
+    [0x9F, 'Equip Rods', 'EqRod'], [0xA0, 'Sprint', 'Dash'], [0xA1, 'Undead', ''], [0xA2, 'ABP Up', ''], [0xA3, 'Read Ahead', ''],
+    [0xA4, 'EXP Up', ''], [0xA5, 'Lure', ''], [0xA6, 'Long Reach', '']];
+  // the highest level of each job, as the Job screen shows it for a job mastered (Freelancer and Bare have none)
+  var FF5_JOBMAX = [6, 7, 7, 3, 5, 5, 2, 4, 7, 7, 7, 7, 6, 4, 4, 4, 5, 3, 3, 3, 7, 4, 3, 4, 1, 0];
+  var FF5P_JOBMAX = [6, 7, 7, 3, 5, 5, 2, 4, 7, 7, 7, 7, 6, 4, 4, 4, 5, 3, 3, 3, 1, 0];
+  function ff5name(id, ps) {                                     // an ability number's name, magic by its family
+    for (var i = FF5_ABIL.length - 1; i >= 0; i--) { var a = FF5_ABIL[i]; if (id >= a[0] && id < a[0] + (a[3] || 1)) return a[ps ? 2 : 1]; }
+    return '';
+  }
+  // c.jobs, c.eq and c.learned for one member: has(id) says whether the ability numbered id is learned
+  function ff5abil(c, jt, nJob, max, has, ps, slots, count) {
+    c.jobs = [];
+    for (var j = 0; j < nJob; j++) { var v = u16(jt, j * 2); c.jobs.push({ lv: Math.min(v >> 12, max[j]), abp: v & 0xFFF, max: max[j] }); }
+    c.eq = slots.map(function (id) { return ff5name(id, ps); }).filter(String);
+    c.learned = [];
+    FF5_ABIL.forEach(function (a) {
+      var n = a[ps ? 2 : 1], k = 0;
+      if (!n) return;
+      for (var l = 0; l < (a[3] || 1); l++) if (has(a[0] + l, l, a[0])) k++;
+      if (k) c.learned.push({ n: a[3] ? n + ' (Lv ' + (k > 1 ? '1-' : '') + k + ')' : n, k: a[0] >= 0x80 ? 's' : a[3] || a[0] >= 0x2C && a[0] < 0x5C ? 'm' : 'c' });
+    });
+    c.count = count;
+    return c;
+  }
   function ff5a() {
-    var p = rd(0x15ABC, 0x64 * 4), g = rd(0x160D4, 4);
+    var p = rd(0x15ABC, 0x64 * 4), g = rd(0x160D4, 4), jt = rd(0x15F80, 0x34 * 4), lb = rd(0x16050, 4 + 0x20 * 4);
     if (!p || !g) return null;
     var party = [];
     for (var i = 0; i < 4; i++) {
@@ -234,17 +306,25 @@
       var c = { n: FF5_WHO[p[b] & 7], job: FF5_JOB[p[b + 1]], lv: p[b + 2],
         hp: u16(p, b + 8), maxHp: u16(p, b + 0x0A), mp: u16(p, b + 0x0C), maxMp: u16(p, b + 0x0E) };
       if (!c.n || !c.job || !sane(c)) return { ok: false };
+      if (jt && lb) {
+        var L = lb.subarray(4 + i * 0x20, 4 + i * 0x20 + 0x20);
+        ff5abil(c, jt.subarray(i * 0x34, i * 0x34 + 0x34), 26, FF5_JOBMAX, function (id) { return !!(L[id >> 3] >> (id & 7) & 1); },
+          false, [p[b + 0x21], p[b + 0x22]], lb[i]);
+      }
       party.push(c);
     }
     var v = u32(g, 0);
     if (v > 9999999) return { ok: false };
-    return { ok: true, party: party, gil: v };
+    return { ok: true, party: party, gil: v, jobNames: FF5_JOB };
   }
 
   // ---------------------------------------------------------------- Final Fantasy VI Advance (GBA)
   // The SNES game's block, 0x8000 higher: 0x9600 the 16 characters (37 bytes each, as above), 0x9850 one byte each for
   // the party they are in (low 3 bits: party 1-3, 0 none; bits 3-4: the slot), 0x9860 gil (3 bytes). Names use the
-  // GBA's letters (A-Z from 0x20, a-z from 0x3A). Not read: the espers (the GBA keeps them elsewhere) and the bag.
+  // GBA's letters (A-Z from 0x20, a-z from 0x3A). A character's +1E is the esper worn (the bit order below; 0xFF none).
+  // 0x9869: what each of the first 12 characters knows of the 57 spells, 64 bytes each in the order below (0 not
+  // started, 1-99 percent, 0xFF learned). 0x41000: the espers, one bit each (4 bytes): the SNES game's 27 in its order,
+  // then Leviathan, Cactuar, Diabolos, Gilgamesh. All written and read on the Magic and Espers screens. Not read: the bag.
   function ff6aname(b, o) {
     var s = '';
     for (var i = 0; i < 6; i++) {
@@ -256,8 +336,14 @@
     }
     return s || '?';
   }
+  var FF6A_SPELL = ['Fire', 'Blizzard', 'Thunder', 'Poison', 'Drain', 'Fira', 'Blizzara', 'Thundara', 'Bio', 'Firaga',
+    'Blizzaga', 'Thundaga', 'Break', 'Death', 'Holy', 'Flare', 'Gravity', 'Graviga', 'Banish', 'Meteor', 'Ultima', 'Quake',
+    'Tornado', 'Meltdown', 'Libra', 'Slow', 'Rasp', 'Silence', 'Protect', 'Sleep', 'Confuse', 'Haste', 'Stop', 'Berserk',
+    'Float', 'Imp', 'Reflect', 'Shell', 'Vanish', 'Hastega', 'Slowga', 'Osmose', 'Teleport', 'Quick', 'Dispel', 'Cure',
+    'Cura', 'Curaga', 'Raise', 'Arise', 'Poisona', 'Esuna', 'Regen', 'Reraise', 'Flood', 'Gravija', 'Valor'];
+  var FF6A_ESPER_AT = FF6_ESPER_AT.concat([['GBA espers', 0], ['GBA espers', 2], ['GBA espers', 3], ['GBA espers', 1]]);
   function ff6a() {
-    var ch = rd(0x9600, 37 * 16), pt = rd(0x9850, 16), g = rd(0x9860, 3);
+    var ch = rd(0x9600, 37 * 16), pt = rd(0x9850, 16), g = rd(0x9860, 3), sp = rd(0x9869, 64 * 12), es = rd(0x41000, 4);
     if (!ch || !pt || !g) return null;
     var party = [];
     for (var k = 0; k < 16; k++) {
@@ -268,11 +354,21 @@
         hp: u16(ch, b + 9), maxHp: u16(ch, b + 0x0B), mp: u16(ch, b + 0x0D), maxMp: u16(ch, b + 0x0F), at: (at & 7) * 4 + (at >> 3 & 3) };
       if (k >= 14 && c.mp === 255 && c.maxMp === 255) c.mp = c.maxMp = 0;   // guests without magic: the menu shows no MP
       if (c.n === null || !sane(c)) return { ok: false };
-      party.push(c);
+      var e = ch[b + 0x1E];
+      party.push(ff6magic(c, k, e === 0xFF || e < 31 ? e : 0xFF, sp && sp.subarray(k * 64, k * 64 + 57), FF6A_SPELL));
     }
     if (!party.length || gil(g) < 0) return { ok: false };
     party.sort(function (a, b) { return a.at - b.at; });
-    return { ok: true, party: party, gil: gil(g) };
+    var r = { ok: true, party: party, gil: gil(g), esperAt: FF6A_ESPER_AT };
+    if (es) {
+      var have = [], more = [false, false, false, false];
+      for (var j = 0; j < 31; j++) {
+        var on = !!(es[j >> 3] >> (j & 7) & 1);
+        if (j < 27) have.push(on); else more[FF6A_ESPER_AT[j][1]] = on;
+      }
+      r.collect = { Espers: have, 'GBA espers': more };
+    }
+    return r;
   }
 
   // ---------------------------------------------------------------- Final Fantasy Tactics Advance (GBA)
@@ -559,6 +655,18 @@
   // (low 3 bits: Bartz, Reina, Galuf, Faris, Krile), +01 job (the list below), +02 level, +06 HP, +08 most HP,
   // +0A MP, +0C most MP. +0947: GP (3 bytes). +0990: the five names, 6 letters each (A-Z from 0x02, a-z from 0x1C,
   // FF ends).
+  // +0843: each member's jobs, 0x2C bytes each (22 u16, as on the GBA: level in the top 4 bits, ABP in the low 12).
+  // +08F3: abilities learned, one byte each. +08F7: what each member has learned, 20 bytes each, highest bit first. Its
+  // bits are not the ability numbers: the commands (to Mimic) are bit n-1, the support abilities bit n-0x18, and the
+  // magic levels sit eight bits apart (FF5P_MAGIC: the first bit of each and how many). Member +17, +18: the abilities in
+  // command slots 2 and 3, by the GBA's numbers. All mapped by writing them and reading the Job and Ability screens.
+  var FF5P_MAGIC = { 0x2C: [0x30, 6], 0x32: [0x38, 6], 0x38: [0x40, 6], 0x3E: [0x48, 6], 0x44: [0x50, 5], 0x49: [0x58, 3], 0x4C: [0x60, 1], 0x4D: [0x61, 1] };
+  function ff5pbit(id, l, base) {                               // base: the first number of a magic family, l its level less one
+    if (id >= 0x80) return id - 0x18;
+    if (id < 0x2C) return id - 1;
+    var m = FF5P_MAGIC[base];
+    return m && l < m[1] ? m[0] + l : -1;
+  }
   var FF5P_JOB = ['Knight', 'Monk', 'Thief', 'Lancer', 'Ninja', 'Samurai', 'Berserker', 'Hunter', 'Sorcerer', 'White Mage',
     'Black Mage', 'Time Mage', 'Summoner', 'Blue Mage', 'Red Mage', 'Trainer', 'Chemist', 'Geomancer', 'Bard', 'Dancer',
     'Mime', 'Bare'];
@@ -583,11 +691,15 @@
       var c = { n: ff5ptext(w, 0x990 - 0x500 + k * 6), job: FF5P_JOB[w[b + 1]], lv: w[b + 2],
         hp: u16(w, b + 6), maxHp: u16(w, b + 8), mp: u16(w, b + 0x0A), maxMp: u16(w, b + 0x0C) };
       if (!c.n || !c.job || !sane(c)) return { ok: false };
+      var L = w.subarray(0x3F7 + i * 20, 0x3F7 + i * 20 + 20);
+      ff5abil(c, w.subarray(0x343 + i * 0x2C, 0x343 + i * 0x2C + 0x2C), 22, FF5P_JOBMAX, function (id, l, base) {
+        var n = ff5pbit(id, l, base); return n >= 0 && n < 160 && !!(L[n >> 3] >> (7 - (n & 7)) & 1);
+      }, true, [w[b + 0x17], w[b + 0x18]], w[0x3F3 + i]);
       party.push(c);
     }
     var g = w[0x447] | w[0x448] << 8 | w[0x449] << 16;
     if (g > 9999999) return { ok: false };
-    return { ok: true, party: party, gil: g, money: 'GP' };
+    return { ok: true, party: party, gil: g, money: 'GP', jobNames: FF5P_JOB };
   }
 
   // ---------------------------------------------------------------- Final Fantasy VI (Final Fantasy Anthology, PS1, USA)
@@ -609,7 +721,8 @@
     return s || null;
   }
   function ff6p() {
-    var B = 0x2E000, ch = rd(B + 0x1600, 37 * 16), g = rd(B + 0x1860, 3), it = rd(B + 0x1869, 0x200), es = rd(B + 0x1A69, 4);
+    var B = 0x2E000, ch = rd(B + 0x1600, 37 * 16), g = rd(B + 0x1860, 3), it = rd(B + 0x1869, 0x200), es = rd(B + 0x1A69, 4),
+      sp = rd(B + 0x1A6E, 54 * 12);
     if (!ch || !g || !it || !es) return null;
     var party = [];
     for (var k = 0; k < 16; k++) {
@@ -619,14 +732,14 @@
         hp: u16(ch, b + 9), maxHp: Math.min(u16(ch, b + 0x0B) & 0x3FFF, 9999),
         mp: u16(ch, b + 0x0D), maxMp: Math.min(u16(ch, b + 0x0F) & 0x3FFF, 999) };
       if (c.n === null || !sane(c)) return { ok: false };
-      party.push(c);
+      party.push(ff6magic(c, k, ch[b + 0x1E], sp && sp.subarray(k * 54, k * 54 + 54), FF6_SPELL));
     }
     if (!party.length || gil(g) < 0) return { ok: false };
     var kinds = 0;
     for (var i = 0; i < 256; i++) if (it[i] !== 0xFF && it[0x100 + i]) kinds++;
     var have = [];
     for (var j = 0; j < 27; j++) have.push(!!(es[j >> 3] >> (j & 7) & 1));
-    return { ok: true, title: 'Characters met', party: party, gil: gil(g), money: 'GP', kinds: kinds, collect: { Espers: have } };
+    return { ok: true, title: 'Characters met', party: party, gil: gil(g), money: 'GP', kinds: kinds, collect: { Espers: have }, esperAt: FF6_ESPER_AT };
   }
 
   // ---------------------------------------------------------------- Final Fantasy Origins (PS1, USA)

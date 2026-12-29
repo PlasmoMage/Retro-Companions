@@ -45,6 +45,8 @@ Checked in Narshe at the start (Terra, Wedge, Vicks) with the main menu, the Ite
 | `1869`-`1968` | Bag: 256 item numbers (`FF` empty) | items written, names read on the Item screen |
 | `1969`-`1A68` | Their counts, same order | 5 and 7 written, shown |
 | `1A69`-`1A6C` | Espers, one bit each from bit 0 of `1A69`: Ramuh, Ifrit, Shiva, Siren, Terrato, Shoat, Maduin, Bismark, Stray, Palidor, Tritoch, Odin, Raiden, Bahamut, Alexandr, Crusader, Ragnarok, Kirin, ZoneSeek, Carbunkl, Phantom, Sraphim, Golem, Unicorn, Fenrir, Starlet, Phoenix | each of the 27 bits set on its own (and all with one cleared), the esper read on the Espers screen |
+| +1E (character) | The esper worn, in the order of the bits above; `FF` none | Terra's set to 1 with Ramuh and Ifrit owned: the Espers screen showed Ifrit worn |
+| `1A6E`-`1CF5` | Spells: 12 rows of 54 bytes, one per character (Terra first, by character number), one byte per spell: 0 not started, 1-99 percent learned, `FF` learned. Spell order: Fire, Ice, Bolt, Poison, Drain, Fire 2, Ice 2, Bolt 2, Bio, Fire 3, Ice 3, Bolt 3, Break, Doom, Pearl, Flare, Demi, Quartr, X-Zone, Meteor, Ultima, Quake, W Wind, Merton, Scan, Slow, Rasp, Mute, Safe, Sleep, Muddle, Haste, Stop, Bserk, Float, Imp, Rflect, Shell, Vanish, Haste2, Slow2, Osmose, Warp, Quick, Dispel, Cure, Cure 2, Cure 3, Life, Life 2, Antdot, Remedy, Regen, Life 3 | Terra's Fire set to 50, Ice to `FF` and Cure (her `FF`) to 0: the Magic screen showed "Fire ...50%", Ice learned and no Cure |
 
 ## Final Fantasy V (Final Fantasy Anthology, PS1, USA): serial `SLUS-00879`
 
@@ -56,6 +58,25 @@ Checked with the user's memory card save (Interdimensional Rift, 40:05). The PS1
 | `2E500` | The four party members, 0x50 bytes each: +00 who (low 3 bits: 0 Bartz, 1 Reina, 2 Galuf, 3 Faris, 4 Krile), +01 job, +02 level, +06 HP, +08 most HP, +0A MP, +0C most MP | levels 51, 50, 51, 51, HP 3878, 3631, 3741, 3832 and MP as on the load screen and in the menu |
 | `2E947` | GP (3 bytes) | 1499512 |
 | `2E990` | The five names, 6 letters each | Bartz, Reina, Galuf, Faris, Krile |
+
+Jobs and abilities, checked on the same save (every job mastered) by writing values and reading the Job and Ability
+screens:
+
+| Offset | What | How it was checked |
+|---|---|---|
+| `2E843` | Jobs: 0x2C bytes per party member (party order), 22 u16 in the job order below, as on the GBA (level in the top 4 bits, ABP in the low 12) | Bartz's Knight written as `2005` and Monk as `3107`: "L2- 5/ 50" and "L3-263/ 60"; Reina's Monk (`2E871`) as `2005`: "L2- 5/ 45"; the save's levels match the screen for all 22 jobs ("MASTER!") |
+| `2E8F3` | Abilities learned, one byte per member | Bartz 100; 42 written for Reina, shown as "Learned: 42" |
+| `2E8F7` | Abilities learned: 20 bytes per member, highest bit first | each of the 160 bits set on its own, the ability read in the list. The commands are in the GBA's numbering less one (bit 5 Guard, 6 Kick, 7 Store, 8 Chkra ... 42 Mimic); the support abilities are the GBA's number less 0x18 (`68` EqShield ... `88` Dash); the magic levels sit eight apart: Sword `30`-`35`, White `38`-`3D`, Black `40`-`45`, Time `48`-`4D`, Summn `50`-`54`, Red `58`-`5A`, Redx2 `60`, Blue `61` |
+| +17, +18 (member) | The abilities in command slots 2 and 3, by the GBA's numbers | the save's `91`, `43` showed 2-handed, Time; `8B`, `2C` and `4D` written showed HP+10%, Sword and Blue |
+
+Names in this translation, by GBA number: 06 Guard, 07 Kick, 08 Store, 09 Chkra, 0A Flee, 0B Steal, 0C Mug, 0D Jump,
+0E Lance, 0F Dustb, 10 Twin, 11 Throw, 12 Sslap, 13 $toss, 14 Fdraw, 15 Critt, 16 Aim, 17 Sshot, 18 Call, 19 Check, 1A View,
+1B Tame, 1C Cntrl, 1D Catch, 1E Free, 1F Mix, 20 Drink, 21 Recvr, 22 Rvive, 23 Earth, 25 Hide, 26 Ready, 28 Sing, 29 Flirt,
+2A Dance, 2B Mimic, then Sword, White, Black, Time, Summn, Red, Redx2, Blue, and 80 EqShield, 81 EqArmor, 82 EqRibbon,
+83 EqSword, 84 EqLance, 85 EqKatana, 86 EqAxe, 87 EqBow, 88 EqWhip, 89 EqHarp, 8A Footwork, 8B HP+10%, 8C HP+20%, 8D HP+30%,
+8E MP+10%, 8F MP+30%, 90 Barefist, 91 2-handed, 92 2-swords, 93 Medicine, 94 Cover, 95 Counter, 96 Swrdgrab, 97 Learning,
+98 Magiwall, 99 Berserk, 9A Caution, 9B Firstatk, 9C Secret, 9D Antitrap, 9E Findhole, 9F EqRod, A0 Dash. Highest job
+levels as on the GBA for the 20 shared jobs; Mime 1.
 
 Jobs, read in the menu after writing 0-21 into the four +01 bytes: 0 Knight, 1 Monk, 2 Thief, 3 Lancer, 4 Ninja, 5 Samurai,
 6 Berserker, 7 Hunter, 8 Sorcerer, 9 White Mage, 10 Black Mage, 11 Time Mage, 12 Summoner, 13 Blue Mage, 14 Red Mage,
@@ -105,7 +126,9 @@ same block from `1400` on.
 | `2F600` | The 16 characters, 37 bytes each, as on the SNES (+00 actor, `FF` not met; +02 name, 6 letters; +08 level, +09 HP, +0B most HP, +0D MP, +0F most MP; the top two bits of most HP and MP are flags) | Terra Lv 3, HP 55/63, Wedge and Biggs (slots 14, 15) Lv 2, HP 68 and 61, as in the first battle; with the save's records written in, Terra HP 9999, MP 999/999 in battle |
 | `2F860` | GP (3 bytes) | 3000 at the start, 3096 after a battle that found 96 GP; 9999999 in the save |
 | `2F869` | Items, as on the SNES (256 numbers, counts 0x100 later) | the save's bag written in: Tonic, Potion, X-Potion, Tincture, 99 each, in the battle Item list |
-| `2FA69` | Espers, one bit each, as on the SNES | not checked on screen (the Espers menu is not open this early); the save has 26 of 27 |
+| `2FA69` | Espers, one bit each, as on the SNES | Ramuh and Ifrit set: both listed on the Espers screen (the menu opens once an esper is owned) |
+| +1E (character) | The esper worn, as on the SNES | Terra's set to 1: the Espers screen showed Ifrit worn |
+| `2FA6E` | Spells, as on the SNES (12 rows of 54 bytes, 0 / 1-99 percent / `FF` learned) | Terra's Fire set to 50 and Ice to `FF`: "Fire ...50%" and Ice on the Magic screen |
 
 Letters: A-Z `20`-`39`, a-z `3A`-`53`, 0-9 `54`-`5D`, `5E` !, `5F` ?, `FF` ends (a name written as "Te019!" showed in
 battle).
@@ -389,6 +412,29 @@ Checked with a save at the Lethe Court (four characters at level 99).
 |---|---|---|
 | `15ABC` | Four party members of 0x64 bytes: +00 who (low 3 bits: Bartz, Lenna, Galuf, Faris, Krile), +01 job, +02 level, +08 HP, +0A most HP, +0C MP, +0E most MP | who 1-4 and job 0-25 written (Knight, Monk, Thief, Dragoon, Ninja, Samurai, Berserker, Ranger, Mystic Knight, White Mage, Black Mage, Time Mage, Summoner, Blue Mage, Red Mage, Beastmaster, Chemist, Geomancer, Bard, Dancer, Necromancer, Oracle, Cannoneer, Gladiator, Mime, Freelancer): all shown |
 | `160D4` | Gil (u32) | the save's 24390 found and read |
+| `15F80` | Jobs: 0x34 bytes per party member (party order), 26 u16 in the job order above: the top 4 bits are the job level, the low 12 the ABP | Bartz's Knight written as `2005` and `3107`: the Job screen showed "LV 2 - 5/ 50" and "LV 3 - 263/ 100"; Lenna's Monk (`15FB6`) as `2005`: "LV 2 - 5/ 45"; the save's values match the screen for all 26 jobs (every one "Mastered!") |
+| `16050` | Abilities learned, one byte per party member | 113 (`71`) for Bartz and 42 written for Lenna, shown as "Abilities learned" |
+| `16054` | Abilities learned: 0x20 bytes per party member, one bit per ability number, bit 0 of the first byte first | each bit set on its own with the rest cleared, the ability read in the Ability list (below) |
+| +21, +22 (member) | The abilities in command slots 2 and 3 (a Freelancer's two), by the same numbers | the save's `5D`, `61` showed Condemn, Bladeblitz; `8B`, `37`, `A6`, `4D` written showed HP +10%, White, Long Reach, Blue |
+
+Ability numbers (hex), as the Ability list shows them: 06 Guard, 08 Focus, 09 Chakra, 0A Flee, 0B Steal, 0C Mug, 0D Jump,
+0E Lance, 0F Smoke, 10 Image, 11 Throw, 12 Mineuchi, 13 Zeninage, 14 Iainuki, 15 Animals, 16 Aim, 17 Rapid Fire, 18 Call,
+19 Check, 1A Scan, 1B Calm, 1C Control, 1D Catch, 1F Mix, 20 Drink, 21 Recover, 22 Revive, 23 Gaia, 25 Hide, 28 Sing,
+29 Flirt, 2A Dance, 2B Mimic, 2C-31 Spellblade, 32-37 White, 38-3D Black, 3E-43 Time, 44-48 Summon, 49-4B Red, 4C Dualcast,
+4D Blue, 57-5B Dark Arts, 5C Oath, 5D Condemn, 5E Predict, 5F Open Fire, 60 Combine, 61 Bladeblitz, 62 Finisher,
+80 Equip Shields, 81 Equip Armor, 82 Equip Ribbons, 83 Equip Swords, 84 Equip Lances, 85 Equip Katanas, 86 Equip Axes,
+87 Equip Bows, 88 Equip Whips, 89 Equip Harps, 8A Artful Dodger, 8B HP +10%, 8C HP +20%, 8D HP +30%, 8E MP +10%, 8F MP +30%,
+90 Barehanded, 91 Two-Handed, 92 Dual-Wield, 93 Pharmacology, 94 Cover, 95 Counter, 96 Shirahadori, 97 Learning,
+98 Magic Shell, 99 Berserk, 9A Vigilance, 9B First Strike, 9C Find Passages, 9D Light Step, 9E Find Pits, 9F Equip Rods,
+A0 Sprint, A1 Undead, A2 ABP Up, A3 Read Ahead, A4 EXP Up, A5 Lure, A6 Long Reach. A magic range is one number per level:
+alone, only the first shows ("! White"); with the next ones set, the help line names a higher job level ("White Mage /
+Level 1, 2, 3 ... 6"). Spellblade, Black, Time, Summon, Red and Dark Arts with their whole ranges set showed Mystic Knight
+Level 7, Black Mage 6, Time Mage 6, Summoner 5, Red Mage 3 and Necromancer 6.
+
+The highest job levels, read on the Job screen with every job mastered: Knight 6, Monk 7, Thief 7, Dragoon 3, Ninja 5,
+Samurai 5, Berserker 2, Ranger 4, Mystic Knight 7, White Mage 7, Black Mage 7, Time Mage 7, Summoner 6, Blue Mage 4,
+Red Mage 4, Beastmaster 4, Chemist 5, Geomancer 3, Bard 3, Dancer 3, Necromancer 7, Oracle 4, Cannoneer 3, Gladiator 4,
+Mime 1.
 
 ## Final Fantasy VI Advance (GBA, USA)
 
@@ -399,8 +445,12 @@ The SNES block, 0x8000 higher once a game is loaded. Checked with a save on the 
 | `9600` | Characters, 16 records of 37 bytes as on the SNES; names in the GBA's letters (A-Z from 0x20, a-z from 0x3A) | the menu's names, levels, HP and MP read back |
 | `9850` | One byte per character: low 3 bits the party it is in (0 none), bits 3-4 its slot | the four in the menu read party 1, slots 0-3 in the menu's order |
 | `9860` | Gil, 3 bytes | 9,999,999 read |
+| +1E (character) | The esper worn, in the bit order below; `FF` none | Celes's set to `1E`: "Gilgamesh" over her Abilities screen; Edgar's set to 2: Shiva |
+| `9869` | Spells: 12 rows of 64 bytes (57 used), one per character by character number, one byte per spell: 0 not started, 1-99 percent, `FF` learned. Order: Fire, Blizzard, Thunder, Poison, Drain, Fira, Blizzara, Thundara, Bio, Firaga, Blizzaga, Thundaga, Break, Death, Holy, Flare, Gravity, Graviga, Banish, Meteor, Ultima, Quake, Tornado, Meltdown, Libra, Slow, Rasp, Silence, Protect, Sleep, Confuse, Haste, Stop, Berserk, Float, Imp, Reflect, Shell, Vanish, Hastega, Slowga, Osmose, Teleport, Quick, Dispel, Cure, Cura, Curaga, Raise, Arise, Poisona, Esuna, Regen, Reraise, Flood, Gravija, Valor | Celes's row (`99E9`): Fire set to 50 showed "Fire 50%"; +54-56 set to 20, 30, 40 showed Flood 20%, Gravija 30%, Valor 40%; bytes 32-63 cleared hid her healing spells. Edgar's row (`9969`): Fire 25%, Valor 45% shown |
+| `41000` | Espers, one bit each (4 bytes, bit 0 first): the SNES game's 27 in its order (GBA names: Ramuh, Ifrit, Shiva, Siren, Midgardsormr, Catoblepas, Maduin, Bismarck, Cait Sith, Palidor, Valigarmanda, Odin, Raiden, Bahamut, Alexander, Crusader, Ragnarok, Kirin, Zona Seeker, Carbuncle, Phantom, Seraph, Golem, Unicorn, Fenrir, Lakshmi, Phoenix), then Leviathan, Cactuar, Diabolos, Gilgamesh | bits and whole bytes cleared, the Espers screen read; the save has all 31 |
 
-Not read: the espers (writing the SNES esper bits at `9A69` changed nothing on the Espers screen) and the bag.
+Not read: the bag (item numbers at `41010`, counts from about `41130`). The SNES places do nothing here: writing the esper
+bits at `9A69` or clearing `9A6E`-`9B68` changed nothing on screen.
 
 ## Final Fantasy Tactics Advance (GBA, USA)
 

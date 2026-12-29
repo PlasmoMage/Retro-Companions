@@ -1,8 +1,8 @@
 {
   "id": "metroid",
   "name": "Metroid Companion",
-  "about": "Metroid (NES), Metroid II: Return of Samus (Game Boy), Super Metroid (SNES), Metroid Fusion and Zero Mission (GBA) and Metroid Prime Hunters and Metroid Prime Pinball (DS) Metroid Prime (GameCube) and Metroid Prime 3: Corruption (Wii), USA, read live: energy and energy tanks, missiles, Super Missiles and Power Bombs, Samus's equipment, beams and visors, the Metroids left, and Pinball's score and balls; bosses ticked by hand.",
-  "version": "0.7",
+  "about": "Metroid (NES), Metroid II: Return of Samus (Game Boy), Super Metroid (SNES), Metroid Fusion and Zero Mission (GBA) and Metroid Prime Hunters and Metroid Prime Pinball (DS), Metroid Prime and Metroid Prime 2: Echoes (GameCube) and Metroid Prime 3: Corruption (Wii), USA, read live: energy and energy tanks, missiles, Super Missiles, beam ammo and Power Bombs, Samus's equipment, beams and visors, Echoes' Temple Keys, the Metroids left, and Pinball's score and balls; bosses ticked by hand.",
+  "version": "0.8",
   "filePrefix": "t",
   "scripts": ["data.js", "game.js"],
   "tickHz": 4,
@@ -16,6 +16,7 @@
     { "id": 6, "system": "nds", "code": "AMHE", "header": "MP HUNTERS", "name": "Metroid Prime Hunters (DS, USA)" },
     { "id": 7, "system": "nds", "code": "AP2E", "header": "MPPINBALL", "name": "Metroid Prime Pinball (DS, USA)" },
     { "id": 8, "system": "gc", "code": "GM8E01", "revision": 2, "name": "Metroid Prime (GameCube, USA, disc revision 2)" },
+    { "id": 10, "system": "gc", "code": "G2ME01", "revision": 0, "name": "Metroid Prime 2: Echoes (GameCube, USA)" },
     { "id": 9, "system": "wii", "code": "RM3E01", "wiimote": "nunchuk", "name": "Metroid Prime 3: Corruption (Wii, USA)" }
   ]
 }

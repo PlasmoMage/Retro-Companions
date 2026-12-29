@@ -97,7 +97,9 @@ Test build: checked on a computer, not yet on a handheld.
 - **0.9** (themes, step T1): five themes for the library and the companion page (see Features), one
   choice for both, kept by the app; the edge tab and shade of the sliding page follow it. A franchise app names the theme
   it starts in. Tab icons for packs (`"icon"`; the Castlevania pack 0.4 uses them). The packs' own styles now take their
-  colours from the theme.
+  colours from the theme. From Metroid Companion 0.10 a franchise app offers only Modern Slate and its own
+  theme (the one app keeps all of them); a saved theme the app no longer offers falls back to its own (`Themes.offered`,
+  `themes()` on the page bridge).
 - **0.9** (franchise step F2): Game Boy
   and Game Boy Color games with SameBoy (MIT): `.gb` and `.gbc` files, battery saves and the cartridge clock, save
   states, RetroAchievements (GB or GBC by the cartridge's Color flag), Game Genie and GameShark codes. Packs match a Game

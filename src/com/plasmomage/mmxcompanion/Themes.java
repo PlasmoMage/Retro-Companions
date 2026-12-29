@@ -21,12 +21,27 @@ final class Themes {
         return false;
     }
 
-    static String get(Context c) {
-        String t = Folders.prefs(c).getString("theme", Pack.theme);
-        return valid(t) ? t : "slate";
+    /** The themes the player may pick: a franchise app (pack.json "onlyPacks") offers Modern Slate and its own theme only;
+     *  the all-in-one app offers them all. */
+    static String[] offered() {
+        if (Pack.onlyPacks == null || "slate".equals(Pack.theme)) return IDS;
+        return new String[] { "slate", Pack.theme };
     }
 
-    static void set(Context c, String t) { if (valid(t)) Folders.prefs(c).edit().putString("theme", t).apply(); }
+    static boolean offers(String t) {
+        for (String s : offered()) if (s.equals(t)) return true;
+        return false;
+    }
+
+    /** For the pages (Native.themes, Lib.themes): the offered ids, comma-separated. */
+    static String list() { return android.text.TextUtils.join(",", offered()); }
+
+    static String get(Context c) {
+        String t = Folders.prefs(c).getString("theme", Pack.theme);
+        return offers(t) ? t : offers(Pack.theme) ? Pack.theme : "slate";   // a theme picked before 0.10 that is no longer offered
+    }
+
+    static void set(Context c, String t) { if (offers(t)) Folders.prefs(c).edit().putString("theme", t).apply(); }
 
     private static int at(String t) { for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(t)) return i; return IDS.length - 1; }
     // a theme with no colours here yet falls back to the last ones, never past the end (0.10-0.12 crashed on Crystal Menu)

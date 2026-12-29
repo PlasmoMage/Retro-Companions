@@ -10,7 +10,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.1.apk](castlevania-companion/Castlevania-Companion-0.1.apk) |
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
 | Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.13.apk](final-fantasy-companion/Final-Fantasy-Companion-0.13.apk) |
-| Metroid Companion (NES, SNES, GB, GBA, DS, GameCube, Wii; nine games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.9.apk](metroid-companion/Metroid-Companion-0.9.apk) |
+| Metroid Companion (NES, SNES, GB, GBA, DS, GameCube, Wii; ten games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.10.apk](metroid-companion/Metroid-Companion-0.10.apk) |
 | Kirby Companion (NES, SNES, GB, GBA, N64, DS; three games read live, nine more ticked by hand, nine checklists) | `kirby-companion/` | [Kirby-Companion-0.4.apk](kirby-companion/Kirby-Companion-0.4.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | Retired, use Zelda Companion ([moving saves](#moving-from-zelda-gbc-companion-to-zelda-companion)); last: [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
@@ -173,6 +173,31 @@ The Kirby franchise app. Android 7.0 or newer, arm64. A new app: it installs nex
 
 SHA-256 of Kirby-Companion-0.1.apk: `419983f61747a3c1d5a19fb26db6b878e0dacda85e1467521b0db833c6587d56`
 Signing certificate SHA-256: `98ddb8bbddac6e56d26adf69f75fb3bda19a43c9fa7f38fad1d412f0aba235ab`
+
+## Metroid Companion: version 0.10
+Metroid Prime 2: Echoes read live, a new equipment figure, and just two themes. Same signing key as before: installs
+over 0.9 or earlier and keeps your saves, states, settings and ticks. Android 7.0 or newer, arm64, and a phone with
+Vulkan 1.1 for GameCube and Wii games.
+
+- **Metroid Prime 2: Echoes (GameCube, USA):** energy and energy tanks, missiles, Dark and Light Ammo and Power Bombs
+  with their capacities; the beams, Super Missile and Seeker Missile Launcher, the three Charge Combos, the four visors,
+  the three suits, the Morph Ball upgrades, Space Jump Boots, Gravity Boost, Grapple Beam, Screw Attack and the Energy
+  Transfer Module, read live in the Suit Diagnostics layout. PICKUPS counts the Energy Tanks (of 14), missile
+  expansions (of 49), the nine Sky Temple Keys, the three keys of each dark temple and the pause screen's Items
+  percentage, all from the game. Bosses and the energy restored to the Great Temple are ticked by hand.
+- **Equipment figure:** the EQUIPMENT page's stick figure is replaced by an original armoured explorer drawn as a
+  hologram (helmet and visor, shoulder plates, arm cannon, boots, on a glowing ring); its parts light for the picked
+  category. It is not drawn from any game's character art.
+- **Themes:** the app now offers only Modern Slate and Visor HUD (the default). If another theme was picked before,
+  the app goes back to Visor HUD.
+- **Not yet:** Other M plays but is not read live (its checklist stays).
+- Test build: checked on a computer through the app's own frontend (`tests/probe.c`, Dolphin drawing with Vulkan in
+  software): Echoes played into the Temple Grounds after the opening; every item slot was given on its own and read
+  off the pause screen's Inventory; energy, tanks, missiles and both beam ammos were poked and the visor showed the
+  same as the page. Not yet tried on a phone.
+
+SHA-256 of Metroid-Companion-0.10.apk: `8a75f733417e2882419fad5aa17889db4f1339cbc7706bbbbe4545b2b512ddb5`
+Signing certificate SHA-256: `213ce88aa3f2c65fa6bdc5eec2b9a74128c36bf3ee25edd2dd8f6b229b12e269`
 
 ## Metroid Companion: version 0.9
 Wii games, and Metroid Prime 3: Corruption read live. Same signing key as before: installs over 0.8 or earlier and

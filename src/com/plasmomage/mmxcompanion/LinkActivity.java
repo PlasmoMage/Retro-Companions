@@ -1174,6 +1174,7 @@ public class LinkActivity extends Activity {
         @JavascriptInterface public boolean ambient() { return ambient; }
         /** The page's theme (Themes), the same in the library; the page applies it, the edge tab and shade follow here. */
         @JavascriptInterface public String theme() { return Themes.get(LinkActivity.this); }
+        @JavascriptInterface public String themes() { return Themes.list(); }
         @JavascriptInterface public void setTheme(String t) {
             Themes.set(LinkActivity.this, t);
             ui.post(new Runnable() { public void run() { themeEdge(); } });

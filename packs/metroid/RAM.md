@@ -145,6 +145,27 @@ Phazon Beam appears with it), 24 Energy Tanks. A new game on the Frigate Orpheon
 16, 17, 20 and 22, and its Inventory lists exactly those items. The beam combos sit under one Beam Combo entry, so their
 slots were not told apart, and slots 25-40 were not read. Every run started from a state saved on the landing pad.
 
+## Metroid Prime 2: Echoes (GameCube, USA)
+
+| Address | What | How it was checked |
+|---|---|---|
+| 803DCBEC | a pointer straight to the player's state | 8071AA60 just after the opening, 8071F160 in the attract demo: the pointer followed the state both times; found by scanning a memory dump for words that point at the state and keeping one in the game's fixed data |
+| state +14 | energy, all of it: 99 plus 100 for each full tank (32-bit float) | poked 40.0: the visor read 40; poked 250.0 with two tanks: 50 and two full cells; 385.0 with four tanks: 85 and three full cells |
+| state +58 | the number of item slots (109) | the page waits unless it reads 109, and while slot 0 (the Power Beam) is empty |
+| state +5C + 12 x slot | each slot's amount, its capacity and a third word (32-bit, big-endian); an amount above zero means Samus has it | the game starts with amount 1 in 0, 8, 9, 12, 15, 16, 17, 18, 22 and 24 and 5 of 5 in 44 |
+
+The slots were told apart on the pause screen's Inventory: each of slots 0-108 was given to Samus alone (all others
+emptied, missiles too) and the Inventory opened, and the item it listed was read. 0 Power Beam, 1 Dark Beam, 2 Light
+Beam, 3 Annihilator Beam, 4 Super Missile, 5 Darkburst, 6 Sunburst, 7 Sonic Boom, 8 Combat Visor, 9 Scan Visor,
+10 Dark Visor, 11 Echo Visor, 12 Varia Suit, 13 Dark Suit, 14 Light Suit, 15 Morph Ball, 16 Boost Ball, 17 Spider Ball,
+18 Morph Ball Bomb, 22 Charge Beam, 23 Grapple Beam, 24 Space Jump Boots, 25 Gravity Boost, 26 Seeker Missile Launcher,
+27 Screw Attack, 29-31 and 101-106 Sky Temple Keys (filed by the Inventory under Dark Agon: 29, 30; Dark Torvus: 31,
+101; the Ing Hive: 102, 103; the Temple Grounds: 104-106), 32-34 Dark Agon, 35-37 Dark Torvus and 38-40 Ing Hive Temple
+Keys 1-3, 42 Energy Tank, 43 Power Bomb, 45 Beam Ammo Expansion, 107 Energy Transfer Module, 108 an item called Charge
+Combo (not used). 19-21, 28, 41, 46, 48-100 listed nothing; 47 raised the pause screen's Items percentage to 1.
+On the visor: 44 is the missiles (poked 3: 03/05; 37 of 45: 37/45), 45 the Dark Ammo and 46 the Light Ammo (poked 10
+and 77: the beam counters read 10 and 77), 42 the Energy Tanks (cells). The display names are written by hand.
+
 ## Metroid Prime 3: Corruption (Wii, USA)
 
 | Address | What | How it was checked |

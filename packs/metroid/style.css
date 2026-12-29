@@ -54,28 +54,38 @@
 .tpill.got{color:var(--fg);border-color:var(--ac)}.tpill.got.off{border-style:dashed}
 .tpill.on{background:var(--on);color:var(--on-fg);border-color:var(--hi)}
 
-/* the suit diagram: an exploded armour drawn with borders; the picked category's parts glow */
-.tsd{position:relative;width:200px;height:160px;margin:0 auto;--p:var(--ac);--pf:rgba(95,227,243,.12)}
-.tsd i{position:absolute;display:block}
-.tl{border:0 dashed var(--hl)}
-.tl1{left:100px;top:34px;height:96px;border-left-width:1.5px}
-.tl2{left:40px;top:80px;width:120px;border-top-width:1.5px}
-.tl3{left:56px;top:120px;width:30px;border-top-width:1.5px;transform:rotate(-25deg)}
-.tl4{left:114px;top:120px;width:30px;border-top-width:1.5px;transform:rotate(25deg)}
-.tp{border:2px solid var(--p);background:var(--pf)}
-.tp-helm{left:66px;top:4px;width:68px;height:26px;border-radius:50%/60%;border-width:6px 6px 3px}
-.tp-shl{top:46px;width:46px;height:62px;border-width:7px 0 0 7px;border-radius:60% 0 0 20%;background:transparent}
-.tp-shl.l{left:4px}.tp-shl.r{right:4px;transform:scaleX(-1)}
-.tp-arm{right:52px;top:62px;width:12px;height:30px;border-radius:3px}
-.tp-core{left:76px;top:58px;width:48px;height:42px;border-radius:12px}
-.tp-core b{position:absolute;left:12px;top:10px;width:20px;height:18px;border:2px solid var(--p);background:repeating-linear-gradient(var(--p) 0 2px,transparent 2px 6px)}
-.tp-fin{top:64px;width:10px;height:26px;border-radius:50% 0 0 50%}
-.tp-fin.l{left:60px}.tp-fin.r{right:60px;transform:scaleX(-1)}
-.tp-bolt{top:110px;width:8px;height:20px;border-radius:2px}
-.tp-bolt.l{left:52px}.tp-bolt.r{right:52px}
-.tp-boot{left:70px;top:128px;width:60px;height:22px;border-radius:50%/60%;border-width:3px 6px 6px}
-.tsd .lit{--p:var(--hi);box-shadow:0 0 10px var(--hi)}
-.tp-shl.lit{box-shadow:none;filter:drop-shadow(0 0 4px var(--hi))}
+/* the suit diagram: an original armoured figure drawn as a hologram with clip-path shapes on a 100 x 200 grid (not a
+   game's art); the picked category's parts glow */
+.tsd{position:relative;width:120px;height:240px;margin:0 auto;--p:rgba(95,227,243,.30);--q:rgba(95,227,243,.55);
+  filter:drop-shadow(0 0 3px var(--ac))}
+.tsd i{position:absolute;inset:0;display:block;
+  background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.25) 3px 4px),linear-gradient(160deg,var(--q),var(--p))}
+.tsd i.tf-visor{background:rgba(5,20,30,.55)}
+.tsd i.lit{--p:var(--hi);--q:#fff;opacity:.95}
+.tsd i.tf-visor.lit{background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.25) 3px 4px),linear-gradient(160deg,#fff,var(--hi))}
+.tsd .tring{inset:auto 8px 0;height:18px;border:2px solid var(--ac);border-radius:50%;background:none;opacity:.5;clip-path:none}
+.tf-neck{clip-path:polygon(44% 18.5%,56% 18.5%,57% 22%,43% 22%)}
+.tf-torso{clip-path:polygon(36% 22.5%,64% 22.5%,66% 34%,61% 45%,39% 45%,34% 34%)}
+.tf-plate-l{clip-path:polygon(24% 22.5%,42% 21.5%,41% 27.5%,26% 29.5%,21% 26%)}
+.tf-plate-r{clip-path:polygon(76% 22.5%,58% 21.5%,59% 27.5%,74% 29.5%,79% 26%)}
+.tf-hips{clip-path:polygon(38% 45.5%,62% 45.5%,64% 50.5%,50% 52%,36% 50.5%)}
+.tf-chest{clip-path:polygon(50% 27.5%,55% 30.5%,50% 33.5%,45% 30.5%)}
+.tf-arm-l{clip-path:polygon(22% 30%,31% 30.5%,31% 41%,21% 40.5%)}
+.tf-fore-l{clip-path:polygon(20% 41.5%,31% 42%,30% 51.5%,22% 51.5%)}
+.tf-hand-l{clip-path:polygon(22% 52%,30% 52%,29% 56%,23% 56%)}
+.tf-arm-r{clip-path:polygon(69% 30.5%,78% 30%,79% 40.5%,69% 41%)}
+.tf-fore-r{clip-path:polygon(67% 41.5%,81% 41%,82% 53%,69% 54%)}
+.tf-tip-r{clip-path:polygon(70% 54.5%,81% 53.5%,80% 57%,72% 57.5%)}
+.tf-thigh-l{clip-path:polygon(37% 51.5%,49% 52.5%,48% 69.5%,38% 69.5%)}
+.tf-thigh-r{clip-path:polygon(63% 51.5%,51% 52.5%,52% 69.5%,62% 69.5%)}
+.tf-knee-l{clip-path:polygon(37% 70%,49% 70%,48% 73.5%,38% 73.5%)}
+.tf-knee-r{clip-path:polygon(63% 70%,51% 70%,52% 73.5%,62% 73.5%)}
+.tf-shin-l{clip-path:polygon(38% 74%,48% 74%,47% 88%,39% 88%)}
+.tf-shin-r{clip-path:polygon(62% 74%,52% 74%,53% 88%,61% 88%)}
+.tf-boot-l{clip-path:polygon(37% 88.5%,48% 88.5%,49% 95%,32% 95%)}
+.tf-boot-r{clip-path:polygon(63% 88.5%,52% 88.5%,51% 95%,68% 95%)}
+.tf-helm{clip-path:polygon(41% 3%,59% 3%,66% 8%,65% 15%,57% 18.5%,43% 18.5%,35% 15%,34% 8%)}
+.tf-visor{clip-path:polygon(39% 8.5%,61% 8.5%,63% 12.5%,50% 15%,37% 12.5%)}
 
 /* PICKUPS */
 .tpick{display:grid;grid-template-columns:1fr;gap:10px}

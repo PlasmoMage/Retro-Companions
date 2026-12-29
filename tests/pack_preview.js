@@ -10,6 +10,7 @@
 //   --rom: the file the pack reads as the ROM (first 4 MB); --tap: after PAGE's screenshot, tap SELECTOR in it and screenshot again
 //   PREVIEW_SERIES=1: run as a per-series app (no library): the gear page then offers EXPORT SAVES (checked, gear-export.png)
 //   PREVIEW_SCALE=2 renders at twice the CSS size (for the dual-screen mock-ups: 620x540 makes a 1240x1080 page)
+//   PREVIEW_THEMES=slate,visor: the themes a franchise app offers (Native.themes; default all)
 //   PREVIEW_THEME=gothic|pixel|neon|grimoire|slate|sticker|hunter|crystal|visor: the page's theme (assets/themes.css; default slate). Every page is also
 //   checked for text or boxes cut off (wider than their box, unless they end in "..." on purpose) and the tab labels.
 //   --hostile: also taps the hostile test pack's buttons (tests/hostile_pack) and checks writes and the 5-second watchdog
@@ -64,7 +65,7 @@ function cleanPath(p) {
   await pg.exposeFunction('__write', s => writes.push(s));
   pj.style = fs.existsSync(path.join(packDir, 'style.css'));                 // as Packs.java: the file's presence
   const series = !!process.env.PREVIEW_SERIES;
-  await pg.addInitScript(({ pj, game, ramB64, rom, theme, series, space }) => {
+  await pg.addInitScript(({ pj, game, ramB64, rom, theme, themes, series, space }) => {
     const f = () => false, z = () => 0, nop = () => {};
     const store = window.__store = {};
     let allow = true;
@@ -91,11 +92,11 @@ function cleanPath(p) {
       importProgress: z, mem: () => '', fastForward: f, toggleFastForward: f, ffSpeed: () => 4, ffMusic: f, ambient: f, split: () => 3,
       filter: z, labelButtons: f, raStatus: () => '{"login":0,"game":0}', raPoll: () => '', raList: () => '[]', slots: () => '0,0,0,0,0,0,0,0',
       discs: () => sys === 'psx' ? JSON.stringify(disc) : '', setDisc: i => { disc.in = i; },   // PS1: a two-disc set
-      theme: () => theme, setTheme: t => { theme = t; },
+      theme: () => theme, setTheme: t => { theme = t; }, themes: () => themes,
       exportSaves: series ? () => setTimeout(() => window.exportDone('Copied the saves of 3 games.'), 50) : undefined,
       cover: nop, setFilter: nop, setFfSpeed: nop, setFfMusic: nop, setAmbient: nop, setSplit: nop, setLabelButtons: nop, begin: nop, pickRom: nop
     };
-  }, { pj, game: +game, ramB64: ram.subarray(0, used).toString('base64'), space, rom, theme: process.env.PREVIEW_THEME || 'slate', series });
+  }, { pj, game: +game, ramB64: ram.subarray(0, used).toString('base64'), space, rom, theme: process.env.PREVIEW_THEME || 'slate', themes: process.env.PREVIEW_THEMES || '', series });
   await pg.goto(ORIGIN + '/app/index.html');
   await pg.waitForTimeout(1500);
   const tabs = await pg.$$eval('nav [data-p]', bs => bs.filter(x => !x.hidden).map(x => x.getAttribute('data-p')).filter(p => p !== 'gear'));   // a pack may hide tabs for a game
@@ -157,7 +158,8 @@ function cleanPath(p) {
     await pg.$eval('#themeset', e => e.scrollIntoView({ block: 'center' })); await pg.waitForTimeout(200);
     await pg.screenshot({ path: path.join(out, 'gear-theme.png') });
     const before = await pg.evaluate(() => document.documentElement.getAttribute('data-theme'));
-    const other = before === 'gothic' ? 'neon' : 'gothic';
+    const offered = await pg.$$eval('#themeset button', bs => bs.map(b => b.getAttribute('data-th')));   // a franchise app offers two
+    const other = offered.find(t => t !== before);
     await pg.click(`#themeset [data-th="${other}"]`); await pg.waitForTimeout(200);
     const after = await pg.evaluate(() => [document.documentElement.getAttribute('data-theme'), document.querySelector('#themeset .on').getAttribute('data-th'), Native.theme()]);
     console.log('theme row:', (await pg.$$eval('#themeset button', bs => bs.map(b => b.textContent))).join(', '), '| tap', other, '->', after.join(' '));

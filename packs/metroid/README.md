@@ -3,9 +3,9 @@
 Part of [Retro Companions](../../README.md). Game pack: this folder. It is the pack of **Metroid Companion** (the
 franchise app, `franchises/metroid.json`, first in 0.1) and of the one app.
 
-**Metroid Companion 0.9**: [download Metroid-Companion-0.9.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/metroid-companion/Metroid-Companion-0.9.apk) (also in `downloads/metroid-companion/`). Android 7.0 or newer, arm64.
+**Metroid Companion 0.10**: [download Metroid-Companion-0.10.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/metroid-companion/Metroid-Companion-0.10.apk) (also in `downloads/metroid-companion/`). Android 7.0 or newer, arm64.
 
-A companion for nine Metroid games (USA), read live from the game as you play:
+A companion for ten Metroid games (USA), read live from the game as you play:
 
 | Game | System | Read live | Ticked by hand (LOG) |
 |---|---|---|---|
@@ -17,6 +17,7 @@ A companion for nine Metroid games (USA), read live from the game as you play:
 | Metroid Prime Hunters | DS | energy, energy tanks, missiles and Universal Ammo with capacities, the weapons held, the 24 artifacts by boss portal | bosses, the six rival hunters and the eight Octoliths |
 | Metroid Prime Pinball | DS | the score and the balls left after the one in play (from 0.5) | Omega Pirate, Thardus, Meta Ridley; the six tables; the twelve artifacts |
 | Metroid Prime | GameCube (disc revision 2) | energy, energy tanks, missiles and Power Bombs with their capacities, the beams, visors, suits, Morph Ball upgrades, Space Jump Boots and Grapple Beam (from pack 0.6) | the nine bosses and the twelve Chozo Artifacts |
+| Metroid Prime 2: Echoes | GameCube | energy, energy tanks, missiles, Dark and Light Ammo and Power Bombs with their capacities, the beams, missile upgrades, Charge Combos, visors, suits, Morph Ball upgrades, Space Jump Boots, Gravity Boost, Grapple Beam, Screw Attack, the Energy Transfer Module, the nine Sky Temple Keys, the nine Dark Temple Keys and the Items percentage (from pack 0.8) | the seventeen bosses and the energy restored to the Great Temple |
 | Metroid Prime 3: Corruption | Wii | energy, energy tanks, missiles and ship missiles with their capacities, Energy Cells, the beams, missile upgrades, visors, Morph Ball upgrades, Space Jump Boots, Screw Attack, Grapple Lasso, Swing and Voltage, Hypermode upgrades and the gunship's (from pack 0.7) | the nine bosses and the three Leviathan Seeds |
 
 Each game has tips, written by hand.
@@ -24,15 +25,18 @@ Each game has tips, written by hand.
 ## Layouts (pack 0.5)
 From the user's concept images, in the Visor HUD theme (Metroid Companion's default from 0.6; the other themes stay in
 ⚙ → THEME):
-- **Suit Diagnostics** (Metroid, Metroid II, Super Metroid, Zero Mission, Prime Hunters, Prime Pinball, Metroid Prime, Prime 3):
+- **Suit Diagnostics** (Metroid, Metroid II, Super Metroid, Zero Mission, Prime Hunters, Prime Pinball, Metroid Prime, Prime 2, Prime 3):
   - VITALS: energy in large figures, the tanks as cells (full ones lit) and each ammo with its icon and capacity
     (Pinball: the score and balls).
   - EQUIPMENT: BEAM, SUIT and MOBILITY (Hunters: WEAPONS) beside a suit drawn in CSS whose parts light for the picked
     category, a card for the picked item (what it does, written by hand; online, switched off or not yet), and the
-    category's items to pick. Metroid Prime adds VISOR.
+    category's items to pick. Metroid Prime adds VISOR. From pack 0.8 the figure is an original armoured explorer drawn
+    in CSS shapes (helmet and visor, shoulder plates, arm cannon, boots) on a hologram ring, not a game's art; its parts
+    light for the picked category.
   - PICKUPS: tanks and expansions found, worked out from the capacities the game keeps, against the game's totals
     (Super Metroid: 14 Energy Tanks, 4 Reserve Tanks, 46, 10 and 10 expansions; Zero Mission: 12, 50, 15 and 9 tanks;
-    Metroid II: 5; Metroid: 8 Energy Tanks and 21 Missile Tanks, counted from the list of what Samus has taken, which the
+    Metroid II: 5; Prime 2: 14 Energy Tanks, 49 missile expansions, 9 Sky Temple Keys, 3 keys for each dark temple and
+    the Items percentage; Metroid: 8 Energy Tanks and 21 Missile Tanks, counted from the list of what Samus has taken, which the
     game keeps for its password); Super Metroid's sixteen major items by area, lit from the game;
     Hunters' Octolith portals by area, from its artifacts. The pixel emblem beside an area is a decoration, not the
     game's map. Pinball's tab is TABLES: the tables and artifacts to tick.
@@ -62,6 +66,9 @@ Tick keys are as before, so earlier ticks carry over.
   <img src="docs/screenshots/prime-pinball.png" width="32%" alt="Metroid Prime Pinball: the VITALS drawer open over the upper screen of Tallon Overworld: score 53,650 and two balls left">
   <img src="docs/screenshots/metroid-prime.png" width="32%" alt="Metroid Prime: Samus on the Frigate Orpheon's landing pad in a new game; VITALS with 99 energy and 15 of 15 missiles, as the visor shows">
   <img src="docs/screenshots/metroid-prime-3.png" width="32%" alt="Metroid Prime 3: Corruption: the gunship's cockpit at the start of a new game; VITALS with 99 energy and no Energy Cells yet, as the visor shows">
+</p>
+<p align="center">
+  <img src="docs/screenshots/metroid-prime-2.png" width="32%" alt="Metroid Prime 2: Echoes: Samus in the Temple Grounds with Dark and Light Beam ammo, missiles 37 of 45 and three of four tanks full (values set through memory to check the reading); PICKUPS with the Temple Keys and the Items percentage">
 </p>
 
 On a two-screen handheld (top 1920x1080, bottom 1240x1080, as on a Retroid Pocket Duo), Visor HUD theme (from pack 0.5). The game frames are

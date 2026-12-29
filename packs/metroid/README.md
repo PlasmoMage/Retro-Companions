@@ -3,7 +3,7 @@
 Part of [Retro Companions](../../README.md). Game pack: this folder. It is the pack of **Metroid Companion** (the
 franchise app, `franchises/metroid.json`, first in 0.1) and of the one app.
 
-**Metroid Companion 0.6**: [download Metroid-Companion-0.6.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/metroid-companion/Metroid-Companion-0.6.apk) (also in `downloads/metroid-companion/`). Android 7.0 or newer, arm64.
+**Metroid Companion 0.7**: [download Metroid-Companion-0.7.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/metroid-companion/Metroid-Companion-0.7.apk) (also in `downloads/metroid-companion/`). Android 7.0 or newer, arm64.
 
 A companion for seven Metroid games (USA), read live from the game as you play:
 

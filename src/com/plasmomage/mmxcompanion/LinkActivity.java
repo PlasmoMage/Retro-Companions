@@ -775,12 +775,33 @@ public class LinkActivity extends Activity {
     void unpause() { Emu e = emu; if (e != null && !menuOpen) e.setPaused(false); }
     File romFileFor(int g) { return new File(getFilesDir(), Pack.filePrefix + g + Pack.system(g).ext); }
     /** The core's system folder: for PS1 files/bios, where a BIOS file the user added is kept (Bios); for the PSP files/psp,
-     *  whose PPSSPP folder gets the files PPSSPP reads at start (assets/psp: its compat.ini and the app's own dialog font). */
+     *  whose PPSSPP folder gets the files PPSSPP reads at start (assets/psp: its compat.ini and the app's own dialog font);
+     *  for the GameCube files/gc, whose dolphin-emu/Sys gets Dolphin's files (assets/gc/sys.zip), once per app version. */
     String sysDir(Sys s) {
-        File d = s == Sys.PSX ? Bios.dir(this) : s == Sys.PSP ? new File(getFilesDir(), "psp") : getFilesDir();
+        File d = s == Sys.PSX ? Bios.dir(this) : s == Sys.PSP ? new File(getFilesDir(), "psp") : s == Sys.GC ? new File(getFilesDir(), "gc") : getFilesDir();
         d.mkdirs();
         if (s == Sys.PSP) copyAssets("psp", new File(d, "PPSSPP"));
+        if (s == Sys.GC) unzipAsset("gc/sys.zip", new File(d, "dolphin-emu/Sys"));
         return d.getAbsolutePath();
+    }
+    /** Unpacks the zip asset from into the folder to, unless this version of the app already did (to/.version). */
+    void unzipAsset(String from, File to) {
+        File stamp = new File(to, ".version");
+        String v = String.valueOf(appCode(this));
+        try { if (v.equals(new String(Packs.readAll(new java.io.FileInputStream(stamp), 64), "UTF-8"))) return; } catch (Exception ignored) { }
+        to.mkdirs();
+        byte[] buf = new byte[65536];
+        try (java.util.zip.ZipInputStream z = new java.util.zip.ZipInputStream(getAssets().open(from))) {
+            String root = to.getCanonicalPath() + File.separator;
+            for (java.util.zip.ZipEntry e; (e = z.getNextEntry()) != null; ) {
+                File f = new File(to, e.getName());
+                if (!f.getCanonicalPath().startsWith(root)) continue;            // only inside the folder
+                if (e.isDirectory()) { f.mkdirs(); continue; }
+                f.getParentFile().mkdirs();
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(f)) { for (int r; (r = z.read(buf)) > 0; ) out.write(buf, 0, r); }
+            }
+            try (java.io.FileOutputStream out = new java.io.FileOutputStream(stamp)) { out.write(v.getBytes("UTF-8")); }
+        } catch (java.io.IOException e) { android.util.Log.w("mmxdual", "unpacking assets/" + from + ": " + e); }
     }
     void copyAssets(String from, File to) {
         to.mkdirs();
@@ -829,7 +850,7 @@ public class LinkActivity extends Activity {
         // by position: Android's A is the lower face button, the SNES's B. The Genesis is always by position: its A, B and C
         // are the left, lower and right buttons (RetroPad Y, B and A in clownmdemu), whatever the pad's labels say.
         boolean lab = labelButtons && Pack.system(gameId) != Sys.MD && Pack.system(gameId) != Sys.PSX;   // PS1 shapes: by position too
-        boolean psx = Pack.system(gameId).triggers();   // L2 / R2: PS1, N64 (Z, R)
+        boolean psx = Pack.system(gameId).triggers();   // L2 / R2: PS1, N64 (Z, R), GameCube (L, R)
         switch (code) {
             case KeyEvent.KEYCODE_BUTTON_A: bit = lab ? A : B; break;
             case KeyEvent.KEYCODE_BUTTON_B: bit = lab ? B : A; break;
@@ -841,7 +862,7 @@ public class LinkActivity extends Activity {
             case KeyEvent.KEYCODE_DPAD_RIGHT: bit = RIGHT; break;
             case KeyEvent.KEYCODE_BUTTON_L1: bit = L; break;
             case KeyEvent.KEYCODE_BUTTON_R1: bit = R; break;
-            case KeyEvent.KEYCODE_BUTTON_L2: if (!psx) return super.dispatchKeyEvent(e); bit = L2; break;   // only the PS1 and N64 have them
+            case KeyEvent.KEYCODE_BUTTON_L2: if (!psx) return super.dispatchKeyEvent(e); bit = L2; break;   // only the PS1, N64 and GameCube have them
             case KeyEvent.KEYCODE_BUTTON_R2: if (!psx) return super.dispatchKeyEvent(e); bit = R2; break;
             case KeyEvent.KEYCODE_BUTTON_SELECT: case KeyEvent.KEYCODE_SHIFT_RIGHT: bit = SELECT; break;
             case KeyEvent.KEYCODE_BUTTON_START: case KeyEvent.KEYCODE_ENTER: bit = START; break;

@@ -8,8 +8,10 @@ Checklists for the Metroid games the app doesn't play, for use beside a console:
 Force** and **Metroid: Samus Returns** (3DS), and **Metroid Dread**, **Metroid Prime Remastered** and **Metroid Prime 4:
 Beyond** (Switch). They are checklist games (`"system": "checklist"`, see
 [docs/TEMPLATE.md](../../docs/TEMPLATE.md#checklist-games-no-rom)): the library lists them under "Checklists, no ROM
-needed", and opening one shows its pages with no game running. Nothing is read live; ticks are kept per game. The
-GameCube, Wii and 3DS games stay checklists until those systems are emulated, which is not planned for now.
+needed", and opening one shows its pages with no game running. Nothing is read live; ticks are kept per game. Since
+Metroid Companion 0.7 the app plays GameCube discs (Dolphin), so Prime and Prime 2 can be played in it, beside their
+checklists here; reading them live waits for their memory to be mapped with a disc. The Wii and 3DS games stay
+checklists until those systems are emulated.
 
 ## Screenshots
 <p align="center">

@@ -41,7 +41,8 @@ public class LibraryActivity extends Activity {
     static final int PICK_ROMS = 11, PICK_SAVES = 12, PICK_BIOS = 13;
     /** File extensions per system the app has a core for. */
     static final String[][] EXTS = { { "nes", ".nes" }, { "md", ".md", ".gen", ".bin" }, { "snes", ".sfc", ".smc" }, { "gba", ".gba" }, { "nds", ".nds" },
-        { "gb", ".gb", ".gbc" }, { "psx", ".chd", ".cue", ".pbp", ".m3u" }, { "n64", ".z64", ".n64", ".v64" }, { "psp", ".iso", ".cso" } };
+        { "gb", ".gb", ".gbc" }, { "psx", ".chd", ".cue", ".pbp", ".m3u" }, { "n64", ".z64", ".n64", ".v64" }, { "psp", ".iso", ".cso" },
+        { "gc", ".rvz", ".gcm", ".gcz", ".ciso", ".wia" } };   // a GameCube .iso is told from a PSP one by its header (walk)
     /** The disc files an .m3u may list (one per line, in the same folder), and the most discs in a set. */
     static final String[] DISC_EXTS = { ".chd", ".cue", ".pbp", ".iso", ".img", ".bin" };
     static final int MAX_DISCS = 8;
@@ -54,6 +55,7 @@ public class LibraryActivity extends Activity {
         ART_DIRS.put("gb", "Nintendo - Game Boy"); ART_DIRS.put("gbc", "Nintendo - Game Boy Color");
         ART_DIRS.put("n64", "Nintendo - Nintendo 64");
         ART_DIRS.put("psp", "Sony - PlayStation Portable");
+        ART_DIRS.put("gc", "Nintendo - GameCube");
     }
 
     WebView web;
@@ -175,6 +177,14 @@ public class LibraryActivity extends Activity {
         for (String[] e : EXTS) for (int i = 1; i < e.length; i++) if (f.endsWith(e[i])) return e[0];
         return null;
     }
+    /** The .iso at u is a GameCube disc: the disc header's magic word, C2339F3D at 1C. */
+    boolean gcIso(Uri u) {
+        try (InputStream in = getContentResolver().openInputStream(u)) {
+            byte[] h = new byte[0x20]; int n = 0, r;
+            while (n < h.length && (r = in.read(h, n, h.length - n)) > 0) n += r;
+            return n == h.length && (h[0x1C] & 0xFF) == 0xC2 && (h[0x1D] & 0xFF) == 0x33 && (h[0x1E] & 0xFF) == 0x9F && (h[0x1F] & 0xFF) == 0x3D;
+        } catch (Exception e) { return false; }
+    }
     boolean hasCore(String sys) { for (String s : Pack.librarySystems) if (s.equals(sys)) return true; return false; }
 
     /** Lists the ROM folder again, in the background: every file with a known extension, up to four folders deep
@@ -213,6 +223,7 @@ public class LibraryActivity extends Activity {
                 continue;
             }
             String sys = sysOf(d.name);
+            if ("psp".equals(sys) && hasCore("gc") && gcIso(d.uri)) sys = "gc";   // .iso: a PSP UMD or a GameCube disc
             if (sys == null || !hasCore(sys)) continue;
             if (d.name.toLowerCase(java.util.Locale.ROOT).endsWith(".bin")) {    // .bin is also a CD image's track: leave out Game.bin
                 // next to Game.cue, and Game (Track 2).bin in a folder that has a .cue
@@ -381,6 +392,11 @@ public class LibraryActivity extends Activity {
                 if (sys == Sys.GB && !Rom.isGb(head, hn)) err = g.file + " is not a Game Boy ROM (no cartridge header).";
                 if (sys == Sys.N64 && !Rom.isN64(head, hn)) err = g.file + " is not an N64 ROM (no cartridge header).";
                 facts = Rom.facts(sys, head, hn, got[0]);
+                if (sys == Sys.GC && err == null) {                               // the game ID and revision, from the disc header
+                    byte[] h = Rom.gcDisc(tmp);
+                    if (h == null) err = g.file + " is not a GameCube disc (a Wii disc, or no disc header). The app plays GameCube discs: .iso, .gcm, .rvz, .gcz, .ciso.";
+                    else Rom.gcFacts(h, facts);
+                }
                 if (sys == Sys.PSP && err == null) {                              // the game ID, from PARAM.SFO inside the image
                     facts.serial = Rom.pspSerial(tmp);
                     if (facts.serial.isEmpty()) err = g.file + " is not a PSP game (no PSP_GAME/PARAM.SFO in it).";

@@ -11,6 +11,7 @@
 #   libcore_n64.so   Mupen64Plus-Next (Nintendo 64) with paraLLEl-RDP (Vulkan) and paraLLEl-RSP, without GLideN64
 #                    (native/mupen64plus_patch.py, native/n64_nogl.c)
 #   libcore_psp.so   PPSSPP (PSP), drawn with Vulkan (native/ppsspp_patch.py, native/ppsspp_x11)
+#   libcore_gc.so    Dolphin (GameCube), its libretro port, drawn with Vulkan (native/dolphin_patch.py)
 #   libmmxdual.so    the frontend: l2core, l2vk (Vulkan for the N64 and PSP cores), the JNI layer, RetroAchievements (android only)
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -122,6 +123,41 @@ else
   make -C "$PP/libretro" -j"$J" platform=unix "CC=$CC" "CXX=$CXX" >"$O/ppsspp.log" 2>&1 || { grep -E " error" "$O/ppsspp.log" | head -20; exit 1; }
   cp "$PP/libretro/ppsspp_libretro.so" "$O/libcore_psp.so"
 fi
+# Dolphin (GameCube): its libretro port's CMake build, from a copy of the checkout (its files and its submodules' files)
+# patched by native/dolphin_patch.py; Vulkan only, none of its desktop parts. Android is a Linux arm64 build on the sysroot,
+# as for PPSSPP: CMake's test programs and the library link with lld against the sysroot's libraries and the static libc++
+# (bionic has its pthreads in libc and no pthread_cancel, so FindThreads is told), and the library is linked as the other
+# cores are (no undefined symbols, 16 KB pages, stripped).
+DL=$O/dolphin
+if [ ! -f "$DL/.patched" ] || [ "$ROOT/native/dolphin_patch.py" -nt "$DL/.patched" ]; then
+  rm -rf "$DL" "$O/dolphin-build"; mkdir -p "$DL"
+  (cd "$SRC/dolphin" && if [ -d .git ]; then git ls-files -z --recurse-submodules | tar cf - --null -T -; else tar cf - .; fi) | tar xf - -C "$DL"
+  python3 "$ROOT/native/dolphin_patch.py" "$DL"; touch "$DL/.patched"
+fi
+DM=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DLIBRETRO=ON -DDOLPHIN_NO_CPPIPC=ON
+  -DENABLE_QT=OFF -DENABLE_NOGUI=OFF -DENABLE_X11=OFF -DENABLE_EGL=OFF -DENABLE_CLI_TOOL=OFF -DENABLE_TESTS=OFF -DENABLE_VULKAN=ON
+  -DUSE_UPNP=OFF -DENABLE_CUBEB=OFF -DENABLE_LLVM=OFF -DUSE_DISCORD_PRESENCE=OFF -DUSE_MGBA=OFF -DENABLE_AUTOUPDATE=OFF
+  -DUSE_RETRO_ACHIEVEMENTS=OFF -DENABLE_ANALYTICS=OFF -DENCODE_FRAMEDUMPS=OFF -DENABLE_SDL=OFF -DENABLE_HWDB=OFF -DENABLE_EVDEV=OFF
+  -DENABLE_BLUEZ=OFF -DENABLE_ALSA=OFF -DENABLE_PULSEAUDIO=OFF -DENABLE_LTO=OFF -DENABLE_GENERIC=OFF)
+if [ "$T" != android ]; then   # the desktop's GCC: clang 18 with GCC 13's C++ library has no std::expected, which Dolphin uses
+  DM+=(-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++)
+else
+  DM+=(-DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++)
+fi
+if [ "$T" = android ]; then
+  clang $X -O2 -c "$ROOT/native/android_atexit.c" -o "$O/android_atexit.o"   # what crtbegin_so.o would give (see the file)
+  DLIBS="-L$SYS/usr/lib -lbuiltins -llog -lm -ldl -lc"
+  DM+=(-DDOLPHIN_BIONIC=ON -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=aarch64 "-DCMAKE_C_FLAGS=$X" "-DCMAKE_CXX_FLAGS=$X -nostdinc++ -isystem $C/include/c++/v1"
+    "-DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld -nostdlib"
+    "-DCMAKE_SHARED_LINKER_FLAGS=-fuse-ld=lld -nostdlib -Wl,--no-dependent-libraries -Wl,--no-undefined -Wl,-z,max-page-size=16384 -Wl,-s -Wl,-soname,libcore_gc.so"
+    "-DCMAKE_C_STANDARD_LIBRARIES=$DLIBS" "-DCMAKE_CXX_STANDARD_LIBRARIES=$O/android_atexit.o $C/lib/libc++.a $C/lib/libc++abi.a $C/lib/libunwind.a $DLIBS"
+    "-DCMAKE_TRY_COMPILE_PLATFORM_VARIABLES=CMAKE_C_STANDARD_LIBRARIES;CMAKE_CXX_STANDARD_LIBRARIES" -DCMAKE_HAVE_LIBC_PTHREAD=1
+    -DCMAKE_FIND_ROOT_PATH="$SYS" -DCMAKE_FIND_ROOT_PATH_MODE_PROGRAM=NEVER -DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=ONLY
+    -DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=ONLY -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=ONLY)
+fi
+[ -f "$O/dolphin-build/build.ninja" ] || cmake -S "$DL" -B "$O/dolphin-build" "${DM[@]}" >"$O/dolphin.log" 2>&1 || { tail -30 "$O/dolphin.log"; exit 1; }
+ninja -C "$O/dolphin-build" dolphin_libretro >>"$O/dolphin.log" 2>&1 || { grep -E "error|FAILED" "$O/dolphin.log" | head -20; exit 1; }
+cp "$O/dolphin-build/dolphin_libretro.so" "$O/libcore_gc.so"
 H=$(dirname "$(find "$O/bsnes/bsnes" -name libretro.h | head -1)")
 # l2vk.c takes libretro_vulkan.h (and the newer libretro.h beside it) from libretro-common, and the Vulkan headers from paraLLEl-RDP
 VKI="-I$SRC/mupen64plus/libretro-common/include -I$SRC/mupen64plus/mupen64plus-video-paraLLEl/parallel-rdp/vulkan-headers/include"

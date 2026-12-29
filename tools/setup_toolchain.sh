@@ -69,6 +69,10 @@ fi
 # stubs made from tools/stubs above; the core draws with Vulkan.
 [ -d "$SRC/ppsspp" ] || { git clone -q https://github.com/hrydgard/ppsspp "$SRC/ppsspp" && git -C "$SRC/ppsspp" checkout -q 3a2a3fbba791f14f2f3cb5adeebf75db4bc0a472
   git -C "$SRC/ppsspp" submodule update -q --init --recursive; }
+# Dolphin (GameCube; GPL-2.0-or-later), its libretro port: tools/build_native.sh builds it with CMake from a copy, patched by
+# native/dolphin_patch.py. Its submodules hold the libraries it bundles (some, as Qt and the FFmpeg binaries, go unused).
+[ -d "$SRC/dolphin" ] || { git clone -q https://github.com/libretro/dolphin "$SRC/dolphin" && git -C "$SRC/dolphin" checkout -q d53ba41be239378f32b449d3afb28ce0bd1baf8b
+  git -C "$SRC/dolphin" submodule update -q --init --recursive; }
 if [ ! -f "$SRC/sameboy/build/bin/BootROMs/sgb2_boot.bin" ]; then
   [ -x "$SRC/rgbds/rgbasm" ] || { rm -rf "$SRC/rgbds"; git clone -q --depth 1 --branch v0.9.4 https://github.com/gbdev/rgbds "$SRC/rgbds"; make -C "$SRC/rgbds" -j"$(nproc)" >/dev/null 2>&1; }
   make -C "$SRC/sameboy" bootroms RGBDS="$SRC/rgbds/" >/dev/null

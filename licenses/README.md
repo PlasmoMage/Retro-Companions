@@ -20,6 +20,8 @@ the parts below, each under its own licence.
 | GNU lightning, zlib, minizip, libpng, MD5, the CIC-NUS-6105 code, xxHash, Vulkan headers, libco, libretro-common, built into Mupen64Plus-Next | The N64 signal processor's code generator, compressed files, hashing and libretro glue | LGPL-3.0-or-later, zlib, Info-ZIP, libpng, BSD, BSD-2-Clause, Apache-2.0, public domain, MIT | [`Mupen64Plus-libraries.txt`](Mupen64Plus-libraries.txt) |
 | PPSSPP (Henrik Rydgård and contributors), with its libretro port | PSP emulator of the one app | GPL-2.0-or-later (with the PSPSDK's BSD notice) | [`PPSSPP-LICENSE.txt`](PPSSPP-LICENSE.txt) |
 | SPIRV-Cross, glslang, armips, libkirk, xBRZ, FFmpeg (LGPL parts), the ATRAC3 decoders, Vulkan Memory Allocator, zlib, zstd, libzip, libpng, libchdr, Lua, rcheevos and others built into PPSSPP | Shader translation, PSP decryption, upscaling, video and audio decoding, compressed discs | Apache-2.0, BSD, MIT, zlib, libpng, LGPL-2.1-or-later, GPL-3.0 (xBRZ, libkirk, aemu_postoffice), public domain | [`PPSSPP-libraries.txt`](PPSSPP-libraries.txt) |
+| Dolphin (the Dolphin Emulator Project), with its libretro port | GameCube emulator of the one app and the Metroid app | GPL-2.0-or-later | [`Dolphin-GPL-2.0-or-later.txt`](Dolphin-GPL-2.0-or-later.txt) |
+| glslang, SPIRV-Cross, Vulkan Memory Allocator, fmt, zlib-ng, zstd, LZ4, liblzma, bzip2, LZO, minizip-ng, libspng, mbed TLS, curl, ENet, SFML, libiconv, libusb, pugixml, xxHash, imgui, FatFs and others built into Dolphin; Dolphin's GameCube fonts | Shader translation, compressed discs, the console's fonts | BSD, MIT, zlib, Apache-2.0, LGPL-2.1-or-later, GPL-2.0-or-later, curl, CC0 | [`Dolphin-libraries.txt`](Dolphin-libraries.txt) |
 | Roboto Condensed (The Roboto Project Authors) | The PSP's system dialogs (`native/ppge_atlas`) | OFL-1.1 | [`Roboto-Condensed-OFL-1.1.txt`](Roboto-Condensed-OFL-1.1.txt) |
 | FreeBIOS (Gilead Kutnick), built into melonDS | DS BIOS replacement, so no BIOS files are needed | BSD-2-Clause | [`FreeBIOS-BSD-2-Clause.txt`](FreeBIOS-BSD-2-Clause.txt) |
 | rcheevos | RetroAchievements | MIT | [`../native/rcheevos/LICENSE`](../native/rcheevos/LICENSE) |
@@ -67,6 +69,14 @@ text with the PSP's font library may show none there; neither Mega Man game show
 shipped. `native/ppsspp_patch.py` makes a few small build and boot changes (no shader cache; the Android build seen
 as Linux; a memfd for the PSP's memory). Some parts are GPL-3.0 (xBRZ, libkirk's engine, aemu_postoffice), which is
 why the core can only be shared as part of a GPL-3.0 work, as this app is. No PSP firmware is used.
+
+GameCube core choice: Dolphin's libretro port (github.com/libretro/dolphin at d53ba41, with its submodules),
+GPL-2.0-or-later, built with CMake with Vulkan only and none of its desktop parts. `native/dolphin_patch.py` lets it draw
+with no window surface (the app draws every core offscreen and copies the frame back) and builds it for Android as a Linux
+target (no thread affinity; a memfd for the console's memory; the Triforce network link left out). The app ships part of
+Dolphin's `Data/Sys` folder (its per-game settings, its own GameCube fonts made from Droid Sans under Apache-2.0, and the
+Wii's shared files) as `assets/gc/sys.zip`; not its stand-in DSP ROM, as the DSP runs in high-level emulation. No
+GameCube BIOS (IPL) is used: Dolphin boots the disc itself.
 
 Source of the emulators: each is fetched by `tools/setup_toolchain.sh` at the commit it pins. FCEUmm, mGBA,
 PCSX ReARMed (github.com/libretro/pcsx_rearmed at 7392607) and clownmdemu are used unmodified (clownmdemu: github.com/Clownacy/clownmdemu-libretro at a4e557c, with its submodules); bsnes gets the small additions in `native/bsnes_patch.py`, and melonDS those in `native/melonds_patch.py`

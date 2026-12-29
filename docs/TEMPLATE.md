@@ -70,6 +70,11 @@ the app packs only the emulators its games need, so an SNES-only pack stays as s
 - **PSP** (one app and franchise apps; PPSSPP, drawn with Vulkan): `serial` is the DISC_ID in the disc's PARAM.SFO,
   as on the case (e.g. `ULUS-10068`), read from an `.iso` or `.cso`. Memory is the 32 MB of user memory from 08000000,
   so 08A32CB4 is offset 0xA32CB4; `mem.u16`/`mem.u32` read little-endian.
+- **GameCube** (one app and franchise apps; Dolphin, drawn with Vulkan): `"system": "gc"`, `code` is the six-letter game
+  ID at the start of the disc header (e.g. `GM8E01`: game, region, maker), and an optional `revision` is the disc's
+  revision byte (header 0x07; `0` for 1.00), for games whose revisions lay out memory differently. Read from an `.iso`,
+  `.gcm`, `.rvz`, `.gcz` or `.ciso`. Memory is the 24 MB of main RAM, so 80451234 is offset 0x451234; `mem.u16`/`mem.u32`
+  read big-endian, as the GameCube does. Wii discs are not played yet.
 - **Game Boy and Game Boy Color** (one app only; one core, SameBoy): `header` is the title in the cartridge header
   (0x134, up to its first zero byte; up to 16 characters, 15 on a Color cartridge, whose 0x143 is the Color flag).
   Color-era cartridges end the title area with a four-letter game code (0x13F, e.g. `AZ8E`, the last letter the
@@ -242,6 +247,7 @@ achievement and the other way round:
 | Genesis | 0x0000-0xFFFF the 68000's work RAM (FF0000-FFFFFF), in the 68000's own byte order | 64 KB |
 | N64 | 0x000000-0x7FFFFF RDRAM (80000000-807FFFFF), in the N64's own byte order | 8 MB |
 | PSP | 0x0000000-0x1FFFFFF user memory (08000000-09FFFFFF) | 32 MB |
+| GameCube | 0x0000000-0x17FFFFF main RAM (80000000-817FFFFF), in the GameCube's own byte order | 24 MB |
 | Game Boy / Color | the CPU's address space: 0x8000 video RAM, 0xA000 cartridge RAM (bank 0), 0xC000 work RAM bank 0, 0xD000 bank 1, 0xFE00 sprites, 0xFF00 I/O, 0xFF80 high RAM; 0x10000-0x15FFF the Color's work RAM banks 2-7 (bank n at 0x10000 + (n-2) * 0x1000); ROM reads 0 | 88 KB |
 
 **N64 byte order.** Offset `a` is the N64's byte `80000000 + a`, and `mem.u16`/`mem.u32` read big-endian, as the N64

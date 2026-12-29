@@ -112,6 +112,14 @@ Test build: checked on a computer, not yet on a handheld.
   Then (step 11, first in Mega Man Companion 0.10) **PSP** games (`.iso`, `.cso`) on PPSSPP, also drawn with Vulkan,
   matched by the disc's serial in its PARAM.SFO; memory is the 32 MB of user memory. PPSSPP's compat.ini and the app's
   own dialog font (`native/ppge_atlas`) are copied to its folder at start; no PSP firmware is used.
+- **Next version** (GameCube step, first in Metroid Companion 0.7): **GameCube** games on Dolphin (its libretro port, GPL-2.0-or-later),
+  drawn with Vulkan like the N64 and PSP: `.iso` / `.gcm` discs (a GameCube `.iso` is told from a PSP one by its disc
+  header) and Dolphin's compressed `.rvz`, `.gcz` and `.ciso`. Packs match a GameCube game by the game ID in its disc
+  header and, if they ask, its revision (`"system": "gc", "code": "GM8E01", "revision": 0`); memory is the 24 MB of main
+  RAM in the GameCube's own (big-endian) byte order. The left stick is the control stick, the right stick the C stick,
+  L2 / R2 the L and R triggers and R the Z button. Part of Dolphin's Sys folder (its per-game settings and its own
+  GameCube fonts) is unpacked to the core's folder once per app version; no GameCube BIOS is used. Memory cards are kept
+  by Dolphin in the app's saves folder (`User/GC`), not yet copied to the save folder you chose. Wii discs come later.
 - **0.9** (franchise step F1): checklist games (no ROM) in the library, opening their pack's pages with no game
   running. The same app can now be built as a franchise app with only one series' packs and systems
   ([franchises/](../franchises/README.md)); the all-in-one app is unchanged by that.

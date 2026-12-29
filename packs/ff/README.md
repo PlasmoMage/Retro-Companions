@@ -52,7 +52,7 @@ The older per-series app, FF Companion 0.3, is retired: it gets no new versions 
 - Memory map and how each address was checked: [RAM.md](RAM.md).
 
 ## Screenshots
-On a two-screen handheld (mock-up), the companion in its 1.2 layouts (Final Fantasy III, V and VI Advance, V and VI Anthology: the 1.3 pages, an esper picked or ABILITIES; the espers worn and spells learning in III, VI Advance and VI Anthology were set with the probe). Final Fantasy II and III: the party, gil and items were set with the probe. The
+On a two-screen handheld (mock-up), the companion in its 1.2 layouts (Final Fantasy III, VI Advance and VI Anthology: ITEMS scrolled down to the Bag card of pack 1.4; in III and VI Anthology the four items in the bag were set with the probe, VI Advance shows its save's own bag. V Advance and V Anthology: ABILITIES, from pack 1.3). Final Fantasy II and III: the party, gil and items were set with the probe. The
 GBA games: IV, V, VI Advance and Tactics Advance from save files, Dawn of Souls from a new game; the NES game and Mystic
 Quest from a new game. Final Fantasy VII: a memory card save from disc 3, written into memory on disc 1. Final Fantasy VIII: a memory card save, loaded. Final Fantasy IX: the characters of a memory card save written into a new game. Final Fantasy V (Anthology), IV (Chronicles), Origins and Tactics: memory card saves, loaded. Final Fantasy VI (Anthology): the save would not load, so its characters were written into a new game. The DS games: the user's saves, loaded.
 

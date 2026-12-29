@@ -13,8 +13,8 @@ final class Themes {
 
     static final String[] IDS = { "gothic", "pixel", "neon", "grimoire", "slate", "sticker", "hunter", "crystal" };
     /** Per theme, in IDS order: the edge tab's colour and the shade's colour (ARGB, drawn at half strength). */
-    private static final int[] HANDLE = { 0xFFF0D58A, 0xFFF7DF7A, 0xFF00E5FF, 0xFFD9A441, 0xFF19D3C5, 0xFFFFE48A, 0xFFFFC21A };
-    private static final int[] SCRIM = { 0xFF000000, 0xFF0B1640, 0xFF12061F, 0xFF2A170C, 0xFF000000, 0xFF5A2A45, 0xFF061019 };
+    private static final int[] HANDLE = { 0xFFF0D58A, 0xFFF7DF7A, 0xFF00E5FF, 0xFFD9A441, 0xFF19D3C5, 0xFFFFE48A, 0xFFFFC21A, 0xFFB8BDE0 };
+    private static final int[] SCRIM = { 0xFF000000, 0xFF0B1640, 0xFF12061F, 0xFF2A170C, 0xFF000000, 0xFF5A2A45, 0xFF061019, 0xFF101233 };
 
     static boolean valid(String t) {
         for (String s : IDS) if (s.equals(t)) return true;
@@ -29,6 +29,7 @@ final class Themes {
     static void set(Context c, String t) { if (valid(t)) Folders.prefs(c).edit().putString("theme", t).apply(); }
 
     private static int at(String t) { for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(t)) return i; return IDS.length - 1; }
-    static int handle(String t) { return HANDLE[at(t)]; }
-    static int scrim(String t) { return SCRIM[at(t)]; }
+    // a theme with no colours here yet falls back to the last ones, never past the end (0.10-0.12 crashed on Crystal Menu)
+    static int handle(String t) { return HANDLE[Math.min(at(t), HANDLE.length - 1)]; }
+    static int scrim(String t) { return SCRIM[Math.min(at(t), SCRIM.length - 1)]; }
 }

@@ -6,7 +6,7 @@ Part of [Retro Companions](../../README.md). Game pack: this folder. It is the p
 
 A companion for twenty-five Final Fantasy games (USA).
 
-**Final Fantasy Companion 0.12**: [download Final-Fantasy-Companion-0.12.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy-companion/Final-Fantasy-Companion-0.12.apk) (also in `downloads/final-fantasy-companion/`). Android 7.0 or newer.
+**Final Fantasy Companion 0.13**: [download Final-Fantasy-Companion-0.13.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy-companion/Final-Fantasy-Companion-0.13.apk) (also in `downloads/final-fantasy-companion/`). Android 7.0 or newer.
 The older per-series app, FF Companion 0.3, is retired: it gets no new versions and stays in `downloads/final-fantasy/`
 ([moving saves](../../downloads/README.md#moving-from-ff-companion-to-final-fantasy-companion)).
 

@@ -188,10 +188,10 @@ your saves, states, settings and ticks. Android 7.0 or newer, arm64, and a phone
   not copied to the save folder you chose.
 - Everything in 0.6 (below) is included: 0.6 was not released on its own.
 - The APK is larger (about 11 MB): Dolphin is most of it.
-- Test build: Dolphin was checked on a computer with a test program; no GameCube disc has been run in the app, and
-  nothing has been run on a handheld yet.
+- Test build: checked on a computer through the app's own frontend: Metroid Prime (USA, Rev 2) reaches its title screen and
+  Prime 2: Echoes its first screen, with the files this APK unpacks. Not yet run on a handheld.
 
-SHA-256 of Metroid-Companion-0.7.apk: `422540d37a3e4d6b8613782cbd7cf62239592b0cdb7202661b321de5d14d98dc`
+SHA-256 of Metroid-Companion-0.7.apk: `e2d44fcb0a01064fad55bd4a111a4574759625ce562348cc2a5aa3e21865e8f4`
 Signing certificate SHA-256: `213ce88aa3f2c65fa6bdc5eec2b9a74128c36bf3ee25edd2dd8f6b229b12e269`
 
 ## Metroid Companion: version 0.6

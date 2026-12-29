@@ -12,14 +12,15 @@ B=$ROOT/out/apk; rm -rf "$B"; mkdir -p "$B/gen" "$B/classes" "$B/lib/arm64-v8a"
 case " $SYSTEMS " in *" psp "*) mkdir -p "$STAGE/assets/psp"
   cp "$SRC/ppsspp/assets/compat.ini" "$ROOT/native/ppge_atlas/ppge_atlas.zim" "$ROOT/native/ppge_atlas/ppge_atlas.meta" "$STAGE/assets/psp/";; esac
 # GameCube games: the files Dolphin reads from its Sys folder (native/dolphin_patch.py): the per-game settings, its own
-# replacement fonts for the console's (Apache-2.0, their licence beside them) and the Wii's shared files, as one zip the
-# app unpacks to the core's folder once per version. Not its DSP ROM stand-ins: the app runs the DSP in HLE.
+# replacement fonts for the console's (Apache-2.0, their licence beside them), the Wii's shared files and its shaders
+# (without Shaders/default_pre_post_process.glsl every frame is black), as one zip the app unpacks to the core's folder
+# once per version. Not its DSP ROM stand-ins: the app runs the DSP in HLE.
 case " $SYSTEMS " in *" gc "*) mkdir -p "$STAGE/assets/gc"
   python3 - "$SRC/dolphin/Data/Sys" "$STAGE/assets/gc/sys.zip" <<'PY'
 import os, sys, zipfile
 src, out = sys.argv[1:]
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
-    for top in ('GameSettings', 'GC', 'Wii'):
+    for top in ('GameSettings', 'GC', 'Wii', 'Shaders'):
         for d, _, fs in sorted(os.walk(os.path.join(src, top))):
             for f in sorted(fs):
                 if top == 'GC' and f.startswith('dsp_'): continue

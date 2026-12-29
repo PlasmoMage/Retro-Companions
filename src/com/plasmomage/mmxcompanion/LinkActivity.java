@@ -784,10 +784,13 @@ public class LinkActivity extends Activity {
         if (s == Sys.GC) unzipAsset("gc/sys.zip", new File(d, "dolphin-emu/Sys"));
         return d.getAbsolutePath();
     }
-    /** Unpacks the zip asset from into the folder to, unless this version of the app already did (to/.version). */
+    /** Unpacks the zip asset from into the folder to, unless this install of the app already did (to/.version holds
+     *  the version and the install time, so a test build reinstalled under the same version unpacks again). */
     void unzipAsset(String from, File to) {
         File stamp = new File(to, ".version");
-        String v = String.valueOf(appCode(this));
+        long t = 0;
+        try { t = getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime; } catch (Exception ignored) { }
+        String v = appCode(this) + ":" + t;
         try { if (v.equals(new String(Packs.readAll(new java.io.FileInputStream(stamp), 64), "UTF-8"))) return; } catch (Exception ignored) { }
         to.mkdirs();
         byte[] buf = new byte[65536];

@@ -6,8 +6,8 @@ usage: python3 tests/theme_contrast.py [--md]     (--md: a Markdown table per th
 import os, re, sys
 
 CSS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'themes.css')
-THEMES = ['gothic', 'pixel', 'neon', 'grimoire', 'slate', 'sticker', 'hunter']
-NAMES = {'gothic': 'Gothic Classic', 'pixel': 'Retro Pixel', 'neon': 'Arcade Neon', 'grimoire': 'Arcane Grimoire', 'slate': 'Modern Slate', 'sticker': 'Sticker Album', 'hunter': 'Hunter Console'}
+THEMES = ['gothic', 'pixel', 'neon', 'grimoire', 'slate', 'sticker', 'hunter', 'crystal', 'crystal-journal', 'crystal-workbench']
+NAMES = {'gothic': 'Gothic Classic', 'pixel': 'Retro Pixel', 'neon': 'Arcade Neon', 'grimoire': 'Arcane Grimoire', 'slate': 'Modern Slate', 'sticker': 'Sticker Album', 'hunter': 'Hunter Console', 'crystal': 'Crystal Menu', 'crystal-journal': 'Crystal Menu, journal', 'crystal-workbench': 'Crystal Menu, workbench'}
 HUES = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink']
 # (what, text, background): a name is a variable, '#...' a colour; 'text@0.8' is the text at 80% opacity (button <small>)
 PAIRS = [
@@ -24,10 +24,13 @@ PAIRS = [
 FRAME = {
     'grimoire': [('bar button', '#f3e2bf', '#6b4428'), ('bar button on', '#2a170c', '#d9a441'), ('name on the leather (lighter end)', '#f0c868', '#5a3620')],
     'sticker': [('tab', '#2b2440', '#ffe48a'), ('heading on the yellow tape', '#2b2440', '#ffe48a')],
+    'crystal': [('tab on the bar', 'bar-fg', 'bar'), ('open tab (light end)', 'on-fg', 'on-hi')],
+    'crystal-journal': [('tab on the bar', 'bar-fg', 'bar'), ('open tab (light end)', 'on-fg', 'on-hi')],
+    'crystal-workbench': [('tab on the bar', 'bar-fg', 'bar'), ('open tab (light end)', 'on-fg', 'on-hi')],
     'hunter': [('tab', '#eaf6ff', '#0d2238'), ('open tab (gold, darker end)', '#08131f', '#f0a800'), ('title on the bar (lighter end)', '#eaf6ff', '#0f2a45')],
 }
 # a theme whose page has a CSS image over --bg: the darkest point of it, for dark text (grimoire's parchment)
-BG_SHADE = {'grimoire': [('#b08040', .22), ('#78501e', .13)], 'sticker': [('#be5a82', .07)]}
+BG_SHADE = {'grimoire': [('#b08040', .22), ('#78501e', .13)], 'sticker': [('#be5a82', .07)], 'crystal-journal': [('#b08840', .18)]}
 
 
 def parse():
@@ -36,7 +39,9 @@ def parse():
     for m in re.finditer(r'([^{}]*)\{([^{}]*)\}', css):
         sel = m.group(1)
         for t in THEMES:
-            if re.search(r'\[data-theme=%s\]\s*$' % t, sel.strip()) or (t == 'slate' and ':root' in sel):
+            base, _, mood = t.partition('-')                # a mood: [data-theme=crystal][data-mood=journal]
+            pat = r'\[data-theme=%s\]\[data-mood=%s\]\s*$' % (base, mood) if mood else r'\[data-theme=%s\]\s*$' % t
+            if re.search(pat, sel.strip()) or (t == 'slate' and ':root' in sel):
                 d = out.setdefault(t, {})
                 for k, v in re.findall(r'--([a-z\-]+):([^;]+);', m.group(2)): d[k] = v.strip()
     return out
@@ -68,7 +73,7 @@ def main():
     V = parse()
     fails = 0
     for t in THEMES:
-        v = dict(V['slate']); v.update(V.get(t, {}))
+        v = dict(V['slate']); v.update(V.get(t.partition('-')[0], {})); v.update(V.get(t, {}))
 
         def col(name):
             s = v[name] if not name.startswith('#') else name

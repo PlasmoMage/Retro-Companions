@@ -110,7 +110,7 @@ const path = require('path');
   await p.pg.close();
 
   // ---- each theme (assets/themes.css): the games and the settings' THEME row, where a tap changes the theme at once
-  for (const t of ['gothic', 'pixel', 'neon', 'grimoire', 'slate', 'sticker', 'hunter']) {
+  for (const t of ['gothic', 'pixel', 'neon', 'grimoire', 'slate', 'sticker', 'hunter', 'crystal']) {
     p = await page(libInit, { games, romFolder: 'Roms/NES', theme: t }, 'library.html');
     await shot(p, 'theme-' + t + '-games');
     await p.pg.evaluate(() => LIB.key('menu')); await p.pg.waitForTimeout(300);

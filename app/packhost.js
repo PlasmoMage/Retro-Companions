@@ -114,7 +114,14 @@ function start(m) {
     about: 'Companion pack: ' + info.name + (info.version ? ' ' + info.version : '') + (info.builtIn ? ' (built in)' : ''),
     setGame: function () {
       var t = m.title && m.title.title ? m.title : { title: info.name, short: '' };
-      return { title: String(t.title).slice(0, 80), short: String(t.short || '').slice(0, 30) };
+      var tabs = {}, raw = m.title && m.title.tabs || {};
+      Object.keys(raw).forEach(function (k) {                          // the pack's page ids, as this side names them
+        if (!pageIds[k]) return;
+        var v = raw[k];
+        tabs['pk-' + k] = typeof v === 'string' ? String(v).slice(0, 16) : v && typeof v === 'object' ? { label: String(v.label || '').slice(0, 16), short: String(v.short || '').slice(0, 8) } : '';
+      });
+      return { title: String(t.title).slice(0, 80), short: String(t.short || '').slice(0, 30), tabs: tabs, rail: !!(m.title && m.title.rail === true),
+        mood: m.title && /^[a-z]{1,16}$/.test(m.title.mood || '') ? m.title.mood : '' };
     },
     update: function () { return stage; },
     html: function (pid) {

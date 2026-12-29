@@ -59,6 +59,14 @@ h3{font-size:11px;margin:8px 0 4px}
 .list button{padding:4px 7px;min-height:28px;font-size:12px;margin-bottom:4px}.list button small{font-size:11px}
 .dim,.warn{font-size:12px}li{margin-bottom:2px}.card ul{font-size:12px}
 }
+/* the tabs as a menu down the left (a pack's setGame asks with rail: true), where the page is wide enough */
+@media (min-width:560px) and (min-height:360px){
+body.rail{display:grid;grid-template-columns:clamp(128px,24vw,168px) 1fr;grid-template-rows:auto 1fr;grid-template-areas:"top top" "nav main"}
+body.rail #top{grid-area:top}body.rail main{grid-area:main}
+body.rail nav{grid-area:nav;flex-direction:column;justify-content:flex-start;border-top:0;border-right:2px solid var(--bar-line);padding:8px 6px;gap:6px;overflow:auto}
+body.rail nav button{flex:none;text-align:left;min-height:44px;padding-left:10px}
+body.rail nav button[data-p=gear]{margin-top:auto;text-align:center}
+}
 #cover{position:fixed;inset:0;background-color:var(--bg);background-image:var(--bg-img);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;z-index:5}
 #cover h1{margin:0;font-size:28px;color:var(--accent)}#cover button{min-width:190px;font-size:16px;padding:12px}
 #states{position:fixed;inset:0;background-color:var(--bg);background-image:var(--bg-img);display:none;overflow:auto;padding:10px;z-index:4}

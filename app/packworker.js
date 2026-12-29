@@ -122,6 +122,17 @@ function frame(page, extra) {
 }
 var onMsg = function (ev) {
   var m = ev.data || {};
+  // setGame's tabs: { page id: '' (hidden), a label, or { label, short } } as plain strings, at most 8
+  function tabsOf(t) {
+    var out = {}, n = 0;
+    if (!t || typeof t !== 'object') return out;
+    Object.keys(t).forEach(function (k) {
+      if (n >= 8 || !/^[A-Za-z0-9_\-]{1,24}$/.test(k)) return;
+      var v = t[k]; n++;
+      out[k] = typeof v === 'string' ? v.slice(0, 16) : v && typeof v === 'object' ? { label: String(v.label || '').slice(0, 16), short: String(v.short || '').slice(0, 8) } : '';
+    });
+    return out;
+  }
   try {
     if (m.t === 'init') {
       store = m.store || {}; gameId = m.game | 0; big = m.big === true; sparse = m.sparse === true;
@@ -135,7 +146,8 @@ var onMsg = function (ev) {
       var title = P.setGame ? P.setGame(gameId) : null;
       post({ t: 'ready', name: String(P.name || ''), disclaimer: String(P.disclaimer || ''),
         pages: P.pages.slice(0, 8).map(function (p) { return { id: String(p.id), label: String(p.label || p.id), short: p.short ? String(p.short) : '', icon: p.icon ? String(p.icon) : '' }; }),
-        title: title ? { title: String(title.title || ''), short: String(title.short || '') } : null });
+        title: title ? { title: String(title.title || ''), short: String(title.short || ''), tabs: tabsOf(title.tabs), rail: title.rail === true,
+          mood: typeof title.mood === 'string' && /^[a-z]{1,16}$/.test(title.mood) ? title.mood : '' } : null });
     } else if (!P) {
       return;
     } else if (m.t === 'tick') {

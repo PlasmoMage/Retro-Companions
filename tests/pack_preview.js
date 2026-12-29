@@ -10,7 +10,7 @@
 //   --rom: the file the pack reads as the ROM (first 4 MB); --tap: after PAGE's screenshot, tap SELECTOR in it and screenshot again
 //   PREVIEW_SERIES=1: run as a per-series app (no library): the gear page then offers EXPORT SAVES (checked, gear-export.png)
 //   PREVIEW_SCALE=2 renders at twice the CSS size (for the dual-screen mock-ups: 620x540 makes a 1240x1080 page)
-//   PREVIEW_THEME=gothic|pixel|neon|grimoire|slate|sticker|hunter: the page's theme (assets/themes.css; default slate). Every page is also
+//   PREVIEW_THEME=gothic|pixel|neon|grimoire|slate|sticker|hunter|crystal: the page's theme (assets/themes.css; default slate). Every page is also
 //   checked for text or boxes cut off (wider than their box, unless they end in "..." on purpose) and the tab labels.
 //   --hostile: also taps the hostile test pack's buttons (tests/hostile_pack) and checks writes and the 5-second watchdog
 const { chromium } = require('playwright');
@@ -96,7 +96,7 @@ function cleanPath(p) {
   }, { pj, game: +game, ramB64: ram.toString('base64'), rom, theme: process.env.PREVIEW_THEME || 'slate', series });
   await pg.goto(ORIGIN + '/app/index.html');
   await pg.waitForTimeout(1500);
-  const tabs = await pg.$$eval('nav [data-p]', bs => bs.map(x => x.getAttribute('data-p')).filter(p => p !== 'gear'));
+  const tabs = await pg.$$eval('nav [data-p]', bs => bs.filter(x => !x.hidden).map(x => x.getAttribute('data-p')).filter(p => p !== 'gear'));   // a pack may hide tabs for a game
   const cut = [];
   const cutOff = sel => pg.$$eval(sel, roots => {                 // boxes whose content is wider than they are, but not "..." on purpose
     const o = [];

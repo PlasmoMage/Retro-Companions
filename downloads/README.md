@@ -9,7 +9,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.16.apk](mega-man/Mega-Man-Companion-0.16.apk) |
 | Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.1.apk](castlevania-companion/Castlevania-Companion-0.1.apk) |
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
-| Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.9.apk](final-fantasy-companion/Final-Fantasy-Companion-0.9.apk) |
+| Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.10.apk](final-fantasy-companion/Final-Fantasy-Companion-0.10.apk) |
 | Metroid Companion (NES, SNES, GB, GBA, DS; seven games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.5.apk](metroid-companion/Metroid-Companion-0.5.apk) |
 | Kirby Companion (NES, SNES, GB, GBA, N64, DS; three games read live, nine more ticked by hand, nine checklists) | `kirby-companion/` | [Kirby-Companion-0.4.apk](kirby-companion/Kirby-Companion-0.4.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
@@ -259,6 +259,30 @@ and `com.plasmomage.finalfantasycompanion`): keep the old one until your saves a
   the ROM's file name without its extension, and `states/fN/` as `states/NAME/`. The battery save is the cartridge's own
   memory, the same bytes in both apps. Both apps use the same bsnes, FCEUmm and mGBA builds, so the states should load;
   if one doesn't, the battery save does. Ticks and settings don't carry over.
+
+## Final Fantasy Companion: version 0.10
+A new look: the companion pages are redrawn in three layouts, each game in the one that suits it, and a new theme,
+Crystal Menu, is the app's default. Same signing key as before: installs over 0.9 and keeps your saves, states,
+settings and ticks. Android 7.0 or newer, arm64.
+
+- **Crystal Menu theme:** navy panels in a silver frame with small diamonds at the corners, lavender for the open tab
+  and the picked row, Lora headings. The other seven themes stay in ⚙ → THEME.
+- **Party Menu** (II, III, Mystic Quest, IV and VI Advance, VII, VIII, IX, VI Anthology, IV Chronicles, IV DS): on a
+  wide screen the tabs become a menu down the left. PARTY: each member with a job icon, level and HP/MP bars, then gil
+  and the roster. The second tab takes the game's own word (ESPERS, SUMMONS, MATERIA, GFS, EIDOLONS, CRYSTALS) and,
+  with ITEMS, shows a list beside a card for the picked entry: where it is found, have it or not yet. JOURNAL: the next
+  destination over a strip of the places around it, then optional things to tick, bosses and tips.
+- **Explorer's Journal** (Final Fantasy, Dawn of Souls, Origins, The 4 Heroes of Light, Echoes of Time, Ring of Fates,
+  Chocobo Tales): parchment, gold and royal blue; ROUTE, KEY ITEMS and NOTES (the game's tips, things not to miss,
+  bosses).
+- **Job Workbench** (V Advance, Tactics Advance, V Anthology, Tactics, III DS, Tactics A2, Revenant Wings): dark teal
+  and gold; a grid of jobs (lit when found, ringed when someone has it on) beside each member's card, then PARTY and
+  JOURNAL.
+- What is read live is as in 0.9; the checklists as in 0.9, in the new theme.
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Final-Fantasy-Companion-0.10.apk: `0441e201a7e6071cf2267fe411002aa3bc20a9121bc8f8e823c9fff55758361e`
+Signing certificate SHA-256: `fbd98ed25cb7f1dfa901927bdbe97eed5fc95981365f551b5cf59b692d7bfc5d`
 
 ## Final Fantasy Companion: version 0.9
 Final Fantasy Checklists join: thirteen Final Fantasy games the app doesn't play, as lists to tick by hand beside a

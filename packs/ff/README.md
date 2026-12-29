@@ -6,13 +6,17 @@ Part of [Retro Companions](../../README.md). Game pack: this folder. It is the p
 
 A companion for twenty-five Final Fantasy games (USA).
 
-**Final Fantasy Companion 0.9**: [download Final-Fantasy-Companion-0.9.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy-companion/Final-Fantasy-Companion-0.9.apk) (also in `downloads/final-fantasy-companion/`). Android 7.0 or newer.
+**Final Fantasy Companion 0.10**: [download Final-Fantasy-Companion-0.10.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/final-fantasy-companion/Final-Fantasy-Companion-0.10.apk) (also in `downloads/final-fantasy-companion/`). Android 7.0 or newer.
 The older per-series app, FF Companion 0.3, is retired: it gets no new versions and stays in `downloads/final-fantasy/`
 ([moving saves](../../downloads/README.md#moving-from-ff-companion-to-final-fantasy-companion)).
 
 ## What works now
 - **Twenty-five games, one app:** on NES Final Fantasy; on SNES Final Fantasy II, Final Fantasy III and Mystic Quest; on GBA Dawn of Souls (I & II), IV Advance, V Advance, VI Advance and Tactics Advance; on PS1 Final Fantasy VII, VIII and IX (all their discs), Tactics, Origins (I and II), V and VI from Anthology and IV from Chronicles; on DS Final Fantasy III and IV, The 4 Heroes of Light, Tactics A2: Grimoire of the Rift, XII: Revenant Wings, Crystal Chronicles: Echoes of Time and Ring of Fates, and Fables: Chocobo Tales. The app recognises which one you picked: SNES by the cartridge header, NES by a checksum of the file, GBA and DS by the game code, PS1 by the disc's serial. Each game keeps its own saves and save states.
-- Bottom bar, laid out like Mega Man X's: PARTY (who has joined, plus each game's collections: summons, espers, jobs, key items, crystals), MAP (the story path place by place, with what to get and the boss; the next place shows in the top bar), HELP (boss tips hidden until you ask, things not to miss, tips).
+- **Three layouts (pack 1.2), each game in the one that suits it,** drawn in the app's Crystal Menu theme (navy panels in a silver frame, lavender for what is picked, a serif for names):
+  - **Party Menu** (II, III, Mystic Quest, IV and VI Advance, VII, VIII, IX, VI Anthology, IV Chronicles, IV DS): a menu down the left on a wide screen. PARTY shows each member with an icon for the job, level, and HP and MP bars, then gil and the roster; the second tab is the game's own word for its magic (ESPERS, SUMMONS, MATERIA, GFS, EIDOLONS, CRYSTALS), and ITEMS its key items and other collections, each as a list beside a card for the one picked (where it is, have it or not yet, a note); JOURNAL is the story: the next destination over a strip of the places before and after, what to get there and the boss, then the optional things to tick, the bosses (tips hidden until you ask) and the tips.
+  - **Explorer's Journal** (Final Fantasy, Dawn of Souls, Origins, The 4 Heroes of Light, Echoes of Time, Ring of Fates, Chocobo Tales): parchment, gold and royal blue. ROUTE is the next stop with its strip, the party and the whole path; KEY ITEMS the story items with a card each; NOTES the game's tips, the things not to miss and the bosses.
+  - **Job Workbench** (V Advance, Tactics Advance, V Anthology, Tactics, III DS, Tactics A2, Revenant Wings): dark teal and gold. JOBS is a grid of the jobs (gold when found, ringed when someone has it on) beside a card for each member in turn; then the party with bars, and the journal. Games with no job list start on PARTY.
+  - Ticks made in earlier versions carry over. The other seven themes draw the same layouts in their own colours.
 - **Read live (pack 1.1), all twenty-five games:**
   - **Final Fantasy (NES):** the four characters (name, class, level, HP; dead or stone marked), gil, how many orbs are lit, and the 17 story items lit on PARTY as you get them.
   - **Final Fantasy II (SNES):** the party as it stands (name, job, level, HP and MP), gil, how many kinds of item are in the bag, and which of 17 story items are in it (Sand Ruby, Baron Key, Twin Harp, Earth Crystal, Magma Key, Luca Key, Dark Crystal, Rat Tail, Adamantite, Pink Tail, Pan, Tower Key, Crystal, Carrot, Pass, Whistle, Package).
@@ -44,7 +48,7 @@ The older per-series app, FF Companion 0.3, is retired: it gets no new versions 
 - Memory map and how each address was checked: [RAM.md](RAM.md).
 
 ## Screenshots
-On a two-screen handheld (mock-up). Final Fantasy II and III: the party, gil and items were set with the probe. The
+On a two-screen handheld (mock-up), the companion in its 1.2 layouts. Final Fantasy II and III: the party, gil and items were set with the probe. The
 GBA games: IV, V, VI Advance and Tactics Advance from save files, Dawn of Souls from a new game; the NES game and Mystic
 Quest from a new game. Final Fantasy VII: a memory card save from disc 3, written into memory on disc 1. Final Fantasy VIII: a memory card save, loaded. Final Fantasy IX: the characters of a memory card save written into a new game. Final Fantasy V (Anthology), IV (Chronicles), Origins and Tactics: memory card saves, loaded. Final Fantasy VI (Anthology): the save would not load, so its characters were written into a new game. The DS games: the user's saves, loaded.
 
@@ -67,6 +71,7 @@ Quest from a new game. Final Fantasy VII: a memory card save from disc 3, writte
 - `tests/old_app_compare.js` against FF Companion 0.3: the hand lists render as in the old app; the live part is new.
 - Every game: values written with `tests/probe.c` and read in the game's own menus, then the same memory shown on the page (RAM.md).
 - Final Fantasy VII, VIII and IX were run from disc 1 only; the other discs are matched by serial but not run. Final Fantasy IX's save would not load in the emulator (RAM.md). Final Fantasy VI (Anthology)'s espers were not checked on screen. Final Fantasy IV (DS) shows who is in the party as of the last save (the live list was not found). The DS games other than Final Fantasy III and IV have no story path written yet (only tips). Echoes of Time and Ring of Fates show no most HP (the game works it out from gear); The 4 Heroes of Light shows no level and Revenant Wings no level or HP (not found, or worked out by the game); Tactics A2 shows no jobs, and recruits without a name in the companion show as Clan member. Revenant Wings' gil was matched to the load screen only (no screen after loading shows it).
+- Pack 1.2's layouts: `tests/pack_preview.js` for all twenty-five games in Crystal Menu at 620x540 (the menu down the left) and 403x540 (the bottom bar), and six of them in the other seven themes: no page errors, nothing cut off. `tests/theme_contrast.py` for Crystal Menu and its two moods. The screenshots above show the first page of each game in the new layout, over the same game frames as before.
 - Each reader against the other games' memory, and against all-zero, all-`FF` and random memory: nothing read.
 
 ## Building

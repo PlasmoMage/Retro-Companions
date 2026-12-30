@@ -40,16 +40,46 @@ var RELICS = [[0, 'Soul of Bat'], [1, 'Fire of Bat'], [2, 'Echo of Bat'], [3, 'F
   [12, 'Gravity Boots'], [13, 'Leap Stone'], [14, 'Holy Symbol'], [15, 'Faerie Scroll'], [16, 'Jewel of Open'], [17, 'Merman Statue'],
   [18, 'Bat Card'], [19, 'Ghost Card'], [20, 'Faerie Card'], [21, 'Demon Card'], [22, 'Sword Card'],
   [25, 'Heart of Vlad'], [26, 'Tooth of Vlad'], [27, 'Rib of Vlad'], [28, 'Ring of Vlad'], [29, 'Eye of Vlad']];
+// a line for each relic, in our own words
+var RELIC_DESC = {
+  0: 'Turn into a bat and fly.', 1: 'The bat spits fire.', 2: 'The bat finds its way by sound in the dark.',
+  3: 'The bat\u2019s sound waves hurt enemies.', 4: 'Turn into a wolf and run along the floor.', 5: 'The wolf charges at speed.',
+  6: 'The wolf fights better.', 7: 'Turn into mist and drift through grates.', 8: 'The mist lasts as long as you like.',
+  9: 'The mist becomes a poison cloud.', 10: 'Candles give up items.', 11: 'Shows the damage each hit does.',
+  12: 'A high jump straight up.', 13: 'A second jump in mid-air.', 14: 'Wade through the deep water without harm.',
+  15: 'Shows the names of enemies.', 16: 'Opens the blue doors.', 17: 'Calls the ferryman on the underground water.',
+  18: 'Calls the bat familiar.', 19: 'Calls the ghost familiar.', 20: 'Calls the faerie familiar: she heals and revives.',
+  21: 'Calls the demon familiar: it presses switches.', 22: 'Calls the sword familiar.',
+  25: 'One of Dracula\u2019s remains.', 26: 'One of Dracula\u2019s remains.', 27: 'One of Dracula\u2019s remains.',
+  28: 'One of Dracula\u2019s remains.', 29: 'One of Dracula\u2019s remains.'
+};
+// places that open with a relic (or the glasses): [name, needs (any one of these relic numbers, or 'glasses'), note]
+var WAYPOINTS = [
+  ['Blue doors', [16], 'Jewel of Open unlocks every blue door in the castle.'],
+  ['Grates and vents', [7], 'Form of Mist drifts through bars and narrow gaps.'],
+  ['High ledges', [13, 0, 12], 'Leap Stone, Soul of Bat or Gravity Boots reach the ledges above.'],
+  ['Wide gaps and shafts', [0], 'Soul of Bat flies over them.'],
+  ['Deep water', [14], 'Holy Symbol lets Alucard walk the drowned passages below the castle.'],
+  ['The ferryman', [17], 'Merman Statue brings the boat on the underground water.'],
+  ['Switches out of reach', [21], 'The demon familiar presses switches Alucard cannot.'],
+  ['The inverted castle', ['glasses'], 'Wear the Holy glasses when you meet Richter in the keep to see the truth.'],
+  ['Dracula', [25, 26, 27, 28, 29], 'All five of Dracula\u2019s remains open the way to the last fight.']
+];
 CV.GAMES[17] = {
   kind: 'sotn', title: 'Castlevania: Symphony of the Night', short: 'Symphony of the Night', hero: 'Alucard',
   // 32-bit values: HP, max HP, hearts, max hearts, MP, max MP, STR, CON, INT, LCK, then the four bonuses from equipment
   stats: 0x97BA0, lv: 0x97BE8, exp: 0x97BEC, gold: 0x97BF0, rooms: 0x3C760,
   equip: 0x97C00, slots: ['Right hand', 'Left hand', 'Head', 'Body', 'Cloak', 'Accessory', 'Accessory'], hand: HAND, wear: WEAR,
-  relics: { at: 0x97964, list: RELICS },
+  relics: { at: 0x97964, list: RELICS, desc: RELIC_DESC },
+  // what Alucard carries: one count byte per item, hand items (169) from 9798A, worn items (90) from 97A33; equipped
+  // pieces are not counted. The menu's own order follows at 97A8D (hand) and 97B36 (worn).
+  bag: { hand: 0x9798A, wear: 0x97A33 },
+  waypoints: WAYPOINTS,
   familiars: [[18, 'Bat'], [19, 'Ghost'], [20, 'Faerie'], [21, 'Demon'], [22, 'Sword']],
   tips: ['Death takes the starting gear in the castle entrance; Alucard finds it all again as he goes.',
     'Relics give the bat, wolf and mist forms and new moves: the Relics screen in the menu turns each one on or off.',
     'A card relic calls a familiar that fights beside Alucard and grows with use.',
-    'ROOMS in the menu counts the rooms you have seen.']
+    'ROOMS in the menu counts the rooms you have seen.',
+    'Potions, food and thrown weapons are counted on SUPPLIES as you carry them; what Alucard wears is not counted there.']
 };
 })();

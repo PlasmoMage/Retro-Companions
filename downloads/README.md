@@ -7,7 +7,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 |---|---|---|
 | Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
 | Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.16.apk](mega-man/Mega-Man-Companion-0.16.apk) |
-| Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.1.apk](castlevania-companion/Castlevania-Companion-0.1.apk) |
+| Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.2.apk](castlevania-companion/Castlevania-Companion-0.2.apk) |
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
 | Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.13.apk](final-fantasy-companion/Final-Fantasy-Companion-0.13.apk) |
 | Metroid Companion (NES, SNES, GB, GBA, DS, GameCube, Wii; ten games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.10.apk](metroid-companion/Metroid-Companion-0.10.apk) |
@@ -643,6 +643,36 @@ newer, arm64. Installs next to Zelda GBC Companion, which it replaces.
 
 SHA-256 of Zelda-Companion-0.1.apk: `46ffe0ad9ab5acbf2b9fd648dae814a1e9c3ad1462d1f76f12d801988a930d70`
 Signing certificate SHA-256: `9320b1f7e62af192c92f01fd64d35b5fb00beb6990c705a280d85b3a1b9ce455`
+
+## Castlevania Companion: version 0.2
+Three new looks for the Gothic Classic theme, and Symphony of the Night's inventory read live. Same signing key as
+before: installs over 0.1 and keeps your saves, states, settings and ticks. Android 7.0 or newer, arm64.
+
+- **Armoury Cabinet** (Symphony of the Night, Harmony of Dissonance, Circle of the Moon and the classic games): a vitals
+  strip (level, HP, MP, hearts, gold) over walnut-and-brass drawers. LOADOUT shows the equipment as plaques, the
+  attributes and the familiars; RELICS shows every relic as a card with a short note on what it does; SUPPLIES (Symphony
+  of the Night) shows the remedies, hand items and armour you carry, with their counts.
+- **Hunter's Fieldbook** (Order of Ecclesia, Dawn of Sorrow, Aria of Sorrow, Portrait of Ruin): a parchment notebook.
+  HUNTER holds the field notes and progress; GLYPHS, SOULS or SKILLS stamps each one ABSORBED or NOT YET; BESTIARY records
+  the bosses beaten; QUESTS (Order of Ecclesia, Portrait of Ruin) lists the villagers rescued and each quest's state,
+  and MISSING (the Sorrow games) what is still to find.
+- **Castle Cross-section** (Symphony of the Night, CASTLE): a blueprint of the castle's towers, each one a way through
+  (blue doors, grates, high ledges, wide gaps, deep water, the ferryman, switches, the inverted castle, Dracula) that
+  lights up once you hold a relic that opens it, with the forms you can take and the rooms seen.
+- **Symphony of the Night, newly read live:** how many of every hand item and every piece of armour you carry, as the
+  Equip menu shows them.
+- **Themes:** the app now offers only Modern Slate and Gothic Classic (the default). If another theme was picked before,
+  the app goes back to Gothic Classic. Modern Slate shows the same pages in its plain colours.
+- From the shared app since 0.1: the newer shell (tab icons for each look, tabs that fit a narrow DS drawer).
+- **Not yet:** Symphony of the Night's map percentage, current area and inverted castle (the rooms count stays); Order of
+  Ecclesia's bestiary of ordinary enemies, and a check of its quest states in play (no Order of Ecclesia ROM was at hand).
+  See the [pack page](../packs/castlevania/README.md#not-mapped-yet).
+- Test build: checked on a computer. Symphony of the Night was played through the prologue into the castle with
+  `tests/probe.c`; item counts were poked and read off the Equip menu, and the page showed the same. Every game's pages
+  were drawn in both themes with no errors and nothing cut off. Not yet tried on a handheld.
+
+SHA-256 of Castlevania-Companion-0.2.apk: `750f0ac14d6851f56ef7473465609ff1317a6b98b083136da142a237e85f13bd`
+Signing certificate SHA-256: `3193d34eb272581a04578364a591bb7c4cdbad9e600d5fd5f27f7967b19cb92a`
 
 ## Castlevania Companion: version 0.1
 The Castlevania franchise app: seventeen games read live, from the NES to the DS, and checklists for the ones no

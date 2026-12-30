@@ -6,8 +6,8 @@ usage: python3 tests/theme_contrast.py [--md]     (--md: a Markdown table per th
 import os, re, sys
 
 CSS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'themes.css')
-THEMES = ['gothic', 'pixel', 'neon', 'grimoire', 'slate', 'sticker', 'hunter', 'crystal', 'crystal-journal', 'crystal-workbench', 'visor', 'visor-command', 'visor-atlas']
-NAMES = {'gothic': 'Gothic Classic', 'pixel': 'Retro Pixel', 'neon': 'Arcade Neon', 'grimoire': 'Arcane Grimoire', 'slate': 'Modern Slate', 'sticker': 'Sticker Album', 'hunter': 'Hunter Console', 'crystal': 'Crystal Menu', 'crystal-journal': 'Crystal Menu, journal', 'crystal-workbench': 'Crystal Menu, workbench', 'visor': 'Visor HUD', 'visor-command': 'Visor HUD, command', 'visor-atlas': 'Visor HUD, atlas'}
+THEMES = ['gothic', 'pixel', 'neon', 'grimoire', 'slate', 'sticker', 'hunter', 'crystal', 'crystal-journal', 'crystal-workbench', 'visor', 'visor-command', 'visor-atlas', 'gothic-cabinet', 'gothic-fieldbook', 'gothic-section']
+NAMES = {'gothic': 'Gothic Classic', 'pixel': 'Retro Pixel', 'neon': 'Arcade Neon', 'grimoire': 'Arcane Grimoire', 'slate': 'Modern Slate', 'sticker': 'Sticker Album', 'hunter': 'Hunter Console', 'crystal': 'Crystal Menu', 'crystal-journal': 'Crystal Menu, journal', 'crystal-workbench': 'Crystal Menu, workbench', 'visor': 'Visor HUD', 'visor-command': 'Visor HUD, command', 'visor-atlas': 'Visor HUD, atlas', 'gothic-cabinet': 'Gothic Classic, cabinet', 'gothic-fieldbook': 'Gothic Classic, fieldbook', 'gothic-section': 'Gothic Classic, cross-section'}
 HUES = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink']
 # (what, text, background): a name is a variable, '#...' a colour; 'text@0.8' is the text at 80% opacity (button <small>)
 PAIRS = [

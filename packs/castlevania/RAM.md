@@ -29,7 +29,8 @@ Circle of the Moon client, and the Harmony of Dissonance save editor. Every stat
 | CotM | the explored map (pack 0.9): one bit a cell, rows of 64 cells (8 bytes), low bit first, 0x100 bytes | 02025440 | the user's 100% save: 862 cells set. Cleared while the pause map was open: map empty, 0.0%; cleared and Nathan walked on: the cell he stood in lit within 3 frames, then the next ones along his way. Drawn 64 wide, the set cells give the shape of the game's map screen. The rooms in gbamap.js are the cells set in that save |
 | HoD | the explored map (pack 0.9): 32-bit words, left half (columns 0-31) from 020000C0 (80 words), right half (columns 32-63) from 02000200 (64 words); word q is map row (q+1)/2, bit k column k of its half; odd words Castle A, even words Castle B | 020000C0, 02000200 | the user's 108.1% save: 325 cells in odd words, 404 in even ones; the map pages show Castle A 48.2%, Castle B 59.9% and A+B 108.1% (both over 674). Lit in groups (whole words, then patterns over them) the cells appeared where the pair rule puts them on each castle's page |
 | AoS | the explored map (pack 0.9): as HoD, left half 80 words from 020000C0, right half 72 words from 02000200; the even words are the map (the odd ones are not counted) | 020000C0, 02000200 | the user's 100.0% save: 845 cells in even words. Even words cleared: 0.3%; odd words cleared: still 100.0%. The map screen does not draw in this GBA core on the computer, so the shape was checked against the percentage only |
-| PoR | the explored map (not used yet): 2 bits a cell, as OoE | 02111794-02111960 | the user's save: cleared, every area's map page read 0.0%; the revealed map pages still draw every room, so the cells' places are not known |
+| PoR | the explored map (pack 0.10): 2 bits a cell, cell n in bits 2·(n mod 4); the low bit draws the room, both bits fill it in; either bit counts for the area's percentage. The map pages are built when a file is loaded, not when the bits change | 02111794-0211196D | the user's save: all bits 0x55 → every room drawn grey, 0xAA → none drawn, 100.0% both; cleared and saved at a statue, then loaded: only the save room (cell 28) lit, 0.2% (1 of 494). An area with no bit set gets no map page |
+| PoR | (pormap.js) which cell number is where: each area's cells in reading order from a first number (Dracula's Castle 4, Nation of Fools 504 ... Nest of Evil 1768; 1842 cells in 10 areas) | eleven patterns (bit k of each cell's number, high bits all set so every page shows), each written into RAM, saved at the statue and loaded again; the ten map pages read 4 x 4 pixels a cell. In every area the numbers run in reading order without a gap |
 
 From the sources and not yet seen changing in a game: the boss flags, quest and villager states, PoR skills, OoE
 glyphs past the first ones, AoS blue/yellow/ability souls, HoD relics, spell books, whip and furniture bits, CotM cards
@@ -39,6 +40,10 @@ The GBA maps' room lists (gbamap.js, pack 0.9) were made from the users' own 100
 set there, written as runs per row. Not found: where the hero is on any of the three maps (for Circle of the Moon a
 walk from cleared bits lit one cell per room, but no byte followed those cells), so the MAP page marks the room last
 entered instead, as for Order of Ecclesia.
+
+Portrait of Ruin's save file holds the slots at 0x2000, 0x3800, 0x5000 ... (0x1800 apiece; the map bits at the
+slot's start) and 20-byte check values from 0xE000 that the game tests: a slot changed in the file reads as NO DATA,
+so the map patterns were written through the game's own save instead.
 
 ### Order of Ecclesia with the user's ROM and save (pack 0.7)
 The user's save: a cleared file in the last area, level 1, 7:58:39, every villager and the Enemies guide at 100%.

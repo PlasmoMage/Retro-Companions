@@ -8,7 +8,7 @@ Legends** (Game Boy), **Symphony of the Night and Chronicles** (PS1), **Harmony 
 of Sorrow** (GBA) and **Dawn of Sorrow, Portrait of Ruin and Order of Ecclesia** (DS).
 
 **In Castlevania Companion** with the [Castlevania Checklists](../cvcl/README.md) for the games no emulator here plays:
-[download Castlevania-Companion-0.5.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania-companion/Castlevania-Companion-0.5.apk)
+[download Castlevania-Companion-0.6.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania-companion/Castlevania-Companion-0.6.apk)
 (also in `downloads/castlevania-companion/`). Android 7.0 or newer, arm64. Test build: checked on a computer, not yet on
 a handheld.
 
@@ -43,6 +43,9 @@ to take its saves across, see [moving saves](../../downloads/README.md#moving-fr
   <img src="docs/screenshots/circle-of-the-moon-map.png" width="32%" alt="Circle of the Moon: the game's own map on the top screen, the MAP page drawing the explored castle on the bottom">
   <img src="docs/screenshots/aria-of-sorrow-map.png" width="32%" alt="Aria of Sorrow on the top screen, the Fieldbook's MAP page drawing the explored castle on the bottom">
 </p>
+<p align="center">
+  <img src="docs/screenshots/portrait-of-ruin-map.png" width="32%" alt="Portrait of Ruin: the MAP drawer showing Dracula's Castle over the DS upper screen, the game's own map of the castle on the DS lower screen">
+</p>
 
 The games on a two-screen handheld (top 1920x1080, bottom 1240x1080, as on a Retroid Pocket Duo). Each is a real
 frame from the app's emulator core, and the companion page is read from that same moment's memory, so both agree (HP,
@@ -57,7 +60,8 @@ cleared save (level 1, in the last area) with its BESTIARY page; neither was cha
 set against the game's own map of it below, and Symphony of the Night in the inverted Black Marble Gallery, where the
 glowing cell is Alucard. The GBA MAP shots (pack 0.9) are from the user's own files, unchanged: Harmony of Dissonance
 (108.1%) and Circle of the Moon (100%) on their own map screens, so the page can be set against them, and Aria of Sorrow
-(100%) in play, since its map screen does not draw in the app's GBA core on the computer. The Legends shot has hearts poked to 9 and two picked up, and Bloodlines (from a state
+(100%) in play, since its map screen does not draw in the app's GBA core on the computer. The Portrait of Ruin MAP shot (pack 0.10) is
+from the user's own save (1000.0%), unchanged, on its pause map, as for Order of Ecclesia. The Legends shot has hearts poked to 9 and two picked up, and Bloodlines (from a state
 with 12 gems) is as played; nothing else was set through memory. The last row uses the Gothic Classic theme, Castlevania
 Companion's default. They are composed on a
 computer by `tests/dual_screenshot.py` (pages by `tests/page_preview.js`), not photographed on a device.
@@ -110,6 +114,16 @@ In Gothic Classic each game gets one of three looks; in Modern Slate the same pa
   Dissonance 674 to each castle's 100%). Only explored rooms are drawn; which cells are rooms is in `gbamap.js`, taken
   from the map memory of 100% files (see [RAM.md](RAM.md)).
 
+### MAP for Portrait of Ruin (pack 0.10)
+- A new MAP tab in the Hunter's Fieldbook, as for Order of Ecclesia: each of the ten areas (Dracula's Castle, City of
+  Haze, 13th Street, Sandy Grave, Forgotten City, Nation of Fools, Burnt Paradise, Forest of Doom, Dark Academy, Nest
+  of Evil) drawn from the game's map memory, a room entered filled in and a room only on the map as an outline. ‹ ›
+  step through the areas; a list shows every area's percentage; the map follows the area where a room was last
+  marked, and that room glows.
+- Where each cell is (`pormap.js`, 1842 cells) was measured with the probe. The game builds its map pages when a file
+  loads, so bits changed in play do not show until then: each test pattern was saved at a save statue and the file
+  loaded again (see [RAM.md](RAM.md)).
+
 ## What works now
 - **Seventeen games, one pack.** NES games are recognised by the ROM's CRC, SNES games by the header, Genesis and PS1 games by
   the serial, Game Boy games by the header title and checksum, GBA and DS games by the game code. Each game keeps its own saves
@@ -147,11 +161,9 @@ In Gothic Classic each game gets one of three looks; in Modern Slate the same pa
   game's file screen; the page writes "Reverse".
 - Order of Ecclesia: the drops recorded in the Enemies guide (its second column of marks), and where Shanoa is on the
   map (the MAP page marks the room last entered instead).
-- The live map for Dawn of Sorrow and Portrait of Ruin. Portrait of Ruin's explored bits are found (two bits a cell from
-  02111794, as in Order of Ecclesia, each area counted on its own), but once an area's map is revealed the game's map
-  screen draws every room alike, so it cannot show which bit is which cell until the reveal is found. The Dawn of Sorrow
-  save given is refused by the game in the app's DS core ("Save data is corrupted"), and a new game stops in the
-  opening fight in the probe; a save that loads, or one from early in the game, would let its bits be found.
+- The live map for Dawn of Sorrow. Both Dawn of Sorrow saves given are refused by the USA game in the app's DS core
+  ("Save data is corrupted"), while a save the game itself wrote there loads; a new game stops in the opening fight in
+  the probe. A save made with the USA game would let its map bits be found.
 - Where the hero is on the GBA maps (the MAP page marks the room last entered instead).
 - Simon's Quest: life. Dracula's Curse: the sub-stage. Super Castlevania IV: the shot multiplier. Bloodlines: the
   weapon's power level. Belmont's Revenge: life and the stage. Legends: life, lives, the soul weapon and the stage. The

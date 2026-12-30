@@ -4,7 +4,7 @@
 // the Armoury Cabinet (Symphony of the Night, Harmony of Dissonance, Circle of the Moon and the classic games: LOADOUT,
 // RELICS and SUPPLIES drawers), the Hunter's Fieldbook (Order of Ecclesia, Dawn and Aria of Sorrow, Portrait of Ruin:
 // HUNTER, GLYPHS / SOULS / SKILLS, BESTIARY and QUESTS ribbons) and Symphony of the Night's Castle Cross-section
-// (MAP: the explored map, explore, waypoints, coverage); Order of Ecclesia's Fieldbook has a MAP too. Every picture is drawn with CSS shapes here and in style.css: no game art.
+// (MAP: the explored map, explore, waypoints, coverage); Order of Ecclesia's and Portrait of Ruin's Fieldbooks have a MAP too. Every picture is drawn with CSS shapes here and in style.css: no game art.
 // Addresses and lists are in data.js (CV) and names.js (CVDATA). The shell (assets/shell.js) does the rest; see docs/TEMPLATE.md.
 'use strict';
 var S = window.SHELL, esc = S.esc, mem = S.mem;
@@ -487,9 +487,12 @@ function sotnMap() {
     seen[k].length + ' rooms of 942 here (' + (Math.floor(seen[k].length * 1000 / 942) / 10).toFixed(1) + '%). The map fills in as you explore, as the pause map does.</div>';
   return b;
 }
-// Order of Ecclesia: each area's cells in reading order (ooemap.js); 2 bits a cell from 02100144
+// Order of Ecclesia and Portrait of Ruin: each area's cells in reading order (ooemap.js, pormap.js); 2 bits a cell
+function oeTable() { return CV[G.mapTable]; }
+function oeKey() { return G.kind === 'por' ? 'cvPorArea' : 'cvOoeArea'; }
 function oeAreas() {
-  if (!CV.OOE_MAP._cells) CV.OOE_MAP._cells = CV.OOE_MAP.map(function (a) {
+  var T = oeTable();
+  if (!T._cells) T._cells = T.map(function (a) {
     var out = [];
     a[2].split(' ').forEach(function (row) {
       var p = row.split(':'), r = +p[0];
@@ -497,13 +500,13 @@ function oeAreas() {
     });
     return out;
   });
-  return CV.OOE_MAP._cells;
+  return T._cells;
 }
-function oeBits() { var A = CV.OOE_MAP, last = A[A.length - 1]; return bytes(G.mapBits, (last[1] + oeAreas()[A.length - 1].length) * 2 + 7 >> 3); }
+function oeBits() { var A = oeTable(), cells = oeAreas(), end = 0; A.forEach(function (a, i) { end = Math.max(end, a[1] + cells[i].length); }); return bytes(G.mapBits, end * 2 + 7 >> 3); }
 function oeOn(b, n) { return (b[n >> 2] >> ((n & 3) * 2)) & 3; }
-// watch the bits: a cell that lights up is where Shanoa has just gone, and its area becomes the one shown
+// watch the bits: a cell that lights up is where the hero has just gone, and its area becomes the one shown
 function oeWatch() {
-  var b = oeBits(), A = CV.OOE_MAP, cells = oeAreas();
+  var b = oeBits(), A = oeTable(), cells = oeAreas();
   if (oePrev && oePrev.length === b.length) {
     var lit = [];
     for (var i = 0; i < b.length; i++) if (b[i] & ~oePrev[i]) {
@@ -511,14 +514,14 @@ function oeWatch() {
     }
     if (lit.length && lit.length <= 8) {   // more at once is a file being loaded, not a room entered
       var n = lit[lit.length - 1];
-      for (var a = 0; a < A.length; a++) if (n >= A[a][1] && n < A[a][1] + cells[a].length) { oeArea = a; oeHere = n; S.store('cvOoeArea', String(a)); }
+      for (var a = 0; a < A.length; a++) if (n >= A[a][1] && n < A[a][1] + cells[a].length) { oeArea = a; oeHere = n; S.store(oeKey(), String(a)); }
     }
   }
   oePrev = new Uint8Array(b);
 }
 function oeMap() {
-  var A = CV.OOE_MAP, cells = oeAreas(), b = oeBits(), total = 0, all = 0;
-  if (oeArea < 0) oeArea = +(S.store('cvOoeArea') || 0) || 0;
+  var A = oeTable(), cells = oeAreas(), b = oeBits(), total = 0, all = 0;
+  if (oeArea < 0) oeArea = +(S.store(oeKey()) || 0) || 0;
   var counts = A.map(function (a, i) { var n = 0; cells[i].forEach(function (c, j) { if (oeOn(b, a[1] + j)) n++; }); total += n; all += cells[i].length; return n; });
   var k = oeArea, area = A[k], cs = cells[k];
   var x0 = 99, x1 = 0, y0 = 99, y1 = 0;
@@ -663,7 +666,7 @@ window.PACK = {
     b = e.target.closest('[data-gs]');
     if (b) { gSet = +b.getAttribute('data-gs'); return true; }
     b = e.target.closest('[data-oa]');
-    if (b) { oeArea = +b.getAttribute('data-oa'); S.store('cvOoeArea', String(oeArea)); return true; }
+    if (b) { oeArea = +b.getAttribute('data-oa'); S.store(oeKey(), String(oeArea)); return true; }
     return false;
   }
 };

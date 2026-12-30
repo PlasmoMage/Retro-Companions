@@ -61,6 +61,10 @@ struct.pack_into('<II', m, 0x1121C0, 70500, 22800); struct.pack_into('<I', m, 0x
 bits(m, 0x1119DC, (1, 2, 3, 4, 5, 6, 7, 8))
 for i in range(0, 90, 3): m[0x111A6C + (i >> 1)] |= 1 << ((i & 1) * 4)
 for i, v in enumerate((8, 8, 8, 4, 2, 2, 1, 8, 0, 8, 2)): m[0x111EAC + i] = v
+# the explored map (2 bits a cell from 02111794; pormap.js numbers the cells): Dracula's Castle's first 200 cells explored,
+# the next 40 only on the map (low bit), and City of Haze (from cell 1120) half explored
+for n in list(range(4, 204)) + list(range(1120, 1200)): m[0x111794 + (n >> 2)] |= 3 << ((n & 3) * 2)
+for n in range(204, 244): m[0x111794 + (n >> 2)] |= 1 << ((n & 3) * 2)
 save('por.ram', m)
 
 # Order of Ecclesia (DS)

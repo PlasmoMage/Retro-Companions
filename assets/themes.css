@@ -1,4 +1,4 @@
-/* The nine themes of the companion page and the library (docs/PLAN_THEMES.md on the plans branch). GPL-3.0-or-later.
+/* The ten themes of the companion page and the library (docs/PLAN_THEMES.md on the plans branch). GPL-3.0-or-later.
    A theme is a set of variables on <html data-theme="..."> plus a few frame details below; the page's kit (card, pill,
    meter, wrow, h3, the tab bar) uses only the variables, so a pack that uses the kit, or these variables in its
    style.css, is themed with no change. Packs can't choose the theme. Every text colour passes WCAG AA on the
@@ -141,6 +141,18 @@
 [data-theme=visor][data-mood=atlas]{
   --on:#3d2a05;--on-fg:#ffd76a;
   --hot:#ffb52e;--hot-glow:rgba(255,180,40,.45);--r:12px;
+}
+[data-theme=adventurer]{
+  --bg:#18221f;
+  --bg-img:radial-gradient(ellipse 80% 45% at 50% -8%,rgba(196,212,202,.16),transparent 70%),radial-gradient(ellipse 60% 40% at 0% 105%,rgba(122,150,108,.14),transparent 70%),linear-gradient(#1c2724,#141c19);
+  --panel:#22302c;--line:#8a7f5a;--bar:#dde2d8;--bar-fg:#1b2723;--bar-line:#a89a6c;
+  --btn:#2a3934;--btn-fg:#ece6d2;--btn-line:#6f6b4f;--on:#113a3f;--on-fg:#e2fbff;
+  --fg:#ece6d2;--dim:#c3c6b4;--mute:#a3a993;--accent:#e6d39c;--head:#efe7cf;
+  --hfont:"Cinzel",Georgia,serif;
+  --warn:#f2cd73;--bad:#ff9d8f;--good:#5fd8e4;--track:#131a18;
+  --red:#ff9d8f;--orange:#f6b16f;--yellow:#efd27a;--green:#a3dd8f;--blue:#8acbf2;--purple:#cbb1f2;--pink:#f3a8d2;--on-hue:#131a18;
+  --art:#131a18;--r:10px;--bar-title:#1b2723;
+  --glow:#5fd8e4;--glow-a:rgba(80,212,228,.5);--gold:#c9b47a;--rule:rgba(201,180,122,.32);--tabbar:#131b18;
 }
 /* Gothic Classic's moods (Castlevania Companion picks one per game): cabinet (dark walnut and brass), fieldbook (aged
    parchment, iron-gall ink and an oxblood ribbon) and section (night-blue drafting paper with chalk-white lines). */
@@ -326,6 +338,31 @@ html[data-theme=visor],[data-theme=visor] body{background-size:22px 22px}
 [data-theme=visor] button.on,[data-theme=visor] .pill.on{border-color:var(--hot);box-shadow:inset 0 0 8px var(--hot-glow)}
 [data-theme=visor] .meter{border-radius:0;height:10px;border:1px solid var(--rule)}
 [data-theme=visor] .meter b{border-radius:0;background-image:repeating-linear-gradient(90deg,transparent 0 9px,var(--track) 9px 11px)}
+
+/* Adventurer's Slate (Zelda Companion's default): a traveller's slate under a misty sky. A pale mist-and-hills title
+   bar with letter-spaced serif capitals; dark slate-green cards with a fine brass edge and faint contour lines; a dark
+   tab strip of segments, the open one glowing teal; a small brass ridge before each heading; teal meters. Its own
+   variables: --glow and --glow-a the teal of an open or picked thing, --gold the brass rules, --rule the fine inner
+   lines, --tabbar the tab strip. CSS only: no pictures. */
+[data-theme=adventurer] #top{background:radial-gradient(ellipse 34% 70% at 10% 135%,rgba(120,140,122,.55) 60%,transparent 61%),
+  radial-gradient(ellipse 46% 80% at 92% 140%,rgba(140,158,140,.5) 60%,transparent 61%),linear-gradient(#eef1ea,#cfd7cd);
+  border-bottom:1px solid var(--bar-line);box-shadow:0 1px 0 #4d4a34}
+[data-theme=adventurer] #top b,[data-theme=adventurer] #cover h1{text-transform:uppercase;letter-spacing:.14em;font-weight:700}
+[data-theme=adventurer] #top button{background:rgba(255,255,255,.55);color:var(--bar-fg);border-color:#8f8562}
+[data-theme=adventurer] nav{background:var(--tabbar);border-top:1px solid var(--gold);box-shadow:0 -1px 0 #0b100e;gap:3px}
+[data-theme=adventurer] nav button{background:transparent;border:1px solid var(--btn-line);border-radius:6px;color:var(--btn-fg);
+  text-transform:uppercase;letter-spacing:.12em;font-size:12px;font-weight:700}
+[data-theme=adventurer] nav button.on{background:var(--on);color:var(--on-fg);border-color:var(--glow);
+  box-shadow:inset 0 0 0 1px var(--glow),0 0 10px var(--glow-a)}
+[data-theme=adventurer] .card{border:1px solid var(--line);border-radius:var(--r);
+  background-image:repeating-radial-gradient(ellipse at 108% -12%,transparent 0 13px,rgba(201,180,122,.07) 13px 14px);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.3)}
+[data-theme=adventurer] h3{letter-spacing:.16em;font-weight:700}
+[data-theme=adventurer] h3::before{content:"";display:inline-block;width:1.35em;height:.8em;margin-right:.5em;vertical-align:-.05em;background:var(--gold);
+  clip-path:polygon(0 100%,28% 30%,42% 56%,64% 0,100% 100%,84% 100%,64% 36%,48% 76%,28% 56%,14% 100%)}
+[data-theme=adventurer] button.on,[data-theme=adventurer] .pill.on{border-color:var(--glow);box-shadow:0 0 8px var(--glow-a)}
+[data-theme=adventurer] .meter{border-radius:999px;height:8px;border:1px solid var(--rule)}
+[data-theme=adventurer] .meter b{border-radius:999px;background-image:linear-gradient(90deg,#2a9fad,#6fe0ea)}
 
 /* icons: written by tools/theme_icons.py from its drawings; edit there, not here */
 .ic-status{--ic:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M12 2.5l2.9 6.2 6.6.7-5 4.6 1.4 6.6L12 17.3l-5.9 3.3 1.4-6.6-5-4.6 6.6-.7z%22/></svg>")}

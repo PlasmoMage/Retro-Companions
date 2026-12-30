@@ -67,6 +67,7 @@ CV.GAMES[5] = {
   state: [0xF6284, 2], lv: 0x112168, hp: [0x11216C, 0x11216E], mp: [0x112170, 0x112172], exp: 0x1121C0, gold: 0x1121C4, time: 0x1119E0,
   area: [0x111785, ["Dracula's Castle", 'City of Haze', '13th Street', 'Sandy Grave', 'Forgotten City', 'Nation of Fools', 'Burnt Paradise',
     'Forest of Doom', 'Dark Academy', 'Nest of Evil']],
+  mapBits: 0x111794, mapTable: 'POR_MAP',   // the explored map, 2 bits a cell, numbered area by area (pormap.js)
   bosses: { at: 0x1119DC, size: 4, list: [[1, 'Dullahan'], [2, 'Behemoth'], [3, 'Dragon Zombie'], [4, 'Keremet'], [5, 'Legion'], [6, 'Dagon'],
     [7, 'Astarte'], [8, 'Werewolf'], [9, 'The Creature'], [10, 'Mummy Man'], [11, 'Medusa'], [12, "Whip's Memory"], [13, 'Stella'],
     [14, 'Stella & Loretta'], [15, 'Brauner'], [16, 'Death']] },
@@ -84,7 +85,7 @@ CV.GAMES[6] = {
     [6, 'Goliath'], [7, 'Gravedorcus'], [8, 'Albus'], [9, 'Barlowe'], [10, 'Wallman'], [11, 'Blackmore'], [12, 'Eligor'], [13, 'Death'], [15, 'Dracula']] },
   glyphs: { at: 0x1003E9, groups: N.ooe.glyphs },
   // the Enemies guide (pause menu, Guides): bit n of 02100344 is entry n + 1, 121 entries in the guide's order
-  mapBits: 0x100144,   // the explored map, 2 bits a cell, numbered area by area (ooemap.js)
+  mapBits: 0x100144, mapTable: 'OOE_MAP',   // the explored map, 2 bits a cell, numbered area by area (ooemap.js)
   enemies: { at: 0x100344, list: [
     'Bat', 'Zombie', 'Skeleton', 'Ghost', 'Banshee', 'Bone Scimitar', 'Sea Stinger', 'Nominon', 'Axe Knight', 'Une',
     'Merman', 'Necromancer', 'Bone Archer', 'Spear Guard', 'Invisible Man', 'Gelso', 'Needles', 'Demon', 'Fishhead',

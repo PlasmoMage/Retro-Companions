@@ -1,0 +1,26 @@
+/* Zelda Checklists: the QUESTS page in the Adventurer's Slate layout (as packs/zelda's QUESTS): sections as buttons
+   down the left, the picked section's ticks as checkbox rows. Colours from the page's theme (assets/themes.css), with
+   the Adventurer's Slate's own --glow and --rule where it has them. Class names start with zc. No pictures. */
+.zcr{float:right;color:var(--dim);font-weight:400}
+h3 em{font:italic 400 13px Lora,Georgia,serif;letter-spacing:.02em;text-transform:none;color:var(--accent);margin-left:4px}
+h3 em::before{content:"— "}
+.zcqs{display:grid;gap:8px}
+@media (min-width:560px){.zcqs{grid-template-columns:minmax(150px,.85fr) 1.7fr;align-items:start}}
+.zccats{display:grid;gap:5px;align-content:start}
+@media (max-width:559px){.zccats{grid-template-columns:1fr 1fr}}
+button.zccat{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:6px 8px;text-align:left;background:var(--panel);border:1px solid var(--line);
+  border-radius:8px;color:var(--fg);font:600 13px/1.2 Lora,Georgia,serif;letter-spacing:0;box-shadow:none}
+.zccat span{flex:1;min-width:0}.zccat small{color:var(--dim);font:12px Roboto,sans-serif;white-space:nowrap}
+.zccat::after{content:"\203A";color:var(--dim);font-size:16px}
+button.zccat.sel{border-color:var(--glow,var(--accent));box-shadow:inset 0 0 0 1px var(--glow,var(--accent)),0 0 10px var(--glow-a,transparent)}
+.zcf{display:inline-block;flex:none;width:.85em;height:1em;background:var(--gold,var(--accent));clip-path:polygon(0 0,100% 0,78% 30%,100% 60%,16% 60%,16% 100%,0 100%)}
+.zcqt{display:flex;align-items:center;gap:8px;font:700 18px Lora,Georgia,serif;color:var(--head)}
+.zcqsub{font:italic 13px Lora,Georgia,serif;color:var(--dim);margin:2px 0 4px;padding-bottom:6px;border-bottom:1px solid var(--rule,var(--line))}
+.zcsub{font:700 11px var(--hfont);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:10px 0 4px}
+.zcsteps.two{columns:2;column-gap:14px}
+.zcsteps button{position:relative;display:flex;gap:8px;align-items:flex-start;width:100%;min-height:34px;padding:6px 0;text-align:left;background:none;border:none;
+  border-bottom:1px solid var(--rule,var(--line));border-radius:0;box-shadow:none;color:var(--mute);font:400 13px Roboto,"Noto Sans",sans-serif;break-inside:avoid}
+.zcsteps button::before{content:"";flex:none;width:15px;height:15px;margin-top:1px;border:1.5px solid var(--mute);border-radius:3px;box-sizing:border-box}
+.zcsteps button.on{color:var(--fg);box-shadow:none;border-color:var(--rule,var(--line))}
+.zcsteps button.on::before{border-color:var(--glow,var(--accent))}
+.zcsteps button.on::after{content:"";position:absolute;left:5.5px;top:7px;width:4px;height:9px;border:solid var(--glow,var(--accent));border-width:0 2px 2px 0;transform:rotate(45deg)}

@@ -84,6 +84,7 @@ CV.GAMES[6] = {
     [6, 'Goliath'], [7, 'Gravedorcus'], [8, 'Albus'], [9, 'Barlowe'], [10, 'Wallman'], [11, 'Blackmore'], [12, 'Eligor'], [13, 'Death'], [15, 'Dracula']] },
   glyphs: { at: 0x1003E9, groups: N.ooe.glyphs },
   // the Enemies guide (pause menu, Guides): bit n of 02100344 is entry n + 1, 121 entries in the guide's order
+  mapBits: 0x100144,   // the explored map, 2 bits a cell, numbered area by area (ooemap.js)
   enemies: { at: 0x100344, list: [
     'Bat', 'Zombie', 'Skeleton', 'Ghost', 'Banshee', 'Bone Scimitar', 'Sea Stinger', 'Nominon', 'Axe Knight', 'Une',
     'Merman', 'Necromancer', 'Bone Archer', 'Spear Guard', 'Invisible Man', 'Gelso', 'Needles', 'Demon', 'Fishhead',

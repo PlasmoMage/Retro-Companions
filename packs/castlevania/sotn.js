@@ -78,6 +78,10 @@ CV.GAMES[17] = {
   stats: 0x97BA0, lv: 0x97BE8, exp: 0x97BEC, gold: 0x97BF0, rooms: 0x3C760,
   // the file screen's percentage is rooms seen / 942 (1890 rooms read 200.6%); area: see PLACES
   area: 0x974A0, places: PLACES, roomsFull: 942,
+  // the explored map: 2 bits a cell (bit 0: visited), 16 bytes (64 cells, leftmost in the high bits) a row from 06BA04;
+  // each castle's rows start at `row` there and are numbered from `y0` in the room position at 09791C (column) and
+  // 097920 (row); both castles span columns 2-61 and 47 rows, the inverted one stored upside down, as the game draws it
+  map: { at: 0x6BA04, x: 0x9791C, y: 0x97920, cols: [2, 61], rows: 47, castles: [['Castle', 28, 5], ['Inverted castle', 99, 12]] },
   equip: 0x97C00, slots: ['Right hand', 'Left hand', 'Head', 'Body', 'Cloak', 'Accessory', 'Accessory'], hand: HAND, wear: WEAR,
   relics: { at: 0x97964, list: RELICS, desc: RELIC_DESC },
   // what Alucard carries: one count byte per item, hand items (169) from 9798A, worn items (90) from 97A33; equipped

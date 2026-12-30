@@ -105,7 +105,8 @@ function start(m) {
   if (!Array.isArray(m.pages) || !m.pages.length) { fail('the pack has no pages'); return; }
   ready = m;
   var pages = m.pages.filter(function (p) { return /^[A-Za-z0-9_\-]{1,24}$/.test(p.id) && !pageIds[p.id] && (pageIds[p.id] = 1); })
-    .map(function (p) { return { id: 'pk-' + p.id, label: String(p.label).slice(0, 16), short: String(p.short || '').slice(0, 8), icon: String(p.icon || '').slice(0, 12) }; });   // icon: shell.js ICONS only
+    .map(function (p) { return { id: 'pk-' + p.id, label: String(p.label).slice(0, 16), short: String(p.short || '').slice(0, 8), icon: String(p.icon || '').slice(0, 12),
+      menu: p.menu === true, line: String(p.line || '').slice(0, 60) }; });   // icon: shell.js ICONS only; menu: opened from the gear menu
   window.PACK = {
     name: info.name,
     pages: pages,

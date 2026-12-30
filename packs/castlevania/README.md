@@ -8,7 +8,7 @@ Legends** (Game Boy), **Symphony of the Night and Chronicles** (PS1), **Harmony 
 of Sorrow** (GBA) and **Dawn of Sorrow, Portrait of Ruin and Order of Ecclesia** (DS).
 
 **In Castlevania Companion** with the [Castlevania Checklists](../cvcl/README.md) for the games no emulator here plays:
-[download Castlevania-Companion-0.3.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania-companion/Castlevania-Companion-0.3.apk)
+[download Castlevania-Companion-0.4.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/castlevania-companion/Castlevania-Companion-0.4.apk)
 (also in `downloads/castlevania-companion/`). Android 7.0 or newer, arm64. Test build: checked on a computer, not yet on
 a handheld.
 
@@ -34,6 +34,10 @@ to take its saves across, see [moving saves](../../downloads/README.md#moving-fr
   <img src="docs/screenshots/bloodlines.png" width="24%" alt="Castlevania: Bloodlines on the top screen, its STATUS page on the bottom">
   <img src="docs/screenshots/legends.png" width="24%" alt="Castlevania Legends on the top screen, its STATUS page on the bottom">
 </p>
+<p align="center">
+  <img src="docs/screenshots/order-of-ecclesia-map.png" width="32%" alt="Order of Ecclesia: the MAP drawer showing Dracula's Castle over the DS upper screen, the game's own map of the castle on the DS lower screen">
+  <img src="docs/screenshots/symphony-of-the-night-map.png" width="32%" alt="Symphony of the Night on the top screen, the MAP page drawing the explored inverted castle on the bottom">
+</p>
 
 The games on a two-screen handheld (top 1920x1080, bottom 1240x1080, as on a Retroid Pocket Duo). Each is a real
 frame from the app's emulator core, and the companion page is read from that same moment's memory, so both agree (HP,
@@ -43,7 +47,10 @@ over the DS upper screen. All are early in a new game, except these. The first S
 from a state where relics, hand items and gold were poked in through memory (twelve relics, potions, an orange, Bwaka
 knives, 2500 gold, level 14) to show the Armoury Cabinet filled in. The second (CASTLE, COVERAGE; pack 0.7) is from the
 user's own 200.6% memory card, in the inverted castle, and the Order of Ecclesia shot (pack 0.7) from the user's own
-cleared save (level 1, in the last area) with its BESTIARY page; neither was changed through memory. The Legends shot has hearts poked to 9 and two picked up, and Bloodlines (from a state
+cleared save (level 1, in the last area) with its BESTIARY page; neither was changed through memory. The MAP shots
+(pack 0.8) are from the same card and save: Order of Ecclesia on its pause map, so the drawer's Dracula's Castle can be
+set against the game's own map of it below, and Symphony of the Night in the inverted Black Marble Gallery, where the
+glowing cell is Alucard. The Legends shot has hearts poked to 9 and two picked up, and Bloodlines (from a state
 with 12 gems) is as played; nothing else was set through memory. The last row uses the Gothic Classic theme, Castlevania
 Companion's default. They are composed on a
 computer by `tests/dual_screenshot.py` (pages by `tests/page_preview.js`), not photographed on a device.
@@ -70,6 +77,20 @@ In Gothic Classic each game gets one of three looks; in Modern Slate the same pa
   and it lights up when the relics that open it are held. EXPLORE shows the forms you can take and the ways through;
   WAYPOINTS lists each with a hand-written note; COVERAGE shows the castle percentage the file screen shows (pack 0.7)
   and whether Alucard is in the inverted castle; EXPLORE names the area he is in.
+
+### MAP (pack 0.8)
+- **Symphony of the Night:** the CASTLE tab is now MAP, with four parts: Map, Explore, Waypoints and Coverage. Map draws
+  every room Alucard has explored, cell by cell, from the game's own map memory, with a glowing cell where he is now. It
+  fills in as he goes, as the pause map does. Two buttons switch between the castle and the inverted castle (drawn upside
+  down, as the game draws it); the one he is in is shown by itself, with the area's name and its rooms out of 942.
+- **Order of Ecclesia** (Fieldbook): a new MAP tab. Each of the 18 areas (Dracula's Castle, Ecclesia, Training Hall ...
+  Monastery) is drawn from the game's map memory: a room entered is filled in, a room only on the map is an outline, as
+  on the game's map pages. The area's count and percentage match its map page. ‹ › step through the areas; a list
+  below shows every area's percentage. The map follows Shanoa: the area where a room was last marked is shown, and that
+  room glows.
+- Only rooms the game has marked are drawn: the layouts are not in the pack (Order of Ecclesia's cell positions are, as
+  numbers measured from the game's map screen, so that its bits can be placed; nothing unexplored is drawn from them).
+- **HELP** has moved into the ⚙ menu (a button at its top), so the bar has room for MAP on the DS drawer.
 
 ## What works now
 - **Seventeen games, one pack.** NES games are recognised by the ROM's CRC, SNES games by the header, Genesis and PS1 games by
@@ -102,12 +123,14 @@ In Gothic Classic each game gets one of three looks; in Modern Slate the same pa
   (`tools/cvcompanion.keystore`); both keys are kept out of git.
 
 ## Not mapped yet
-- Symphony of the Night: the familiars' levels and the map itself (the explored cells are a 2-bit bitmap in memory, but
-  its row layout was not worked out; the page shows the percentage, not a drawn map). The area names come from the
+- Symphony of the Night: the familiars' levels. The area names come from the
   game's file screen for every value; walking from one area to another was seen only for the prologue, the castle
   entrance and the inverted Black Marble Gallery (see [RAM.md](RAM.md)). Three inverted areas are spelt "Reverce" on the
   game's file screen; the page writes "Reverse".
-- Order of Ecclesia: the drops recorded in the Enemies guide (its second column of marks).
+- Order of Ecclesia: the drops recorded in the Enemies guide (its second column of marks), and where Shanoa is on the
+  map (the MAP page marks the room last entered instead).
+- The live map for Aria of Sorrow, Dawn of Sorrow, Portrait of Ruin, Harmony of Dissonance and Circle of the Moon: each
+  needs a save with most of its map explored to work out where the cells are.
 - Simon's Quest: life. Dracula's Curse: the sub-stage. Super Castlevania IV: the shot multiplier. Bloodlines: the
   weapon's power level. Belmont's Revenge: life and the stage. Legends: life, lives, the soul weapon and the stage. The
   Castlevania Adventure: the score. Chronicles: the sub-weapon and Arrange Mode.

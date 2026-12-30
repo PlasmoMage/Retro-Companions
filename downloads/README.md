@@ -7,7 +7,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 |---|---|---|
 | Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
 | Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.16.apk](mega-man/Mega-Man-Companion-0.16.apk) |
-| Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.3.apk](castlevania-companion/Castlevania-Companion-0.3.apk) |
+| Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.4.apk](castlevania-companion/Castlevania-Companion-0.4.apk) |
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
 | Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.13.apk](final-fantasy-companion/Final-Fantasy-Companion-0.13.apk) |
 | Metroid Companion (NES, SNES, GB, GBA, DS, GameCube, Wii; ten games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.10.apk](metroid-companion/Metroid-Companion-0.10.apk) |
@@ -643,6 +643,33 @@ newer, arm64. Installs next to Zelda GBC Companion, which it replaces.
 
 SHA-256 of Zelda-Companion-0.1.apk: `46ffe0ad9ab5acbf2b9fd648dae814a1e9c3ad1462d1f76f12d801988a930d70`
 Signing certificate SHA-256: `9320b1f7e62af192c92f01fd64d35b5fb00beb6990c705a280d85b3a1b9ce455`
+
+## Castlevania Companion: version 0.4
+A live MAP for Symphony of the Night and Order of Ecclesia: the rooms you have explored, drawn from the game's own map
+memory as you play. Same signing key as before: installs over 0.3 and keeps your saves, states, settings and ticks.
+Android 7.0 or newer, arm64.
+
+- **Symphony of the Night:** the CASTLE tab is now MAP, opening on a drawn map of every room Alucard has explored, with
+  a glowing cell where he is. It fills in room by room, as the pause map does. Two buttons switch between the castle
+  and the inverted castle (upside down, as the game draws it); each shows its rooms out of 942. Explore, Waypoints and
+  Coverage are the other three parts of the tab, as before.
+- **Order of Ecclesia:** a new MAP tab in the Hunter's Fieldbook. Each of the 18 areas, from Dracula's Castle to the
+  Monastery, is drawn as its map page draws it: a room you entered filled in, a room only on the map as an outline. The
+  count and percentage per area match the game's map pages. ‹ › step through the areas, and a list shows every area's
+  percentage. The map follows you: the area where a room was last marked is shown, with that room glowing.
+- **HELP** has moved into the ⚙ menu (a button at the top), so MAP fits on the bar, also in the narrow DS drawer.
+- **Not yet:** where Shanoa is on the map (the page marks the room last entered instead), and maps for the other
+  games. Aria of Sorrow, Dawn of Sorrow, Portrait of Ruin, Harmony of Dissonance and Circle of the Moon each need a save
+  with most of the map explored to work out where the cells are.
+- Test build: checked on a computer with `tests/probe.c`. Symphony of the Night: the user's card; every map row
+  cleared, Alucard walked one room left and one room down, and the map cells and the position followed (26 dumps
+  checked); 942 and 948 cells in the two castles. Order of Ecclesia: the user's save; the map bits were set to twelve
+  patterns and all 18 of the game's map pages read cell by cell, giving each cell's place (1355 cells, all set in the
+  cleared save, and the game's 6.4% for 32 of 500 cells matched); walking into Dracula's chamber lit the cell the page
+  then marked. Every game's pages were drawn in both themes, at the PS1 width and in the 403 px DS drawer, with no
+  errors and nothing cut off. Not yet tried on a handheld.
+
+SHA-256 of Castlevania-Companion-0.4.apk: `7552522463ba90d4079dc5f7b8bcf8be2e12bccfaba526c2507bab7ad93f7e6d`
 
 ## Castlevania Companion: version 0.3
 What the user's own Symphony of the Night memory card and Order of Ecclesia ROM and save made possible: the map

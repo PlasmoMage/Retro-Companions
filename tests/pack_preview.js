@@ -129,7 +129,15 @@ function cleanPath(p) {
       await pg.screenshot({ path: path.join(out, t + '-tapped.png') });
     }
   }
-  console.log('pages', tabs.join(' '), '| title', JSON.stringify(await pg.$eval('#gname', e => e.textContent)));
+  await pg.click('nav [data-p="gear"]'); await pg.waitForTimeout(300);
+  const menuPages = await pg.$$eval('#packmenu [data-pm]', bs => bs.map(x => x.getAttribute('data-pm')));   // pages opened from the gear menu
+  for (const t of menuPages) {
+    await pg.click('nav [data-p="gear"]'); await pg.waitForTimeout(300);
+    await pg.click(`#packmenu [data-pm="${t}"]`); await pg.waitForTimeout(700);
+    await pg.screenshot({ path: path.join(out, t + '.png') });
+    for (const c of await cutOff('#p-' + t)) cut.push(t + ': ' + c);
+  }
+  console.log('pages', tabs.join(' '), menuPages.length ? '| in the gear menu: ' + menuPages.join(' ') : '', '| title', JSON.stringify(await pg.$eval('#gname', e => e.textContent)));
   if (hostile) {
     await pg.click('nav [data-p="pk-main"]'); await pg.waitForTimeout(400);
     await pg.click('[data-write]'); await pg.waitForTimeout(600);

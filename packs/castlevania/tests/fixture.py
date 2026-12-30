@@ -69,6 +69,11 @@ bits(m, 0x100388, (0x07, 0x2A, 0x2D, 0x32, 0x38, 0x3C, 0x40, 0x0D))
 # quests: 1 done, 4 ready to hand in, 2 taken (the villager page's blue, green and yellow marks)
 for i, v in enumerate((7, 7, 7, 6, 2, 7, 0, 2, 7, 5, 6, 0, 7)): m[0x1005F0 + (i >> 1)] |= v << ((i & 1) * 4)
 bits(m, 0x100344, tuple(range(0, 52)) + (55, 56, 60, 107, 108, 109, 110, 111, 112, 113, 114))  # Enemies guide
+# the explored map (2 bits a cell from 02100144; ooemap.js numbers the cells): Dracula's Castle's first 160 cells
+# visited and the next 20 on the map only, all of Ecclesia (520-532), half of Training Hall (536-563)
+def cell(n, v): m[0x100144 + (n >> 2)] |= v << ((n & 3) * 2)
+for n in list(range(0, 160)) + list(range(520, 533)) + list(range(536, 564)): cell(n, 3)
+for n in range(160, 180): cell(n, 1)
 save('ooe.ram', m)
 
 # Simon's Quest (NES)

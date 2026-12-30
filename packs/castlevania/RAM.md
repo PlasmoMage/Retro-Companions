@@ -40,8 +40,13 @@ The user's save: a cleared file in the last area, level 1, 7:58:39, every villag
 | 02100344 + n/8 | the Enemies guide (pause menu, Guides): bit n is entry n + 1, 121 entries | bits 0 and 9 cleared: entries 001 (Bat) and 010 (Une) read ??? and the guide's rate fell from 100% to 98.34% (119/121) |
 | 021005F0 | quests, a nibble each, low nibble first: bit 0 done, bit 2 ready to hand in, bit 1 taken | the Villagers page lists each villager's quests: Abram's four poked to 2, 4, 6, 0 showed a yellow mark, a green mark, a green mark and ???; 1 and 3 (and the save's 5 and 7) show the blue mark of a finished quest, and the game turned a poked 1 into 3. The save reads 35 of 36 done, as the pages show |
 
+| 02100144 + n/4 | the explored map (pack 0.8): 2 bits a cell, cell n in bits 2·(n mod 4); the low bit puts the room on the map (an outline), both bits fill it in; the area's percentage counts a cell with either bit | cleared: every map page empty at 0.0%; set: 100.0%; cells 0-31 set: Dracula's Castle showed its top rows at 6.4% (32 of 500); cleared and Shanoa walked into Dracula's chamber: cell 1 lit (bits 2 and 3) |
+| (ooemap.js) | which cell number is where: each area's cells are numbered in reading order on its map page, from a first number per area (Dracula's Castle 0, Ecclesia 520 ... Monastery 1384; 1355 cells in 18 areas) | the bits were set to twelve binary patterns (bit k of each cell's number, and the opposite) and every map page read on the lower screen, 4 x 4 pixels a cell: each cell's number came out of which patterns lit it. In all 18 areas the numbers run in reading order without a gap; every cell is set in the cleared save |
+
 The quest states the 0.6 page used (7 done, 3 ready, 1 taken) were wrong; pack 0.7 uses the bits above. The Enemies
-names are written by hand from the game's guide screens.
+names are written by hand from the game's guide screens. The area names in ooemap.js are typed from the titles of the
+map pages. Not found: where Shanoa is on the map (a single walk next to Dracula's chamber gave no byte that follows the
+cell), so the MAP page marks the room last entered instead: the cell whose bits were last seen to light up.
 
 ## Order of Ecclesia and melonDS's made-up firmware
 
@@ -197,13 +202,12 @@ Dracula's at 76ED6 and then 77282 were found on the way, and poked to get throug
 | 9798A + n | how many of hand item n are carried (n 0-168, the same IDs as the right hand; pack 0.6) | Potion (159) poked to 7: the Equip menu's hand list showed Potion 7; Orange (29) poked to 3: page 3 of the list showed it ×3 |
 | 97A33 + n | how many of armour piece n are carried (n 0-89, the head/body/cloak/accessory IDs) | Cloth tunic poked to 2: the body list showed 2; taking off the Alucard mail made its count 1, so pieces being worn are not counted |
 | 97A8D, 97B36 | the order the menu lists hand items (169 bytes) and armour (90 bytes) in | changes when an item is picked up; not read by the page |
+| 6BA04 + 16·r + c/4 | the explored map (pack 0.8): 2 bits a cell, the leftmost of a byte's four cells in its high bits; bit 0 is set when a room is entered. Rows of 64 cells; the castle's 47 rows start at row 28 and the inverted castle's at row 99, both in columns 2-61, the inverted one stored upside down as the game draws it | the user's 200.6% card: 942 cells in the castle's block and 948 in the inverted one (the ROOMS count is 1891); every map row cleared and Alucard walked on: the cell he stood in lit (column 32, row 36), then the one to its left, then the one below. In early dumps 1, 2, 4 and 5 rooms seen lit 1, 2, 4 and 5 cells along the castle entrance. Cells read 1 or 3; the page draws both as explored |
+| 9791C / 97920 | the map cell Alucard is in: column, then row in the block's own numbering (castle rows 5-51, inverted rows 12-58; pack 0.8) | in every dump from the prologue's end to the inverted castle (26 of them) the cell at that column and row was lit; moving one room left and one down changed them by one |
 
 The "empty" entries (hand 0; armour 0, 26, 48, 57) always read 1, and the page skips them.
 
 Looked at but not mapped:
-- The map itself. Walking right fills 2-bit cells around 6BDF4/6BDF5 (the higher bits are the room further left), in a
-  block roughly 6BB00 to 6C35F, but where a row starts and how long it is were not worked out, so the page shows the
-  percentage and not a drawn map.
-- 97920 (also 730BC) read 3 in the prologue, 44 in the forest, 40 at the castle entrance and 36 in the inverted Black
-  Marble Gallery: not the area (974A0 is).
+- What a cell's second bit (value 3) means: the castle has 553 cells at 3 and 389 at 1 on the 200% card, the inverted
+  castle only 1s. The page draws both alike.
 - The familiars' levels.

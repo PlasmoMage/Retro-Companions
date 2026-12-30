@@ -4,7 +4,7 @@
 // the Armoury Cabinet (Symphony of the Night, Harmony of Dissonance, Circle of the Moon and the classic games: LOADOUT,
 // RELICS and SUPPLIES drawers), the Hunter's Fieldbook (Order of Ecclesia, Dawn and Aria of Sorrow, Portrait of Ruin:
 // HUNTER, GLYPHS / SOULS / SKILLS, BESTIARY and QUESTS ribbons) and Symphony of the Night's Castle Cross-section
-// (CASTLE: explore, waypoints, coverage). Every picture is drawn with CSS shapes here and in style.css: no game art.
+// (MAP: the explored map, explore, waypoints, coverage); Order of Ecclesia's Fieldbook has a MAP too. Every picture is drawn with CSS shapes here and in style.css: no game art.
 // Addresses and lists are in data.js (CV) and names.js (CVDATA). The shell (assets/shell.js) does the rest; see docs/TEMPLATE.md.
 'use strict';
 var S = window.SHELL, esc = S.esc, mem = S.mem;
@@ -222,7 +222,7 @@ function helpHtml() {
 }
 
 // ================================================================ the three layouts
-var lay = 'cabinet', xsTab = 'explore';
+var lay = 'cabinet', xsTab = 'map';
 function layoutOf(g) { return g.kind === 'ooe' || g.kind === 'dos' || g.kind === 'aos' || g.kind === 'por' ? 'fieldbook' : 'cabinet'; }
 
 // the vitals strip above the cabinet and the book: level, HP, MP, hearts, gold
@@ -424,8 +424,9 @@ function castleDrawing() {
   }).join('') + '<div class="xs-ground"></div></div>';
 }
 function castlePage() {
-  var L = live, tabs = [['explore', 'Explore'], ['way', 'Waypoints'], ['cover', 'Coverage']], b = '';
+  var L = live, tabs = [['map', 'Map'], ['explore', 'Explore'], ['way', 'Waypoints'], ['cover', 'Coverage']], b = '';
   b += '<div class="xs-tabs">' + tabs.map(function (t) { return '<button data-xs="' + t[0] + '" class="' + (xsTab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>';
+  if (xsTab === 'map') return vitals() + '<div class="xs">' + b + sotnMap() + '</div>';
   b += castleDrawing();
   var has = function (r) { return L.rel[r] > 0; };
   if (xsTab === 'explore') {
@@ -455,6 +456,91 @@ function castlePage() {
   return vitals() + '<div class="xs">' + b + '</div>';
 }
 
+// ---------------------------------------------------------------- MAP: the rooms explored, from the game's own map memory
+// Only cells the game has marked are drawn (the layout itself stays in the game). A grid of <i> cells placed by CSS grid.
+var mapCastle = -1, oeArea = -1, oeHere = -1, oePrev = null;
+function mapGrid(w, h, cells, cls) {   // cells: [column, row, class], 1-based
+  return '<div class="cvmap' + (cls ? ' ' + cls : '') + '" style="aspect-ratio:' + w + '/' + h + ';max-width:' + (w * 16) + 'px;grid-template-columns:repeat(' + w +
+    ',1fr);grid-template-rows:repeat(' + h + ',1fr)">' + cells.map(function (c) {
+      return '<i class="' + c[2] + '" style="grid-area:' + c[1] + '/' + c[0] + '"></i>';
+    }).join('') + '</div>';
+}
+function sotnCastle(k) {   // the visited cells of castle k, as [x, y]
+  var M = G.map, c = M.castles[k], b = bytes(M.at + c[1] * 16, M.rows * 16), out = [];
+  for (var r = 0; r < M.rows; r++) for (var x = M.cols[0]; x <= M.cols[1]; x++) {
+    if ((b[r * 16 + (x >> 2)] >> (2 * (3 - (x & 3)))) & 1) out.push([x, c[2] + r]);
+  }
+  return out;
+}
+function sotnMap() {
+  var M = G.map, L = live, now = L.inverted ? 1 : 0, k = mapCastle < 0 ? now : mapCastle, c = M.castles[k];
+  var seen = [sotnCastle(0), sotnCastle(1)], px = u8(M.x), py = u8(M.y), w = M.cols[1] - M.cols[0] + 1;
+  var cells = seen[k].map(function (p) { return [p[0] - M.cols[0] + 1, p[1] - c[2] + 1, 'v']; });
+  var here = k === now && px >= M.cols[0] && px <= M.cols[1] && py >= c[2] && py < c[2] + M.rows;
+  if (here) cells.push([px - M.cols[0] + 1, py - c[2] + 1, 'here']);
+  var b = '<div class="map-pick">' + M.castles.map(function (cs, i) {
+    return '<button data-mc="' + i + '" class="' + (i === k ? 'on' : '') + '">' + esc(cs[0]) + '<small>' + seen[i].length + ' rooms</small></button>';
+  }).join('') + '</div>';
+  b += mapGrid(w, M.rows, cells, 'map-sotn');
+  b += '<div class="map-key"><span><i class="v"></i>explored</span>' + (here ? '<span><i class="here"></i>you are here</span>' : '') + '</div>';
+  b += '<div class="dim">' + (k === now ? (L.place ? esc(L.place) + ' · ' : '') : 'You are in the ' + (now ? 'inverted castle' : 'castle') + ' · ') +
+    seen[k].length + ' rooms of 942 here (' + (Math.floor(seen[k].length * 1000 / 942) / 10).toFixed(1) + '%). The map fills in as you explore, as the pause map does.</div>';
+  return b;
+}
+// Order of Ecclesia: each area's cells in reading order (ooemap.js); 2 bits a cell from 02100144
+function oeAreas() {
+  if (!CV.OOE_MAP._cells) CV.OOE_MAP._cells = CV.OOE_MAP.map(function (a) {
+    var out = [];
+    a[2].split(' ').forEach(function (row) {
+      var p = row.split(':'), r = +p[0];
+      p[1].split(',').forEach(function (run) { var q = run.split('-'), s = +q[0], e = q.length > 1 ? +q[1] : s; for (var x = s; x <= e; x++) out.push([x, r]); });
+    });
+    return out;
+  });
+  return CV.OOE_MAP._cells;
+}
+function oeBits() { var A = CV.OOE_MAP, last = A[A.length - 1]; return bytes(G.mapBits, (last[1] + oeAreas()[A.length - 1].length) * 2 + 7 >> 3); }
+function oeOn(b, n) { return (b[n >> 2] >> ((n & 3) * 2)) & 3; }
+// watch the bits: a cell that lights up is where Shanoa has just gone, and its area becomes the one shown
+function oeWatch() {
+  var b = oeBits(), A = CV.OOE_MAP, cells = oeAreas();
+  if (oePrev && oePrev.length === b.length) {
+    var lit = [];
+    for (var i = 0; i < b.length; i++) if (b[i] & ~oePrev[i]) {
+      for (var j = 0; j < 4; j++) { var n = i * 4 + j; if (oeOn(b, n) && !oeOn(oePrev, n)) lit.push(n); }
+    }
+    if (lit.length && lit.length <= 8) {   // more at once is a file being loaded, not a room entered
+      var n = lit[lit.length - 1];
+      for (var a = 0; a < A.length; a++) if (n >= A[a][1] && n < A[a][1] + cells[a].length) { oeArea = a; oeHere = n; S.store('cvOoeArea', String(a)); }
+    }
+  }
+  oePrev = new Uint8Array(b);
+}
+function oeMap() {
+  var A = CV.OOE_MAP, cells = oeAreas(), b = oeBits(), total = 0, all = 0;
+  if (oeArea < 0) oeArea = +(S.store('cvOoeArea') || 0) || 0;
+  var counts = A.map(function (a, i) { var n = 0; cells[i].forEach(function (c, j) { if (oeOn(b, a[1] + j)) n++; }); total += n; all += cells[i].length; return n; });
+  var k = oeArea, area = A[k], cs = cells[k];
+  var x0 = 99, x1 = 0, y0 = 99, y1 = 0;
+  cs.forEach(function (c) { x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); y0 = Math.min(y0, c[1]); y1 = Math.max(y1, c[1]); });
+  var lit = [];
+  cs.forEach(function (c, j) {   // both bits: a room visited (filled in); the low bit alone: on the map, drawn as an outline
+    var v = oeOn(b, area[1] + j);
+    if (v) lit.push([c[0] - x0 + 1, c[1] - y0 + 1, (v === 1 ? 'v seen' : 'v') + (area[1] + j === oeHere ? ' here' : '')]);
+  });
+  var pct = function (n, d) { return (Math.floor(n * 1000 / d) / 10).toFixed(1) + '%'; };
+  var n = A.length, step = '<span class="map-step"><button data-oa="' + ((k + n - 1) % n) + '">‹</button><button data-oa="' + ((k + 1) % n) + '">›</button></span>';
+  var h = '<div class="fbl"><div class="fbl-tab">' + esc(area[0]) + '<span>' + counts[k] + ' / ' + cs.length + ' · ' + pct(counts[k], cs.length) + '</span>' + step + '</div>' +
+    mapGrid(x1 - x0 + 1, y1 - y0 + 1, lit, 'map-oe') +
+    '<div class="map-key"><span><i class="v"></i>explored</span><span><i class="v seen"></i>on the map, not yet entered</span>' + (oeHere >= area[1] && oeHere < area[1] + cs.length ? '<span><i class="v here"></i>last room entered</span>' : '') + '</div></div>';
+  h += '<div class="fbl"><div class="fbl-tab">Areas<span>' + total + ' / ' + all + ' cells · ' + pct(total, all) + '</span></div><div class="map-areas">' +
+    A.map(function (a, i) {
+      return '<button data-oa="' + i + '" class="' + (i === k ? 'on' : '') + (counts[i] === cells[i].length ? ' full' : '') + '"><b>' + esc(a[0]) + '</b><span>' +
+        (counts[i] ? pct(counts[i], cells[i].length) : '—') + '</span>' + meter(counts[i], cells[i].length) + '</button>';
+    }).join('') + '</div><div class="dim">The map follows you: the area where a room was last marked is shown. Tap an area to look at it.</div></div>';
+  return book('Map', 'the explored rooms', h);
+}
+
 // ---------------------------------------------------------------- pages
 function page(p) {
   if (!G) return '';
@@ -464,27 +550,30 @@ function page(p) {
   if (k === 'sotn') return p === 'status' ? sotnLoadout() : p === 'collect' ? sotnRelicsDrawer() : p === 'extras' ? sotnSupplies() : p === 'castle' ? castlePage() : '';
   if (k === 'classic') return p === 'status' ? classicLoadout() : p === 'collect' ? classicRelics() : p === 'extras' ? classicSupplies() : '';
   if (lay === 'cabinet') return p === 'status' ? gbaLoadout() : p === 'collect' ? gbaRelics() : p === 'extras' ? gbaSupplies() : '';
-  return p === 'status' ? hunterPage() : p === 'collect' ? collectBook() : p === 'castle' ? bestiaryBook() : p === 'extras' ? requestsBook() : '';
+  return p === 'status' ? hunterPage() : p === 'collect' ? collectBook() : p === 'castle' ? bestiaryBook() : p === 'extras' ? requestsBook() :
+    p === 'atlas' && G.mapBits ? oeMap() : '';
 }
 function tabsFor(g) {
   if (layoutOf(g) === 'fieldbook') return { status: { label: 'HUNTER', short: 'HUNT' }, collect: { label: COLL_WORD[g.kind].toUpperCase(), short: COLL_WORD[g.kind].slice(0, 4).toUpperCase() },
-    castle: { label: 'BESTIARY', short: 'BEAST' }, extras: g.kind === 'ooe' || g.kind === 'por' ? { label: 'QUESTS', short: 'QUEST' } : { label: 'MISSING', short: 'MISS' } };
+    castle: { label: 'BESTIARY', short: 'BEAST' }, atlas: g.mapBits ? { label: 'MAP', short: 'MAP' } : '',
+    extras: g.kind === 'ooe' || g.kind === 'por' ? { label: 'QUESTS', short: 'QUEST' } : { label: 'MISSING', short: 'MISS' } };
   return { status: { label: 'LOADOUT', short: 'LOAD' }, collect: { label: 'RELICS', short: 'REL' }, extras: { label: 'SUPPLIES', short: 'SUPP' },
-    castle: g.kind === 'sotn' ? { label: 'CASTLE', short: 'MAP' } : '' };
+    castle: g.kind === 'sotn' ? { label: 'MAP', short: 'MAP' } : '', atlas: '' };
 }
 
 window.PACK = {
   name: 'Castlevania Companion',
   pages: [{ id: 'status', label: 'STATUS', short: 'STAT', icon: 'status' }, { id: 'collect', label: 'COLLECT', short: 'ITEMS', icon: 'items' },
-          { id: 'castle', label: 'CASTLE', short: 'MAP', icon: 'map' }, { id: 'extras', label: 'EXTRAS', short: 'MORE', icon: 'guide' },
-          { id: 'help', label: 'HELP', icon: 'help' }],
+          { id: 'castle', label: 'CASTLE', short: 'MAP', icon: 'map' }, { id: 'atlas', label: 'MAP', icon: 'map' },
+          { id: 'extras', label: 'EXTRAS', short: 'MORE', icon: 'guide' },
+          { id: 'help', label: 'HELP', icon: 'help', menu: true, line: 'What each page reads, game by game' }],
   cover: {
     norom: 'Choose your Castlevania ROM to begin: Castlevania, Simon\'s Quest or Dracula\'s Curse (NES), Super Castlevania IV or Dracula X (SNES), Bloodlines (Genesis), The Adventure, Belmont\'s Revenge or Legends (Game Boy), Chronicles or Symphony of the Night (PS1), Harmony of Dissonance, Circle of the Moon or Aria of Sorrow (GBA), or Dawn of Sorrow, Portrait of Ruin or Order of Ecclesia (DS). USA releases.',
     badrom: 'That file is not one of the Castlevania games this app knows (USA releases).'
   },
   disclaimer: 'Fan-made and not affiliated with Konami, Nintendo, Sega or Sony. No game files are included: you use your own.',
   setGame: function (g) {
-    G = CV.GAMES[g] || null; live = null; xsTab = 'explore';
+    G = CV.GAMES[g] || null; live = null; xsTab = 'map'; mapCastle = -1; oeArea = -1; oeHere = -1; oePrev = null;
     if (!G) return null;
     lay = layoutOf(G);
     return { title: G.title, short: G.short, tabs: tabsFor(G), mood: lay };
@@ -492,6 +581,7 @@ window.PACK = {
   update: function () {
     live = readLive();
     if (!live || !live.started) return '';
+    if (G.mapBits) oeWatch();
     if (G.kind === 'sotn') return (live.place ? live.place + ' · ' : '') + live.pct.toFixed(1) + '%';
     if (G.kind === 'classic') return G.stage ? stageName(live.stage) : G.clock ? (live.night ? 'Night' : 'Day') : '';
     return G.area && G.area[1][live.area] ? G.area[1][live.area] : '';
@@ -500,6 +590,10 @@ window.PACK = {
   click: function (p, e) {
     var b = e.target.closest('[data-xs]');
     if (b) { xsTab = b.getAttribute('data-xs'); return true; }
+    b = e.target.closest('[data-mc]');
+    if (b) { var k = +b.getAttribute('data-mc'); mapCastle = k === (live && live.inverted ? 1 : 0) ? -1 : k; return true; }  // the castle you are in follows you
+    b = e.target.closest('[data-oa]');
+    if (b) { oeArea = +b.getAttribute('data-oa'); S.store('cvOoeArea', String(oeArea)); return true; }
     return false;
   }
 };

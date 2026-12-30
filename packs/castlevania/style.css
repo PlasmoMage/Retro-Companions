@@ -136,3 +136,27 @@
 .fb-plain .wrow em{font-style:italic;font-size:12px;color:var(--accent);white-space:nowrap}.fb-plain .wrow.off em{color:var(--mute)}
 /* six tabs on a narrow pane (the DS drawer is about 400 px): smaller labels so all fit */
 @media (max-width:470px){nav{gap:3px}nav button{min-width:0;font-size:11px;letter-spacing:0;padding:3px 2px}}
+/* ---------------------------------------------------------------- MAP: explored cells on a faint grid, original drawing */
+.cvmap{display:grid;width:100%;margin:6px auto 6px;gap:1px;padding:3px;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--r);
+  background-color:var(--panel);background-image:linear-gradient(rgba(127,127,127,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(127,127,127,.14) 1px,transparent 1px);background-size:16px 16px}
+.cvmap i{display:block;min-width:0;min-height:0;background:var(--accent);border-radius:1px}
+.cvmap i.seen,.map-key i.seen{background:transparent;box-shadow:inset 0 0 0 1px var(--accent)}
+.cvmap i.here{background:var(--on);box-shadow:0 0 0 2px var(--on),0 0 8px var(--on);z-index:1;animation:cvhere 1.2s ease-in-out infinite alternate}
+@keyframes cvhere{from{opacity:1}to{opacity:.45}}
+.map-key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin:0 0 6px}
+.map-key span{display:inline-flex;align-items:center;gap:5px}.map-key i{display:inline-block;width:10px;height:10px;border-radius:1px;background:var(--accent)}
+.map-key i.here{background:var(--on)}
+.map-pick{display:flex;gap:6px;margin:0 0 4px}
+.map-pick button{flex:1;display:flex;flex-direction:column;align-items:center;padding:5px 4px;font-family:var(--hfont);font-size:13px}
+.map-pick small{font-family:var(--font,inherit);font-size:11px;opacity:.85}
+.map-areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:4px 0 6px}
+.map-areas button{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 6px;padding:5px 7px;text-align:left;font-size:12px}
+.map-areas button b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.map-areas button .meter{grid-column:1/3;height:4px;margin:0}
+.map-areas button.on{outline:2px solid var(--on);outline-offset:-1px}
+/* in the Castle Cross-section panel: the blueprint's own colours */
+.xs .cvmap{border-color:#46628f;background-color:#0a1322;background-image:linear-gradient(rgba(93,123,171,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(93,123,171,.18) 1px,transparent 1px)}
+.xs .cvmap i{background:#9fb6da}.xs .cvmap i.here{background:#f0d58a;box-shadow:0 0 0 2px #f0d58a,0 0 8px #f0b84a}
+.xs .map-key{color:#bccbe2}.xs .map-key i{background:#9fb6da}.xs .map-key i.here{background:#f0d58a}
+.xs .map-pick button{background:#14223a;color:#e8eef8;border:1px solid #46628f;border-radius:var(--r)}
+.xs .map-pick button.on{background:#5a0a0e;color:#f0d58a;border-color:#c9a85a}
+.map-step{margin-left:auto;display:inline-flex;gap:4px}.map-step button{min-width:30px;padding:0 6px;font-size:16px;line-height:22px}

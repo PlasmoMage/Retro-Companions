@@ -145,7 +145,8 @@ var onMsg = function (ev) {
       loadTicks();
       var title = P.setGame ? P.setGame(gameId) : null;
       post({ t: 'ready', name: String(P.name || ''), disclaimer: String(P.disclaimer || ''),
-        pages: P.pages.slice(0, 8).map(function (p) { return { id: String(p.id), label: String(p.label || p.id), short: p.short ? String(p.short) : '', icon: p.icon ? String(p.icon) : '' }; }),
+        pages: P.pages.slice(0, 8).map(function (p) { return { id: String(p.id), label: String(p.label || p.id), short: p.short ? String(p.short) : '', icon: p.icon ? String(p.icon) : '',
+          menu: p.menu === true, line: p.line ? String(p.line) : '' }; }),
         title: title ? { title: String(title.title || ''), short: String(title.short || ''), tabs: tabsOf(title.tabs), rail: title.rail === true,
           mood: typeof title.mood === 'string' && /^[a-z]{1,16}$/.test(title.mood) ? title.mood : '' } : null });
     } else if (!P) {

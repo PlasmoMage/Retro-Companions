@@ -180,6 +180,16 @@ Dracula's at 76ED6 and then 77282 were found on the way, and poked to get throug
 | 3C760 | rooms seen (the menu's ROOMS) | walking from room to room: 1 → 2 → 3, the menu showed 3 |
 | 97C00 ... 97C18 | equipment: right hand, left hand, head, body, cloak, two accessories (32-bit IDs) | every ID poked in and its name read off the Equip screen: hands 0-168, the rest 0-89 |
 | 97964 + n | relic n owned (1 or 3: owned, 3 is turned on) | each byte poked: the Relics screen showed that relic; 23 and 24 never show |
+| 9798A + n | how many of hand item n are carried (n 0-168, the same IDs as the right hand; pack 0.6) | Potion (159) poked to 7: the Equip menu's hand list showed Potion 7; Orange (29) poked to 3: page 3 of the list showed it ×3 |
+| 97A33 + n | how many of armour piece n are carried (n 0-89, the head/body/cloak/accessory IDs) | Cloth tunic poked to 2: the body list showed 2; taking off the Alucard mail made its count 1, so pieces being worn are not counted |
+| 97A8D, 97B36 | the order the menu lists hand items (169 bytes) and armour (90 bytes) in | changes when an item is picked up; not read by the page |
 
-Not mapped: the map percentage (the page shows the rooms count it is made from), the inverted castle (the probe did not
-get that far), the familiars' levels.
+The "empty" entries (hand 0; armour 0, 26, 48, 57) always read 1, and the page skips them.
+
+Looked at for pack 0.6 but not mapped:
+- The map. Walking right fills 2-bit cells around 6BDF4/6BDF5 (the higher bits are the room further left), in a block
+  roughly 6BB00 to 6C35F, but where a row starts and how long it is were not worked out, so the page shows the rooms
+  count (3C760) and not a map or a percentage.
+- The current area. 97920 (also 730BC) read 3 in the prologue, 44 in the forest and 40 at the castle entrance; poking it
+  moves nowhere, and only three values were seen, so the page does not name the area.
+- The inverted castle (the probe did not get that far) and the familiars' levels.

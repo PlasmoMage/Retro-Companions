@@ -1,6 +1,10 @@
 (function () {
 // The Castlevania pack (the classic games in classic.js; Symphony of the Night in sotn.js; Harmony of Dissonance, Circle of the Moon, Aria of Sorrow for the GBA; Dawn of Sorrow, Portrait of
-// Ruin, Order of Ecclesia for the DS; USA releases): the STATUS, COLLECT, EXTRAS and HELP pages. GPL-3.0-or-later.
+// Ruin, Order of Ecclesia for the DS; USA releases). GPL-3.0-or-later. Three layouts, after the user's concept images:
+// the Armoury Cabinet (Symphony of the Night, Harmony of Dissonance, Circle of the Moon and the classic games: LOADOUT,
+// RELICS and SUPPLIES drawers), the Hunter's Fieldbook (Order of Ecclesia, Dawn and Aria of Sorrow, Portrait of Ruin:
+// HUNTER, GLYPHS / SOULS / SKILLS, BESTIARY and QUESTS ribbons) and Symphony of the Night's Castle Cross-section
+// (CASTLE: explore, waypoints, coverage). Every picture is drawn with CSS shapes here and in style.css: no game art.
 // Addresses and lists are in data.js (CV) and names.js (CVDATA). The shell (assets/shell.js) does the rest; see docs/TEMPLATE.md.
 'use strict';
 var S = window.SHELL, esc = S.esc, mem = S.mem;
@@ -77,38 +81,6 @@ function collections() {
     out.push(['Attribute cards', G.cards.attribute.map(function (n, i) { return [n, c[i] > 0]; })]);
   }
   return out;
-}
-
-// ---------------------------------------------------------------- STATUS
-function statusHtml() {
-  var L = live, h = '';
-  if (!L || !L.started) return wait();
-  h += '<div class="card"><div class="top"><b>' + esc(G.hero) + (L.lv !== undefined ? ' · Lv ' + L.lv : '') + '</b><span>' +
-    (L.time !== undefined ? esc(clock(L.time)) : '') + '</span></div></div>';
-  h += bar('HP', L.hp, L.hpMax) + bar('MP', L.mp, L.mpMax);
-  if (L.hearts !== undefined) h += bar('Hearts', L.hearts, L.heartsMax);
-  var p = [];
-  if (L.exp !== undefined) p.push(['EXP ' + L.exp, true]);
-  if (L.gold !== undefined) p.push(['Gold ' + L.gold, true]);
-  if (p.length) h += pills(p);
-  if (G.kind === 'dos') {
-    var eq = G.equip.map(u16), lab = ['Red', 'Blue', 'Yellow'], parts = [];
-    G.souls.groups.slice(0, 3).forEach(function (g, t) {
-      var first = g[1][0][0], hit = g[1].filter(function (x) { return x[0] === first + eq[t]; })[0];
-      var own = hit && nib(bytes(G.souls.at, 62), hit[0]) > 0;
-      parts.push([lab[t] + ': ' + (own ? hit[1] : '—'), own]);
-    });
-    h += '<h3>Souls worn</h3>' + pills(parts);
-  }
-  var bs = G.bosses.list.map(function (b, i) { return [b[1], L.bosses[i]]; });
-  h += section('Bosses beaten', bs);
-  return h;
-}
-
-// ---------------------------------------------------------------- COLLECT
-function collectHtml() {
-  if (!live || !live.started) return wait();
-  return collections().map(function (c) { return section(c[0], c[1]); }).join('');
 }
 
 // ---------------------------------------------------------------- EXTRAS
@@ -190,36 +162,6 @@ function stageName(v) {
   if (st.label) return st.label(v, live && live.stageAlso);
   return st.names[v] !== undefined ? st.prefix + st.names[v] : '';
 }
-function classicStatus() {
-  var L = live, h = '';
-  if (!L || !L.started) return wait();
-  var who = G.hero;
-  if (G.who && G.who[1][L.who]) who = G.who[1][L.who];
-  if (L.chars) who = G.chars[L.chars[L.slot]] || G.hero;
-  h += '<div class="card"><div class="top"><b>' + esc(who) + (L.level !== undefined ? ' · Lv ' + L.level : '') + '</b><span>' +
-    (G.stage ? esc(stageName(L.stage)) : '') + '</span></div></div>';
-  if (L.hp !== undefined) h += bar('Life', L.hp, L.hpMax);
-  var p = [];
-  if (L.hearts !== undefined) p.push(['♥ ' + L.hearts, true]);
-  if (L.lives !== undefined) p.push(['Lives ' + L.lives, true]);
-  if (L.time !== undefined) p.push(['Time ' + L.time, true]);
-  if (L.exp !== undefined) p.push(['EXP ' + L.exp, true]);
-  if (L.day !== undefined) p.push(['Day ' + (L.day + 1), true], [(L.night ? 'Night' : 'Day') + ' · ' + (L.hour >> 4) + (L.hour & 15) + ':' + (L.min >> 4) + (L.min & 15), true]);
-  h += pills(p);
-  var eq = [];
-  if (G.whip) eq.push(['Whip: ' + (G.whip[1][L.whip] || '—'), true]);
-  if (G.sub) eq.push(['Sub-weapon: ' + (G.sub[1][L.sub] || 'none'), !!G.sub[1][L.sub]]);
-  if (eq.length) h += '<h3>In hand</h3>' + pills(eq);
-  if (L.chars) {
-    var partner = L.chars[1] === 0xFF ? null : G.chars[L.chars[1]];
-    h += '<h3>Partner</h3>' + pills([[partner || 'Trevor walks alone', !!partner]]);
-  }
-  if (G.crystal) {
-    var cr = (u8(G.crystal[0]) >> 5) & 3;
-    h += '<h3>Crystal</h3>' + pills([[G.crystal[1][cr], cr > 0]]);
-  }
-  return h;
-}
 function classicOwned() {
   return G.owned.map(function (o) {
     var b = u8(o.at);
@@ -263,39 +205,10 @@ function readSotn() {
   L.eq = G.slots.map(function (s, i) { return i32(G.equip + i * 4); });
   var top = G.relics.list[G.relics.list.length - 1][0];
   L.rel = bytes(G.relics.at, top + 1);
+  L.hand = bytes(G.bag.hand, G.hand.length); L.wear = bytes(G.bag.wear, G.wear.length);
   L.started = L.st[1] > 0 && L.st[1] < 10000 && L.lv > 0 && L.lv < 100;
   return L;
 }
-function sotnRelics() { return G.relics.list.map(function (r) { return [r[1], live.rel[r[0]] > 0]; }); }
-function sotnStatus() {
-  var L = live, s = L.st, h = '';
-  if (!L.started) return wait();
-  h += '<div class="card"><div class="top"><b>Alucard · Lv ' + L.lv + '</b><span>Rooms ' + L.rooms + '</span></div></div>';
-  h += bar('HP', s[0], s[1]) + bar('MP', s[4], s[5]) + bar('Hearts', s[2], s[3]);
-  var nm = ['STR', 'CON', 'INT', 'LCK'];
-  h += pills(nm.map(function (n, i) { return [n + ' ' + s[6 + i] + (s[10 + i] ? (s[10 + i] > 0 ? ' +' : ' ') + s[10 + i] : ''), true]; }));
-  h += pills([['EXP ' + L.exp, true], ['Gold ' + L.gold, true]]);
-  h += '<h3>Equipment</h3><div class="list">' + G.slots.map(function (slot, i) {
-    var id = L.eq[i], list = i < 2 ? G.hand : G.wear, n = list[id];
-    if (n === undefined) n = 'Item ' + id;
-    return '<div class="wrow' + (n ? '' : ' off') + '"><span>' + esc(slot) + '</span><em>' + esc(n || (i < 2 ? 'Empty hand' : '—')) + '</em></div>';
-  }).join('') + '</div>';
-  var fam = G.familiars.filter(function (f) { return live.rel[f[0]] > 0; });
-  h += '<h3>Familiars</h3>' + pills(fam.length ? fam.map(function (f) { return [f[1], true]; }) : [['No card relic yet', false]]);
-  return h;
-}
-function sotnCollect() {
-  if (!live || !live.started) return wait();
-  return section('Relics', sotnRelics()) +
-    section('Familiars', G.familiars.map(function (f) { return [f[1], live.rel[f[0]] > 0]; })) +
-    '<div class="dim">Rooms seen: ' + live.rooms + ' (the ROOMS count of the menu).</div>';
-}
-function sotnExtras() {
-  if (!live || !live.started) return wait();
-  var miss = sotnRelics().filter(function (x) { return !x[1]; });
-  return '<h3>Relics still to find (' + miss.length + ')</h3>' + (miss.length ? pills(miss) : '<div class="dim">Every relic is yours.</div>');
-}
-
 // ---------------------------------------------------------------- HELP
 function helpHtml() {
   var h = '<h3>Tips</h3><ul>' + G.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
@@ -303,16 +216,265 @@ function helpHtml() {
   return h;
 }
 
+// ================================================================ the three layouts
+var lay = 'cabinet', xsTab = 'explore';
+function layoutOf(g) { return g.kind === 'ooe' || g.kind === 'dos' || g.kind === 'aos' || g.kind === 'por' ? 'fieldbook' : 'cabinet'; }
+
+// the vitals strip above the cabinet and the book: level, HP, MP, hearts, gold
+function gauge(label, cur, max, cls) {
+  return '<div class="cvg ' + (cls || '') + '"><span>' + esc(label) + '</span><b>' + cur + (max !== undefined ? '<small>/' + max + '</small>' : '') + '</b>' +
+    (max !== undefined ? meter(cur, max) : '') + '</div>';
+}
+function vitals() {
+  var L = live, v = [];
+  if (G.kind === 'sotn') {
+    var s = L.st;
+    v.push(gauge('LV', L.lv), gauge('HP', s[0], s[1], 'hp'), gauge('MP', s[4], s[5], 'mp'), gauge('♥', s[2], s[3], 'ht'), gauge('GOLD', L.gold));
+  } else if (G.kind === 'classic') {
+    if (L.level !== undefined) v.push(gauge('LV', L.level));
+    if (L.hp !== undefined) v.push(gauge('LIFE', L.hp, L.hpMax, 'hp'));
+    if (L.hearts !== undefined) v.push(gauge('♥', L.hearts));
+    if (L.lives !== undefined) v.push(gauge('REST', L.lives));
+    if (L.time !== undefined) v.push(gauge('TIME', L.time));
+    if (L.exp !== undefined) v.push(gauge('EXP', L.exp));
+  } else {
+    if (L.lv !== undefined) v.push(gauge('LV', L.lv));
+    v.push(gauge('HP', L.hp, L.hpMax, 'hp'), gauge('MP', L.mp, L.mpMax, 'mp'));
+    if (L.hearts !== undefined) v.push(gauge('♥', L.hearts, L.heartsMax, 'ht'));
+    if (L.gold !== undefined) v.push(gauge('GOLD', L.gold));
+  }
+  return '<div class="cvit">' + v.join('') + '</div>';
+}
+
+// ---------------------------------------------------------------- Armoury Cabinet
+function cabinet(title, sub, body) {
+  return vitals() + '<div class="cab"><div class="cab-head"><i class="cab-knob"></i><b>' + esc(title) + '</b><span>' + esc(sub || '') +
+    '</span><i class="cab-knob"></i></div><div class="cab-body">' + body + '</div></div>';
+}
+function drawer(label, n, body) {
+  return '<div class="cdr"><div class="cdr-front"><span>' + esc(label) + '</span>' + (n ? '<em>' + esc(n) + '</em>' : '') +
+    '<i class="cdr-pull"></i></div><div class="cdr-in">' + body + '</div></div>';
+}
+// a slot plaque: kind draws a small CSS shape (blade, shield, helm, mail, cloak, ring, whip, flask, book, card)
+function plaque(slot, name, kind, on) {
+  return '<div class="cpl' + (on ? ' on' : '') + '"><i class="csh csh-' + kind + '"></i><span>' + esc(slot) + '</span><b>' + esc(name) + '</b></div>';
+}
+function tokens(items, desc) {   // items: [name, on, extra, line]
+  return '<div class="ctoks">' + items.map(function (x) {
+    return '<div class="ctok' + (x[1] ? ' on' : '') + '"><i class="ctok-gem"></i><b>' + esc(x[0]) + (x[2] ? ' <small>' + esc(x[2]) + '</small>' : '') + '</b>' +
+      (x[3] ? '<span>' + esc(x[3]) + '</span>' : '') + '</div>';
+  }).join('') + '</div>';
+}
+var SLOT_SHAPE = ['blade', 'shield', 'helm', 'mail', 'cloak', 'ring', 'ring'];
+function sotnLoadout() {
+  var L = live, s = L.st, plates = G.slots.map(function (slot, i) {
+    var id = L.eq[i], list = i < 2 ? G.hand : G.wear, n = list[id];
+    if (n === undefined) n = 'Item ' + id;
+    var shape = SLOT_SHAPE[i];
+    if (i < 2 && /shield/i.test(n)) shape = 'shield'; else if (i < 2 && n && !/hand/i.test(n)) shape = 'blade';
+    return plaque(slot, n || (i < 2 ? 'Empty hand' : '—'), shape, !!n && !/^Empty/.test(n));
+  }).join('');
+  var nm = ['STR', 'CON', 'INT', 'LCK'];
+  var stats = '<div class="cstats">' + nm.map(function (n, i) {
+    return '<div><span>' + n + '</span><b>' + s[6 + i] + '</b>' + (s[10 + i] ? '<small>' + (s[10 + i] > 0 ? '+' : '') + s[10 + i] + '</small>' : '') + '</div>';
+  }).join('') + '</div>';
+  var fam = G.familiars.map(function (f) { return [f[1], L.rel[f[0]] > 0]; });
+  return cabinet('Alucard', 'EXP ' + L.exp + ' · Rooms ' + L.rooms,
+    drawer('Loadout', '7 slots', '<div class="cpls">' + plates + '</div>') + drawer('Attributes', '', stats) +
+    drawer('Familiars', fam.filter(function (x) { return x[1]; }).length + ' / 5', pills(fam)));
+}
+function sotnRelicsDrawer() {
+  var all = G.relics.list.map(function (r) { return [r[1], live.rel[r[0]] > 0, '', G.relics.desc[r[0]], r[0]]; });
+  var pow = all.filter(function (x) { return x[4] < 18; }), card = all.filter(function (x) { return x[4] >= 18 && x[4] < 25; }),
+    vlad = all.filter(function (x) { return x[4] >= 25; });
+  function cnt(a) { return a.filter(function (x) { return x[1]; }).length + ' / ' + a.length; }
+  return cabinet('Relics', cnt(all) + ' found', drawer('Powers', cnt(pow), tokens(pow)) + drawer('Familiar cards', cnt(card), tokens(card)) +
+    drawer('Dracula\u2019s remains', cnt(vlad), tokens(vlad)));
+}
+function sotnBag(which) {
+  var list = which === 'hand' ? G.hand : G.wear, c = which === 'hand' ? live.hand : live.wear, out = [];
+  list.forEach(function (n, i) { if (n && !/^Empty/.test(n) && c[i] > 0) out.push([n, c[i]]); });
+  return out;
+}
+function sotnSupplies() {
+  var hand = sotnBag('hand'), wear = sotnBag('wear');
+  var heal = ['Potion', 'High potion', 'Elixir', 'Manna prism', 'Heart Refresh', 'Antivenom', 'Uncurse'].map(function (n) {
+    var i = G.hand.indexOf(n), c = i >= 0 ? live.hand[i] : 0; return [n, c > 0, '×' + c];
+  });
+  function rows(a) {
+    return a.length ? '<div class="cbag">' + a.map(function (x) { return '<div><span>' + esc(x[0]) + '</span><b>×' + x[1] + '</b></div>'; }).join('') + '</div>'
+      : '<div class="dim">Nothing here yet.</div>';
+  }
+  return cabinet('Supplies', hand.length + wear.length + ' kinds carried',
+    drawer('Remedies', '', pills(heal)) + drawer('Hand items', hand.length + ' kinds', rows(hand)) +
+    drawer('Armour and accessories', wear.length + ' kinds', rows(wear)) +
+    '<div class="dim">Counted from the game\u2019s own inventory; the pieces Alucard is wearing are not counted.</div>');
+}
+// the GBA games and the classic games in the cabinet
+function gbaLoadout() {
+  var L = live, body = '';
+  if (L.exp !== undefined || L.time !== undefined) body += pills([].concat(L.exp !== undefined ? [['EXP ' + L.exp, true]] : [], L.time !== undefined ? [['Time ' + clock(L.time), true]] : []));
+  if (G.kind === 'cotm') {
+    var c = bytes(G.cards.at, 20), a = G.cards.action.filter(function (n, i) { return c[10 + i] > 0; }), t = G.cards.attribute.filter(function (n, i) { return c[i] > 0; });
+    body += drawer('DSS cards', (a.length + t.length) + ' / 20', '<div class="cpls">' + plaque('Action', a.length + ' of 10', 'card', a.length > 0) + plaque('Attribute', t.length + ' of 10', 'card', t.length > 0) + '</div>');
+  }
+  var bs = G.bosses.list.map(function (b, i) { return [b[1], L.bosses[i]]; });
+  body += drawer('Bosses beaten', bs.filter(function (x) { return x[1]; }).length + ' / ' + bs.length, pills(bs));
+  return cabinet(G.hero, G.short, body);
+}
+function gbaRelics() {
+  return cabinet('Relics', G.short, collections().map(function (c) {
+    return drawer(c[0], c[1].filter(function (x) { return x[1]; }).length + ' / ' + c[1].length, tokens(c[1]));
+  }).join(''));
+}
+function gbaSupplies() { return cabinet('Supplies', G.short, '<div class="cab-plain">' + extrasHtml() + '</div>'); }
+function classicLoadout() {
+  var L = live, who = G.hero, b = '';
+  if (G.who && G.who[1][L.who]) who = G.who[1][L.who];
+  if (L.chars) who = G.chars[L.chars[L.slot]] || G.hero;
+  var pl = [];
+  if (G.whip) pl.push(plaque('Whip', G.whip[1][L.whip] || '—', 'whip', !!G.whip[1][L.whip]));
+  if (G.sub) pl.push(plaque('Sub-weapon', G.sub[1][L.sub] || 'none', 'flask', !!G.sub[1][L.sub]));
+  if (L.chars) { var partner = L.chars[1] === 0xFF ? null : G.chars[L.chars[1]]; pl.push(plaque('Partner', partner || 'none', 'cloak', !!partner)); }
+  if (G.crystal) { var cr = (u8(G.crystal[0]) >> 5) & 3; pl.push(plaque('Crystal', G.crystal[1][cr], 'ring', cr > 0)); }
+  if (pl.length) b += drawer('In hand', '', '<div class="cpls">' + pl.join('') + '</div>');
+  if (L.day !== undefined) b += drawer('The clock', '', pills([['Day ' + (L.day + 1), true], [(L.night ? 'Night' : 'Day') + ' · ' + (L.hour >> 4) + (L.hour & 15) + ':' + (L.min >> 4) + (L.min & 15), true]]));
+  return cabinet(who, G.stage ? stageName(L.stage) : G.short, b || '<div class="dim">This game keeps only life and hearts.</div>');
+}
+function classicRelics() {
+  if (G.owned) return cabinet('Relics', G.short, classicOwned().map(function (c) {
+    return drawer(c[0], c[1].filter(function (x) { return x[1]; }).length + ' / ' + c[1].length, tokens(c[1]));
+  }).join(''));
+  return cabinet('The way', G.short, '<div class="cab-plain">' + classicCollect() + '</div>');
+}
+function classicSupplies() { return cabinet('Still to find', G.short, '<div class="cab-plain">' + classicExtras() + '</div>'); }
+
+// ---------------------------------------------------------------- Hunter's Fieldbook
+function book(title, sub, body) {
+  return vitals() + '<div class="fb"><div class="fb-head"><b>' + esc(title) + '</b><span>' + esc(sub || '') + '</span><i class="fb-ribbon"></i></div>' + body + '</div>';
+}
+function entries(items, stamp) {   // items: [name, on, extra]
+  return '<div class="fbes">' + items.map(function (x) {
+    return '<div class="fbe' + (x[1] ? ' on' : '') + '"><b>' + esc(x[0]) + (x[2] ? ' <small>' + esc(x[2]) + '</small>' : '') + '</b><em>' +
+      (x[1] ? stamp : 'not yet') + '</em></div>';
+  }).join('') + '</div>';
+}
+function leaf(label, items, stamp) {
+  var n = items.filter(function (x) { return x[1]; }).length;
+  return '<div class="fbl"><div class="fbl-tab">' + esc(label) + '<span>' + n + ' / ' + items.length + '</span></div>' + entries(items, stamp) + '</div>';
+}
+function hunterPage() {
+  var L = live, b = '<div class="fbl"><div class="fbl-tab">Field notes</div><div class="fbnotes">';
+  if (G.area && G.area[1][L.area]) b += '<div><span>Where</span><b>' + esc(G.area[1][L.area]) + '</b></div>';
+  if (L.time !== undefined) b += '<div><span>Time</span><b>' + esc(clock(L.time)) + '</b></div>';
+  if (L.exp !== undefined) b += '<div><span>EXP</span><b>' + L.exp + '</b></div>';
+  if (G.kind === 'dos') {
+    var eq = G.equip.map(u16), lab = ['Red', 'Blue', 'Yellow'];
+    G.souls.groups.slice(0, 3).forEach(function (g, t) {
+      var first = g[1][0][0], hit = g[1].filter(function (x) { return x[0] === first + eq[t]; })[0];
+      var own = hit && nib(bytes(G.souls.at, 62), hit[0]) > 0;
+      b += '<div><span>' + lab[t] + ' soul</span><b>' + esc(own ? hit[1] : '—') + '</b></div>';
+    });
+  }
+  b += '</div></div>';
+  var done = L.bosses.filter(Boolean).length;
+  b += '<div class="fbl"><div class="fbl-tab">Progress<span>' + done + ' / ' + L.bosses.length + ' bosses</span></div>' + meter(done, L.bosses.length) + '</div>';
+  return book(G.hero, G.short, b);
+}
+var COLL_WORD = { ooe: 'Glyphs', dos: 'Souls', aos: 'Souls', por: 'Skills' };
+function collectBook() {
+  var w = COLL_WORD[G.kind];
+  return book(w, G.short, collections().map(function (c) { return leaf(c[0], c[1], G.kind === 'por' ? 'learned' : 'absorbed'); }).join(''));
+}
+function bestiaryBook() {
+  var bs = G.bosses.list.map(function (b, i) { return [b[1], live.bosses[i]]; });
+  return book('Bestiary', 'the great foes', leaf('Bosses', bs, 'recorded') +
+    '<div class="dim">The game\u2019s own enemy list is not read yet: this leaf records the bosses you have beaten.</div>');
+}
+function requestsBook() {
+  var title = G.kind === 'ooe' || G.kind === 'por' ? 'Quests' : 'Still to find';
+  return book(title, G.short, '<div class="fb-plain">' + extrasHtml() + '</div>');
+}
+
+// ---------------------------------------------------------------- Castle Cross-section (Symphony of the Night)
+function wayOpen(w) {
+  return w[1].some(function (r) {
+    if (r === 'glasses') { var i = G.wear.indexOf('Holy glasses'); return live.wear[i] > 0 || live.eq[2] === i; }
+    return live.rel[r] > 0;
+  }) && (w[1].length < 5 || w[1].every(function (r) { return live.rel[r] > 0; }));
+}
+// an original schematic: a row of towers and halls, one for each waypoint, its windows lit once the way is open
+var TOWERS = [[58, 'spire'], [40, 'hall'], [72, 'spire'], [48, 'hall'], [30, 'low'], [64, 'spire'], [44, 'hall'], [86, 'keep'], [54, 'spire']];
+function castleDrawing() {
+  return '<div class="xs-draw">' + G.waypoints.map(function (w, i) {
+    var t = TOWERS[i % TOWERS.length], open = wayOpen(w);
+    return '<div class="xs-t xs-' + t[1] + (open ? ' lit' : '') + '" style="height:' + t[0] + '%"><i class="xs-roof"></i><i class="xs-win"></i><i class="xs-win"></i><em>' + (i + 1) + '</em></div>';
+  }).join('') + '<div class="xs-ground"></div></div>';
+}
+function castlePage() {
+  var L = live, tabs = [['explore', 'Explore'], ['way', 'Waypoints'], ['cover', 'Coverage']], b = '';
+  b += '<div class="xs-tabs">' + tabs.map(function (t) { return '<button data-xs="' + t[0] + '" class="' + (xsTab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>';
+  b += castleDrawing();
+  var has = function (r) { return L.rel[r] > 0; };
+  if (xsTab === 'explore') {
+    var forms = [['Bat', has(0)], ['Wolf', has(4)], ['Mist', has(7)]];
+    var moves = [['Double jump (Leap Stone)', has(13)], ['High jump (Gravity Boots)', has(12)], ['Blue doors (Jewel of Open)', has(16)],
+      ['Deep water (Holy Symbol)', has(14)], ['Ferry (Merman Statue)', has(17)]];
+    var next = G.waypoints.filter(function (w) { return !wayOpen(w); })[0];
+    b += '<div class="xs-card"><h3>Forms</h3>' + pills(forms) + '<h3>Ways through</h3>' + pills(moves) +
+      '<h3>Next</h3><div class="dim">' + (next ? esc(next[0]) + ': ' + esc(next[2]) : 'Every way is open.') + '</div>' +
+      '<div class="dim">Rooms seen so far: ' + L.rooms + '.</div></div>';
+  } else if (xsTab === 'way') {
+    b += '<div class="xs-card"><div class="xs-ways">' + G.waypoints.map(function (w, i) {
+      var open = wayOpen(w);
+      return '<div class="xs-w' + (open ? ' on' : '') + '"><i class="xs-lamp"></i><em>' + (i + 1) + '</em><b>' + esc(w[0]) + '</b><span>' + esc(w[2]) + '</span></div>';
+    }).join('') + '</div></div>';
+  } else {
+    var rel = G.relics.list.filter(function (r) { return has(r[0]); }).length, vl = [25, 26, 27, 28, 29].filter(has).length;
+    var kinds = sotnBag('hand').length + sotnBag('wear').length, ways = G.waypoints.filter(wayOpen).length;
+    b += '<div class="xs-card"><div class="xs-big"><b>' + L.rooms + '</b><span>rooms seen</span></div>' +
+      '<div class="xs-rows">' + [['Relics', rel, G.relics.list.length], ['Dracula\u2019s remains', vl, 5], ['Ways open', ways, G.waypoints.length]].map(function (r) {
+        return '<div><span>' + r[0] + '</span><b>' + r[1] + ' / ' + r[2] + '</b>' + meter(r[1], r[2]) + '</div>';
+      }).join('') + '<div><span>Kinds of item carried</span><b>' + kinds + '</b></div></div>' +
+      '<div class="dim">The game\u2019s castle percentage is not read yet; ROOMS is the count the menu shows.</div></div>';
+  }
+  return vitals() + '<div class="xs">' + b + '</div>';
+}
+
+// ---------------------------------------------------------------- pages
+function page(p) {
+  if (!G) return '';
+  if (p === 'help') return helpHtml();
+  if (!live || !live.started) return wait();
+  var k = G.kind;
+  if (k === 'sotn') return p === 'status' ? sotnLoadout() : p === 'collect' ? sotnRelicsDrawer() : p === 'extras' ? sotnSupplies() : p === 'castle' ? castlePage() : '';
+  if (k === 'classic') return p === 'status' ? classicLoadout() : p === 'collect' ? classicRelics() : p === 'extras' ? classicSupplies() : '';
+  if (lay === 'cabinet') return p === 'status' ? gbaLoadout() : p === 'collect' ? gbaRelics() : p === 'extras' ? gbaSupplies() : '';
+  return p === 'status' ? hunterPage() : p === 'collect' ? collectBook() : p === 'castle' ? bestiaryBook() : p === 'extras' ? requestsBook() : '';
+}
+function tabsFor(g) {
+  if (layoutOf(g) === 'fieldbook') return { status: { label: 'HUNTER', short: 'HUNT' }, collect: { label: COLL_WORD[g.kind].toUpperCase(), short: COLL_WORD[g.kind].slice(0, 4).toUpperCase() },
+    castle: { label: 'BESTIARY', short: 'BEAST' }, extras: g.kind === 'ooe' || g.kind === 'por' ? { label: 'QUESTS', short: 'QUEST' } : { label: 'MISSING', short: 'MISS' } };
+  return { status: { label: 'LOADOUT', short: 'LOAD' }, collect: { label: 'RELICS', short: 'REL' }, extras: { label: 'SUPPLIES', short: 'SUPP' },
+    castle: g.kind === 'sotn' ? { label: 'CASTLE', short: 'MAP' } : '' };
+}
+
 window.PACK = {
   name: 'Castlevania Companion',
   pages: [{ id: 'status', label: 'STATUS', short: 'STAT', icon: 'status' }, { id: 'collect', label: 'COLLECT', short: 'ITEMS', icon: 'items' },
-          { id: 'extras', label: 'EXTRAS', short: 'MORE', icon: 'guide' }, { id: 'help', label: 'HELP', icon: 'help' }],
+          { id: 'castle', label: 'CASTLE', short: 'MAP', icon: 'map' }, { id: 'extras', label: 'EXTRAS', short: 'MORE', icon: 'guide' },
+          { id: 'help', label: 'HELP', icon: 'help' }],
   cover: {
     norom: 'Choose your Castlevania ROM to begin: Castlevania, Simon\'s Quest or Dracula\'s Curse (NES), Super Castlevania IV or Dracula X (SNES), Bloodlines (Genesis), The Adventure, Belmont\'s Revenge or Legends (Game Boy), Chronicles or Symphony of the Night (PS1), Harmony of Dissonance, Circle of the Moon or Aria of Sorrow (GBA), or Dawn of Sorrow, Portrait of Ruin or Order of Ecclesia (DS). USA releases.',
     badrom: 'That file is not one of the Castlevania games this app knows (USA releases).'
   },
   disclaimer: 'Fan-made and not affiliated with Konami, Nintendo, Sega or Sony. No game files are included: you use your own.',
-  setGame: function (g) { G = CV.GAMES[g] || null; live = null; return G ? { title: G.title, short: G.short } : null; },
+  setGame: function (g) {
+    G = CV.GAMES[g] || null; live = null; xsTab = 'explore';
+    if (!G) return null;
+    lay = layoutOf(G);
+    return { title: G.title, short: G.short, tabs: tabsFor(G), mood: lay };
+  },
   update: function () {
     live = readLive();
     if (!live || !live.started) return '';
@@ -320,10 +482,11 @@ window.PACK = {
     if (G.kind === 'classic') return G.stage ? stageName(live.stage) : G.clock ? (live.night ? 'Night' : 'Day') : '';
     return G.area && G.area[1][live.area] ? G.area[1][live.area] : '';
   },
-  html: function (p) {
-    if (G && G.kind === 'sotn') return p === 'status' ? sotnStatus() : p === 'collect' ? sotnCollect() : p === 'extras' ? sotnExtras() : p === 'help' ? helpHtml() : '';
-    if (G && G.kind === 'classic') return p === 'status' ? classicStatus() : p === 'collect' ? classicCollect() : p === 'extras' ? classicExtras() : p === 'help' ? helpHtml() : '';
-    return !G ? '' : p === 'status' ? statusHtml() : p === 'collect' ? collectHtml() : p === 'extras' ? extrasHtml() : p === 'help' ? helpHtml() : ''; },
-  click: function () { return false; }
+  html: page,
+  click: function (p, e) {
+    var b = e.target.closest('[data-xs]');
+    if (b) { xsTab = b.getAttribute('data-xs'); return true; }
+    return false;
+  }
 };
 })();

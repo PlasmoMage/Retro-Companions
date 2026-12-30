@@ -142,6 +142,34 @@
   --on:#3d2a05;--on-fg:#ffd76a;
   --hot:#ffb52e;--hot-glow:rgba(255,180,40,.45);--r:12px;
 }
+/* Gothic Classic's moods (Castlevania Companion picks one per game): cabinet (dark walnut and brass), fieldbook (aged
+   parchment, iron-gall ink and an oxblood ribbon) and section (night-blue drafting paper with chalk-white lines). */
+[data-theme=gothic][data-mood=cabinet]{
+  --bg:#1a120c;
+  --bg-img:repeating-linear-gradient(90deg,rgba(255,220,170,.025) 0 2px,transparent 2px 9px),linear-gradient(#22160e,#150e09);
+  --panel:#2a1b11;--line:#8a6a34;--bar:#120c07;--bar-fg:#f1e4c8;--bar-line:#6e4a1c;
+  --btn:#2f1f14;--btn-fg:#f1e4c8;--btn-line:#7a5a2a;--on:#6b4a14;--on-fg:#ffe7a8;
+  --fg:#f1e4c8;--dim:#d2c1a0;--mute:#b5a284;--accent:#e8c56c;--head:#e8c56c;
+  --track:#1d130b;--art:#120c07;--r:4px;--brass:#c9a24a;--brass-dk:#7a5a22;
+}
+[data-theme=gothic][data-mood=fieldbook]{
+  --bg:#e9dfc4;
+  --bg-img:radial-gradient(ellipse at 15% 0%,rgba(255,250,232,.7),transparent 55%),radial-gradient(ellipse at 90% 100%,rgba(120,84,40,.2),transparent 60%);
+  --panel:#f4ecd6;--line:#8c6d44;--bar:#3a2418;--bar-fg:#f4ecd6;--bar-line:#7a1f24;
+  --btn:#ede2c4;--btn-fg:#2a1d14;--btn-line:#9a7a4e;--on:#7a1f24;--on-fg:#fbefd2;
+  --fg:#2a1d14;--dim:#4a3a2a;--mute:#5c4a36;--accent:#7a1f24;--head:#5a1418;
+  --warn:#6a3d00;--bad:#8b1a1a;--good:#2e5a2a;--track:#ddd0ae;
+  --red:#8f1d1d;--orange:#713a00;--yellow:#5a4600;--green:#24502a;--blue:#1d4a8a;--purple:#5b2a86;--pink:#8a1f5e;--on-hue:#f4ecd6;
+  --art:#e2d6b6;--r:2px;--bar-title:#f0d58a;--brass:#8c6d44;--brass-dk:#5c4528;
+}
+[data-theme=gothic][data-mood=section]{
+  --bg:#0d1626;
+  --bg-img:linear-gradient(rgba(190,210,240,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(190,210,240,.05) 1px,transparent 1px);
+  --panel:#111d31;--line:#5d7bab;--bar:#0a111d;--bar-fg:#e8eef8;--bar-line:#3c5a8a;
+  --btn:#14223a;--btn-fg:#e8eef8;--btn-line:#46628f;--on:#5a0a0e;--on-fg:#f0d58a;
+  --fg:#e8eef8;--dim:#bccbe2;--mute:#9fb0cc;--accent:#f0d58a;--head:#dfe8f6;
+  --track:#0a1322;--art:#0a111d;--r:2px;--brass:#c9a85a;--brass-dk:#6a5a30;
+}
 
 /* the page itself */
 html,body{background-color:var(--bg);background-image:var(--bg-img);background-attachment:fixed;color:var(--fg)}

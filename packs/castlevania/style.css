@@ -1,0 +1,138 @@
+/* Castlevania pack: the Armoury Cabinet, the Hunter's Fieldbook and the Castle Cross-section. GPL-3.0-or-later.
+   Colours come from the page's theme (assets/themes.css): Gothic Classic's moods cabinet, fieldbook and section add
+   --brass and --brass-dk; every other theme falls back to its accent and lines. Every picture is a plain CSS shape drawn
+   here: no game art, sprites or logos. */
+.cvit,.cab,.fb,.xs{--br:var(--brass,var(--accent));--brd:var(--brass-dk,var(--line))}
+
+/* the vitals strip */
+.cvit{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.cvg{flex:1 1 64px;min-width:58px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:4px 7px 5px}
+.cvg span{display:block;font-family:var(--hfont);font-size:11px;letter-spacing:.08em;color:var(--dim)}
+.cvg b{font-family:var(--hfont);font-size:18px;color:var(--fg);white-space:nowrap}.cvg b small{font-size:.62em;color:var(--dim);margin-left:1px}
+.cvg .meter{height:4px;margin-top:3px}
+.cvg.hp .meter b{background:var(--red)}.cvg.mp .meter b{background:var(--blue)}.cvg.ht .meter b{background:var(--pink)}
+
+/* ---------------------------------------------------------------- Armoury Cabinet */
+.cab{border:2px solid var(--brd);border-radius:calc(var(--r) + 2px);background:linear-gradient(var(--panel),var(--bg));
+  box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 4px var(--br);padding:0 0 8px}
+.cab-head{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:2px solid var(--brd);
+  background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(0,0,0,.08) 6px 7px)}
+.cab-head b{font-family:var(--hfont);font-size:18px;color:var(--head);letter-spacing:.06em}
+.cab-head span{flex:1;text-align:right;font-size:12px;color:var(--dim)}
+.cab-knob{flex:none;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--fg),var(--br) 45%,var(--brd))}
+.cab-body{padding:8px 10px 0}.cab-plain{padding:2px}
+.cdr{margin:0 0 9px;border:1px solid var(--brd);border-radius:var(--r);overflow:hidden}
+.cdr-front{display:flex;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(var(--btn),var(--panel));border-bottom:1px solid var(--brd)}
+.cdr-front span{font-family:var(--hfont);font-size:14px;letter-spacing:.06em;color:var(--fg)}
+.cdr-front em{font-style:normal;font-size:12px;color:var(--dim)}
+.cdr-pull{margin-left:auto;width:34px;height:7px;border:2px solid var(--br);border-top:none;border-radius:0 0 8px 8px}
+.cdr-in{padding:8px}
+.cpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.cpl{display:grid;grid-template-columns:30px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;
+  border:1px solid var(--line);border-radius:var(--r);padding:5px 7px;background:var(--bg);opacity:.6}
+.cpl.on{opacity:1;border-color:var(--br)}
+.cpl .csh{grid-row:1/3}
+.cpl span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.cpl b{font-size:14px;color:var(--fg);font-weight:600}
+.cstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.cstats div{border:1px solid var(--line);border-radius:var(--r);padding:4px 2px}
+.cstats span{display:block;font-family:var(--hfont);font-size:11px;color:var(--dim);letter-spacing:.08em}
+.cstats b{font-family:var(--hfont);font-size:20px}.cstats small{display:block;font-size:11px;color:var(--good)}
+.cbag{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px 12px}
+.cbag div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dotted var(--line);padding:2px 0;font-size:14px}
+.cbag b{font-family:var(--hfont);color:var(--accent)}
+
+/* relic tokens: a cut gem, dark until found */
+.ctoks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.ctok{display:grid;grid-template-columns:18px 1fr;column-gap:7px;align-items:start;padding:5px 6px;border:1px solid var(--line);border-radius:var(--r);opacity:.55}
+.ctok.on{opacity:1;border-color:var(--br)}
+.ctok b{font-size:13px;font-weight:600;color:var(--fg)}.ctok b small{color:var(--dim);font-weight:400}
+.ctok span{grid-column:2;font-size:12px;color:var(--dim);line-height:1.25}
+.ctok-gem{grid-row:1/3;width:14px;height:14px;margin-top:2px;background:var(--track);border:1px solid var(--brd);transform:rotate(45deg)}
+.ctok.on .ctok-gem{background:linear-gradient(135deg,var(--fg),var(--red) 55%,var(--on));border-color:var(--br)}
+
+/* the slot shapes: simple outlines, not any game's pictures */
+.csh{position:relative;display:inline-block;width:28px;height:28px;flex:none}
+.csh::before,.csh::after{content:"";position:absolute;box-sizing:border-box}
+.csh-blade::before{left:12px;top:1px;width:5px;height:19px;background:var(--br);clip-path:polygon(50% 0,100% 18%,100% 100%,0 100%,0 18%)}
+.csh-blade::after{left:6px;top:19px;width:17px;height:4px;background:var(--brd);box-shadow:0 4px 0 -1px var(--br)}
+.csh-shield::before{left:5px;top:2px;width:18px;height:23px;background:var(--brd);clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}
+.csh-shield::after{left:9px;top:6px;width:10px;height:13px;background:var(--br);clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}
+.csh-helm::before{left:4px;top:5px;width:20px;height:18px;border-radius:10px 10px 3px 3px;background:var(--br)}
+.csh-helm::after{left:8px;top:13px;width:12px;height:3px;background:var(--bg)}
+.csh-mail::before{left:4px;top:4px;width:20px;height:21px;background:var(--br);clip-path:polygon(0 12%,30% 0,70% 0,100% 12%,88% 40%,88% 100%,12% 100%,12% 40%)}
+.csh-mail::after{left:13px;top:6px;width:2px;height:17px;background:var(--bg)}
+.csh-cloak::before{left:4px;top:3px;width:20px;height:23px;background:var(--red);clip-path:polygon(35% 0,65% 0,100% 100%,50% 88%,0 100%)}
+.csh-cloak::after{left:10px;top:2px;width:8px;height:4px;background:var(--br);border-radius:2px}
+.csh-ring::before{left:6px;top:8px;width:16px;height:16px;border:3px solid var(--br);border-radius:50%}
+.csh-ring::after{left:10px;top:2px;width:8px;height:8px;background:var(--blue);transform:rotate(45deg)}
+.csh-whip::before{left:3px;top:3px;width:20px;height:20px;border:3px solid var(--br);border-color:var(--br) var(--br) transparent transparent;border-radius:50%}
+.csh-whip::after{left:2px;top:17px;width:5px;height:10px;background:var(--brd);border-radius:2px}
+.csh-flask::before{left:8px;top:10px;width:13px;height:15px;border-radius:50% 50% 4px 4px;background:var(--blue)}
+.csh-flask::after{left:11px;top:3px;width:7px;height:8px;background:var(--br)}
+.csh-card::before{left:6px;top:3px;width:16px;height:22px;border:2px solid var(--br);border-radius:2px;background:var(--panel)}
+.csh-card::after{left:10px;top:10px;width:8px;height:8px;background:var(--br);transform:rotate(45deg)}
+
+/* ---------------------------------------------------------------- Hunter's Fieldbook */
+.fb{position:relative;border:1px solid var(--brd);border-radius:var(--r);padding:0 12px 10px;
+  background:repeating-linear-gradient(transparent 0 25px,var(--rule-ink,rgba(120,90,50,.18)) 25px 26px),var(--panel);
+  box-shadow:inset 6px 0 0 -3px var(--brd),0 2px 0 var(--brd)}
+.fb-head{position:relative;display:flex;align-items:baseline;gap:8px;padding:10px 26px 6px 0;border-bottom:2px double var(--brd);margin-bottom:8px}
+.fb-head b{font-family:var(--hfont);font-size:20px;color:var(--head);letter-spacing:.04em}
+.fb-head span{font-style:italic;color:var(--dim);font-size:13px}
+.fb-ribbon{position:absolute;right:0;top:-1px;width:14px;height:36px;background:var(--on);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.fbl{margin:0 0 10px}
+.fbl-tab{display:inline-flex;gap:8px;align-items:baseline;font-family:var(--hfont);font-size:14px;color:var(--accent);
+  border-bottom:1px solid var(--brd);padding:0 6px 2px 0;margin-bottom:5px}
+.fbl-tab span{font-family:inherit;font-size:12px;color:var(--dim)}
+.fbes{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0 14px}
+.fbe{display:flex;justify-content:space-between;align-items:baseline;gap:6px;min-height:26px;font-size:14px;opacity:.6}
+.fbe.on{opacity:1}
+.fbe b{font-weight:600;color:var(--fg)}.fbe b small{color:var(--dim);font-weight:400}
+.fbe em{font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.fbe.on em{color:var(--accent);border:1.5px solid var(--accent);border-radius:3px;padding:0 4px;transform:rotate(-4deg)}
+.fbnotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 14px}
+.fbnotes div{display:flex;justify-content:space-between;gap:6px;min-height:26px;align-items:baseline}
+.fbnotes span{font-style:italic;color:var(--dim);font-size:13px}.fbnotes b{font-size:14px}
+.fb-plain{padding-top:2px}
+
+/* ---------------------------------------------------------------- Castle Cross-section: its own drafting-paper panel */
+.xs{border:1px solid #46628f;border-radius:var(--r);padding:8px 10px 10px;color:#e8eef8;
+  background:linear-gradient(rgba(190,210,240,.06) 1px,transparent 1px) 0 0/14px 14px,linear-gradient(90deg,rgba(190,210,240,.06) 1px,transparent 1px) 0 0/14px 14px,#0d1626}
+.xs h3{color:#dfe8f6;border-color:#46628f}.xs .dim{color:#bccbe2}
+.xs .pill{background:#14223a;color:#e8eef8;border-color:#46628f}.xs .pill.on{background:#5a0a0e;color:#f0d58a;border-color:#c9a85a}
+.xs .meter{background:#0a1322}.xs .meter b{background:#f0d58a}
+.xs-tabs{display:flex;gap:6px;margin:0 0 8px}
+.xs-tabs button{flex:1;font-family:var(--hfont);font-size:13px;letter-spacing:.05em;padding:6px 4px;background:#14223a;color:#e8eef8;border:1px solid #46628f;border-radius:var(--r)}
+.xs-tabs button.on{background:#5a0a0e;color:#f0d58a;border-color:#c9a85a}
+.xs-draw{position:relative;display:flex;align-items:flex-end;gap:3%;height:150px;padding:0 4% 8px;margin:0 0 10px;border-bottom:1px dashed #5d7bab}
+.xs-t{position:relative;flex:1;border:1.5px solid #9fb6da;border-bottom:none;background:rgba(159,182,218,.06)}
+.xs-roof{position:absolute;left:0;right:0;bottom:100%;height:22px;background:rgba(159,182,218,.55);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.xs-hall .xs-roof{height:9px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);
+  background:repeating-linear-gradient(90deg,#9fb6da 0 4px,transparent 4px 8px);border:none}
+.xs-low .xs-roof{height:6px;clip-path:none;border:none;background:#9fb6da}
+.xs-keep .xs-roof{height:30px}
+.xs-win{display:block;width:34%;height:12px;margin:9px auto 0;border:1px solid #9fb6da;border-radius:6px 6px 0 0;background:#0a1322}
+.xs-t.lit{border-color:#f0d58a;background:rgba(240,213,138,.1)}.xs-t.lit .xs-roof{background:#f0d58a}
+.xs-t.lit.xs-hall .xs-roof{background:repeating-linear-gradient(90deg,#f0d58a 0 4px,transparent 4px 8px)}
+.xs-t.lit .xs-win{background:#f0d58a;box-shadow:0 0 8px #f0b84a;border-color:#f0d58a}
+.xs-t em{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-style:normal;font-size:11px;color:#9fb0cc}
+.xs-t.lit em{color:#f0d58a}
+.xs-ground{position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(135deg,#46628f 0 2px,transparent 2px 6px)}
+.xs-card{border-top:1px solid #46628f;padding-top:6px}
+.xs-ways{display:grid;gap:6px}
+.xs-w{display:grid;grid-template-columns:14px 20px 1fr;grid-template-rows:auto auto;column-gap:6px;align-items:center;opacity:.7}
+.xs-w.on{opacity:1}
+.xs-lamp{grid-row:1/3;width:10px;height:10px;border-radius:50%;border:1.5px solid #9fb6da}
+.xs-w.on .xs-lamp{background:#f0d58a;border-color:#f0d58a;box-shadow:0 0 6px #f0b84a}
+.xs-w em{grid-row:1/3;font-style:normal;font-family:var(--hfont);color:#9fb0cc}
+.xs-w b{font-size:14px}.xs-w span{grid-column:3;font-size:12px;color:#bccbe2}
+.xs-big{display:flex;align-items:baseline;gap:8px;margin:2px 0 8px}
+.xs-big b{font-family:var(--hfont);font-size:40px;color:#f0d58a;line-height:1}.xs-big span{color:#bccbe2}
+.xs-rows div{display:grid;grid-template-columns:1fr auto;column-gap:8px;margin:0 0 6px}
+.xs-rows .meter{grid-column:1/3;height:5px}
+.fb-plain .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 18px;background:none;border:none}
+.fb-plain .wrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-height:26px;padding:2px 0;border:none;background:none}
+.fb-plain .wrow em{font-style:italic;font-size:12px;color:var(--accent);white-space:nowrap}.fb-plain .wrow.off em{color:var(--mute)}
+/* six tabs on a narrow pane (the DS drawer is about 400 px): smaller labels so all fit */
+@media (max-width:470px){nav{gap:3px}nav button{min-width:0;font-size:11px;letter-spacing:0;padding:3px 2px}}

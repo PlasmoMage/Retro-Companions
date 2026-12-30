@@ -250,6 +250,9 @@ function gear() {
   $('map-row').style.display = md ? 'none' : ''; $('map-md').style.display = md ? '' : 'none';
   $('map-label').classList.toggle('on', N.labelButtons()); $('map-pos').classList.toggle('on', !N.labelButtons());
   $('about').textContent = N.romName() + '\n' + (library() ? (N.appName ? N.appName() : 'Retro Companions') : P.name) + ' ' + N.version() + (P.about ? '\n' + P.about : '');
+  var mp = P.pages.filter(function (pg) { return pg.menu; });                  // pages kept in this menu, not on the bar
+  setHtml($('packmenu'), mp.map(function (pg) { return '<button class="wide" data-pm="' + esc(pg.id) + '">' + esc(pg.label) + (pg.line ? '<small>' + esc(pg.line) + '</small>' : '') + '</button>'; }).join(''));
+  each('#packmenu [data-pm]', function (b) { b.onclick = function () { show(b.getAttribute('data-pm')); }; });
   if (P.gear) P.gear($('packset'));
   $('exportset').hidden = library() || CHECK || !N.exportSaves;
   if (library()) {
@@ -302,7 +305,8 @@ function show(p) {
   if (p === 'gear') sub = 'main';
   page = p;
   each('.page', function (s) { s.classList.toggle('on', s.id === 'p-' + p); });
-  each('nav [data-p]', function (b) { b.classList.toggle('on', b.getAttribute('data-p') === p); });
+  var inMenu = P && P.pages.some(function (pg) { return pg.menu && pg.id === p; });  // a menu page lights the gear
+  each('nav [data-p]', function (b) { b.classList.toggle('on', b.getAttribute('data-p') === p || (inMenu && b.getAttribute('data-p') === 'gear')); });
   if (p === 'gear') gear();
   $('p-' + p).scrollTop = 0;
   render(true);
@@ -385,8 +389,9 @@ function applyTabs(t) {
     var b = document.querySelector('nav [data-p="' + pg.id + '"]'), v = tabs[pg.id];
     if (!b) return;
     var o = v == null ? pg : typeof v === 'string' ? (v ? { label: v, icon: pg.icon } : null) : { label: v.label, short: v.short, icon: v.icon || pg.icon };
-    b.hidden = !o;
+    b.hidden = !o || !!pg.menu;
     if (!o) { if (page === pg.id) gone = true; return; }
+    if (pg.menu) return;
     if (first === null) first = pg.id;
     var h = tabHtml(o);
     if (b._t !== h) { b.innerHTML = h; b._t = h; }
@@ -411,11 +416,12 @@ function start() {
     gearSec.parentNode.insertBefore(sec, gearSec);
     var b = document.createElement('button'); b.setAttribute('data-p', pg.id);
     b.innerHTML = tabHtml(pg);
+    if (pg.menu) b.hidden = true;                                           // opened from the gear menu instead
     gearBtn.parentNode.insertBefore(b, gearBtn);
   });
   each('nav [data-p]', function (b) { b.onclick = function () { show(b.getAttribute('data-p')); }; });
   setHtml($('gname'), esc(P.name));
-  show(P.pages[0].id);
+  show(P.pages.filter(function (pg) { return !pg.menu; })[0].id);
   setInterval(tick, 150);
   tick();
 }

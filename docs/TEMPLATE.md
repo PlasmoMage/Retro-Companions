@@ -115,6 +115,9 @@ window.PACK = {
     packs use. Any other theme ignores the word.
 - Page ids become element ids, so don't use `gear`, `ra`, `debug`, `states`, `toast`, `cover` or `map-label`.
 - `short` is the label used on very narrow panes.
+- `menu: true` on a page keeps it off the bottom bar: it opens from a wide button at the top of the ⚙ menu instead
+  (`line` is an optional second line on that button), and the gear tab stays lit while it is shown. Use it for a
+  page players open rarely, such as help, when the bar is full.
 - `icon` (optional) puts a small icon before the tab's label: `status` (a star), `items` (a chest), `guide` (a book),
   `help` (a question mark), `map` or `list` (a checklist). The icons are the app's own, drawn in the player's theme; any
   other name is ignored, and a page with no `icon` looks as before. The Castlevania pack uses them.

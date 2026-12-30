@@ -60,13 +60,15 @@ for i, v in enumerate((8, 8, 8, 4, 2, 2, 1, 8, 0, 8, 2)): m[0x111EAC + i] = v
 save('por.ram', m)
 
 # Order of Ecclesia (DS)
-m = bytearray(0x400000); m[0x1516D0] = 2; m[0xFFCB9] = 5
+m = bytearray(0x400000); m[0x1516D0] = 1; m[0xFFCB9] = 5
 struct.pack_into('<HHHHHHHH', m, 0x1002B0, 33, 0, 612, 700, 190, 240, 74, 99)
 struct.pack_into('<II', m, 0x10030C, 120400, 48650); struct.pack_into('<I', m, 0x100374, 60 * 60 * 60 * 7 + 60 * 60 * 14)
 bits(m, 0x1003E4, (1, 2, 3, 4, 5, 6, 7, 8))
 for i in range(0, 60, 2): m[0x1003E9 + i] = 0x11
 bits(m, 0x100388, (0x07, 0x2A, 0x2D, 0x32, 0x38, 0x3C, 0x40, 0x0D))
-for i, v in enumerate((7, 7, 7, 3, 1, 7, 0, 1, 7, 7, 3, 0, 7)): m[0x1005F0 + (i >> 1)] |= v << ((i & 1) * 4)
+# quests: 1 done, 4 ready to hand in, 2 taken (the villager page's blue, green and yellow marks)
+for i, v in enumerate((7, 7, 7, 6, 2, 7, 0, 2, 7, 5, 6, 0, 7)): m[0x1005F0 + (i >> 1)] |= v << ((i & 1) * 4)
+bits(m, 0x100344, tuple(range(0, 52)) + (55, 56, 60, 107, 108, 109, 110, 111, 112, 113, 114))  # Enemies guide
 save('ooe.ram', m)
 
 # Simon's Quest (NES)

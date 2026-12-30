@@ -24,6 +24,9 @@ function readLive() {
   if (G.kind === 'sotn') return readSotn();
   var L = { state: u8(G.state[0]), hp: u16(G.hp[0]) };
   L.inGame = L.state === G.state[1] || (G.kind === 'por' && L.state === 7);  // PoR: 7 is the pause screen
+  // OoE: 021516D0 is 1 in play, 3 on the pause menu (and the file menus, where 021516D8 is not 3), 2 on the title screen
+  // (021516D8 0x0B) and, as pack 0.1 saw, in the first minutes of a new game
+  if (G.kind === 'ooe') { var sub = u8(G.state[0] + 8); L.inGame = L.state === 1 || (L.state === 3 && sub === 3) || (L.state === 2 && sub !== 0x0B); }
   if (G.hp[1] !== undefined) L.hpMax = u16(G.hp[1]);
   L.mp = u16(G.mp[0]); if (G.mp[1] !== undefined) L.mpMax = u16(G.mp[1]);
   if (G.hearts) { L.hearts = u16(G.hearts[0]); if (G.hearts[1] !== undefined) L.heartsMax = u16(G.hearts[1]); }
@@ -84,7 +87,7 @@ function collections() {
 }
 
 // ---------------------------------------------------------------- EXTRAS
-var QS = { por: [[8, 'done'], [4, 'ready to hand in'], [2, 'taken'], [1, 'offered']], ooe: [[7, 'done'], [3, 'ready to hand in'], [1, 'taken']] };
+var QS = { por: [[8, 'done'], [4, 'ready to hand in'], [2, 'taken'], [1, 'offered']], ooe: [[1, 'done'], [4, 'ready to hand in'], [2, 'taken']] };  // OoE: the villager page's blue, green and yellow marks
 function questRows(kind, vals, names) {
   var n = 0, h = '<div class="list">';
   names.forEach(function (name, i) {
@@ -202,6 +205,8 @@ function readSotn() {
   var L = { st: [] };
   for (var i = 0; i < 14; i++) L.st.push(i32(G.stats + i * 4));
   L.lv = i32(G.lv); L.exp = i32(G.exp); L.gold = i32(G.gold); L.rooms = u16(G.rooms);
+  L.pct = Math.floor(L.rooms * 1000 / G.roomsFull) / 10; L.area = u8(G.area); L.place = G.places[L.area] || '';
+  L.inverted = L.area >= 32 && L.area < 64;
   L.eq = G.slots.map(function (s, i) { return i32(G.equip + i * 4); });
   var top = G.relics.list[G.relics.list.length - 1][0];
   L.rel = bytes(G.relics.at, top + 1);
@@ -279,7 +284,7 @@ function sotnLoadout() {
     return '<div><span>' + n + '</span><b>' + s[6 + i] + '</b>' + (s[10 + i] ? '<small>' + (s[10 + i] > 0 ? '+' : '') + s[10 + i] + '</small>' : '') + '</div>';
   }).join('') + '</div>';
   var fam = G.familiars.map(function (f) { return [f[1], L.rel[f[0]] > 0]; });
-  return cabinet('Alucard', 'EXP ' + L.exp + ' · Rooms ' + L.rooms,
+  return cabinet('Alucard', (L.place ? L.place + ' · ' : '') + 'EXP ' + L.exp + ' · ' + L.pct.toFixed(1) + '%',
     drawer('Loadout', '7 slots', '<div class="cpls">' + plates + '</div>') + drawer('Attributes', '', stats) +
     drawer('Familiars', fam.filter(function (x) { return x[1]; }).length + ' / 5', pills(fam)));
 }
@@ -388,6 +393,13 @@ function collectBook() {
 }
 function bestiaryBook() {
   var bs = G.bosses.list.map(function (b, i) { return [b[1], live.bosses[i]]; });
+  if (G.enemies) {
+    var eb = bytes(G.enemies.at, (G.enemies.list.length + 7) >> 3);
+    var en = G.enemies.list.map(function (n, i) { return [n, bit(eb, i)]; });
+    var seen = en.filter(function (x) { return x[1]; }).length;
+    return book('Bestiary', 'the Enemies guide', leaf('Bosses beaten', bs, 'recorded') + leaf('Enemies', en, 'recorded') +
+      '<div class="dim">' + seen + ' of ' + en.length + ' entries: the guide shows ' + (Math.floor(seen * 10000 / en.length) / 100).toFixed(2) + '%.</div>');
+  }
   return book('Bestiary', 'the great foes', leaf('Bosses', bs, 'recorded') +
     '<div class="dim">The game\u2019s own enemy list is not read yet: this leaf records the bosses you have beaten.</div>');
 }
@@ -423,7 +435,8 @@ function castlePage() {
     var next = G.waypoints.filter(function (w) { return !wayOpen(w); })[0];
     b += '<div class="xs-card"><h3>Forms</h3>' + pills(forms) + '<h3>Ways through</h3>' + pills(moves) +
       '<h3>Next</h3><div class="dim">' + (next ? esc(next[0]) + ': ' + esc(next[2]) : 'Every way is open.') + '</div>' +
-      '<div class="dim">Rooms seen so far: ' + L.rooms + '.</div></div>';
+      '<h3>Where</h3><div class="dim">' + (L.place ? esc(L.place) + (L.inverted ? ' (inverted castle)' : '') : 'Between areas') +
+      ' · ' + L.rooms + ' rooms seen (' + L.pct.toFixed(1) + '%).</div></div>';
   } else if (xsTab === 'way') {
     b += '<div class="xs-card"><div class="xs-ways">' + G.waypoints.map(function (w, i) {
       var open = wayOpen(w);
@@ -432,11 +445,12 @@ function castlePage() {
   } else {
     var rel = G.relics.list.filter(function (r) { return has(r[0]); }).length, vl = [25, 26, 27, 28, 29].filter(has).length;
     var kinds = sotnBag('hand').length + sotnBag('wear').length, ways = G.waypoints.filter(wayOpen).length;
-    b += '<div class="xs-card"><div class="xs-big"><b>' + L.rooms + '</b><span>rooms seen</span></div>' +
+    b += '<div class="xs-card"><div class="xs-big"><b>' + L.pct.toFixed(1) + '%</b><span>' + L.rooms + ' rooms seen; each castle has 942' +
+      (L.inverted ? ' · now in the inverted castle' : '') + '</span></div>' +
       '<div class="xs-rows">' + [['Relics', rel, G.relics.list.length], ['Dracula\u2019s remains', vl, 5], ['Ways open', ways, G.waypoints.length]].map(function (r) {
         return '<div><span>' + r[0] + '</span><b>' + r[1] + ' / ' + r[2] + '</b>' + meter(r[1], r[2]) + '</div>';
       }).join('') + '<div><span>Kinds of item carried</span><b>' + kinds + '</b></div></div>' +
-      '<div class="dim">The game\u2019s castle percentage is not read yet; ROOMS is the count the menu shows.</div></div>';
+      '<div class="dim">The percentage is the one the file screen shows: each castle has 942 rooms, so both together reach 200.6%.</div></div>';
   }
   return vitals() + '<div class="xs">' + b + '</div>';
 }
@@ -478,7 +492,7 @@ window.PACK = {
   update: function () {
     live = readLive();
     if (!live || !live.started) return '';
-    if (G.kind === 'sotn') return 'Lv ' + live.lv + ' · ' + live.rooms + (live.rooms === 1 ? ' room' : ' rooms');
+    if (G.kind === 'sotn') return (live.place ? live.place + ' · ' : '') + live.pct.toFixed(1) + '%';
     if (G.kind === 'classic') return G.stage ? stageName(live.stage) : G.clock ? (live.night ? 'Night' : 'Day') : '';
     return G.area && G.area[1][live.area] ? G.area[1][live.area] : '';
   },

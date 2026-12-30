@@ -78,11 +78,28 @@ CV.GAMES[5] = {
 };
 CV.GAMES[6] = {
   kind: 'ooe', ds: true, title: 'Castlevania: Order of Ecclesia', short: 'Order of Ecclesia', hero: 'Shanoa',
-  state: [0x1516D0, 2], lv: 0x1002B0, hp: [0x1002B4, 0x1002B6], mp: [0x1002B8, 0x1002BA], hearts: [0x1002BC, 0x1002BE],
+  state: [0x1516D0, 1], lv: 0x1002B0, hp: [0x1002B4, 0x1002B6], mp: [0x1002B8, 0x1002BA], hearts: [0x1002BC, 0x1002BE],
   exp: 0x10030C, gold: 0x100310, time: 0x100374, area: [0xFFCB9, N.ooe.areas],
   bosses: { at: 0x1003E4, size: 4, list: [[1, 'Arthroverta'], [2, 'Giant Skeleton'], [3, 'Brachyura'], [4, 'Maneater'], [5, 'Rusalka'],
     [6, 'Goliath'], [7, 'Gravedorcus'], [8, 'Albus'], [9, 'Barlowe'], [10, 'Wallman'], [11, 'Blackmore'], [12, 'Eligor'], [13, 'Death'], [15, 'Dracula']] },
   glyphs: { at: 0x1003E9, groups: N.ooe.glyphs },
+  // the Enemies guide (pause menu, Guides): bit n of 02100344 is entry n + 1, 121 entries in the guide's order
+  enemies: { at: 0x100344, list: [
+    'Bat', 'Zombie', 'Skeleton', 'Ghost', 'Banshee', 'Bone Scimitar', 'Sea Stinger', 'Nominon', 'Axe Knight', 'Une',
+    'Merman', 'Necromancer', 'Bone Archer', 'Spear Guard', 'Invisible Man', 'Gelso', 'Needles', 'Demon', 'Fishhead',
+    'Dark Octopus', 'Killer Fish', 'Forneus', 'The Creature', 'Black Crow', 'Skull Spider', 'Scarecrow', 'Sea Demon',
+    'Winged Guard', 'Nightmare', 'Rock Knight', 'Fire Demon', 'Bitterfly', 'Specter', 'Grave Digger', 'Werebat',
+    'Black Fomor', 'Enkidu', 'Bone Pillar', 'Skeleton Frisky', 'Skeleton Hero', 'Dullahan', 'Skeleton Rex',
+    'White Dragon', 'Saint Elmo', 'Lorelai', 'Edimmu', 'Decarabia', 'Merman', 'Ladycat', 'Ectoplasm', 'Curse Diva',
+    'Miss Murder', 'Automaton ZX26', 'Skeleton Beast', 'Balloon', 'Arachne', 'Lizardman', 'Armored Beast', 'Yeti',
+    'Thunder Demon', 'Owl', 'Werewolf', 'Altair', 'Mandragora', 'Jersey Devil', 'Owl Knight', 'Chosen Une',
+    'Stone Rose', 'Mad Butcher', 'White Fomor', 'Evil Force', 'Flea Man', 'Ghoul', 'Peeping Eye', 'Gargoyle',
+    'Blood Skeleton', 'Black Panther', 'Mimic', 'Draculina', 'Tin Man', 'Polkir', 'Nova Skeleton', 'Gashida',
+    'Devil', 'Gurkha Master', 'Red Smasher', 'Cave Troll', 'Blade Master', 'Lilith', 'Lizardman Blade',
+    'Hammer Shaker', 'Rebuild', 'Imp', 'Bugbear', 'Spectral Sword', 'Automaton ZX27', 'Medusa Head', 'Gorgon Head',
+    'Mad Snatcher', 'Great Knight', 'King Skeleton', 'Winged Skeleton', 'Final Knight', 'Jiang Shi', 'Demon Lord',
+    'Double Hammer', 'Weapon Master', 'Giant Skeleton', 'Arthroverta', 'Brachyura', 'Maneater', 'Rusalka', 'Goliath',
+    'Gravedorcus', 'Albus', 'Barlowe', 'Wallman', 'Blackmore', 'Eligor', 'Death', 'Dracula'] },
   quests: { at: 0x1005F0, names: N.ooe.quests },
   // villagers: [event flag bit from 0x02100388, name]
   villagers: { at: 0x100388, list: [[0x07, 'Nikolai'], [0x2A, 'Jacob'], [0x2D, 'Abram'], [0x32, 'Laura'], [0x38, 'Eugen'], [0x3C, 'Aeon'],

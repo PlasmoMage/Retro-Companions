@@ -15,7 +15,7 @@ Circle of the Moon client, and the Harmony of Dissonance save editor. Every stat
 | PoR | level, HP/max, MP/max, gold | 02112168, 0211216C/6E, 02112170/72, 021121C4 | 1, 128/128, 80/80, 1500 |
 | PoR | game state (2 play, 7 pause), area | 020F6284, 02111785 | 7, 0 |
 | OoE | level, HP, MP, hearts (each current/max) | 021002B0, B4/B6, B8/BA, BC/BE | 1, 128/128, 80/80, 50/50 |
-| OoE | gold, area, game state (2 in play) | 02100310, 020FFCB9, 021516D0 | 1500, 2 (Ecclesia), 2 |
+| OoE | gold, area, game state | 02100310, 020FFCB9, 021516D0 | 1500, 2 (Ecclesia), 2 |
 | OoE | owned items: byte at 021003E8 + id + 1, low nibble count, 0x10 ever owned | 021003E8 | Lizard Tail, Glyph Union, 2 Potions |
 | AoS | level, HP, MP, max HP, max MP | 02013279, 0201327A, 7C, 7E, 80 | 1, 320, 80, 320, 80 |
 | AoS | red souls: 4-bit counts | 0201331C | Winged Skeleton 1 |
@@ -30,6 +30,18 @@ Circle of the Moon client, and the Harmony of Dissonance save editor. Every stat
 From the sources and not yet seen changing in a game: the boss flags, quest and villager states, PoR skills, OoE
 glyphs past the first ones, AoS blue/yellow/ability souls, HoD relics, spell books, whip and furniture bits, CotM cards
 and magic items. Name lists come from each game's own text table (names.js, written by a script from RAM and ROM).
+
+### Order of Ecclesia with the user's ROM and save (pack 0.7)
+The user's save: a cleared file in the last area, level 1, 7:58:39, every villager and the Enemies guide at 100%.
+
+| Address | What | How checked |
+| --- | --- | --- |
+| 021516D0 | game mode: 0 starting up, 2 title screen, 3 and 4 the file menus, 1 in play, 3 the pause menu | read on each screen; 021516D8 tells the pause menu (3) from the file menu (0) and the title (0B). Pack 0.1 saw 2 in play early in a new game, so the page takes 2 too, except on the title |
+| 02100344 + n/8 | the Enemies guide (pause menu, Guides): bit n is entry n + 1, 121 entries | bits 0 and 9 cleared: entries 001 (Bat) and 010 (Une) read ??? and the guide's rate fell from 100% to 98.34% (119/121) |
+| 021005F0 | quests, a nibble each, low nibble first: bit 0 done, bit 2 ready to hand in, bit 1 taken | the Villagers page lists each villager's quests: Abram's four poked to 2, 4, 6, 0 showed a yellow mark, a green mark, a green mark and ???; 1 and 3 (and the save's 5 and 7) show the blue mark of a finished quest, and the game turned a poked 1 into 3. The save reads 35 of 36 done, as the pages show |
+
+The quest states the 0.6 page used (7 done, 3 ready, 1 taken) were wrong; pack 0.7 uses the bits above. The Enemies
+names are written by hand from the game's guide screens.
 
 ## Order of Ecclesia and melonDS's made-up firmware
 
@@ -178,6 +190,8 @@ Dracula's at 76ED6 and then 77282 were found on the way, and poked to get throug
 | 97BC8 ... 97BD4 | the bonuses from equipment to the same four | the menu: STR 7+4, CON 6+10 |
 | 97BE8 / 97BEC / 97BF0 | level, EXP, gold | poked: the menu showed them (EXP 1234 levelled Alucard up) |
 | 3C760 | rooms seen (the menu's ROOMS) | walking from room to room: 1 → 2 → 3, the menu showed 3 |
+| 3C760 / 942 | the file screen's percentage (pack 0.7) | the user's card: Alucard 1890 rooms → 200.6%, Richter 1837 → 195.0%, as the file screen shows |
+| 974A0 | the area (stage) Alucard is in; 32 and up is the inverted castle (pack 0.7) | 31 in every dump of Richter's prologue, 65 at Alucard's first castle entrance, 32 in the inverted Black Marble Gallery and the room beyond (the save there records place 32). Poked to 0 there, the next room counted two new rooms (1890 → 1892): the game marks the map of the stage this byte names. Names: the file screen, with its place byte (1BC958) poked to each value 0-47: 0 Marble Gallery ... 12 Alchemy Laboratory, 32 Black Marble Gallery ... 44 Necromancy Laboratory (8, 13-31, 40, 45-47 blank) |
 | 97C00 ... 97C18 | equipment: right hand, left hand, head, body, cloak, two accessories (32-bit IDs) | every ID poked in and its name read off the Equip screen: hands 0-168, the rest 0-89 |
 | 97964 + n | relic n owned (1 or 3: owned, 3 is turned on) | each byte poked: the Relics screen showed that relic; 23 and 24 never show |
 | 9798A + n | how many of hand item n are carried (n 0-168, the same IDs as the right hand; pack 0.6) | Potion (159) poked to 7: the Equip menu's hand list showed Potion 7; Orange (29) poked to 3: page 3 of the list showed it ×3 |
@@ -186,10 +200,10 @@ Dracula's at 76ED6 and then 77282 were found on the way, and poked to get throug
 
 The "empty" entries (hand 0; armour 0, 26, 48, 57) always read 1, and the page skips them.
 
-Looked at for pack 0.6 but not mapped:
-- The map. Walking right fills 2-bit cells around 6BDF4/6BDF5 (the higher bits are the room further left), in a block
-  roughly 6BB00 to 6C35F, but where a row starts and how long it is were not worked out, so the page shows the rooms
-  count (3C760) and not a map or a percentage.
-- The current area. 97920 (also 730BC) read 3 in the prologue, 44 in the forest and 40 at the castle entrance; poking it
-  moves nowhere, and only three values were seen, so the page does not name the area.
-- The inverted castle (the probe did not get that far) and the familiars' levels.
+Looked at but not mapped:
+- The map itself. Walking right fills 2-bit cells around 6BDF4/6BDF5 (the higher bits are the room further left), in a
+  block roughly 6BB00 to 6C35F, but where a row starts and how long it is were not worked out, so the page shows the
+  percentage and not a drawn map.
+- 97920 (also 730BC) read 3 in the prologue, 44 in the forest, 40 at the castle entrance and 36 in the inverted Black
+  Marble Gallery: not the area (974A0 is).
+- The familiars' levels.

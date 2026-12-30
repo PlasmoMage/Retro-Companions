@@ -7,7 +7,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 |---|---|---|
 | Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
 | Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.16.apk](mega-man/Mega-Man-Companion-0.16.apk) |
-| Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.5.apk](castlevania-companion/Castlevania-Companion-0.5.apk) |
+| Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.6.apk](castlevania-companion/Castlevania-Companion-0.6.apk) |
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
 | Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.13.apk](final-fantasy-companion/Final-Fantasy-Companion-0.13.apk) |
 | Metroid Companion (NES, SNES, GB, GBA, DS, GameCube, Wii; ten games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.10.apk](metroid-companion/Metroid-Companion-0.10.apk) |
@@ -643,6 +643,25 @@ newer, arm64. Installs next to Zelda GBC Companion, which it replaces.
 
 SHA-256 of Zelda-Companion-0.1.apk: `46ffe0ad9ab5acbf2b9fd648dae814a1e9c3ad1462d1f76f12d801988a930d70`
 Signing certificate SHA-256: `9320b1f7e62af192c92f01fd64d35b5fb00beb6990c705a280d85b3a1b9ce455`
+
+## Castlevania Companion: version 0.6
+The live MAP for Portrait of Ruin: all ten areas drawn from the game's own map memory as you play. Same signing key as
+before: installs over 0.5 and keeps your saves, states, settings and ticks. Android 7.0 or newer, arm64.
+
+- **Portrait of Ruin:** a new MAP tab in the Hunter's Fieldbook, as in Order of Ecclesia. Each area (Dracula's Castle,
+  City of Haze, 13th Street, Sandy Grave, Forgotten City, Nation of Fools, Burnt Paradise, Forest of Doom, Dark Academy,
+  Nest of Evil) is drawn as its map page draws it, with its rooms and percentage. ‹ › step through the areas, a list
+  shows every area's percentage, and the map follows you to the area where a room was last marked, with that room
+  glowing.
+- **Not yet:** Dawn of Sorrow's map: both saves given are refused by the USA game in the DS core. Where the hero
+  stands (the room last entered is marked instead).
+- Test build: checked on a computer with `tests/probe.c` and the user's save. The map bits were set to eleven patterns,
+  each saved at a save statue in the game and the file loaded again (the game builds its map pages on loading), and all
+  ten map pages read cell by cell: 1842 cells, numbered in reading order in every area. With every bit cleared and the
+  file loaded, the one bit set was the save room's, where the page places it (0.2%, as the game shows). Every game's
+  pages were drawn in both themes, at 620 and 403 px, with no errors and nothing cut off. Not yet tried on a handheld.
+
+SHA-256 of Castlevania-Companion-0.6.apk: `394a4338979bc462e665c90848aba90bbddf185fe6744aad087e3ba04e0c4bc6`
 
 ## Castlevania Companion: version 0.5
 The live MAP for the three GBA games: Harmony of Dissonance, Circle of the Moon and Aria of Sorrow draw the rooms you

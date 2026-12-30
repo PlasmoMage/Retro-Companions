@@ -541,6 +541,73 @@ function oeMap() {
   return book('Map', 'the explored rooms', h);
 }
 
+// The GBA games (gbamap.js): one bit a cell, the rooms of each castle listed; only explored cells are drawn
+var gSet = -1, gHere = null, gPrev = null;
+function gRooms() {
+  var M = G.grid;
+  if (!M._cells) {
+    var all = [];
+    M._cells = M.sets.map(function (s) {
+      var out = [];
+      s[2].split(' ').forEach(function (row) {
+        var p = row.split(':'), r = +p[0];
+        p[1].split(',').forEach(function (run) { var q = run.split('-'), a = +q[0], e = q.length > 1 ? +q[1] : a; for (var x = a; x <= e; x++) out.push([x, r]); });
+      });
+      all = all.concat(out);
+      return out;
+    });
+    M._box = all.reduce(function (b, c) { return [Math.min(b[0], c[0]), Math.max(b[1], c[0]), Math.min(b[2], c[1]), Math.max(b[3], c[1])]; }, [99, 0, 99, 0]);
+  }
+  return M._cells;
+}
+function gLit() {   // for each castle, one flag a room: explored or not
+  var M = G.grid, rooms = gRooms();
+  if (M.kind === 'bits') {
+    var b = bytes(M.at, M.bytes);
+    return rooms.map(function (cs) { return cs.map(function (c) { var i = c[1] * M.width + c[0]; return (b[i >> 3] >> (i & 7)) & 1; }); });
+  }
+  var h = [bytes(M.at, M.words[0] * 4), bytes(M.right, M.words[1] * 4)];
+  return rooms.map(function (cs, k) {
+    var odd = M.sets[k][1];
+    return cs.map(function (c) {
+      var half = c[0] >> 5, q = 2 * c[1] - odd;
+      if (q < 0 || q >= M.words[half]) return 0;
+      return (h[half][q * 4 + ((c[0] & 31) >> 3)] >> (c[0] & 7)) & 1;
+    });
+  });
+}
+// a cell that lights up is where the hero has just gone: it is marked, and its castle becomes the one shown
+function gWatch() {
+  var lit = gLit(), flat = [].concat.apply([], lit);
+  if (gPrev && gPrev.length === flat.length) {
+    var at = [], n = 0;
+    lit.forEach(function (cs, k) { cs.forEach(function (v, j) { if (v && !gPrev[n]) at.push([k, j]); n++; }); });
+    if (at.length && at.length <= 8) { var a = at[at.length - 1]; gHere = [a[0], gRooms()[a[0]][a[1]]]; gSet = a[0]; }   // more at once is a file loading
+  }
+  gPrev = flat;
+}
+function gMap() {
+  var M = G.grid, rooms = gRooms(), lit = gLit(), box = M._box, k = gSet < 0 ? 0 : gSet;
+  var counts = lit.map(function (l) { return l.filter(Boolean).length; });
+  var pct = function (n) { return (Math.floor(n * 1000 / M.total) / 10).toFixed(1) + '%'; };
+  var cells = [];
+  rooms[k].forEach(function (c, j) {
+    if (!lit[k][j]) return;
+    var here = gHere && gHere[0] === k && gHere[1] === c;
+    cells.push([c[0] - box[0] + 1, c[1] - box[2] + 1, here ? 'v here' : 'v']);
+  });
+  var b = '';
+  if (rooms.length > 1) b += '<div class="map-pick">' + M.sets.map(function (s, i) {
+    return '<button data-gs="' + i + '" class="' + (i === k ? 'on' : '') + '">' + esc(s[0]) + '<small>' + counts[i] + ' rooms · ' + pct(counts[i]) + '</small></button>';
+  }).join('') + '</div>';
+  b += mapGrid(box[1] - box[0] + 1, box[3] - box[2] + 1, cells, 'map-gba');
+  b += '<div class="map-key"><span><i class="v"></i>explored</span>' + (gHere && gHere[0] === k ? '<span><i class="v here"></i>last room entered</span>' : '') + '</div>';
+  var all = counts.reduce(function (a, c) { return a + c; }, 0);
+  b += '<div class="dim">' + counts[k] + ' of ' + rooms[k].length + ' rooms explored in ' + (rooms.length > 1 ? esc(M.sets[k][0]) : 'the castle') + ' (' + pct(counts[k]) + ')' +
+    (rooms.length > 1 ? '; both castles ' + pct(all) + ', as the map screen counts them' : '') + '. The map fills in as you explore, as the pause map does.</div>';
+  return lay === 'cabinet' ? cabinet('Map', G.short, b) : book('Map', 'the explored rooms', b);
+}
+
 // ---------------------------------------------------------------- pages
 function page(p) {
   if (!G) return '';
@@ -549,16 +616,16 @@ function page(p) {
   var k = G.kind;
   if (k === 'sotn') return p === 'status' ? sotnLoadout() : p === 'collect' ? sotnRelicsDrawer() : p === 'extras' ? sotnSupplies() : p === 'castle' ? castlePage() : '';
   if (k === 'classic') return p === 'status' ? classicLoadout() : p === 'collect' ? classicRelics() : p === 'extras' ? classicSupplies() : '';
-  if (lay === 'cabinet') return p === 'status' ? gbaLoadout() : p === 'collect' ? gbaRelics() : p === 'extras' ? gbaSupplies() : '';
+  if (lay === 'cabinet') return p === 'status' ? gbaLoadout() : p === 'collect' ? gbaRelics() : p === 'extras' ? gbaSupplies() : p === 'castle' && G.grid ? gMap() : '';
   return p === 'status' ? hunterPage() : p === 'collect' ? collectBook() : p === 'castle' ? bestiaryBook() : p === 'extras' ? requestsBook() :
-    p === 'atlas' && G.mapBits ? oeMap() : '';
+    p === 'atlas' && G.mapBits ? oeMap() : p === 'atlas' && G.grid ? gMap() : '';
 }
 function tabsFor(g) {
   if (layoutOf(g) === 'fieldbook') return { status: { label: 'HUNTER', short: 'HUNT' }, collect: { label: COLL_WORD[g.kind].toUpperCase(), short: COLL_WORD[g.kind].slice(0, 4).toUpperCase() },
-    castle: { label: 'BESTIARY', short: 'BEAST' }, atlas: g.mapBits ? { label: 'MAP', short: 'MAP' } : '',
+    castle: { label: 'BESTIARY', short: 'BEAST' }, atlas: g.mapBits || g.grid ? { label: 'MAP', short: 'MAP' } : '',
     extras: g.kind === 'ooe' || g.kind === 'por' ? { label: 'QUESTS', short: 'QUEST' } : { label: 'MISSING', short: 'MISS' } };
   return { status: { label: 'LOADOUT', short: 'LOAD' }, collect: { label: 'RELICS', short: 'REL' }, extras: { label: 'SUPPLIES', short: 'SUPP' },
-    castle: g.kind === 'sotn' ? { label: 'MAP', short: 'MAP' } : '', atlas: '' };
+    castle: g.kind === 'sotn' || g.grid ? { label: 'MAP', short: 'MAP' } : '', atlas: '' };
 }
 
 window.PACK = {
@@ -573,7 +640,7 @@ window.PACK = {
   },
   disclaimer: 'Fan-made and not affiliated with Konami, Nintendo, Sega or Sony. No game files are included: you use your own.',
   setGame: function (g) {
-    G = CV.GAMES[g] || null; live = null; xsTab = 'map'; mapCastle = -1; oeArea = -1; oeHere = -1; oePrev = null;
+    G = CV.GAMES[g] || null; live = null; xsTab = 'map'; mapCastle = -1; oeArea = -1; oeHere = -1; oePrev = null; gSet = -1; gHere = null; gPrev = null;
     if (!G) return null;
     lay = layoutOf(G);
     return { title: G.title, short: G.short, tabs: tabsFor(G), mood: lay };
@@ -582,6 +649,7 @@ window.PACK = {
     live = readLive();
     if (!live || !live.started) return '';
     if (G.mapBits) oeWatch();
+    if (G.grid) gWatch();
     if (G.kind === 'sotn') return (live.place ? live.place + ' · ' : '') + live.pct.toFixed(1) + '%';
     if (G.kind === 'classic') return G.stage ? stageName(live.stage) : G.clock ? (live.night ? 'Night' : 'Day') : '';
     return G.area && G.area[1][live.area] ? G.area[1][live.area] : '';
@@ -592,6 +660,8 @@ window.PACK = {
     if (b) { xsTab = b.getAttribute('data-xs'); return true; }
     b = e.target.closest('[data-mc]');
     if (b) { var k = +b.getAttribute('data-mc'); mapCastle = k === (live && live.inverted ? 1 : 0) ? -1 : k; return true; }  // the castle you are in follows you
+    b = e.target.closest('[data-gs]');
+    if (b) { gSet = +b.getAttribute('data-gs'); return true; }
     b = e.target.closest('[data-oa]');
     if (b) { oeArea = +b.getAttribute('data-oa'); S.store('cvOoeArea', String(oeArea)); return true; }
     return false;

@@ -3,11 +3,11 @@
   "name": "Castlevania Companion",
   "about": "Seventeen Castlevania games (USA), read live: Castlevania, Simon's Quest and Dracula's Curse (NES); Super Castlevania IV and Dracula X (SNES); Bloodlines (Genesis); The Adventure, Belmont's Revenge and Legends (Game Boy): life, hearts, sub-weapon, whip, stage, partner, Dracula's remains, day and night. Symphony of the Night (PS1): stats, equipment, relics, familiars, the map percentage and the area you are in (the inverted castle too), the explored map drawn room by room with where Alucard is, every item carried, and a castle cross-section of the ways your relics open; Chronicles (PS1). Harmony of Dissonance, Circle of the Moon and Aria of Sorrow (GBA); Dawn of Sorrow, Portrait of Ruin and Order of Ecclesia (DS): status, souls and other collections, bosses and quests, and Order of Ecclesia's Enemies guide and explored map, area by area. In Gothic Classic: the Armoury Cabinet, the Hunter's Fieldbook and the Castle Cross-section.",
   "appId": "com.plasmomage.cvcompanion",
-  "version": "0.8",
+  "version": "0.9",
   "keystore": "cvcompanion",
   "agent": "CVCompanion",
   "filePrefix": "c",
-  "scripts": ["names.js", "data.js", "classic.js", "sotn.js", "ooemap.js", "game.js"],
+  "scripts": ["names.js", "data.js", "classic.js", "sotn.js", "ooemap.js", "gbamap.js", "game.js"],
   "tickHz": 4,
   "writesMemory": false,
   "games": [

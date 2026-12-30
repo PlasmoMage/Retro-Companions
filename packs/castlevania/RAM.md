@@ -26,10 +26,19 @@ Circle of the Moon client, and the Harmony of Dissonance save editor. Every stat
 | CotM | max HP, max MP, max hearts | 02025632, 3A, 3E | 160, 160, 62 after level was set to 7 (the pause screen recomputes them) |
 | CotM | level, EXP | 02025664, 02025668 | poked 7 and 33: the pause screen showed LV 7, EXP 33 |
 | CotM | game state (6 in play) | 020045D8 | 6 |
+| CotM | the explored map (pack 0.9): one bit a cell, rows of 64 cells (8 bytes), low bit first, 0x100 bytes | 02025440 | the user's 100% save: 862 cells set. Cleared while the pause map was open: map empty, 0.0%; cleared and Nathan walked on: the cell he stood in lit within 3 frames, then the next ones along his way. Drawn 64 wide, the set cells give the shape of the game's map screen. The rooms in gbamap.js are the cells set in that save |
+| HoD | the explored map (pack 0.9): 32-bit words, left half (columns 0-31) from 020000C0 (80 words), right half (columns 32-63) from 02000200 (64 words); word q is map row (q+1)/2, bit k column k of its half; odd words Castle A, even words Castle B | 020000C0, 02000200 | the user's 108.1% save: 325 cells in odd words, 404 in even ones; the map pages show Castle A 48.2%, Castle B 59.9% and A+B 108.1% (both over 674). Lit in groups (whole words, then patterns over them) the cells appeared where the pair rule puts them on each castle's page |
+| AoS | the explored map (pack 0.9): as HoD, left half 80 words from 020000C0, right half 72 words from 02000200; the even words are the map (the odd ones are not counted) | 020000C0, 02000200 | the user's 100.0% save: 845 cells in even words. Even words cleared: 0.3%; odd words cleared: still 100.0%. The map screen does not draw in this GBA core on the computer, so the shape was checked against the percentage only |
+| PoR | the explored map (not used yet): 2 bits a cell, as OoE | 02111794-02111960 | the user's save: cleared, every area's map page read 0.0%; the revealed map pages still draw every room, so the cells' places are not known |
 
 From the sources and not yet seen changing in a game: the boss flags, quest and villager states, PoR skills, OoE
 glyphs past the first ones, AoS blue/yellow/ability souls, HoD relics, spell books, whip and furniture bits, CotM cards
 and magic items. Name lists come from each game's own text table (names.js, written by a script from RAM and ROM).
+
+The GBA maps' room lists (gbamap.js, pack 0.9) were made from the users' own 100% saves with a script: the cells
+set there, written as runs per row. Not found: where the hero is on any of the three maps (for Circle of the Moon a
+walk from cleared bits lit one cell per room, but no byte followed those cells), so the MAP page marks the room last
+entered instead, as for Order of Ecclesia.
 
 ### Order of Ecclesia with the user's ROM and save (pack 0.7)
 The user's save: a cleared file in the last area, level 1, 7:58:39, every villager and the Enemies guide at 100%.

@@ -65,10 +65,19 @@ var WAYPOINTS = [
   ['The inverted castle', ['glasses'], 'Wear the Holy glasses when you meet Richter in the keep to see the truth.'],
   ['Dracula', [25, 26, 27, 28, 29], 'All five of Dracula\u2019s remains open the way to the last fight.']
 ];
+// the area byte at 974A0: the game's stage number, named as the file screen names it (0-12; the inverted castle adds 32).
+// 31 is Richter's prologue and 65 the castle entrance on Alucard's first visit.
+var PLACES = {0: 'Marble Gallery', 1: 'Outer Wall', 2: 'Long Library', 3: 'Catacombs', 4: 'Olrox\u2019s Quarters', 5: 'Abandoned Mine',
+  6: 'Royal Chapel', 7: 'Entrance', 9: 'Underground Caverns', 10: 'Colosseum', 11: 'Castle Keep', 12: 'Alchemy Laboratory',
+  31: 'Prologue', 32: 'Black Marble Gallery', 33: 'Reverse Outer Wall', 34: 'Forbidden Library', 35: 'Floating Catacombs',
+  36: 'Death Wing\u2019s Lair', 37: 'Cave', 38: 'Anti-Chapel', 39: 'Reverse Entrance', 41: 'Reverse Caverns', 42: 'Reverse Colosseum',
+  43: 'Reverse Keep', 44: 'Necromancy Laboratory', 65: 'Entrance'};
 CV.GAMES[17] = {
   kind: 'sotn', title: 'Castlevania: Symphony of the Night', short: 'Symphony of the Night', hero: 'Alucard',
   // 32-bit values: HP, max HP, hearts, max hearts, MP, max MP, STR, CON, INT, LCK, then the four bonuses from equipment
   stats: 0x97BA0, lv: 0x97BE8, exp: 0x97BEC, gold: 0x97BF0, rooms: 0x3C760,
+  // the file screen's percentage is rooms seen / 942 (1890 rooms read 200.6%); area: see PLACES
+  area: 0x974A0, places: PLACES, roomsFull: 942,
   equip: 0x97C00, slots: ['Right hand', 'Left hand', 'Head', 'Body', 'Cloak', 'Accessory', 'Accessory'], hand: HAND, wear: WEAR,
   relics: { at: 0x97964, list: RELICS, desc: RELIC_DESC },
   // what Alucard carries: one count byte per item, hand items (169) from 9798A, worn items (90) from 97A33; equipped
@@ -79,7 +88,7 @@ CV.GAMES[17] = {
   tips: ['Death takes the starting gear in the castle entrance; Alucard finds it all again as he goes.',
     'Relics give the bat, wolf and mist forms and new moves: the Relics screen in the menu turns each one on or off.',
     'A card relic calls a familiar that fights beside Alucard and grows with use.',
-    'ROOMS in the menu counts the rooms you have seen.',
+    'ROOMS in the menu counts the rooms you have seen; the file screen shows them as a percentage of the castle, past 100% once the inverted castle opens.',
     'Potions, food and thrown weapons are counted on SUPPLIES as you carry them; what Alucard wears is not counted there.']
 };
 })();

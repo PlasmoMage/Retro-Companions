@@ -7,7 +7,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 |---|---|---|
 | Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
 | Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.16.apk](mega-man/Mega-Man-Companion-0.16.apk) |
-| Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.2.apk](castlevania-companion/Castlevania-Companion-0.2.apk) |
+| Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.3.apk](castlevania-companion/Castlevania-Companion-0.3.apk) |
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
 | Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.13.apk](final-fantasy-companion/Final-Fantasy-Companion-0.13.apk) |
 | Metroid Companion (NES, SNES, GB, GBA, DS, GameCube, Wii; ten games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.10.apk](metroid-companion/Metroid-Companion-0.10.apk) |
@@ -644,6 +644,33 @@ newer, arm64. Installs next to Zelda GBC Companion, which it replaces.
 SHA-256 of Zelda-Companion-0.1.apk: `46ffe0ad9ab5acbf2b9fd648dae814a1e9c3ad1462d1f76f12d801988a930d70`
 Signing certificate SHA-256: `9320b1f7e62af192c92f01fd64d35b5fb00beb6990c705a280d85b3a1b9ce455`
 
+## Castlevania Companion: version 0.3
+What the user's own Symphony of the Night memory card and Order of Ecclesia ROM and save made possible: the map
+percentage and the area in Symphony of the Night, and Order of Ecclesia's Enemies guide and quest states. Same signing
+key as before: installs over 0.2 and keeps your saves, states, settings and ticks. Android 7.0 or newer, arm64.
+
+- **Symphony of the Night, newly read live:** the map percentage as the file screen shows it (rooms seen out of 942 a
+  castle, so 200.6% with both castles), the area Alucard is in (Marble Gallery to Necromancy Laboratory, as the file
+  screen names them), and whether he is in the inverted castle. The page title shows the area and the percentage; CASTLE
+  shows them on EXPLORE and COVERAGE.
+- **Order of Ecclesia, newly read live:** BESTIARY now lists all 121 entries of the game's Enemies guide, ticked as the
+  guide records them, with the guide's percentage, under the bosses beaten.
+- **Fixes (Order of Ecclesia):** quests now show the state the Villagers page shows (done, ready to hand in, taken):
+  0.2 read the bits wrongly and could call a finished quest "taken". And 0.2 waited for a game-state value the game
+  has only on the title screen and early in a new game, so with a loaded save its pages stayed on "Start or load a
+  game"; 0.3 reads them in play and on the pause menu.
+- **Not yet:** Symphony of the Night's map drawn as a map and the familiars' levels; Order of Ecclesia's recorded drops.
+  See the [pack page](../packs/castlevania/README.md#not-mapped-yet).
+- Test build: checked on a computer with `tests/probe.c`. Order of Ecclesia: the user's save was loaded, and the
+  Enemies guide and each villager's quest list were read on the game's own screens, then compared with the page (121 of
+  121, 35 of 36 quests); enemy and quest values were poked and the game's screens changed to match. Symphony of the
+  Night: the user's card was loaded; the file screen's 200.6% and 195.0% match the rooms counts, and the area byte was
+  checked as written in [RAM.md](../packs/castlevania/RAM.md). Every game's pages were drawn in both themes with no
+  errors and nothing cut off. Not yet tried on a handheld.
+
+SHA-256 of Castlevania-Companion-0.3.apk: `36b4eb8e5da0ca17bc9e9c3840dea0c45a0ed88cee633f19aaadb8523fff8289`
+Signing certificate SHA-256: `3193d34eb272581a04578364a591bb7c4cdbad9e600d5fd5f27f7967b19cb92a`
+
 ## Castlevania Companion: version 0.2
 Three new looks for the Gothic Classic theme, and Symphony of the Night's inventory read live. Same signing key as
 before: installs over 0.1 and keeps your saves, states, settings and ticks. Android 7.0 or newer, arm64.
@@ -671,7 +698,7 @@ before: installs over 0.1 and keeps your saves, states, settings and ticks. Andr
   `tests/probe.c`; item counts were poked and read off the Equip menu, and the page showed the same. Every game's pages
   were drawn in both themes with no errors and nothing cut off. Not yet tried on a handheld.
 
-SHA-256 of Castlevania-Companion-0.2.apk: `750f0ac14d6851f56ef7473465609ff1317a6b98b083136da142a237e85f13bd`
+SHA-256 of Castlevania-Companion-0.2.apk (replaced by 0.3 in this folder): `750f0ac14d6851f56ef7473465609ff1317a6b98b083136da142a237e85f13bd`
 Signing certificate SHA-256: `3193d34eb272581a04578364a591bb7c4cdbad9e600d5fd5f27f7967b19cb92a`
 
 ## Castlevania Companion: version 0.1

@@ -7,7 +7,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 |---|---|---|
 | Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
 | Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.16.apk](mega-man/Mega-Man-Companion-0.16.apk) |
-| Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.4.apk](castlevania-companion/Castlevania-Companion-0.4.apk) |
+| Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.5.apk](castlevania-companion/Castlevania-Companion-0.5.apk) |
 | Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
 | Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.13.apk](final-fantasy-companion/Final-Fantasy-Companion-0.13.apk) |
 | Metroid Companion (NES, SNES, GB, GBA, DS, GameCube, Wii; ten games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.10.apk](metroid-companion/Metroid-Companion-0.10.apk) |
@@ -643,6 +643,29 @@ newer, arm64. Installs next to Zelda GBC Companion, which it replaces.
 
 SHA-256 of Zelda-Companion-0.1.apk: `46ffe0ad9ab5acbf2b9fd648dae814a1e9c3ad1462d1f76f12d801988a930d70`
 Signing certificate SHA-256: `9320b1f7e62af192c92f01fd64d35b5fb00beb6990c705a280d85b3a1b9ce455`
+
+## Castlevania Companion: version 0.5
+The live MAP for the three GBA games: Harmony of Dissonance, Circle of the Moon and Aria of Sorrow draw the rooms you
+have explored, from the game's own map memory, as you play. Same signing key as before: installs over 0.4 and keeps
+your saves, states, settings and ticks. Android 7.0 or newer, arm64.
+
+- **Harmony of Dissonance** and **Circle of the Moon:** the CASTLE tab of the Armoury Cabinet is now MAP. Every room
+  explored is drawn, and the room you last entered glows. Harmony of Dissonance has a button for each castle (Castle A,
+  Castle B), with each castle's rooms and the percentage its map page shows; entering a room brings its castle up.
+- **Aria of Sorrow:** a new MAP tab in the Hunter's Fieldbook, the same way.
+- The counts match the games' map screens (Circle of the Moon 862 rooms, Aria of Sorrow 845, Harmony of Dissonance
+  674 to each castle's 100%, 108.1% with both).
+- **Not yet:** where the hero stands (the page marks the room last entered instead), and maps for Dawn of Sorrow and
+  Portrait of Ruin. Portrait of Ruin's map bits are found, but its map screen does not show which bit is which room;
+  the Dawn of Sorrow save given would not load in the DS core.
+- Test build: checked on a computer with `tests/probe.c` and the user's 100% saves. Circle of the Moon: bits cleared,
+  then Nathan walked on, lighting one cell a room along the way; the map drawn 64 cells wide has the shape of the game's
+  map. Harmony of Dissonance: the two castles' cells counted 325 and 404, which give the map pages' 48.2%, 59.9% and
+  108.1%. Aria of Sorrow: clearing the map words gave 0.3% on the file, clearing the others left 100.0%. Every game's
+  pages were drawn in both themes, at the GBA width and in the 403 px DS drawer, with no errors and nothing cut off.
+  Not yet tried on a handheld.
+
+SHA-256 of Castlevania-Companion-0.5.apk: `3834cc8225ae8f82192d3b917202614bdd403de9a420bd59273b039a9ec40aff`
 
 ## Castlevania Companion: version 0.4
 A live MAP for Symphony of the Night and Order of Ecclesia: the rooms you have explored, drawn from the game's own map

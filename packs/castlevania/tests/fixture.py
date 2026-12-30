@@ -16,6 +16,7 @@ struct.pack_into('<II', m, 0x1B28C, 48210, 18420)       # experience, gold
 for b in (12, 11, 15, 10, 4, 1): m[0x837E + (b >> 3)] |= 1 << (b & 7)   # Big Golem ... Death beaten
 for at, n, every in ((0x1B31C, 55, 2), (0x1B354, 24, 3), (0x1B36E, 35, 2), (0x1B392, 6, 2)):   # souls held, one in every few
     for i in range(0, n, every): m[at + (i >> 1)] |= 1 << ((i & 1) * 4)
+for q in range(2, 31, 2): m[0x80C0 + 4 * q:0x80C4 + 4 * q] = b'\xff' * 4   # explored map: even words, rows 1-15 of the left half
 os.makedirs(sys.argv[1], exist_ok=True)
 open(os.path.join(sys.argv[1], 'aos.ram'), 'wb').write(m)
 
@@ -29,6 +30,8 @@ struct.pack_into('<HH', m, 0x2054E, 214, 88); struct.pack_into('<HHH', m, 0x2078
 struct.pack_into('<II', m, 0x20798, 15230, 4120)
 bits(m, 0x8358, (1, 2, 3, 4, 5, 7)); bits(m, 0x2083F, (0, 1, 2, 4, 6, 7)); bits(m, 0x2083E, (0, 1, 3)); bits(m, 0x207BC, (0, 1, 5))
 bits(m, 0x20843, (0, 1, 2, 5, 9, 13, 16, 20))
+for q in range(1, 40, 2): m[0x80C0 + 4 * q:0x80C4 + 4 * q] = b'\xff' * 4   # explored map: Castle A (odd words), left half
+for q in range(2, 21, 2): m[0x8200 + 4 * q:0x8204 + 4 * q] = b'\xff' * 4   # Castle B (even words), rows 1-10 of the right half
 save('hod.ram', m)
 
 # Circle of the Moon (GBA)
@@ -40,6 +43,7 @@ for i in (0, 2, 3, 6): m[0x2D674 + i] = 1          # attribute cards
 for i in (0, 1, 4): m[0x2D674 + 10 + i] = 1        # action cards
 for i in (0, 1, 2, 3, 6): m[0x2D72F + i] = 1       # magic items
 m[0x2D72C:0x2D72F] = bytes((4, 3, 5))
+m[0x2D440 + 8 * 8:0x2D440 + 8 * 21] = b'\xff' * (8 * 13)   # explored map: rows 8-20 (64 cells a row)
 save('cotm.ram', m)
 
 # Dawn of Sorrow (DS)

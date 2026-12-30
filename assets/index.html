@@ -42,6 +42,8 @@ ul{margin:4px 0;padding-left:18px}li{margin-bottom:4px}
 #toast.show{display:flex}#toast img,.ra img{width:44px;height:44px;flex:none}
 .ra{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ra.lk{opacity:.55}.ra div{flex:1;font-size:13px}.ra b{font-size:14px;display:block}
 #top .short,nav .short{display:none}
+/* five pack tabs or more (and the gear) on a narrow pane: their short labels, so none is cut off */
+@media (max-width:480px){nav:has(>button:nth-child(6)) .full{display:none}nav:has(>button:nth-child(6)) .short{display:inline}nav:has(>button:nth-child(6)) button{padding-left:2px;padding-right:2px}}
 @media (max-width:230px){nav .full,#top button .full,nav button .ic:not(:only-child){display:none}nav .short,#top button .short{display:inline}nav button{min-width:0;font-size:10px;padding:2px}#top b{font-size:12px}}
 /* small panes: one screen split with the game (Retroid Pocket 5 and the like) */
 @media (max-height:520px),(max-width:340px){

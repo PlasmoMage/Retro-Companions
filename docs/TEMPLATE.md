@@ -114,7 +114,7 @@ window.PACK = {
     HUD, `command` (seafoam lines, amber picks) and `atlas` (rounded windows, amber picks), which the metroid and mtcl
     packs use. Any other theme ignores the word.
 - Page ids become element ids, so don't use `gear`, `ra`, `debug`, `states`, `toast`, `cover` or `map-label`.
-- `short` is the label used on very narrow panes.
+- `short` is the label used on very narrow panes, and on panes up to 480 px wide when there are five tabs or more.
 - `menu: true` on a page keeps it off the bottom bar: it opens from a wide button at the top of the ⚙ menu instead
   (`line` is an optional second line on that button), and the gear tab stays lit while it is shown. Use it for a
   page players open rarely, such as help, when the bar is full.
@@ -138,7 +138,8 @@ The shell's CSS has a small set of building blocks: `card` (with `.top`), `pill`
 ### Themes
 
 The player picks how the page looks (⚙ → THEME, and the library's settings): Gothic Classic, Retro Pixel, Arcade Neon,
-Arcane Grimoire (dark text on light parchment), Modern Slate or Sticker Album (dark text on cream paper). The building blocks above follow the theme by
+Arcane Grimoire (dark text on light parchment), Modern Slate, Sticker Album (dark text on cream paper), Hunter Console,
+Crystal Menu, Visor HUD or Adventurer's Slate (Zelda Companion's: slate-green cards, a misty title bar, teal glow). The building blocks above follow the theme by
 themselves. A pack's own `style.css` should take its colours from the theme's variables (`assets/themes.css`) rather than
 write them out, or its text may vanish in one of the themes:
 

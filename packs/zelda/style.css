@@ -1,6 +1,8 @@
-/* Zelda pack: each game's colour, hearts in quarters, item pills, dungeon cards, counters and the trading sequence.
-   From the Zelda GBC Companion's page; class names start with z so they leave the shell's own alone. Colours come from
-   the page's theme (assets/themes.css): each game's colour is one of its hues, so it reads in every theme. */
+/* Zelda pack: each game's colour, hearts in quarters, the GEAR cards and their icons, the ATLAS board, dungeon cards,
+   the QUESTS log and counters. Class names start with z so they leave the shell's own alone. Colours come from the
+   page's theme (assets/themes.css): each game's colour is one of its hues, so it reads in every theme; the
+   Adventurer's Slate's own --glow, --gold and --rule are used where it has them, with a fallback for the others.
+   The board is an illustration in CSS (hills, a river, a lake, trees), the same for every game. No pictures. */
 .zg{--ac:var(--green)}.zg2{--ac:var(--blue)}.zg3{--ac:var(--orange)}.zg4{--ac:var(--green)}.zg5{--ac:var(--orange)}.zg6{--ac:var(--blue)}.zg7{--ac:var(--green)}.zg8{--ac:var(--blue)}.zg9{--ac:var(--blue)}.zg10{--ac:var(--green)}.zg11{--ac:var(--green)}
 .zg h3{color:var(--ac)}.zg .zr{color:var(--dim);font-weight:400;float:right}
 .zbig{font-size:22px;font-weight:700}
@@ -18,15 +20,120 @@
 .zchips{display:flex;flex-wrap:wrap;gap:5px}
 .zpill{display:inline-block;padding:6px 9px;border-radius:6px;border:1px solid var(--line);color:var(--mute);font-weight:600;font-size:13px}
 .zpill.on{background:var(--ac);border-color:var(--ac);color:var(--on-hue)}.zpill em{font-style:normal;font-weight:400}
-.zdun{display:grid;grid-template-columns:2.2em 1fr;gap:2px 8px}
-.zdun .n{grid-row:span 3;font-size:22px;font-weight:700;color:var(--mute);text-align:center;align-self:center}
-.zdun.done .n{color:var(--ac)}.zdun.here{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
-.zdun b{font-size:15px}.zdun .p{color:var(--dim);font-size:13px}.zdun.done .p{color:var(--ac)}
-.zflags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.zflags span{font-size:12px;padding:2px 6px;border-radius:4px;border:1px solid var(--line);color:var(--mute)}
-.zflags span.on{color:var(--fg);border-color:var(--ac)}
 .zmeter{display:block;height:8px;background:var(--track);border-radius:4px;overflow:hidden;margin-top:4px}.zmeter b{display:block;height:100%;background:var(--ac)}
 .zcount{margin-bottom:10px}.zcount .t{display:flex;justify-content:space-between;font-size:14px}.zcount .t b{white-space:nowrap}
 .ztrade{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5em,1fr));gap:4px}
 .ztrade span{font-size:13px;padding:6px;border-radius:6px;border:1px solid var(--line);color:var(--mute)}
 .ztrade span.past{color:var(--dim);text-decoration:line-through}.ztrade span.cur{border-color:var(--ac);color:var(--fg);font-weight:600}
 .zlist{columns:2;column-gap:10px;font-size:13px}.zlist div{break-inside:avoid;margin-bottom:3px;color:var(--mute)}.zlist div.on{color:var(--fg)}
+
+/* headings: "Gear — Equipment" */
+.zg h3 em{font:italic 400 13px Lora,Georgia,serif;letter-spacing:.02em;text-transform:none;color:var(--accent);margin-left:4px}
+.zg h3 em::before{content:"— "}
+.zvit .zhearts{margin-bottom:4px}.znote{margin-top:6px;font:italic 13px Lora,Georgia,serif;color:var(--dim)}
+.zsub{font:700 11px var(--hfont);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:10px 0 4px;display:flex;align-items:center;gap:6px}
+.zrow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--rule,var(--line));font-size:13px}
+.zrow span{color:var(--dim)}.zrow b{text-align:right}
+.zhint{margin-top:8px;font:italic 12px Lora,Georgia,serif;color:var(--mute)}
+.zflag{display:inline-block;flex:none;width:.85em;height:1em;background:var(--gold,var(--accent));clip-path:polygon(0 0,100% 0,78% 30%,100% 60%,16% 60%,16% 100%,0 100%)}
+
+/* GEAR: item cards, the picked one lit, and its detail beside the cards (below them on a narrow page) */
+.zsplit{display:grid;gap:8px}
+@media (min-width:560px){.zsplit{grid-template-columns:1.55fr 1fr;align-items:start}}
+.zgear{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin-bottom:6px}
+.zg .zgc{position:relative;display:block;width:100%;min-height:86px;padding:8px 4px 6px;text-align:center;background:var(--panel);
+  border:1px solid var(--line);border-radius:8px;color:var(--fg);font:600 12px/1.2 Lora,Georgia,serif;letter-spacing:0;box-shadow:none}
+.zg .zgc.off{color:var(--mute);border-style:dashed;background:transparent}
+.zg .zgc.sel{border-color:var(--glow,var(--accent));box-shadow:inset 0 0 0 1px var(--glow,var(--accent)),0 0 10px var(--glow-a,transparent)}
+.zgc small{display:block;margin-top:2px;font:400 11px Roboto,"Noto Sans",sans-serif;color:var(--dim)}
+.zeq{position:absolute;top:3px;right:4px;font:700 10px Roboto,sans-serif;padding:1px 5px;border-radius:4px;background:var(--ac);color:var(--on-hue)}
+.zdet .zdet-h{display:flex;gap:10px;align-items:center;margin-bottom:6px}.zdet .zdet-h .zi{width:46px;height:46px;margin:0}
+.zdet .zdet-h b{display:block;font:700 17px Lora,Georgia,serif;color:var(--accent);margin-bottom:4px}
+.zbadge{display:inline-block;font-size:12px;padding:2px 9px;border:1px solid var(--line);color:var(--mute);
+  clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%)}
+.zbadge.on{border-color:var(--glow,var(--ac));color:var(--fg);background:var(--on);color:var(--on-fg)}
+
+/* item icons: plain shapes (a sword, a shield, a bow ...) in the game's colour, dimmed until found */
+.zi{display:block;width:34px;height:34px;margin:0 auto 5px;--z1:var(--accent);--z2:var(--ac);background:linear-gradient(160deg,var(--z1),var(--z2))}
+.zgc.off .zi{--z1:var(--mute);--z2:var(--mute);opacity:.4}
+.zi-gem{clip-path:polygon(50% 2%,88% 36%,50% 98%,12% 36%)}
+.zi-sword{clip-path:polygon(46% 0,54% 0,56% 58%,76% 58%,76% 66%,56% 66%,56% 84%,60% 100%,40% 100%,44% 84%,44% 66%,24% 66%,24% 58%,44% 58%);transform:rotate(35deg)}
+.zi-shield{clip-path:polygon(50% 0,90% 12%,86% 56%,50% 100%,14% 56%,10% 12%)}
+.zi-bow{clip-path:polygon(28% 0,46% 8%,60% 26%,64% 50%,60% 74%,46% 92%,28% 100%,36% 88%,46% 70%,49% 50%,46% 30%,36% 12%)}
+.zi-bomb{clip-path:polygon(54% 2%,70% 2%,70% 18%,62% 26%,80% 36%,88% 56%,84% 78%,66% 94%,46% 98%,24% 90%,12% 72%,12% 52%,22% 34%,40% 26%,54% 26%)}
+.zi-boomerang{clip-path:polygon(10% 18%,34% 8%,52% 46%,92% 62%,88% 86%,42% 72%)}
+.zi-hook{clip-path:polygon(44% 100%,56% 100%,56% 32%,74% 46%,80% 36%,50% 0,20% 36%,26% 46%,44% 32%)}
+.zi-rod{clip-path:polygon(62% 2%,98% 2%,98% 38%,80% 38%,22% 98%,6% 82%,64% 24%,62% 24%)}
+.zi-flame{clip-path:polygon(50% 0,68% 26%,82% 54%,76% 84%,52% 100%,26% 88%,18% 60%,32% 38%,40% 56%,46% 30%)}
+.zi-key{clip-path:polygon(4% 28%,38% 28%,38% 44%,96% 44%,96% 58%,88% 58%,88% 76%,77% 76%,77% 58%,67% 58%,67% 70%,56% 70%,56% 58%,38% 58%,38% 72%,4% 72%)}
+.zi-bottle{clip-path:polygon(40% 0,60% 0,60% 24%,80% 44%,80% 100%,20% 100%,20% 44%,40% 24%)}
+.zi-note{clip-path:polygon(40% 6%,88% 0,88% 72%,78% 82%,62% 84%,56% 74%,62% 64%,78% 62%,78% 18%,50% 22%,50% 84%,40% 94%,24% 96%,16% 86%,22% 76%,40% 76%)}
+.zi-feather{clip-path:polygon(86% 0,98% 12%,72% 52%,30% 86%,10% 100%,6% 94%,24% 70%,54% 30%)}
+.zi-boots{clip-path:polygon(28% 0,62% 0,62% 58%,94% 72%,96% 100%,28% 100%)}
+.zi-ring{background:none;border:5px solid var(--z1);border-radius:50%;box-sizing:border-box;box-shadow:inset 0 0 0 2px var(--z2)}
+.zi-tunic{clip-path:polygon(32% 0,68% 0,96% 22%,82% 42%,76% 36%,76% 100%,24% 100%,24% 36%,18% 42%,4% 22%)}
+.zi-tool{clip-path:polygon(14% 8%,86% 8%,86% 34%,57% 34%,57% 100%,43% 100%,43% 34%,14% 34%)}
+.zi-scroll{clip-path:polygon(8% 10%,92% 10%,92% 24%,82% 24%,82% 76%,92% 76%,92% 90%,8% 90%,8% 76%,18% 76%,18% 24%,8% 24%)}
+
+/* ATLAS: the board (an illustration: hills, a river, a lake, trees, a dashed trail with a marker per dungeon) and
+   the pinned card beside it */
+.zatlas{display:grid;gap:8px;margin-bottom:6px}
+@media (min-width:560px){.zatlas{grid-template-columns:1.7fr 1fr;align-items:start}}
+.zboard{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;border:1px solid var(--line);
+  background:radial-gradient(ellipse 13% 11% at 79% 86%,#5a9bbb 0 62%,#3f7a98 64% 74%,transparent 78%),
+    radial-gradient(ellipse 120% 64% at -12% 44%,transparent 0 47%,rgba(96,160,200,.9) 47.4% 48.8%,transparent 49.2%),
+    radial-gradient(ellipse 80% 70% at 112% 104%,transparent 0 54%,rgba(96,160,200,.85) 54.4% 55.8%,transparent 56.2%),
+    repeating-radial-gradient(ellipse at 42% 56%,transparent 0 15px,rgba(32,48,26,.13) 15px 16px),
+    radial-gradient(ellipse 45% 35% at 34% 62%,rgba(140,170,100,.6),transparent 70%),linear-gradient(168deg,#7a9660,#5f7a4c 58%,#4f6844)}
+.zboard::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:radial-gradient(ellipse 34% 24% at 0 0,rgba(236,241,236,.55),transparent 70%),radial-gradient(ellipse 30% 22% at 100% 100%,rgba(236,241,236,.4),transparent 70%),
+    radial-gradient(ellipse 26% 18% at 100% 0,rgba(236,241,236,.35),transparent 70%)}
+.zmt{position:absolute;background:linear-gradient(#eef1f2 0 20%,#9aa09b 22%,#69716b);clip-path:polygon(0 100%,36% 22%,50% 0,64% 26%,100% 100%)}
+.zmt.a{left:3%;top:2%;width:28%;height:44%}.zmt.b{left:22%;top:10%;width:18%;height:30%}.zmt.c{left:66%;top:52%;width:20%;height:26%;background:linear-gradient(#7b7f72,#575d55)}
+.zlake{position:absolute}
+.ztree{position:absolute;width:4.5%;height:9%;background:#2f4a2e;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.ztrail{position:absolute;z-index:1;height:0;border-top:2px dashed rgba(246,238,206,.75);transform-origin:0 0}
+.zg .zpin{position:absolute;z-index:4;width:36px;height:38px;min-height:0;padding:0;border:none;background:none;box-shadow:none;transform:translate(-50%,-100%)}
+.zpin i{display:block;width:24px;height:24px;margin:2px auto 0;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#37433d;
+  border:2px solid rgba(240,232,206,.8);box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.zpin b{position:absolute;left:0;right:0;top:7px;text-align:center;font:700 11px Roboto,sans-serif;color:#f4eedb}
+.zpin.done i{background:#d2b05a;border-color:#fff4c8}.zpin.done b{color:#1c1a0e}
+.zpin.here i{background:#139fae;border-color:#c8fbff;box-shadow:0 0 0 3px rgba(95,216,228,.45),0 0 12px #5fd8e4}.zpin.here b{color:#ffffff}
+.zpin.sel i{outline:2px solid #f4eedb;outline-offset:2px}
+.zplab{position:absolute;z-index:5;transform:translate(-50%,4px);white-space:nowrap;font:600 11px Roboto,sans-serif;pointer-events:none;
+  color:#f4eedb;background:rgba(14,20,18,.86);padding:2px 6px;border-radius:4px}
+.zillu{position:absolute;left:8px;bottom:5px;z-index:4;font:italic 11px Lora,Georgia,serif;color:#f6f1de;text-shadow:0 1px 2px #000}
+.zpinned .zpt{font:700 18px Lora,Georgia,serif;color:var(--accent);margin:2px 0 4px}
+.zpinned .zflags{margin-top:6px}
+
+/* dungeon cards */
+.zdun{display:grid;grid-template-columns:2.2em 1fr;gap:2px 8px}
+.zdun .n.l{font-size:14px}
+.zdun .n{grid-row:span 3;font-size:22px;font-weight:700;color:var(--mute);text-align:center;align-self:center}
+.zdun.done .n{color:var(--ac)}.zdun.here{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
+.zdun b{font-size:15px}.zdun .p{color:var(--dim);font-size:13px}.zdun.done .p{color:var(--ac)}
+.zflags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.zflags span{font-size:12px;padding:2px 6px;border-radius:4px;border:1px solid var(--line);color:var(--mute)}
+.zflags span.on{color:var(--fg);border-color:var(--ac)}
+
+/* QUESTS: the categories, the picked one's steps beside them (below them on a narrow page) */
+.zqs{display:grid;gap:8px}
+@media (min-width:560px){.zqs{grid-template-columns:minmax(150px,.85fr) 1.7fr;align-items:start}}
+.zcats{display:grid;gap:5px;align-content:start}
+@media (max-width:559px){.zcats{grid-template-columns:1fr 1fr}}
+.zg .zcat{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:6px 8px;text-align:left;background:var(--panel);border:1px solid var(--line);
+  border-radius:8px;color:var(--fg);font:600 13px/1.2 Lora,Georgia,serif;letter-spacing:0;box-shadow:none}
+.zcat .zi{width:20px;height:20px;margin:0;flex:none}.zcat span{flex:1;min-width:0}
+.zcat small{color:var(--dim);font:12px Roboto,sans-serif;white-space:nowrap}
+.zcat::after{content:"\203A";color:var(--dim);font-size:16px}
+.zg .zcat.sel{border-color:var(--glow,var(--accent));box-shadow:inset 0 0 0 1px var(--glow,var(--accent)),0 0 10px var(--glow-a,transparent)}
+.zqt{display:flex;align-items:center;gap:8px;font:700 18px Lora,Georgia,serif;color:var(--head)}
+.zqsub{font:italic 13px Lora,Georgia,serif;color:var(--dim);margin:2px 0 4px;padding-bottom:6px;border-bottom:1px solid var(--rule,var(--line))}
+.zsteps.two{columns:2;column-gap:14px}
+.zstep{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--rule,var(--line));font-size:13px;color:var(--mute);break-inside:avoid}
+.zstep.on{color:var(--fg)}.zstep.cur{color:var(--fg);font-weight:600}
+.zstep .zflag{margin-top:2px}
+.zbox{flex:none;position:relative;width:15px;height:15px;margin-top:1px;border:1.5px solid var(--mute);border-radius:3px}
+.zstep.on .zbox{border-color:var(--glow,var(--accent))}
+.zstep.on .zbox::after{content:"";position:absolute;left:3.5px;top:0;width:4px;height:9px;border:solid var(--glow,var(--accent));border-width:0 2px 2px 0;transform:rotate(45deg)}
+.zstep.cur .zbox{border-color:var(--accent);box-shadow:0 0 0 2px var(--rule,transparent)}
+.ztips{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--dim)}.ztips li{margin-bottom:4px}

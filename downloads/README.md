@@ -8,7 +8,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Retro Companions, the one app (NES, SNES, GB, GBC, GBA, DS, Genesis, PS1) | `retro-companions/` | [Retro-Companions-0.9.apk](retro-companions/Retro-Companions-0.9.apk) |
 | Mega Man Companion (NES, SNES, GB, GBA, DS, PS1, N64, PSP; Mega Man, X, Zero, ZX, Star Force, Legends and Battle Network, plus checklists) | `mega-man/` | [Mega-Man-Companion-0.16.apk](mega-man/Mega-Man-Companion-0.16.apk) |
 | Castlevania Companion (NES, SNES, Genesis, GB, GBA, DS, PS1; seventeen games read live, plus checklists) | `castlevania-companion/` | [Castlevania-Companion-0.6.apk](castlevania-companion/Castlevania-Companion-0.6.apk) |
-| Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.3.apk](zelda-companion/Zelda-Companion-0.3.apk) |
+| Zelda Companion (NES, SNES, GB, GBC, GBA, DS; eleven games read live, plus checklists) | `zelda-companion/` | [Zelda-Companion-0.4.apk](zelda-companion/Zelda-Companion-0.4.apk) |
 | Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.13.apk](final-fantasy-companion/Final-Fantasy-Companion-0.13.apk) |
 | Metroid Companion (NES, SNES, GB, GBA, DS, GameCube, Wii; ten games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.10.apk](metroid-companion/Metroid-Companion-0.10.apk) |
 | Kirby Companion (NES, SNES, GB, GBA, N64, DS; three games read live, nine more ticked by hand, nine checklists) | `kirby-companion/` | [Kirby-Companion-0.4.apk](kirby-companion/Kirby-Companion-0.4.apk) |
@@ -587,6 +587,31 @@ gets no new versions. Android 7.0 or newer, arm64.
 
 SHA-256 of Final-Fantasy-Companion-0.1.apk: `8ef27fdc3fdafec181ae481c51ca230a6363e31312b60366b8add01d883989c9`
 Signing certificate SHA-256: `fbd98ed25cb7f1dfa901927bdbe97eed5fc95981365f551b5cf59b692d7bfc5d`
+
+## Zelda Companion: version 0.4
+A new look from the user's concept image: the pages are redrawn as GEAR, ATLAS and QUESTS, in a new theme,
+Adventurer's Slate, the app's default. Same signing key as before: installs over 0.3 and keeps your saves, states,
+settings and ticks. Android 7.0 or newer, arm64.
+
+- **Adventurer's Slate theme:** dark slate-green cards with brass edges and faint contour lines, a misty-hills title
+  bar, Cinzel headings in caps (SIL OFL), the open tab and picked things lit in teal. Modern Slate stays in ⚙ → THEME.
+- **GEAR** (the eleven live games): hearts, rupees and the game's bars, then a card per item, key item and set, found
+  ones lit; the items on B and A carry a badge. Tap a card for its detail: found or not, what it holds, its group's
+  count, what is on the buttons. The icons are plain CSS shapes, not the games' art.
+- **ATLAS:** an illustrated board (marked "Illustrative map": it is not the game's map) with a marker per dungeon,
+  won ones gold, the one Link is in glowing; a card for the pinned dungeon (tap a marker), else the one you are in,
+  else the next, with its prize, item, boss and map, compass and keys. Every dungeon's card below.
+- **QUESTS:** Main Quest (every dungeon, ticked as cleared), Collection, the Trading Sequence, the game's lists
+  (photographs, rings, treasure, ship and train parts, Kinstones) and Field Notes, each with check boxes ticked from
+  the file.
+- **Checklists** (the twelve games without an emulator): the same QUESTS look, sections on the left and check boxes on
+  the right. Tick keys are unchanged, so earlier ticks carry over.
+- With five or more tabs on a narrow screen, the tabs now use their short names, so none is cut off.
+- What is read from each game is unchanged.
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Zelda-Companion-0.4.apk: `e1966a0fa39633bb6900ba04e0e1f8529fd6fad20c5ff196d4afb8780392e6ba`
+Signing certificate SHA-256: `9320b1f7e62af192c92f01fd64d35b5fb00beb6990c705a280d85b3a1b9ce455`
 
 ## Zelda Companion: version 0.3
 The Minish Cap (GBA, USA) read live: eleven games in all. Same signing key as 0.1 and 0.2: installs over them and keeps

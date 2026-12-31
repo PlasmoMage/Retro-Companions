@@ -1,0 +1,12 @@
+{
+  "name": "Golden Sun Companion",
+  "tagline": "Fan-made and unofficial",
+  "appId": "com.plasmomage.goldensuncompanion",
+  "version": "0.5",
+  "keystore": "goldensuncompanion",
+  "agent": "GoldenSunCompanion",
+  "icon": "goldensun-icon",
+  "packs": ["gs"],
+  "systems": ["gba", "nds"],
+  "theme": "weyard"
+}

@@ -11,7 +11,7 @@
 //   PREVIEW_SERIES=1: run as a per-series app (no library): the gear page then offers EXPORT SAVES (checked, gear-export.png)
 //   PREVIEW_SCALE=2 renders at twice the CSS size (for the dual-screen mock-ups: 620x540 makes a 1240x1080 page)
 //   PREVIEW_THEMES=slate,visor: the themes a franchise app offers (Native.themes; default all)
-//   PREVIEW_THEME=gothic|pixel|neon|grimoire|slate|sticker|hunter|crystal|visor|adventurer: the page's theme (assets/themes.css; default slate). Every page is also
+//   PREVIEW_THEME=gothic|pixel|neon|grimoire|slate|sticker|hunter|crystal|visor|adventurer|weyard: the page's theme (assets/themes.css; default slate). Every page is also
 //   checked for text or boxes cut off (wider than their box, unless they end in "..." on purpose) and the tab labels.
 //   --hostile: also taps the hostile test pack's buttons (tests/hostile_pack) and checks writes and the 5-second watchdog
 const { chromium } = require('playwright');
@@ -34,7 +34,7 @@ function cleanPath(p) {
   const romFile = romArg ? fs.readFileSync(romArg.slice(6)) : Buffer.alloc(0);   // "rom": "all" gets up to 32 MB, else 4 MB
   const rom = romFile.subarray(0, pj.rom === 'all' ? 32 << 20 : 4 << 20).toString('base64');
   const app = path.resolve(__dirname, '../out/stage/app/assets');
-  const SPACE = { snes: 0x60000, nes: 0x10000, gba: 0x48000, nds: 0x400000, md: 0x10000, psx: 0x200000, gb: 0x16000, n64: 0x800000, psp: 0x2000000, gc: 0x1800000, wii: 0x5800000, checklist: 0 };
+  const SPACE = { snes: 0x60000, nes: 0x10000, gba: 0x60800, nds: 0x400000, md: 0x10000, psx: 0x200000, gb: 0x16000, n64: 0x800000, psp: 0x2000000, gc: 0x1800000, wii: 0x5800000, checklist: 0 };
   const g0 = pj.games.find(x => x.id === +game) || pj.games[0], space = SPACE[g0.system || 'snes'];
   const ram = Buffer.alloc(space);                                           // the system's address space, as Sys.space
   if (dump !== '-') fs.readFileSync(dump).copy(ram, 0, 0, space);

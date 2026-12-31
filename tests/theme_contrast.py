@@ -6,8 +6,8 @@ usage: python3 tests/theme_contrast.py [--md]     (--md: a Markdown table per th
 import os, re, sys
 
 CSS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'themes.css')
-THEMES = ['gothic', 'pixel', 'neon', 'grimoire', 'slate', 'sticker', 'hunter', 'crystal', 'crystal-journal', 'crystal-workbench', 'visor', 'visor-command', 'visor-atlas', 'gothic-cabinet', 'gothic-fieldbook', 'gothic-section', 'adventurer']
-NAMES = {'gothic': 'Gothic Classic', 'pixel': 'Retro Pixel', 'neon': 'Arcade Neon', 'grimoire': 'Arcane Grimoire', 'slate': 'Modern Slate', 'sticker': 'Sticker Album', 'hunter': 'Hunter Console', 'crystal': 'Crystal Menu', 'crystal-journal': 'Crystal Menu, journal', 'crystal-workbench': 'Crystal Menu, workbench', 'visor': 'Visor HUD', 'visor-command': 'Visor HUD, command', 'visor-atlas': 'Visor HUD, atlas', 'gothic-cabinet': 'Gothic Classic, cabinet', 'gothic-fieldbook': 'Gothic Classic, fieldbook', 'gothic-section': 'Gothic Classic, cross-section', 'adventurer': "Adventurer's Slate"}
+THEMES = ['gothic', 'pixel', 'neon', 'grimoire', 'slate', 'sticker', 'hunter', 'crystal', 'crystal-journal', 'crystal-workbench', 'visor', 'visor-command', 'visor-atlas', 'gothic-cabinet', 'gothic-fieldbook', 'gothic-section', 'adventurer', 'weyard']
+NAMES = {'gothic': 'Gothic Classic', 'pixel': 'Retro Pixel', 'neon': 'Arcade Neon', 'grimoire': 'Arcane Grimoire', 'slate': 'Modern Slate', 'sticker': 'Sticker Album', 'hunter': 'Hunter Console', 'crystal': 'Crystal Menu', 'crystal-journal': 'Crystal Menu, journal', 'crystal-workbench': 'Crystal Menu, workbench', 'visor': 'Visor HUD', 'visor-command': 'Visor HUD, command', 'visor-atlas': 'Visor HUD, atlas', 'gothic-cabinet': 'Gothic Classic, cabinet', 'gothic-fieldbook': 'Gothic Classic, fieldbook', 'gothic-section': 'Gothic Classic, cross-section', 'adventurer': "Adventurer's Slate", 'weyard': 'Weyard Atlas'}
 HUES = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink']
 # (what, text, background): a name is a variable, '#...' a colour; 'text@0.8' is the text at 80% opacity (button <small>)
 PAIRS = [
@@ -31,10 +31,11 @@ FRAME = {
     'visor-command': [('open tab', 'on-fg', 'on'), ('tab on the bar', 'bar-fg', 'btn')],
     'visor-atlas': [('open tab', 'on-fg', 'on'), ('tab on the bar', 'bar-fg', 'btn')],
     'adventurer': [('open tab', 'on-fg', 'on'), ('tab on the strip', 'btn-fg', 'tabbar'), ('title-bar button', 'bar-fg', '#e6eae2')],
+    'weyard': [('open tab', '#172a42', '#f4e6c4'), ('tab on the bar', 'bar-fg', 'tabbar'), ('title-bar button', 'bar-fg', '#223a5c'), ('bar title', 'bar-title', 'bar')],
     'hunter': [('tab', '#eaf6ff', '#0d2238'), ('open tab (gold, darker end)', '#08131f', '#f0a800'), ('title on the bar (lighter end)', '#eaf6ff', '#0f2a45')],
 }
 # a theme whose page has a CSS image over --bg: the darkest point of it, for dark text (grimoire's parchment)
-BG_SHADE = {'grimoire': [('#b08040', .22), ('#78501e', .13)], 'sticker': [('#be5a82', .07)], 'crystal-journal': [('#b08840', .18)]}
+BG_SHADE = {'weyard': [('#a07030', .2), ('#6e4c1e', .14)], 'grimoire': [('#b08040', .22), ('#78501e', .13)], 'sticker': [('#be5a82', .07)], 'crystal-journal': [('#b08840', .18)]}
 
 
 def parse():

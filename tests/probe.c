@@ -7,7 +7,7 @@
  *   touch X Y          (NDS) touch the lower screen at X Y (0-255, 0-191) for 6 frames, then release for 12
  *   hold X Y / lift    (NDS) put the stylus down at X Y and keep it there (moving it if already down); lift it
  *   shot FILE.ppm      screenshot
- *   ram FILE           dump the system's address space (l2_mem_space bytes: SNES work RAM, NES 64K, GBA IWRAM + EWRAM)
+ *   ram FILE           dump the system's address space (l2_mem_space bytes: SNES work RAM, NES 64K, GBA IWRAM, EWRAM, VRAM, OAM, I/O)
  *   peek ADDR LEN      print bytes of the address space (hex; SNES 7E0000 = 0, see l2core.h)
  *   speek ADDR LEN     print bytes of the cartridge save RAM (hex)
  *   sram FILE          dump the cartridge save RAM (all of it; on the SNES's SA-1 that is its BW-RAM)

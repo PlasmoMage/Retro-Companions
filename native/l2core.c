@@ -130,8 +130,11 @@ static const struct sysdesc SYSTEMS[] = {
                        { 0x6800, 0x400, MAPPED, 0x6800 }, { 0x6C00, 0x400, MAPPED, 0x6C00 },
                        { 0x7000, 0x400, MAPPED, 0x7000 }, { 0x7400, 0x400, MAPPED, 0x7400 },
                        { 0x7800, 0x400, MAPPED, 0x7800 }, { 0x7C00, 0x400, MAPPED, 0x7C00 } } },
-  { "gba",  0x48000, { { 0x00000, 0x08000, MAPPED, 0x03000000 },                         /* IWRAM */
-                       { 0x08000, 0x40000, MAPPED, 0x02000000 } } },                     /* EWRAM */
+  { "gba",  0x60800, { { 0x00000, 0x08000, MAPPED, 0x03000000 },                         /* IWRAM */
+                       { 0x08000, 0x40000, MAPPED, 0x02000000 },                         /* EWRAM */
+                       { 0x48000, 0x18000, MAPPED, 0x06000000 },                         /* video RAM (drawn maps) */
+                       { 0x60000, 0x00400, MAPPED, 0x07000000 },                         /* sprite table (OAM) */
+                       { 0x60400, 0x00400, MAPPED, 0x04000000 } } },                     /* I/O registers */
   { "nds",  0x400000, { { 0x000000, 0x400000, RETRO_MEMORY_SYSTEM_RAM, 0 } } },          /* main RAM, 02000000 - 023FFFFF */
   { "md",   0x10000, { { 0x0000, 0x10000, RETRO_MEMORY_SYSTEM_RAM, 0 } }, 1 },           /* 68000 work RAM, FF0000 - FFFFFF */
   { "psx",  0x200000, { { 0x000000, 0x200000, RETRO_MEMORY_SYSTEM_RAM, 0 } } },          /* main RAM, 80000000 - 801FFFFF */

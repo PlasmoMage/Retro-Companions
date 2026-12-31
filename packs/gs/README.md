@@ -3,53 +3,74 @@
 Part of [Retro Companions](../../README.md). Game pack: this folder.
 
 A companion for **Golden Sun** and **Golden Sun: The Lost Age** (GBA, USA/Europe) and **Golden Sun: Dark Dawn** (DS,
-USA/Australia). While a game runs the pages read it: Djinn (set or on standby), the party, field Psynergy items, summon
-tablets and enemy HP in battle, and the story path ticks itself as you go. The pack never writes to the game.
+USA/Australia). While a game runs the pages read it: the party with their stats, items and Psynergy, every Djinni,
+the enemies in battle, the area you are in, and the story path ticks itself as you go. The pack never writes to the game.
+It is built into Retro Companions and into **Golden Sun Companion** (fan-made and unofficial; `franchises/goldensun.json`),
+which starts in the pack's own **Weyard Atlas** theme (parchment, navy and gold; Modern Slate is the other choice).
 
 ## Screenshots
 <p align="center">
-  <img src="docs/screenshots/golden-sun.png" width="32%" alt="Golden Sun: a battle on top, Orc Captain takes 43 damage; below, the DJINN page with the Orc Captain at 188 of 231 HP and 13 of 28 Djinn">
-  <img src="docs/screenshots/golden-sun-the-lost-age.png" width="32%" alt="The Lost Age: a room in Alhafra on top; below, the DJINN page with 6 of 72 Djinn, Fog on standby">
-  <img src="docs/screenshots/golden-sun-dark-dawn.png" width="32%" alt="Dark Dawn: both DS screens, with the DJINN page open over the top one: 72 of 72 Djinn">
+  <img src="docs/screenshots/golden-sun.png" width="24%" alt="Golden Sun: Isaac in a cross-shaped room of Venus Lighthouse on top; below, the FIELD MAP page drawing that floor's rooms with a dot in the cross-shaped one">
+  <img src="docs/screenshots/golden-sun-battle.png" width="24%" alt="Golden Sun: a battle with three Willowisps and a Recluse on top; below, the BATTLE page with their level, HP, Attack, Defense and Agility and the likely turn order">
+  <img src="docs/screenshots/golden-sun-the-lost-age.png" width="24%" alt="The Lost Age: a village on top; below, the PARTY page with Felix's card open: Lv 77 Slayer, his items with equipped ones marked, and his Psynergy">
+  <img src="docs/screenshots/golden-sun-dark-dawn.png" width="24%" alt="Dark Dawn: both DS screens, with the PARTY page open over the top one: Matthew Lv 66, Karis, Tyrell and Rief with HP, PP and stats">
 </p>
 
 Each game on a two-screen handheld (top 1920x1080, bottom 1240x1080, as on a Retroid Pocket Duo); on two screens Dark
 Dawn keeps both for the game and the page opens as a drawer over the top one. Each picture is a real frame from the
-probe's core (mGBA, melonDS) and the page read from that same moment's memory, on the owner's own saves; nothing was set
-through memory. Composed on a computer by `tests/dual_screenshot.py` (pages by `tests/pack_preview.js` with
-`PREVIEW_SCALE=2`, at 620x540, and 403x540 for the DS drawer), not photographed on a device.
+probe's core (mGBA, melonDS) and the page read from that same moment's memory, on the owner's own saves, in the Weyard
+Atlas theme; nothing was set through memory. Composed on a computer by `tests/dual_screenshot.py` (pages by
+`tests/pack_preview.js` with `PREVIEW_SCALE=2`, at 620x540, and 403x540 for the DS drawer), not photographed on a device.
 
 > [!NOTE]
-> **GS Companion is retired: use [Retro Companions](../../app/README.md).** This pack is built into it (from 0.7) with
-> the same three games and the same pages. GS Companion gets no new versions; its last one stays here:
-> [GS-Companion-0.1.apk](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/golden-sun/GS-Companion-0.1.apk)
-> (also in `downloads/golden-sun/` and on the release `gs-v0.1`). Moving your saves over: [below](#moving-from-gs-companion-to-retro-companions).
+> **GS Companion (0.1) is retired.** Its pack lives on here, in Retro Companions and in Golden Sun Companion (a new app,
+> `com.plasmomage.goldensuncompanion`, with its own key). GS Companion's last version stays
+> [here](https://github.com/PlasmoMage/Retro-Companions/raw/main/downloads/golden-sun/GS-Companion-0.1.apk) (also on the
+> release `gs-v0.1`). Moving saves from GS Companion: [below](#moving-from-gs-companion-to-retro-companions); the same
+> steps work for Golden Sun Companion.
 
-**Version 0.2** of the pack, in Retro Companions (0.1 was also the last GS Companion app). Test build: the pages are
-checked against the three games running on a computer (mGBA and melonDS, the cores the app uses), not yet on a handheld.
+**Version 0.5** of the pack. Test build: the pages are checked against the three games running on a computer (mGBA and
+melonDS, the cores the app uses), not yet on a handheld.
 
 ## What works now
-- **Three games, one app:** recognised from the ROM's game code; each game keeps its own saves and save states. Dark
+- **Three games, one pack:** recognised from the ROM's game code; each game keeps its own saves and save states. Dark
   Dawn runs on the DS emulator, with both DS screens (on the Retroid Pocket Duo the touch screen is on the lower display)
   and the page sliding in from the left edge. No BIOS or firmware files needed.
-- Bottom bar, laid out like Mega Man X's: **DJINN** (enemy HP in battle, every Djinni by element and whether it is set
-  or on standby, where to find each hidden until you ask, which summons your standby Djinn can call, summon tablets,
-  the party with level, HP and PP, field Psynergy items), **MAP** (the story path place by place, with what to get and
-  the boss; the next place shows in the top bar), **HELP** (boss tips hidden until you ask, things not to miss, tips).
-- **Read from the game** (addresses and how they were checked: [RAM.md](RAM.md)):
-  - all three games: every Djinni and whether it is set, the party (names as you gave them, level, HP, PP), field
-    Psynergy items;
-  - Golden Sun and The Lost Age: the enemies' HP in battle; The Lost Age: summon tablets. The Lost Age lists all 72
-    Djinn, Golden Sun's 28 included (they come with Isaac's party).
-  - **The story path ticks itself:** a place is done when a Djinni, Psynergy item, tablet or party member from it is
-    read from the game. Joining the party or getting a Psynergy item also marks every earlier place on the main path.
-    The final place, and anything not read yet, is ticked by hand.
-- **Still ticked by hand:** places with nothing to read (and the last one), Dark Dawn's summon tablets and its Slap
-  item. With no game running every list is a checklist, kept per game. Ticks made before 0.2 for The Lost Age's "Golden
-  Sun Djinn" are gone: those 28 Djinn are now listed one by one.
-- Not read yet: Dark Dawn's enemy HP, Djinn recovering after a summon (they count as standby), and the story's own
-  progress flags. Djinn and summon data follows the Golden Sun Universe wiki; the story text is not checked in play.
-- Build: `PACK=gs tools/build_apk.sh` (signed with `tools/gscompanion.keystore`, kept out of git).
+- Menu down the side (bottom bar on narrow screens): **FIELD MAP**, **PARTY**, **DJINN**, **BATTLE** (Golden Sun and
+  The Lost Age); **Bestiary** and **Help** are in the ⚙ menu.
+  - **FIELD MAP:** a plain drawing of the area you are in, with a blinking dot where you are (GBA games), drawn from the
+    game's own map tables while it runs (no game art: one paper colour, one for floor, one for edges). Under it the story
+    path place by place (what to get, the boss), the next story stop, and places you pin to revisit. Dark Dawn has the
+    story path only.
+  - **PARTY:** a card per member: level, class, HP and PP bars, Attack, Defense, Agility, Luck, EXP and how much is left
+    to the next level, and a Cursed badge. Tap a card for that member's items (equipped ones marked E, with counts) and
+    Psynergy. Class, item and Psynergy names are read from your own ROM, not stored in the pack (GBA games; Dark Dawn
+    shows the stats).
+  - **DJINN:** one tab per element with each Djinni set or on standby, where to find it (hidden until you ask), and the
+    summons your standby Djinn can call.
+  - **BATTLE:** opens by itself when a battle starts and offers "Return to battle" on the other pages while it lasts:
+    each enemy's level, HP, Attack, Defense and Agility, the likely turn order by Agility (the game adds a random
+    spread), the party's HP and PP, and the summons ready.
+  - **Bestiary:** every enemy met in battle with its level and stats, kept per game on the device. **Help:** boss tips
+    hidden until you ask, things not to miss, tips.
+- **Read from the game** (addresses and how they were checked: [RAM.md](RAM.md)): coins (shown under every page), the
+  party, stats, EXP, class, curse, items, Psynergy, every Djinni and whether it is set, enemies in battle, the area;
+  The Lost Age's summon tablets. **The story path ticks itself:** a place is done when a Djinni, Psynergy item, tablet or
+  party member from it is read from the game; the last place, and anything with nothing to read, is ticked by hand.
+- Not read yet: Dark Dawn's enemies, its names (its text isn't decoded yet), its area drawing and its summon tablets;
+  Djinn recovering after a summon (they count as standby); the story's own progress flags. Area names: the GBA games
+  keep none the pack can show, so the area is shown by number.
+- Outdoor areas draw as large blocks: there almost every block is ground. Inside buildings, caves and lighthouses
+  the rooms keep their shapes.
+- Djinn and summon facts follow the Golden Sun Universe wiki; the story text is written by hand and not checked in play.
+
+## Credits
+
+The area drawing (`area-map.js`) uses the map tables and camera addresses documented by the GoldenSun3DS contributors
+in [GoldenSun-DualScreenCompanion](https://github.com/Exhilo62/GoldenSun-DualScreenCompanion) (`docs/MAP_DATA.md`,
+`docs/RAM_MAP.md`; MIT, [`licenses/GoldenSun3DS-MIT.txt`](../../licenses/GoldenSun3DS-MIT.txt)). No art, logo or code
+from that app is used; its battle and party layout ideas were redrawn here. Everything else was mapped in this
+repository with `tests/probe.c` (see [RAM.md](RAM.md)).
 
 ## In Retro Companions
 

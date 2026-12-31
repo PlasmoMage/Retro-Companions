@@ -2,7 +2,8 @@
 
 Found with `tests/probe.c` (mGBA for the two GBA games, melonDS for Dark Dawn) on real saves from the three games, and
 checked against each game's own menus (Djinn screen, Psynergy lists, Items, the file-select summary and battle text).
-Offsets are the ones the pack reads (`S.mem`): GBA 0x00000-0x07FFF IWRAM, 0x08000-0x47FFF EWRAM (so 0x02000000 is 0x8000);
+Offsets are the ones the pack reads (`S.mem`): GBA 0x00000-0x07FFF IWRAM, 0x08000-0x47FFF EWRAM (so 0x02000000 is 0x8000),
+0x48000 video RAM, 0x60000 the sprite table, 0x60400 the I/O registers;
 DS main RAM from 0x02000000 = 0 (see `docs/TEMPLATE.md`).
 
 ## The ROMs
@@ -25,8 +26,10 @@ The two games share one layout; The Lost Age has the characters and map number 0
 | Djinn owned | flags 0x30 + element × 20 + n | same | element: Venus, Mercury, Mars, Jupiter; n as in the character block |
 | Map number (16-bit) | 02000400 | 02000420 | 0x1FE in battle |
 | Summons the party knows (32-bit) | 0200024C | 0200024C | the 16 elemental summons by tier (Venus, Mercury, Mars, Jupiter, Ramses, Nereid, ...), then The Lost Age's 13 tablets from bit 16 |
+| Coins (32-bit) | 02000250 | 02000250 | 999,999 in the Lv 54 Golden Sun save, as its file screen shows |
 | Characters | 02000500 | 02000520 | 0x14C bytes each: Isaac, Garet, Ivan, Mia, Felix, Jenna, Sheba, Piers |
-| Enemies in battle | 02030878 | 020308C8 | 0x14C bytes each, the same layout as a character; left from the last battle when out of one |
+| Enemies in battle | 02030878 | 020308C8 | 0x14C bytes each, the same layout as a character (name with its number, "Willowisp1"; level, HP, Attack, Defense, Agility); left from the last battle when out of one |
+| In battle | display mode 1 | same | the display control register (I/O 04000000, offset 0x60400) reads 0x7741 in battle, 0x1F40 in the field; the map number turns 0x1FE a moment later |
 
 A character block:
 
@@ -36,11 +39,43 @@ A character block:
 | +0x0F | level |
 | +0x34, +0x36 | max HP, max PP (16-bit, with class and Djinn) |
 | +0x38, +0x3A | HP, PP |
+| +0x3C, +0x3E, +0x40 | Attack, Defense, Agility (16-bit, as the Status screen shows them) |
+| +0x42 | Luck |
 | +0x58 | Psynergy, 32 × 32-bit: the Psynergy number in the low 10 bits; 0x4000 = given by an item, 0x8000 = from the class |
 | +0xD8 | items, 15 × 16-bit: item number in the low 9 bits; 0x200 = equipped (Psynergy items always are); count - 1 from bit 11 |
 | +0xF8 | Djinn held, 4 × 32-bit (Venus, Mercury, Mars, Jupiter), bit n = the element's Djinni n |
 | +0x108 | Djinn set, 4 × 32-bit, as above; held and not set = on standby or recovering |
 | +0x118 | Djinn held per element (4 bytes), then set per element (4 bytes) |
+| +0x124 | EXP (32-bit) |
+| +0x129 | class number (names: "Text" below) |
+| +0x130 | not 0 = cursed (Garet in the Lv 54 save: his Status screen says Curse; the others read 0 and say Normal) |
+
+Checked on the Status screens: Golden Sun (Lv 54 save) Isaac Lord, Attack 529, Defense 248, Agility 316, Luck 8, EXP
+1,651,209; Garet Champion and cursed; Ivan Magister. The Lost Age: Felix Lv 41 Slayer, Attack 558, Defense 317, Agility
+307, Luck 6, EXP 471,741 (first save); Isaac Lv 62 Slayer, Attack 630, Defense 315, Agility 384, EXP 2,769,776 (second
+save). In battle (Golden Sun, Venus Lighthouse): Willowisp1-3, Lv 25, 209 HP, Attack 279, Defense 87, Agility 121, and a
+Recluse, Lv 27, 221 HP, Attack 323, Defense 122, Agility 109.
+
+### Levels (in the ROM)
+
+The EXP each level starts at, 99 × 32-bit per character, characters 0x18C bytes apart in the order above: Golden Sun ROM
+0x7A830, The Lost Age 0xB12C8 (Golden Sun's tables 6 and 7 repeat Isaac's). Found by looking for rising runs of 99
+numbers; every character in the three GBA saves falls between their level's number and the next one's. The PARTY page
+reads the next level's number from the player's ROM.
+
+### Text (in the ROM)
+
+The games keep all text Huffman-coded. The decoder is ARM code the game copies to IWRAM 0x03003EEC (from ROM 0x15430 in
+Golden Sun, 0x3843C in The Lost Age); it was disassembled here and is rewritten in `gstext.js`, which explains the format.
+Its first two ROM pointers are the tree table and the group table. Strings are numbered; the lists the pack uses start at:
+
+| List | Golden Sun | The Lost Age | Checked with |
+|---|---|---|---|
+| Items (item n = start + n) | 0x182 | 0x25F | Long Sword 1, Sol Blade 10, Herb 180; the Items screens |
+| Psynergy (Psynergy n = start + n) | 0x333 | 0x5A7 | Quake 3, Cure 90, Ragnarok 192 |
+| Classes (class n = start + n) | 0x741 | 0xB63 | Lord, Champion, Magister, Paragon, Slayer, Ronin on the Status screens |
+
+The pack decodes the names from the player's own ROM while it runs; no names are stored in the pack.
 
 Djinn numbers per element: Golden Sun's seven in the game's order (Venus: Flint, Granite, Quartz, Vine, Sap, Ground,
 Bane; Mercury: Fizz, Sleet, Mist, Spritz, Hail, Tonic, Dew; Mars: Forge, Fever, Corona, Scorch, Ember, Flash, Torch;
@@ -73,7 +108,7 @@ a save in the Anemos Inner Sanctum lacks bit 28 (Iris, won there) and bits 18-20
 
 | What | Address | Notes |
 |---|---|---|
-| Party order | 0207A0F4 | 8 bytes, character numbers (0xFF after the last, not yet seen with fewer than 8); then Djinn per element, 4 × 16-bit |
+| Party block | found near 0207A000 | 8 bytes of party order (character numbers, 0xFF after the last), then Djinn per element, 4 × 16-bit; coins (32-bit) 12 bytes before. It was at 0207A0F4 in the save first mapped and at 0207A0A8 in the owner's Lv 66 save, so the pack finds it each time (below) |
 | Characters | 0207B16C | 0x15C bytes each: Matthew, Karis, Tyrell, Rief, Amiti, Sveta, Eoleo, Himi |
 
 The same addresses were in the 4 MB taken from the owner's DeSmuME save state and in melonDS, so they are not moved
@@ -85,9 +120,22 @@ around at run time.
 | +0x28 | level |
 | +0x4E, +0x50 | max HP, max PP |
 | +0x52, +0x54 | HP, PP |
+| +0x56, +0x58, +0x5A | Attack, Defense, Agility (16-bit) |
+| +0x5C | Luck |
 | +0xB0 | items, 15 × 16-bit, as on the GBA (item number in the low 9 bits, 0x200 equipped, count - 1 from bit 11) |
 | +0xD4 | Djinn, one byte each in the order the Djinn screen lists them: element × 32 + number, +0x80 when set |
 | +0xE0 | how many Djinn the character holds |
+| +0x12C | EXP (32-bit) |
+
+Checked on the Status screens of the owner's Lv 66 save (Apollo Sanctum, 218,370 coins): Matthew Lv 66 Slayer, Attack
+805, Defense 386, Agility 391, Luck 11, EXP 3,459,288; Karis 517 / 326 / 846 / 39; Tyrell 698 / 405 / 405 / 7; Eoleo
+635 / 315 / 556 / 7. The coins are also at 0207DD2C, next to a second copy of the party order.
+
+Finding the party block: the pack looks through 0207A000-0207A3FF for 8 bytes that list each member once (0xFF after the
+last) followed by four Djinn counts that add up to the Djinn the characters hold (+0xE0). In the Lv 66 save that matches
+one place only, 0207A0A8.
+
+Dark Dawn's text is coded differently and isn't decoded yet, so the PARTY page shows its stats but no item or class names.
 
 Djinn numbers per element are in `data.js` (`ids`); all 72 were read off the Djinn screen, which lists each character's
 Djinn in memory order (the three not set, Gust, Swift and Aurora, are the three shown in red).
@@ -95,8 +143,8 @@ Djinn in memory order (the three not set, Gust, Swift and Aurora, are the three 
 Psynergy items (Items screen): Gate Card 0xF3, Roc Feather 0xFF, Grip Crystal 0x111, Sand Prince 0x112 (Arid Heat),
 Ice Queen 0x114 (Cold Snap), Crush Tusk 0x115. The Slap item was not in the save used, so it is ticked by hand.
 
-Not found yet: enemy HP in battle (the save is in a town far from any battle), summon tablets, and the story's own
-progress flags. The page leaves those to hand ticks.
+Not found yet: enemies in battle (the save is at the end of the game), summon tablets, and the story's own progress
+flags. The page leaves those to hand ticks.
 
 ## How the story path ticks itself
 

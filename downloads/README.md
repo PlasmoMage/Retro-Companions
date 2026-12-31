@@ -12,9 +12,10 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.13.apk](final-fantasy-companion/Final-Fantasy-Companion-0.13.apk) |
 | Metroid Companion (NES, SNES, GB, GBA, DS, GameCube, Wii; ten games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.10.apk](metroid-companion/Metroid-Companion-0.10.apk) |
 | Kirby Companion (NES, SNES, GB, GBA, N64, DS; three games read live, nine more ticked by hand, nine checklists) | `kirby-companion/` | [Kirby-Companion-0.4.apk](kirby-companion/Kirby-Companion-0.4.apk) |
+| Golden Sun Companion (GBA, DS; Golden Sun, The Lost Age and Dark Dawn, read live) | `golden-sun-companion/` | [Golden-Sun-Companion-0.5.apk](golden-sun-companion/Golden-Sun-Companion-0.5.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | Retired, use Zelda Companion ([moving saves](#moving-from-zelda-gbc-companion-to-zelda-companion)); last: [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
-| 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Retro Companions; last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
+| 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Golden Sun Companion ([moving saves](../packs/gs/README.md#moving-from-gs-companion-to-retro-companions)); last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
 | 4. Mega Man Battle Network (GBA) | `battle-network/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMBN-Companion-0.3.apk](battle-network/MMBN-Companion-0.3.apk) |
 | 5. Kirby (NES/GB/GBC/GBA/N64/DS) | none | Not made: use Kirby Companion |
 | 6. Final Fantasy (NES/SNES/GBA) | `final-fantasy/` | Retired, use Final Fantasy Companion ([moving saves](#moving-from-ff-companion-to-final-fantasy-companion)); last: [FF-Companion-0.3.apk](final-fantasy/FF-Companion-0.3.apk) |
@@ -113,6 +114,32 @@ version (no EXPORT SAVES), and keeps working as it is. They install side by side
 - **With root:** copy `saves/la.sav` (or `ages.sav`, `seasons.sav`) into Zelda Companion's save folder as `NAME.srm`,
   NAME being the ROM's file name without its extension. The battery save is the cartridge's own memory, the same bytes
   in both apps. States don't carry over (the two apps build SameBoy differently); ticks and settings don't either.
+
+## Golden Sun Companion: version 0.5
+A new app, the one app built with only the Golden Sun pack: Golden Sun and The Lost Age (GBA, USA/Europe) and Dark Dawn
+(DS, USA/Australia). Fan-made and unofficial. Android 7.0 or newer, arm64. It installs beside GS Companion
+(`com.plasmomage.goldensuncompanion`, its own key); its version follows the pack's, which was 0.4 in the owner's own
+test build. Saves from GS Companion: [moving saves](../packs/gs/README.md#moving-from-gs-companion-to-retro-companions)
+(the same steps, into this app's save folder).
+
+- **FIELD MAP:** the area you are in drawn as a plain map, from the game's own map tables while it runs, with a
+  blinking dot where you stand (GBA games); rooms inside buildings, caves and lighthouses keep their shapes. Under it
+  the story path, the next story stop and places pinned to revisit.
+- **PARTY:** a card per member with level, class, HP and PP, Attack, Defense, Agility, Luck, EXP and what is left to
+  the next level, and a Cursed badge; tap a card for the member's items (equipped ones marked, with counts) and
+  Psynergy. Names come from your own ROM (GBA games); Dark Dawn shows the stats.
+- **DJINN:** a tab per element, each Djinni set or on standby, where to find it, and the summons ready.
+- **BATTLE:** opens by itself when a battle starts (GBA games), with each enemy's level, HP, Attack, Defense and Agility,
+  the likely turn order by Agility, the party's HP and PP and the summons ready; "Return to battle" on the other pages.
+- **In the ⚙ menu:** a bestiary of every enemy met, kept per game, and Help (boss tips, things not to miss).
+- **Coins** under every page.
+- **A new theme, Weyard Atlas:** parchment, navy and gold, with each element's colour; Modern Slate is the other choice.
+- The area drawing uses map research by the GoldenSun3DS contributors (GoldenSun-DualScreenCompanion, MIT); no art,
+  logo or code from that app is used. The icon is drawn from plain shapes (a sun and four element gems).
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Golden-Sun-Companion-0.5.apk: `6efa2ed4cd89c23f867d30f50f897c4fc3e40363f2050dcc2d4e27596f1c8194`
+Signing certificate SHA-256: `eefc8736e83967d14366172c1979fbb19773973d05c883361756cd77dc1913f8`
 
 ## Kirby Companion: version 0.4
 The sticker album. Android 7.0 or newer, arm64. Installs over 0.3; ticks and saves are kept.

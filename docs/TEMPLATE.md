@@ -252,7 +252,7 @@ achievement and the other way round:
 |---|---|---|
 | SNES | 0x00000-0x1FFFF work RAM (7E0000-7FFFFF), 0x20000-0x5FFFF cartridge RAM (battery RAM; on an SA-1 cartridge its BW-RAM) | 384 KB |
 | NES | the CPU's address space: 0x0000-0x07FF RAM, 0x6000-0x7FFF cartridge RAM; the rest reads 0 | 64 KB |
-| GBA | 0x00000-0x07FFF IWRAM, 0x08000-0x47FFF EWRAM | 288 KB |
+| GBA | 0x00000-0x07FFF IWRAM, 0x08000-0x47FFF EWRAM, 0x48000-0x5FFFF video RAM, 0x60000-0x603FF sprite table (OAM), 0x60400-0x607FF I/O registers | 386 KB |
 | NDS | 0x000000-0x3FFFFF main RAM (02000000-023FFFFF) | 4 MB |
 | Genesis | 0x0000-0xFFFF the 68000's work RAM (FF0000-FFFFFF), in the 68000's own byte order | 64 KB |
 | N64 | 0x000000-0x7FFFFF RDRAM (80000000-807FFFFF), in the N64's own byte order | 8 MB |

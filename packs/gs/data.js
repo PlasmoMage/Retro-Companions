@@ -232,7 +232,7 @@ var GS = (function () {
   var DD = {
     title: 'Golden Sun: Dark Dawn', short: 'DD', system: 'DS', playable: true, checked: false,
     // Main RAM 0x02000000 is offset 0. Characters 0x15C bytes apart: Matthew, Karis, Tyrell, Rief, Amiti, Sveta, Eoleo, Himi.
-    live: { sys: 'nds', chars: 0x7B16C, party: 0x7A0F4 },
+    live: { sys: 'nds', chars: 0x7B16C, block: 0x7A000 },
     // Each character keeps a list of Djinn numbers: element * 32 + the place in these lists (the game's own order).
     ids: {
       Venus: ['Flint', 'Steel', 'Geode', 'Chain', 'Magnet', 'Pewter', 'Gears', 'Furrow', 'Bark', 'Chasm', 'Flower', 'Garland', 'Ivy', 'Vine', 'Brick', 'Buckle', 'Clover', 'Hemlock'],

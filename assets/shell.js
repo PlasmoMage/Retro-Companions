@@ -207,7 +207,8 @@ var THEMES = [['gothic', 'GOTHIC CLASSIC', '#5a0a0e,#151417,#f0d58a,#4b2a6b'], [
   ['slate', 'MODERN SLATE', '#0f9e9e,#1b232b,#aebfd0,#19d3c5'], ['sticker', 'STICKER ALBUM', '#f6dbe3,#fffaf0,#ffe48a,#c2255c'],
   ['hunter', 'HUNTER CONSOLE', '#08131f,#0e2136,#2bc4f5,#ffc21a'], ['crystal', 'CRYSTAL MENU', '#13153a,#1b1e4b,#b8bde0,#cdc6f8'],
   ['visor', 'VISOR HUD', '#061218,#0a1d24,#5fe3f3,#ff4d5a'],
-  ['adventurer', "ADVENTURER'S SLATE", '#dde2d8,#22302c,#5fd8e4,#c9b47a']];
+  ['adventurer', "ADVENTURER'S SLATE", '#dde2d8,#22302c,#5fd8e4,#c9b47a'],
+  ['weyard', 'WEYARD ATLAS', '#172a42,#eedfbb,#b5852e,#9a2617']];
 // a franchise app offers only Modern Slate and its own theme (Native.themes: the offered ids; absent or empty: all)
 THEMES = (function (l) { return l.length ? THEMES.filter(function (x) { return l.indexOf(x[0]) >= 0; }) : THEMES; })(N.themes ? String(N.themes() || '').split(',').filter(Boolean) : []);
 function theme() {

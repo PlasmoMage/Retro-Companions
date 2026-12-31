@@ -46,7 +46,8 @@ Icons: the project owner supplies each app's icon (no publisher logos or charact
 one app's icon. Mega Man Companion's (0.2 on) is `megaman-icon/`, drawn from plain shapes (a life bar, a charged shot,
 a bolt) by `tools/megaman_icon.py`; Zelda Companion's is `zelda-icon/`, drawn the same way (a sword, three hearts, a key)
 by `tools/zelda_icon.py`; Metroid Companion's is `metroid-icon/` (a missile, a planet, energy tanks) by
-`tools/metroid_icon.py`. Final Fantasy Companion's `finalfantasy-icon/` is FF Companion's icon (`packs/ff/res`, supplied by
+`tools/metroid_icon.py`; Golden Sun Companion's is `goldensun-icon/` (a sun over a parchment horizon and four element gems)
+by `tools/goldensun_icon.py`. Final Fantasy Companion's `finalfantasy-icon/` is FF Companion's icon (`packs/ff/res`, supplied by
 the project owner). Replace a folder to change it.
 
 ## Building

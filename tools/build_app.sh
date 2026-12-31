@@ -27,8 +27,8 @@ if not re.fullmatch(r'[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+', f['appId']) or f['ap
 if not re.fullmatch(r'[0-9]+\.[0-9]+', f['version']): sys.exit('%s: "version" is MAJOR.MINOR' % ffile)
 if not re.fullmatch(r'[a-z0-9]+', f['keystore']) or f['keystore'] == app['keystore']:
     sys.exit('%s: "keystore" must be its own (a-z 0-9), not %s' % (ffile, app['keystore']))
-if f.get('theme', 'slate') not in ('gothic', 'pixel', 'neon', 'grimoire', 'slate', 'sticker', 'hunter', 'crystal', 'visor', 'adventurer'):
-    sys.exit('%s: "theme" is gothic, pixel, neon, grimoire, slate, sticker, hunter, crystal, visor or adventurer (assets/themes.css)' % ffile)
+if f.get('theme', 'slate') not in ('gothic', 'pixel', 'neon', 'grimoire', 'slate', 'sticker', 'hunter', 'crystal', 'visor', 'adventurer', 'weyard'):
+    sys.exit('%s: "theme" is gothic, pixel, neon, grimoire, slate, sticker, hunter, crystal, visor, adventurer or weyard (assets/themes.css)' % ffile)
 # Themes.java: one edge-tab and one shade colour per theme (FF 0.10-0.12 started without them for Crystal Menu)
 tj = open(os.path.join(root, 'src', 'com', 'plasmomage', 'mmxcompanion', 'Themes.java')).read()
 nj = [len(re.findall(r'"[a-z]+"|0x[0-9A-F]{8}', re.search(r'%s = \{([^}]*)\}' % k, tj).group(1))) for k in ('IDS', 'HANDLE', 'SCRIM')]

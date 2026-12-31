@@ -1,13 +1,14 @@
 {
   "id": "gs",
   "name": "GS Companion",
-  "about": "Golden Sun and The Lost Age (GBA, USA/Europe) and Dark Dawn (DS, USA): Djinn (set or on standby), summons, party, field Psynergy items and the story path, read from the game as you play; enemy HP in battle (GBA); boss tips.",
+  "about": "Golden Sun and The Lost Age (GBA, USA/Europe) and Dark Dawn (DS, USA), as a Weyard field atlas: the area you are in drawn from your ROM (GBA), the story route, the party (level, class, HP, PP, stats, EXP to the next level, items and Psynergy), Djinn (set or on standby) and summons, read from the game as you play; a battle page that opens by itself with the enemies' HP and stats (GBA); a bestiary; boss tips. Area drawing uses the GoldenSun3DS contributors' map research (MIT).",
   "appId": "com.plasmomage.gscompanion",
-  "version": "0.2",
+  "version": "0.5",
   "keystore": "gscompanion",
   "agent": "GSCompanion",
   "filePrefix": "g",
-  "scripts": ["data.js", "game.js"],
+  "rom": "all",
+  "scripts": ["data.js", "gstext.js", "area-map.js", "game.js"],
   "tickHz": 4,
   "writesMemory": false,
   "games": [

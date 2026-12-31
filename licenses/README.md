@@ -33,6 +33,7 @@ the parts below, each under its own licence.
 | Chakra Petch Bold Italic (The Chakra Petch Project Authors), cut to Latin | Headings in the Hunter Console theme | SIL OFL 1.1 | [`ChakraPetch-OFL-1.1.txt`](ChakraPetch-OFL-1.1.txt) |
 | Orbitron (The Orbitron Project Authors), unmodified | Headings and tabs in the Visor HUD theme | SIL OFL 1.1 | [`Orbitron-OFL-1.1.txt`](Orbitron-OFL-1.1.txt) |
 | Roboto (digits only) | Numbers on the companion page | Apache-2.0 | [`Roboto-Apache-2.0.txt`](Roboto-Apache-2.0.txt) |
+| GoldenSun3DS (Exhilo62/GoldenSun-DualScreenCompanion) docs MAP_DATA.md and RAM_MAP.md (map research, read as documentation) | The Golden Sun area drawing's ROM table offsets and camera addresses in `packs/gs/area-map.js` | MIT | [`GoldenSun3DS-MIT.txt`](GoldenSun3DS-MIT.txt) |
 | DSVEdit (RAM maps, read as documentation) | The Castlevania addresses in `packs/castlevania/data.js` | MIT | [`DSVEdit-MIT.txt`](DSVEdit-MIT.txt) |
 | Castlevania-PoR-Dual by Jack (Nihilspire); the Harmony of Dissonance save editor | More Castlevania addresses and names in `packs/castlevania/data.js`, credited in the main README | Addresses and item names, used as facts; no code copied | — |
 | Shining Force Central SF1DISASM and SF2DISASM (addresses only) | The RAM addresses, sizes and ROM table offsets in `packs/sf/data.js` | SF2DISASM is CC BY-NC 4.0 and SF1DISASM states no licence; only facts are used (addresses, sizes, bit layouts), no code or text copied, and names are read from the player's ROM | — |

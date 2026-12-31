@@ -1,7 +1,89 @@
-/* Golden Sun pack: a few additions to the shell's kit. The look (cards, pills, lists, buttons) stays the shell's, in the
-   page's theme (assets/themes.css); the element dots keep each element's own colour. */
-.el{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
-.el-Venus{background:#d9a441}.el-Mercury{background:#4aa3e8}.el-Mars{background:#e0584f}.el-Jupiter{background:#b07be0}
+/* Golden Sun pack: the Weyard Field Atlas layout. Colours come from the page's theme (assets/themes.css) only, so the
+   atlas reads in every theme; Weyard Atlas (the Golden Sun Companion's own theme) gives the four elements their inks
+   (--venus, --mercury, --mars, --jupiter), and other themes fall back to their own hues. */
+.gs-atlas{--gs-ve:var(--venus,var(--orange));--gs-me:var(--mercury,var(--blue));--gs-ma:var(--mars,var(--red));--gs-ju:var(--jupiter,var(--purple))}
+.el{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0;border:1px solid var(--line)}
+.el-Venus{background:var(--gs-ve)}.el-Mercury{background:var(--gs-me)}.el-Mars{background:var(--gs-ma)}.el-Jupiter{background:var(--gs-ju)}
+.gs-heading{display:flex;justify-content:flex-end;margin-bottom:8px}
+.gs-foot{display:flex;justify-content:space-between;gap:8px;margin-top:12px;padding-top:6px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
+.gs-foot b{color:var(--accent)}
+.gs-panel{background-color:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;margin:0 0 8px}
+.gs-panel h3{margin-top:0}
+.gs-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 8px}
+.gs-map-note b{display:block;margin-bottom:6px;color:var(--accent)}
+.gs-map-note button{display:block;margin-top:6px}
+.gs-route ol{list-style:none;margin:0;padding:0}
+.gs-route li button{display:block;width:100%;text-align:left;margin-bottom:5px}
+.gs-route li button small{display:block;font-weight:400;color:var(--dim)}
+.gs-route li button.gs-next{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.gs-stops button{font-weight:400}
+.gs-elements{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px}
+.gs-elements button{padding:5px 2px;font-size:13px;line-height:1.25}
+.gs-elements button small{display:block;font-weight:400;font-size:12px}
+.gs-elements button[data-element="0"]{border-bottom:3px solid var(--gs-ve)}
+.gs-elements button[data-element="1"]{border-bottom:3px solid var(--gs-me)}
+.gs-elements button[data-element="2"]{border-bottom:3px solid var(--gs-ma)}
+.gs-elements button[data-element="3"]{border-bottom:3px solid var(--gs-ju)}
+.gs-djinn-list{list-style:none;margin:0 0 6px;padding:0}
+.gs-djinn-list li{padding:4px 0;border-bottom:1px solid var(--line)}
+.gs-djinn-list li:last-child{border-bottom:0}
+.gs-djinn-list li>div{display:flex;align-items:center;gap:8px}
+.gs-djinn-list li>div b{flex:1}
+.gs-djinn-list li.off b{color:var(--mute);font-weight:400}
+.gs-djinn-list p{margin:2px 0 0;font-size:12px}
+.gs-djinn-list .pill{padding:2px 8px;font-size:12px}
+.pill.gs-st-set{background:var(--on);border-color:var(--on);color:var(--on-fg)}
+.pill.gs-st-standby{color:var(--warn);border-color:var(--warn)}
+.gs-standby{margin:0 0 6px;font-size:13px}
+.gs-summons{list-style:none;margin:0 0 6px;padding:0}
+.gs-summons li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:3px 0;border-bottom:1px solid var(--line)}
+.gs-summons li small{color:var(--dim);text-align:right;white-space:nowrap}
+button.card.gs-member{display:block;width:100%;text-align:left;font-weight:400;color:var(--fg)}
+button.card.gs-member.on{background:var(--panel);color:var(--fg);border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.gs-member .top{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:4px}
+.gs-member .top b{font-size:16px;color:var(--accent)}
+.gs-member .top span{color:var(--dim);font-size:13px}
+.gs-member .top .pill{margin-left:auto;padding:1px 8px;font-size:12px}
+.pill.gs-curse{color:var(--purple);border-color:var(--purple)}
+.pill.gs-down{color:var(--bad);border-color:var(--bad)}
+.gs-gauge{display:flex;align-items:center;gap:8px;font-size:12px}
+.gs-gauge em{font-style:normal;font-weight:700;width:2em;color:var(--dim)}
+.gs-gauge small{min-width:6.5em;text-align:right;color:var(--dim)}
+.gs-gauge .meter{margin-top:0}
+.meter.gs-pp b{background-color:var(--blue)}
+.gs-stats{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:5px;font-size:12px;color:var(--dim)}
+.gs-stats b{color:var(--fg);font-size:14px}
+.gs-exp{display:block;margin-top:3px;font-size:12px;color:var(--dim)}
+.gs-exp b{color:var(--fg)}
+.gs-detail{margin:-4px 0 10px;padding:6px 10px;border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r)}
+.gs-detail h3{margin:4px 0}
+.gs-bag{list-style:none;margin:0 0 6px;padding:0;columns:2 150px;column-gap:12px;font-size:13px}
+.gs-bag li{padding:2px 0;break-inside:avoid}
+.gs-bag li.eq{font-weight:600}
+.gs-bag .pill{padding:0 5px;margin-right:5px;font-size:11px}
+.gs-psy{margin:0 0 4px;font-size:13px;line-height:1.5}
+.gs-foes{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 8px}
+.gs-foe .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px}
+.gs-foe .top b{color:var(--accent)}
+.gs-foe .top span{font-size:13px;color:var(--dim)}
+.gs-foe.off{opacity:.6}
+.gs-order{margin:0 0 4px;padding-left:1.6em;columns:2 120px;font-size:13px}
+.gs-order li.us{font-weight:600}
+.gs-order li.them{color:var(--red)}
+.gs-order small{color:var(--dim);font-weight:400}
+table.gs-party{width:100%;border-collapse:collapse;font-size:13px}
+table.gs-party th,table.gs-party td{padding:3px 4px;border-bottom:1px solid var(--line);text-align:left}
+table.gs-party thead th{color:var(--dim);font-weight:600}
+table.gs-party tr.off{color:var(--mute)}
+table.gs-beasts td{text-align:right}
+.gs-live-map h3{display:flex;justify-content:space-between;gap:8px}
+.gs-live-map h3 small{color:var(--dim);font-weight:400}
+.gs-map-sheet{position:relative;margin:0 auto;overflow:hidden;border:1px solid var(--line);border-radius:5px;background:var(--art)}
+.gs-map-sheet img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.gs-player-marker{position:absolute;width:10px;height:10px;margin:-7px 0 0 -7px;border:2px solid var(--panel);border-radius:50%;
+  background:var(--blue);box-shadow:0 0 0 2px var(--accent);animation:gs-map-pulse 1.4s ease-in-out infinite}
+@keyframes gs-map-pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.gs-player-marker{animation:none}}
 ul.where{font-size:13px;margin:6px 0 4px;padding-left:18px;color:var(--dim)}ul.where b{color:var(--fg)}
 .pill small{font-weight:400;opacity:.8}
 .wrow button{flex:none;min-width:9.5em;text-align:left}

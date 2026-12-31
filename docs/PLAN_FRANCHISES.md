@@ -61,8 +61,8 @@ own and asked for the best of it and of GoldenSun-DualScreenCompanion (MIT) on t
 pack with FIELD MAP (area drawn from the game's map tables, GBA), PARTY, DJINN and BATTLE pages, Bestiary and Help in the
 ⚙ menu, a new theme, Weyard Atlas (also offered in every app built from now on), and the GBA memory layout
 widened with video RAM, the sprite table and the I/O registers (all apps). The catalog keeps gs 0.1 until a Retro
-Companions release has that layout. Not done: Dark Dawn's text, enemies, area drawing; GBA area names (none in the
-ROM to show); 3DS features and anything that drives input.
+Companions release has that layout. 0.6: the area's name (GBA), found through the game's debug warp menu at the owner's suggestion. Not done: Dark
+Dawn's text, enemies, area drawing; 3DS features and anything that drives input.
 
 ## Retro Companions: waiting packs
 

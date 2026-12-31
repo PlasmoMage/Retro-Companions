@@ -11,9 +11,14 @@ var GSText = (function () {
   'use strict';
   // Per game: where the decoder sits in the ROM (its two table addresses are the first two ROM pointers in it), and the
   // string numbers where the lists start (item n is ITEMS + n, Psynergy n is PSY + n, class n is CLASS + n).
+  // Place names (the ones the game's own debug warp menu shows): the area table (8 bytes an area; byte 2 is the area's
+  // group, signed), the place table (8 bytes an entry until a key of -1: 16-bit key, 16-bit flags, 32-bit name number),
+  // and the string where the names start. An entry fits when its key is the area (flag 0x8000) or the group (no flag),
+  // and its low 15 bits are the entrance or 0x7FFF (any). Read from the game's code at 0808B158 (Golden Sun) and
+  // 080CA280 (The Lost Age); see RAM.md.
   var GAMES = {
-    1: { code: 0x15430, items: 0x182, psy: 0x333, cls: 0x741 },
-    2: { code: 0x3843C, items: 0x25F, psy: 0x5A7, cls: 0xB63 }
+    1: { code: 0x15430, items: 0x182, psy: 0x333, cls: 0x741, areas: 0x9F1A8, places: 0x9DDD8, names: 0x99B, count: 201 },
+    2: { code: 0x3843C, items: 0x25F, psy: 0x5A7, cls: 0xB63, areas: 0xF17A8, places: 0xEF4A4, names: 0xE58, count: 325 }
   };
   var rom = null, cfg = null, trees = 0, groups = 0, cache = {};
 
@@ -68,6 +73,20 @@ var GSText = (function () {
     try { if (!/^[ -~]{3,}$/.test(decode(cfg.items + 1))) rom = null; } catch (err) { rom = null; }   // the first weapon
     return !!rom;
   }
+  function placeNumber(area, door) {
+    if (area < 0 || area >= cfg.count) return -1;
+    var group = rom[cfg.areas + area * 8 + 2] << 24 >> 24;
+    for (var o = cfg.places, n = 0; n < 1024; o += 8, n++) {
+      var key = u16(o) << 16 >> 16, flags = u16(o + 2);
+      if (key === -1) return -1;
+      var door15 = flags & 0x7FFF;
+      if ((flags & 0x8000 ? key === area : key === group) && (door15 === 0x7FFF || door15 === door)) {
+        var v = u32(o + 4);
+        return v < 512 ? v : -1;
+      }
+    }
+    return -1;
+  }
   function text(id) {
     if (!rom) return '';
     if (cache[id] === undefined) { try { cache[id] = decode(id); } catch (err) { cache[id] = ''; } }
@@ -79,6 +98,7 @@ var GSText = (function () {
     item: function (n) { return cfg && n ? text(cfg.items + n) : ''; },
     psy: function (n) { return cfg && n ? text(cfg.psy + n) : ''; },
     cls: function (n) { return cfg ? text(cfg.cls + n) : ''; },
+    place: function (area, door) { var n = cfg && rom ? placeNumber(area, door) : -1; return n >= 0 ? text(cfg.names + n) : ''; },
     rom: function () { return rom; }
   };
 })();

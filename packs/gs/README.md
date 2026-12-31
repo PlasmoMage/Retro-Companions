@@ -10,7 +10,7 @@ which starts in the pack's own **Weyard Atlas** theme (parchment, navy and gold;
 
 ## Screenshots
 <p align="center">
-  <img src="docs/screenshots/golden-sun.png" width="24%" alt="Golden Sun: Isaac in a cross-shaped room of Venus Lighthouse on top; below, the FIELD MAP page drawing that floor's rooms with a dot in the cross-shaped one">
+  <img src="docs/screenshots/golden-sun.png" width="24%" alt="Golden Sun: Isaac in a cross-shaped room of Venus Lighthouse on top; below, the FIELD MAP page, headed Venus Lighthouse, drawing that floor's rooms with a dot in the cross-shaped one">
   <img src="docs/screenshots/golden-sun-battle.png" width="24%" alt="Golden Sun: a battle with three Willowisps and a Recluse on top; below, the BATTLE page with their level, HP, Attack, Defense and Agility and the likely turn order">
   <img src="docs/screenshots/golden-sun-the-lost-age.png" width="24%" alt="The Lost Age: a village on top; below, the PARTY page with Felix's card open: Lv 77 Slayer, his items with equipped ones marked, and his Psynergy">
   <img src="docs/screenshots/golden-sun-dark-dawn.png" width="24%" alt="Dark Dawn: both DS screens, with the PARTY page open over the top one: Matthew Lv 66, Karis, Tyrell and Rief with HP, PP and stats">
@@ -29,7 +29,7 @@ Atlas theme; nothing was set through memory. Composed on a computer by `tests/du
 > release `gs-v0.1`). Moving saves from GS Companion: [below](#moving-from-gs-companion-to-retro-companions); the same
 > steps work for Golden Sun Companion.
 
-**Version 0.5** of the pack. Test build: the pages are checked against the three games running on a computer (mGBA and
+**Version 0.6** of the pack (0.6: area names). Test build: the pages are checked against the three games running on a computer (mGBA and
 melonDS, the cores the app uses), not yet on a handheld.
 
 ## What works now
@@ -38,8 +38,8 @@ melonDS, the cores the app uses), not yet on a handheld.
   and the page sliding in from the left edge. No BIOS or firmware files needed.
 - Menu down the side (bottom bar on narrow screens): **FIELD MAP**, **PARTY**, **DJINN**, **BATTLE** (Golden Sun and
   The Lost Age); **Bestiary** and **Help** are in the ⚙ menu.
-  - **FIELD MAP:** a plain drawing of the area you are in, with a blinking dot where you are (GBA games), drawn from the
-    game's own map tables while it runs (no game art: one paper colour, one for floor, one for edges). Under it the story
+  - **FIELD MAP:** a plain drawing of the area you are in, under its name, with a blinking dot where you are (GBA games),
+    drawn from the game's own map tables while it runs (no game art: one paper colour, one for floor, one for edges). Under it the story
     path place by place (what to get, the boss), the next story stop, and places you pin to revisit. Dark Dawn has the
     story path only.
   - **PARTY:** a card per member: level, class, HP and PP bars, Attack, Defense, Agility, Luck, EXP and how much is left
@@ -54,12 +54,11 @@ melonDS, the cores the app uses), not yet on a handheld.
   - **Bestiary:** every enemy met in battle with its level and stats, kept per game on the device. **Help:** boss tips
     hidden until you ask, things not to miss, tips.
 - **Read from the game** (addresses and how they were checked: [RAM.md](RAM.md)): coins (shown under every page), the
-  party, stats, EXP, class, curse, items, Psynergy, every Djinni and whether it is set, enemies in battle, the area;
+  party, stats, EXP, class, curse, items, Psynergy, every Djinni and whether it is set, enemies in battle, the area and its name (from your ROM, also shown under every page);
   The Lost Age's summon tablets. **The story path ticks itself:** a place is done when a Djinni, Psynergy item, tablet or
   party member from it is read from the game; the last place, and anything with nothing to read, is ticked by hand.
 - Not read yet: Dark Dawn's enemies, its names (its text isn't decoded yet), its area drawing and its summon tablets;
-  Djinn recovering after a summon (they count as standby); the story's own progress flags. Area names: the GBA games
-  keep none the pack can show, so the area is shown by number.
+  Djinn recovering after a summon (they count as standby); the story's own progress flags.
 - Outdoor areas draw as large blocks: there almost every block is ground. Inside buildings, caves and lighthouses
   the rooms keep their shapes.
 - Djinn and summon facts follow the Golden Sun Universe wiki; the story text is written by hand and not checked in play.

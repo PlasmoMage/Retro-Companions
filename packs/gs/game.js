@@ -28,11 +28,12 @@ function romU32(o) { var r = GSText.rom(); return r && o + 4 <= r.length ? (r[o]
 //   L.own[e][bit], L.set[e][bit]  Djinn owned, and set (not on standby); bits as G.djinnBit gives them
 //   L.coins, L.front [slots in the battle line]; L.tablets[k] (The Lost Age); L.foes [{ name, lv, hp, hpMax, atk, def, agi }]
 function readGba(R) {
-  var fl = bytes(R.flags, 0x40), mp = bytes(R.map, 2), ch = bytes(R.chars, 8 * 0x14C), hd = bytes(0x8018, 0x240);
+  var fl = bytes(R.flags, 0x40), mp = bytes(R.map, 4), ch = bytes(R.chars, 8 * 0x14C), hd = bytes(0x8018, 0x240);
   if (!fl || !mp || !ch || !hd) return null;
   var display = bytes(0x60400, 2);                     // the display mode (I/O 0x04000000): 1 in battle, 0 in the field
   var mode = display ? u16(display, 0) & 7 : -1;
-  var r = { party: [], own: [], set: [], foes: [], front: [], area: u16(mp, 0), coins: u32(hd, 0x238) };
+  var r = { party: [], own: [], set: [], foes: [], front: [], area: u16(mp, 0), door: u16(mp, 2), coins: u32(hd, 0x238) };
+  r.place = r.area === 0x1FE ? '' : GSText.place(r.area, r.door);   // the game's own name for the area (gstext.js)
   var earlyOrder = R.map === 0x8420 && !fl[0] ? bytes(0x8458, 4) : null;
   for (var e = 0; e < 4; e++) { r.own.push([]); r.set.push([]); }
   for (var k = 0; k < 8 && hd[4 + k] < 8; k++) r.front.push(hd[4 + k]);     // 0x0200001C: the battle line, 0xFF after
@@ -210,7 +211,7 @@ function dot(el) { return el ? '<span class="el el-' + el + '"></span>' : ''; }
 
 function atlasPage(page, body) {
   var link = battleActive && page !== 'battle' ? '<button id="gs-return">Return to battle</button>' : '';
-  var foot = L ? '<div class="gs-foot"><span>' + esc(G.title) + '</span>' + (L.coins >= 0 ? '<b>' + num(L.coins) + ' coins</b>' : '') + '</div>' : '';
+  var foot = L ? '<div class="gs-foot"><span>' + esc(L.place || G.title) + '</span>' + (L.coins >= 0 ? '<b>' + num(L.coins) + ' coins</b>' : '') + '</div>' : '';
   return '<div class="gs-atlas gs-' + page + '">' + (link ? '<div class="gs-heading">' + link + '</div>' : '') + head() + body + foot + '</div>';
 }
 
@@ -317,9 +318,9 @@ function mapHtml() {
   var route = pl.map(function (_, k) { return k; }).filter(function (k) { return !/optional/i.test(pl[k][0]); });
   var at = nx < 0 ? route.length - 1 : route.indexOf(nx);
   var from = Math.max(0, Math.min(at - 1, route.length - 3));
-  var liveMap = L && G.live.sys === 'gba' && !L.inBattle ? GSAreaMap.html(gameId, L.area, bytes) : '';
+  var liveMap = L && G.live.sys === 'gba' && !L.inBattle ? GSAreaMap.html(gameId, L.area, bytes, L.place) : '';
   var h = (liveMap || '<p class="gs-panel dim">' + (G.live.sys === 'nds' ? 'The area drawing is for the GBA games; Dark Dawn\'s story route is below.' :
-    L && L.inBattle ? 'The area drawing comes back after the battle.' : L ? 'No drawing for this area (the world map, or a scene).' :
+    L && L.inBattle ? 'The area drawing comes back after the battle.' : L ? (L.place ? esc(L.place) + ': no drawing for this area.' : 'No drawing for this area (the world map, or a scene).') :
     'Start the game to see the area you are in. The story route is below.') + '</p>') +
     '<div class="gs-columns gs-map-grid"><section class="gs-panel gs-route"><h3>Story route</h3><ol>';
   route.slice(from, from + 3).forEach(function (k) {

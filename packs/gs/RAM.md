@@ -24,7 +24,7 @@ The two games share one layout; The Lost Age has the characters and map number 0
 | Story flags | 02000040 | 02000040 | flag N is byte N/8, bit N%8 |
 | Party joined | flags 0-7 | flags 0-7 | one per character, in the character order below |
 | Djinn owned | flags 0x30 + element × 20 + n | same | element: Venus, Mercury, Mars, Jupiter; n as in the character block |
-| Map number (16-bit) | 02000400 | 02000420 | 0x1FE in battle |
+| Map number (16-bit) | 02000400 | 02000420 | 0x1FE in battle; the entrance used follows it (16-bit) |
 | Summons the party knows (32-bit) | 0200024C | 0200024C | the 16 elemental summons by tier (Venus, Mercury, Mars, Jupiter, Ramses, Nereid, ...), then The Lost Age's 13 tablets from bit 16 |
 | Coins (32-bit) | 02000250 | 02000250 | 999,999 in the Lv 54 Golden Sun save, as its file screen shows |
 | Characters | 02000500 | 02000520 | 0x14C bytes each: Isaac, Garet, Ivan, Mia, Felix, Jenna, Sheba, Piers |
@@ -76,6 +76,26 @@ Its first two ROM pointers are the tree table and the group table. Strings are n
 | Classes (class n = start + n) | 0x741 | 0xB63 | Lord, Champion, Magister, Paragon, Slayer, Ronin on the Status screens |
 
 The pack decodes the names from the player's own ROM while it runs; no names are stored in the pack.
+
+### Place names (in the ROM)
+
+The name of the area you are in is the one the game's own debug warp menu shows (switched on by writing 1 to 03001F54
+in Golden Sun; the menu then opens with B + Start and shows "VT005 · 186 · Venus Lighthouse · 17"). Its code
+(Golden Sun 0808B158, The Lost Age 080CA280, both disassembled here) works like this:
+
+| What | Golden Sun | The Lost Age |
+|---|---|---|
+| Area table, 8 bytes an area; byte 2 (signed) is the area's group | 0809F1A8 | 080F17A8 |
+| Place table, 8 bytes an entry until a key of -1: 16-bit key, 16-bit flags, 32-bit name number | 0809DDD8 | 080EF4A4 |
+| Names: string (above) = start + name number | 0x99B ("Title screen") | 0xE58 |
+| Areas | 201 | 325 |
+
+The first entry that fits gives the name: its key is the area (flag 0x8000) or the area's group (no flag), and its low
+15 bits are the entrance or 0x7FFF (any). The entrance is the 16-bit number after the map number (02000402 / 02000422:
+17 in the Venus Lighthouse save, as the menu shows). Checked against the menu for areas 181-192 (Venus Lighthouse
+Entry, Venus Lighthouse, Lighthouse Aerie, Lemurian ship, Tolbi Spring, Test 0, Test 1), and in The Lost Age on the
+two saves: area 139 Yallam (the village on screen) and 308 Anemos Inner Sanctum. The pack reads the names from the
+player's ROM while it runs; none are stored in the pack.
 
 Djinn numbers per element: Golden Sun's seven in the game's order (Venus: Flint, Granite, Quartz, Vine, Sap, Ground,
 Bane; Mercury: Fizz, Sleet, Mist, Spritz, Hail, Tonic, Dew; Mars: Forge, Fever, Corona, Scorch, Ember, Flash, Torch;

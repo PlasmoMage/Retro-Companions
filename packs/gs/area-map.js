@@ -155,7 +155,7 @@ var GSAreaMap = (function () {
       wrap(cy - h.y + point[1], h.height * 16) / (h.height * 16)];
   }
 
-  function html(game, area, read) {
+  function html(game, area, read, name) {
     var config = format[game];
     if (!config) return '';
     if (!cached || cached.area !== area || cached.game !== game) {
@@ -169,7 +169,7 @@ var GSAreaMap = (function () {
     var point = position(game, area, config, h, read);
     var marker = point ? '<i class="gs-player-marker" style="left:' + (100 * point[0]).toFixed(1) +
       '%;top:' + (100 * point[1]).toFixed(1) + '%" aria-label="Approximate player position"></i>' : '';
-    return '<section class="gs-panel gs-live-map"><h3>Area map <small>Area ' + area + '</small></h3>' +
+    return '<section class="gs-panel gs-live-map"><h3>' + (name ? String(name).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) : 'Area map') + ' <small>Area ' + area + '</small></h3>' +
       '<div class="gs-map-sheet" style="width:min(100%,' + Math.round(300 * h.width / h.height) + 'px)"><img src="' + cached.image +
       '" width="' + h.width + '" height="' + h.height + '" alt="Schematic layout of the current area">' + marker +
       '</div><p class="dim">' + (point ? 'Blinking dot · Approximate player position' : 'Player marker unavailable here') + '</p></section>';

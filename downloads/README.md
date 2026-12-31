@@ -12,7 +12,7 @@ the old one and keeps your ROM, saves and save states. No game files are include
 | Final Fantasy Companion (NES, SNES, GBA, PS1, DS; twenty-five games, all read live; thirteen checklists) | `final-fantasy-companion/` | [Final-Fantasy-Companion-0.13.apk](final-fantasy-companion/Final-Fantasy-Companion-0.13.apk) |
 | Metroid Companion (NES, SNES, GB, GBA, DS, GameCube, Wii; ten games read live, plus checklists) | `metroid-companion/` | [Metroid-Companion-0.10.apk](metroid-companion/Metroid-Companion-0.10.apk) |
 | Kirby Companion (NES, SNES, GB, GBA, N64, DS; three games read live, nine more ticked by hand, nine checklists) | `kirby-companion/` | [Kirby-Companion-0.4.apk](kirby-companion/Kirby-Companion-0.4.apk) |
-| Golden Sun Companion (GBA, DS; Golden Sun, The Lost Age and Dark Dawn, read live) | `golden-sun-companion/` | [Golden-Sun-Companion-0.5.apk](golden-sun-companion/Golden-Sun-Companion-0.5.apk) |
+| Golden Sun Companion (GBA, DS; Golden Sun, The Lost Age and Dark Dawn, read live) | `golden-sun-companion/` | [Golden-Sun-Companion-0.5.apk](golden-sun-companion/Golden-Sun-Companion-0.6.apk) |
 | 1. Mega Man X (SNES) | `mega-man-x/` | Retired, use Mega Man Companion ([moving saves](#moving-from-mm-mmx-or-mmbn-companion-to-mega-man-companion)); last: [MMX-Companion-1.4.apk](mega-man-x/MMX-Companion-1.4.apk) (Android 6.0: [1.2](mega-man-x/MMX-Companion-1.2.apk)) |
 | 2. The Legend of Zelda (GBC) | `zelda/` | Retired, use Zelda Companion ([moving saves](#moving-from-zelda-gbc-companion-to-zelda-companion)); last: [Zelda-GBC-Companion-0.2.apk](zelda/Zelda-GBC-Companion-0.2.apk) |
 | 3. Golden Sun (GBA/NDS) | `golden-sun/` | Retired, use Golden Sun Companion ([moving saves](../packs/gs/README.md#moving-from-gs-companion-to-retro-companions)); last: [GS-Companion-0.1.apk](golden-sun/GS-Companion-0.1.apk) |
@@ -115,6 +115,17 @@ version (no EXPORT SAVES), and keeps working as it is. They install side by side
   NAME being the ROM's file name without its extension. The battery save is the cartridge's own memory, the same bytes
   in both apps. States don't carry over (the two apps build SameBoy differently); ticks and settings don't either.
 
+## Golden Sun Companion: version 0.6
+Place names. Android 7.0 or newer, arm64. Installs over 0.5; saves and ticks are kept.
+
+- **The area you are in, by name** (Golden Sun and The Lost Age): over the FIELD MAP drawing and under every page,
+  e.g. "Venus Lighthouse", "Yallam". The names are the ones the game's own debug warp menu shows, read from your ROM
+  the way the game looks them up (by area and entrance); none are stored in the app.
+- Test build: checked on a computer, not yet on a handheld.
+
+SHA-256 of Golden-Sun-Companion-0.6.apk: `66c899cc3ee6b549fc40e8e4133a464485bad6527da0818db21253c1fed9da3b`
+Signing certificate SHA-256: `eefc8736e83967d14366172c1979fbb19773973d05c883361756cd77dc1913f8`
+
 ## Golden Sun Companion: version 0.5
 A new app, the one app built with only the Golden Sun pack: Golden Sun and The Lost Age (GBA, USA/Europe) and Dark Dawn
 (DS, USA/Australia). Fan-made and unofficial. Android 7.0 or newer, arm64. It installs beside GS Companion
@@ -138,7 +149,7 @@ test build. Saves from GS Companion: [moving saves](../packs/gs/README.md#moving
   logo or code from that app is used. The icon is drawn from plain shapes (a sun and four element gems).
 - Test build: checked on a computer, not yet on a handheld.
 
-SHA-256 of Golden-Sun-Companion-0.5.apk: `6efa2ed4cd89c23f867d30f50f897c4fc3e40363f2050dcc2d4e27596f1c8194`
+SHA-256 of Golden-Sun-Companion-0.5.apk (replaced by 0.6 in this folder): `6efa2ed4cd89c23f867d30f50f897c4fc3e40363f2050dcc2d4e27596f1c8194`
 Signing certificate SHA-256: `eefc8736e83967d14366172c1979fbb19773973d05c883361756cd77dc1913f8`
 
 ## Kirby Companion: version 0.4

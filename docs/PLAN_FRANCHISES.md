@@ -59,7 +59,7 @@ app's README row says "Retired, use ...", and its last download and release stay
 **Golden Sun Companion (added).** Not in the first plan: the owner built a Golden Sun Companion 0.4 test app of their
 own and asked for the best of it and of GoldenSun-DualScreenCompanion (MIT) on the one app's shell. Done in 0.5: the gs
 pack with FIELD MAP (area drawn from the game's map tables, GBA), PARTY, DJINN and BATTLE pages, Bestiary and Help in the
-⚙ menu, a seventh-generation theme Weyard Atlas (also offered in every app built from now on), and the GBA memory layout
+⚙ menu, a new theme, Weyard Atlas (also offered in every app built from now on), and the GBA memory layout
 widened with video RAM, the sprite table and the I/O registers (all apps). The catalog keeps gs 0.1 until a Retro
 Companions release has that layout. Not done: Dark Dawn's text, enemies, area drawing; GBA area names (none in the
 ROM to show); 3DS features and anything that drives input.
